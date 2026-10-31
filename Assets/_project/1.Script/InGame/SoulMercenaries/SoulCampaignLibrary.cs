@@ -46,11 +46,11 @@ namespace SoulMercenaries
             if (level < MaxSkillLevel)
             {
                 use = BookUse.LevelUp;
-                return level < LibraryLevel ? null : $"서고 {level + 1}단계 필요 (지금 Lv.{level})";
+                return level < LibraryLevel ? null : $"서고 Lv.{level + 1} 필요 (지금 Lv.{level})";
             }
             use = BookUse.Upgrade;
-            if (book.UpgradeTo == null) return "최고 단계입니다";
-            return LibraryLevel >= 3 ? null : "상위 스킬로 바꾸려면 서고 3단계 필요";
+            if (book.UpgradeTo == null) return "최대 레벨입니다";
+            return LibraryLevel >= 3 ? null : "상위 스킬로 바꾸려면 서고 Lv.3 필요";
         }
 
         // Spends the book on the mercenary (독서가: a chance it is not used up).
@@ -89,7 +89,7 @@ namespace SoulMercenaries
             return true;
         }
 
-        public static int BookPrice(SoulActiveSkillData book) => 60 * book.BookTier;
+        public static int BookPrice(SoulActiveSkillData book) => Mathf.RoundToInt(60 * book.BookTier * GoldRate);
 
         public bool SellBook(SoulActiveSkillData book)
         {

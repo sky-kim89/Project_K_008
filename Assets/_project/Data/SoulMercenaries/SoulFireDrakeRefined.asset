@@ -15,17 +15,17 @@ MonoBehaviour:
   Id: fire_drake_refined
   OriginMonster: "\uD654\uC5FC \uB4DC\uB77C\uCF54(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: 4ceb229f06ff2224a9a4020287ed14d2, type: 2}
-  Grade: 2
+  Grade: 6
   CharacteristicStats:
   - Stat: 16
     Value: 4.5
   - Stat: 19
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: b25eec62dee9ea5459a1983afcef69e6, type: 2}
   - {fileID: 11400000, guid: 65db03db0465b6c49ab4c4feb79f22de, type: 2}
   Passives: []
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -41,5 +41,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

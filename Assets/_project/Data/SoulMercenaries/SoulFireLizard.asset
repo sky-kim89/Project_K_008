@@ -15,17 +15,17 @@ MonoBehaviour:
   Id: fire_lizard
   OriginMonster: "\uBD88\uB3C4\uB9C8\uBC40"
   Source: {fileID: 11400000, guid: d6e9525a4ac60224daa1c6d70989abf9, type: 2}
-  Grade: 1
+  Grade: 5
   CharacteristicStats:
   - Stat: 23
     Value: 2
   - Stat: 16
     Value: 1
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: d39d948a4e4f02b45afbc8254490d4f5, type: 2}
   Passives:
   - {fileID: 11400000, guid: ec13180dcade85241a6c0ccac41819c4, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -41,5 +41,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: 554e6edeb37f11b43ae1645bec4d84e4, type: 2}

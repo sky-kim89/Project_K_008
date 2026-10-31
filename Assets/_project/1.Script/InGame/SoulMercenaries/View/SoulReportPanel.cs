@@ -7,10 +7,11 @@ namespace SoulMercenaries
 {
     // 원정 기록: the reports of finished expeditions, newest first — filtered by party along the top of the list. The
     // one picked: how it ended, the deepest floor, the gold; each mercenary's fight (kills, damage dealt and taken,
-    // evasions, guards) and growth (levels, stats); everything found on the way.
+    // healing, damage kept off, evasions, guards) and growth (levels, stats); 전투 통계 (딜 / 힐 / 탱 shares, by
+    // pattern and skill); everything found on the way.
     public sealed class SoulReportPanel
     {
-        const float Width = 1480, Height = 860, ListWidth = 340, HeaderHeight = 96;
+        const float Width = 1480, Height = 860, ListWidth = 460, HeaderHeight = 96;
 
         readonly RectTransform shade, filters, list, detail;
         int filter; // 0: every party, n: party n
@@ -34,7 +35,7 @@ namespace SoulMercenaries
             shade = dim.rectTransform;
             SoulUi.Stretch(shade);
             var box = SoulUi.Framed("Box", shade, SoulUi.PanelBg, SoulUi.Accent, 3);
-            SoulUi.Place(box, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-Width / 2, -Height / 2), new Vector2(Width / 2, Height / 2));
+            SoulUi.Stretch(box);
             var body = SoulUi.Panel("Body", box, new Color(.045f, .05f, .09f, 1f), true); // solid: the frame's gold does not show through
             body.raycastTarget = false;
             SoulUi.Stretch(body.rectTransform, 3);
@@ -48,13 +49,13 @@ namespace SoulMercenaries
             title.fontStyle = FontStyles.Bold;
             SoulUi.Place(title.rectTransform, Vector2.zero, new Vector2(.6f, 1), new Vector2(100, 0), Vector2.zero);
             var close = SoulUi.Button(header, "닫기", SoulUi.TabInactive, Hide, 22);
-            SoulUi.Place((RectTransform)close.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-160, -28), new Vector2(-18, 28));
+            SoulUi.Place((RectTransform)close.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-180, -40), new Vector2(-18, 40));
 
             filters = SoulUi.Rect("Filters", box);
-            SoulUi.Place(filters, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -HeaderHeight - 64), new Vector2(20 + ListWidth, -HeaderHeight - 16));
-            SoulUi.Grid(filters.gameObject, new Vector2(46, 46), new Vector2(6, 6));
+            SoulUi.Place(filters, new Vector2(0, 1), new Vector2(0, 1), new Vector2(20, -HeaderHeight - 96), new Vector2(20 + ListWidth, -HeaderHeight - 16));
+            SoulUi.Grid(filters.gameObject, new Vector2(80, 80), new Vector2(6, 6));
             var left = SoulUi.Rect("List", box);
-            SoulUi.Place(left, Vector2.zero, new Vector2(0, 1), new Vector2(20, 20), new Vector2(20 + ListWidth, -HeaderHeight - 72));
+            SoulUi.Place(left, Vector2.zero, new Vector2(0, 1), new Vector2(20, 20), new Vector2(20 + ListWidth, -HeaderHeight - 112));
             list = SoulKit.Scroll(left);
             list.GetComponent<VerticalLayoutGroup>().spacing = 8;
             var right = SoulUi.Rect("Detail", box);
@@ -111,7 +112,7 @@ namespace SoulMercenaries
             SoulUi.Layout(card.gameObject, -1, 78);
             card.GetComponent<Image>().raycastTarget = true;
             SoulUi.Clickable(card.gameObject).onClick.AddListener(() => { shown = report; Refresh(); });
-            var name = SoulUi.Text(card, $"<b>{report.Party}파티</b>  <size=17><color=#{SoulUi.Hex(SoulUi.SubText)}>{report.Day}일차 · {report.Floor}층</color></size>", 22, Color.white, TextAlignmentOptions.TopLeft);
+            var name = SoulUi.Text(card, $"<b>{report.Party}파티</b>  <size=24><color=#{SoulUi.Hex(SoulUi.SubText)}>{report.Day}일차 · {(report.Wave > 0 ? $"{report.Wave}차 웨이브" : $"{report.Floor}층")}</color></size>", 22, Color.white, TextAlignmentOptions.TopLeft);
             SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(14, -38), new Vector2(-10, -8));
             var outcome = SoulUi.Text(card, report.Outcome, 17, OutcomeColor(report), TextAlignmentOptions.BottomLeft);
             SoulUi.Place(outcome.rectTransform, Vector2.zero, new Vector2(.6f, 0), new Vector2(14, 8), new Vector2(0, 34));
@@ -126,7 +127,8 @@ namespace SoulMercenaries
             int kills = 0, levels = 0;
             foreach (var hero in report.Heroes) { kills += hero.Kills; levels += Mathf.Max(0, hero.LevelTo - hero.LevelFrom); }
             var totals = SoulUi.Row(detail, 44, 10);
-            Stat(totals, SoulIconSet.Ui("map"), $"{report.Floor}층", "도달한 층", Color.white);
+            if (report.Wave > 0) Stat(totals, SoulIconSet.Ui("map"), $"{report.Wave}차", "웨이브", Color.white);
+            else Stat(totals, SoulIconSet.Ui("map"), $"{report.Floor}층", "도달한 층", Color.white);
             Stat(totals, SoulIconSet.Ui("gold"), $"+{report.Gold}", "획득 금화", SoulUi.Accent);
             Stat(totals, SoulIconSet.Ui("kills"), $"{kills}", "처치", Color.white);
             Stat(totals, SoulIconSet.Ui("level"), $"+{levels}", "레벨업", SoulUi.Good);
@@ -134,6 +136,12 @@ namespace SoulMercenaries
 
             SoulKit.Section(detail, "용병", $"{report.Heroes.FindAll(h => h.Alive).Count}/{report.Heroes.Count}");
             foreach (var hero in report.Heroes) Hero(hero);
+
+            if (SoulMeterView.Any(report.Heroes.ConvertAll(h => h.Meter)))
+            {
+                SoulKit.Section(detail, "전투 통계");
+                SoulMeterView.Show(detail, report.Heroes.ConvertAll(h => new SoulMeterView.Member { Name = h.Name, Face = Face(h), Hero = Campaign.FindHero(h.Id), Meter = h.Meter }));
+            }
 
             SoulKit.Section(detail, "전리품", $"{report.Found.Count}");
             var found = SoulUi.Flow(detail, new Vector2(300, 42), 8);
@@ -151,16 +159,12 @@ namespace SoulMercenaries
         {
             var card = SoulUi.Framed("Hero", detail, SoulKit.CardBg, hero.Alive ? SoulUi.PanelBorder : SoulUi.Bad, 2);
             SoulUi.Layout(card.gameObject, -1, 132);
-            // the mercenary at home or away again; gone, the look its record kept
-            var member = Campaign.FindHero(hero.Id);
-            var record = member == null ? Campaign.Records.Find(r => r.Id == hero.Id) : null;
-            var sprite = member != null ? SoulPortraits.For(member) : record != null ? SoulPortraits.For(record.Id, record.Look) : null;
-            var face = SoulUi.Portrait(card, sprite, 104, SoulIconSet.Ui("race"));
+            var face = SoulUi.Portrait(card, Face(hero), 104, SoulIconSet.Ui("race"));
             SoulUi.Place(face, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(14, -52), new Vector2(118, 52));
             if (!hero.Alive) face.gameObject.AddComponent<CanvasGroup>().alpha = .45f;
 
-            string level = hero.LevelTo > hero.LevelFrom ? $"Lv.{hero.LevelFrom} → {SoulUi.Colored($"Lv.{hero.LevelTo}", SoulUi.Good)}" : $"Lv.{hero.LevelTo}";
-            var name = SoulUi.Text(card, $"<b>{hero.Name}</b>   <size=19>{level}</size>" + (hero.Alive ? "" : "   " + SoulUi.Colored(Campaign.Permadeath ? "사망" : "쓰러짐", SoulUi.Bad)), 23, Color.white, TextAlignmentOptions.TopLeft);
+            string level = hero.LevelTo > hero.LevelFrom ? $"{SoulMercenary.LevelLabel(hero.LevelFrom, hero.Trained)} → {SoulUi.Colored(SoulMercenary.LevelLabel(hero.LevelTo, hero.Trained), SoulUi.Good)}" : SoulMercenary.LevelLabel(hero.LevelTo, hero.Trained);
+            var name = SoulUi.Text(card, $"<b>{hero.Name}</b>   <size=24>{level}</size>" + (hero.Alive ? "" : "   " + SoulUi.Colored(Campaign.Permadeath ? "사망" : "쓰러짐", SoulUi.Bad)), 23, Color.white, TextAlignmentOptions.TopLeft);
             SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(134, -40), new Vector2(-12, -10));
 
             var fight = SoulUi.Row(card, 36, 8);
@@ -168,6 +172,8 @@ namespace SoulMercenaries
             Chip(fight, SoulIconSet.Ui("kills"), $"{hero.Kills}", "처치", Color.white);
             Chip(fight, SoulIconSet.Stat(StatType.Attack), $"{hero.Dealt:0}", "준 피해", SoulUi.Accent);
             Chip(fight, SoulIconSet.Stat(StatType.MaxHp), $"{hero.Taken:0}", "받은 피해", SoulUi.Bad);
+            Chip(fight, SoulIconSet.Stat(StatType.HpRegen), $"{hero.Meter.Total(SoulMeterKind.Heal):0}", "회복", SoulUi.Good);
+            Chip(fight, SoulIconSet.Stat(StatType.PhysicalResist), $"{hero.Meter.Total(SoulMeterKind.Prevent):0}", "피해 감소", SoulUi.ManaColor);
             Chip(fight, SoulIconSet.Stat(StatType.Evasion), $"{hero.Evasions}", "회피", Color.white);
             Chip(fight, SoulIconSet.Stat(StatType.Armor), $"{hero.Guards}", "막기", Color.white);
 
@@ -175,6 +181,15 @@ namespace SoulMercenaries
             SoulUi.Place(gains, Vector2.zero, new Vector2(1, 0), new Vector2(134, 10), new Vector2(-12, 42));
             foreach (var gain in hero.Gains)
                 Chip(gains, SoulIconSet.Stat(gain.Stat), $"+{gain.Amount}", SoulDescribe.StatName(Campaign.Rules, gain.Stat), SoulUi.Good, 32);
+        }
+
+        // The mercenary at home or away again; gone, the look its record kept.
+        Sprite Face(SoulTripHero hero)
+        {
+            var member = Campaign.FindHero(hero.Id);
+            if (member != null) return SoulPortraits.For(member);
+            var record = Campaign.Records.Find(r => r.Id == hero.Id);
+            return record != null ? SoulPortraits.For(record.Id, record.Look) : null;
         }
 
         static void Chip(Transform parent, Sprite icon, string value, string name, Color color, float height = 36)

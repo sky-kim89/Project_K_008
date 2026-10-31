@@ -18,7 +18,15 @@ MonoBehaviour:
   Cooldown: 20
   SoulId: soul_dynamite
   Trigger: 2
-  RequiredPattern: {fileID: 0}
+  Grade: 2
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 4
+  StartFx: 2
+  ImpactFx: 21
   Costs:
   - Resource: 0
     Amount: 8

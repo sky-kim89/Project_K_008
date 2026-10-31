@@ -15,15 +15,15 @@ MonoBehaviour:
   Id: plague_slime_refined
   OriginMonster: "\uC5ED\uBCD1 \uC2AC\uB77C\uC784(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: 3b1b420082273ea47b8e4e21d33c6914, type: 2}
-  Grade: 2
+  Grade: 7
   CharacteristicStats:
   - Stat: 17
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: 245a9aa425e92f8448b517ca3b282617, type: 2}
   Passives:
   - {fileID: 11400000, guid: e0ca003cd5518a0489a728b02eb3ce45, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -39,5 +39,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

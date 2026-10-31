@@ -19,7 +19,15 @@ MonoBehaviour:
   Cooldown: 3.2
   SoulId: summon_light
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 3
+  RequiredTalent: {fileID: 11400000, guid: 76aaeba4aebd32d479127ffbaffafd94, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 3
+  ImpactFx: 21
   Costs:
   - Resource: 1
     Amount: 26
@@ -51,6 +59,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: "\uC18C\uD658\uC0AC"
+  OriginJob: "\uC18C\uD658\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -75,7 +84,7 @@ MonoBehaviour:
       Minimum: -1e+9
       Maximum: 1e+9
   ReviveRatio: 0
-  BookTier: 2
+  BookTier: 3
   UpgradeTo: {fileID: 11400000, guid: bbee8d36557a45c4390db196b23c25e4, type: 2}
   Chance:
     Flat: 0
@@ -94,6 +103,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 6
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1
   Status:
     Kind: 0

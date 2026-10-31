@@ -25,7 +25,7 @@ namespace SoulMercenaries
             var main = SoulKit.Scroll(mainArea);
 
             SoulKit.Section(main, "용병", $"{Campaign.Roster.Count}");
-            var cards = SoulKit.Grid(main, new Vector2(150, 196), 12);
+            var cards = SoulKit.Grid(main, new Vector2(200, 256), 12);
             foreach (var hero in Campaign.Roster)
             {
                 var one = hero;
@@ -57,6 +57,14 @@ namespace SoulMercenaries
             var tile = ItemTile(side, item, 96, false, null, owner);
             SoulKit.Header(side, tile, SoulDescribe.ItemName(item), SoulDescribe.ItemSummary(item, Campaign.Rules));
 
+            // 재련: one grade up for 장비 파편 and a little gold
+            if (!item.Data.Unique && item.Grade < SoulItemRules.MaxGrade)
+            {
+                string reforgeBlock = Campaign.ReforgeBlock(item);
+                SoulKit.Action(side, reforgeBlock ?? $"재련 → {SoulItemRules.GradeName(item.Grade + 1)} — 파편 {SoulCampaign.ReforgeScraps(item)}/{Campaign.Scraps} · {SoulCampaign.ReforgeGold(item)} 금화",
+                    new Color(.35f, .45f, .6f), reforgeBlock == null, () => { Campaign.Reforge(item, out _); Message = null; }, 52, SoulIconSet.Ui("level"));
+            }
+
             SoulKit.Section(side, "부여", $"{item.Enchants.Count}/{item.EnchantSlots}");
             var sockets = SoulKit.Grid(side, new Vector2(118, 118), 10);
             for (int i = 0; i < item.EnchantSlots; i++)
@@ -78,7 +86,7 @@ namespace SoulMercenaries
                 SoulTooltip.Attach(socket, icon, SoulItemRules.EnchantText(enchant), () => new List<SoulLine>
                 {
                     new SoulLine(null, $"{SoulItemRules.TierNames[enchant.Tier]}" + (enchant.Locked ? " · 고정" : "")),
-                    new SoulLine(SoulIconSet.Ui("lock"), Campaign.SmithLevel >= 3 ? "누르면 고정 / 해제 (재부여 때 남음)" : "대장간 3단계: 옵션 고정"),
+                    new SoulLine(SoulIconSet.Ui("lock"), Campaign.SmithLevel >= 3 ? "누르면 고정 / 해제 (재부여 때 남음)" : "대장간 Lv.3: 옵션 고정"),
                 });
             }
 

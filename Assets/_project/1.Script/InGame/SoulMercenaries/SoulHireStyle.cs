@@ -23,7 +23,7 @@ namespace SoulMercenaries
         public static int GearBonus(SoulStyleRarity rarity) => rarity == SoulStyleRarity.Rare ? 1 : 0;
 
         // A freshly made mercenary becomes this person: its difference (+1 `Up`, −1 `Down`), stats and growth, what it
-        // knows (a pattern its race or weapon cannot use is left out) and its trait.
+        // knows (its talents on top of the job's, a talent its race can never have left out) and its trait.
         public static void Apply(SoulMercenary hero, SoulRecruitData recruit, SoulStatRules rules)
         {
             if (recruit != null)
@@ -41,10 +41,10 @@ namespace SoulMercenaries
                 }
                 hero.GrowthWeights = growth.ToArray();
                 if (recruit.Weapon != null) Arm(hero, recruit.Weapon);
-                // what it can do is its own (the grade decides how much: 일반 at most one skill), not the job's whole kit
-                hero.StartingActives.Clear();
-                foreach (var pattern in recruit.Patterns)
-                    if (pattern != null && !hero.StartingPatterns.Contains(pattern) && !hero.AllPatterns().Contains(pattern) && pattern.Compatible(hero)) hero.StartingPatterns.Add(pattern);
+                // what it can do is its own (the grade decides how much: 일반 at most one skill), not the job's whole kit —
+                // the job's actions stay (발목 공격, 기합 … were the job's patterns: how it fights, not skills it picked)
+                hero.StartingActives.RemoveAll(skill => skill == null || skill.Motion == null);
+                SoulDungeonSession.GrantTalents(hero, recruit.Talents);
                 foreach (var skill in recruit.Actives)
                     if (skill != null && !hero.StartingActives.Contains(skill)) hero.StartingActives.Add(skill);
                 foreach (var passive in recruit.Passives)
@@ -61,16 +61,24 @@ namespace SoulMercenaries
         {
             if (hero.Recruit == null) return false;
             bool added = false;
+            // Elemental recruits in an older save follow their new specialist template.
+            if (hero.Job == "마법사" && (hero.Recruit.Job == "화염마법사" || hero.Recruit.Job == "빙결마법사" || hero.Recruit.Job == "저주술사"))
+            { hero.Job = hero.Recruit.Job; added = true; }
+            foreach (var grant in hero.Recruit.Talents)
+                if (grant.Talent != null && hero.OwnTalentTier(grant.Talent) < grant.Tier && !hero.TalentForbidden(grant.Talent)) { hero.GrantTalent(grant.Talent, grant.Tier); added = true; }
             foreach (var passive in hero.Recruit.Passives)
                 if (passive != null && !hero.StartingPassives.Contains(passive)) { hero.StartingPassives.Add(passive); added = true; }
             // the skills it was born with are its recruit's kit (a skill the library made better stays better); what it
             // learned at the library is kept apart (LearnedActives) and untouched
             var kit = new List<SoulActiveSkillData>();
+            if (hero.Recruit.Template != null)
+                foreach (var skill in hero.Recruit.Template.ActiveSkills)
+                    if (skill != null && skill.Motion != null && !kit.Contains(skill)) kit.Add(skill);
             foreach (var skill in hero.Recruit.Actives)
             {
                 if (skill == null) continue;
                 var better = hero.StartingActives.Find(s => s != null && s.SoulId == skill.SoulId + "_plus");
-                kit.Add(better ?? skill);
+                if (!kit.Contains(better ?? skill)) kit.Add(better ?? skill);
             }
             bool same = kit.Count == hero.StartingActives.Count && kit.TrueForAll(hero.StartingActives.Contains);
             if (!same) { hero.StartingActives.Clear(); hero.StartingActives.AddRange(kit); added = true; }

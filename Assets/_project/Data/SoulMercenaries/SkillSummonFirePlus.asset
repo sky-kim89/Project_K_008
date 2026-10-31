@@ -19,7 +19,15 @@ MonoBehaviour:
   Cooldown: 2.5600002
   SoulId: summon_fire_plus
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: 76aaeba4aebd32d479127ffbaffafd94, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 5
+  StartFx: 3
+  ImpactFx: 21
   Costs:
   - Resource: 1
     Amount: 26
@@ -50,7 +58,8 @@ MonoBehaviour:
     Terms: []
     Minimum: -1e+9
     Maximum: 1e+9
-  RequiredJob: "\uC18C\uD658\uC0AC"
+  RequiredJob: 
+  OriginJob: "\uC18C\uD658\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -94,6 +103,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 6
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1
   Status:
     Kind: 3

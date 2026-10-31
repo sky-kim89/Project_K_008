@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Id: bella
   DisplayName: "\uBCA8\uB77C"
-  Template: {fileID: 11400000, guid: 2b35804c9c67b814f92b04c0bec75e39, type: 2}
+  Template: {fileID: 11400000, guid: 805e5be09b2de204d93ee34e7f2b215e, type: 2}
   Race: {fileID: 0}
   PriceShift: 0
   Rarity: 1
@@ -34,12 +34,12 @@ MonoBehaviour:
   Growth:
   - Stat: 19
     Value: 2
-  Patterns:
-  - {fileID: 11400000, guid: 4f6f2097273aaa049b6ecb353986e66b, type: 2}
+  Talents: []
   Actives:
   - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
-  - {fileID: 11400000, guid: afe2420f841ff33439df4998569aef7b, type: 2}
-  - {fileID: 11400000, guid: 2df90669a0d8da9438af9281f085c6c1, type: 2}
+  - {fileID: 11400000, guid: 589ce2fb0d758ed46ae35c28396bc8a9, type: 2}
+  - {fileID: 11400000, guid: 0b54d79111686f14ba7a0d98ab148123, type: 2}
+  - {fileID: 11400000, guid: d117906240b357143970d38513d98ac6, type: 2}
   Passives:
   - {fileID: 11400000, guid: c633b7f57055d4f4da6839b83a8a54ee, type: 2}
   Frontline: 0

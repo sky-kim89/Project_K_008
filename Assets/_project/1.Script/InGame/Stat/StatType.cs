@@ -45,7 +45,8 @@ public enum StatType
     // Soul Mercenaries: upper stats. Existing combat IDs remain stable for serialized assets.
     Strength = 16, Vitality = 17, Agility = 18, Magic = 19, Will = 20,
     Luck = 21, Regeneration = 22, Durability = 23, AntiMagic = 24,
-    Recovery = 25, SlashPower = 26, ImpactPower = 27, PiercePower = 28,
+    Recovery = 25,
+    // 26–28 retired (절삭력·타격력·관통력, weapon stats): talents carry what a weapon is good for now.
 
     // Calculated combat stats. Current HP/MP/stamina live in runtime resource components.
     MaxMp = 29, MaxStamina = 30, Armor = 31, PhysicalResist = 32,

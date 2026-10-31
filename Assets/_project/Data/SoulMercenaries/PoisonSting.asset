@@ -13,12 +13,8 @@ MonoBehaviour:
   m_Name: PoisonSting
   m_EditorClassIdentifier: 
   Id: "\uB3C5\uCE68"
-  NowPassive: {fileID: 0}
   Category: 0
   WeaponTag: 
-  RequiredRaceId: 
-  Tags:
-  - venom
   Priority: 0
   ActionTime: 1.1
   StaminaCost: 4

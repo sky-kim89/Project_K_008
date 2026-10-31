@@ -36,32 +36,38 @@ namespace SoulMercenaries
         int TopGrade => 2 + BoardLevel;
 
         static readonly int[] FloorGrade = { 1, 1, 1, 2, 2, 3, 3, 4, 5 }; // by floor (index = floor)
+        // Notices come from any floor the board's level covers, whatever the company has reached, all equally often:
+        // level 1 the low floors (1–3), level 2 the middle ones too (to 6), level 3 every floor.
+        static readonly int[] BoardFloors = { 3, 6, SoulDungeonSession.FinalFloor };
+        public int BoardTopFloor => BoardFloors[Mathf.Clamp(BoardLevel - 1, 0, BoardFloors.Length - 1)];
         static readonly int[] GradeGold = { 0, 150, 300, 550, 900, 1500 };
+
+        // 새로고침 (게시판): a new set of notices now, for gold (taken quests stay).
+        public const int BoardRerollCost = 50;
+        public bool RerollBoard()
+        {
+            if (!Spend(BoardRerollCost)) return false;
+            RefreshBoard();
+            Changed($"게시판 의뢰를 새로 받았습니다 (-{BoardRerollCost})");
+            return true;
+        }
 
         // A new set of notices (every morning, and when the board is built up); taken quests stay.
         public void RefreshBoard()
         {
             Board.Clear();
             if (Data.Dungeon != null)
-            {
-                // the floors the company can reach: the first two, one past the deepest cleared
-                int reach = 2;
-                foreach (var hero in Roster) reach = Mathf.Max(reach, hero.HighestFloorCleared + 1);
-                foreach (var trip in Away) foreach (var hero in trip.Party) reach = Mathf.Max(reach, hero.HighestFloorCleared + 1);
-                reach = Mathf.Min(reach, SoulDungeonSession.FinalFloor);
                 for (int i = 0; i < BoardSize; i++)
                 {
-                    var quest = RollQuest(reach);
+                    var quest = RollQuest();
                     if (quest != null) Board.Add(quest);
                 }
-            }
             Changed();
         }
 
-        SoulQuest RollQuest(int reach)
+        SoulQuest RollQuest()
         {
-            // deeper floors less often; never past what the board handles
-            int floor = Mathf.Clamp(1 + (int)(Mathf.Sqrt((float)random.NextDouble()) * reach), 1, reach);
+            int floor = random.Next(1, BoardTopFloor + 1);
             while (floor > 1 && FloorGrade[floor] > TopGrade) floor--;
             var roster = Data.Dungeon.Roster(floor);
             var monsters = roster.All().FindAll(m => !m.Guardian && !m.Elite);

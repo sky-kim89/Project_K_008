@@ -45,9 +45,6 @@ public static class SoulMercenariesAssetBuilder
         new Spec("stat:Durability", G.Shield, "A0A8B8", B.Radial, F.Round),
         new Spec("stat:AntiMagic", G.Aura, "E060D0", B.Radial, F.Round),
         new Spec("stat:Recovery", G.Potion, "40D0D0", B.Radial, F.Round),
-        new Spec("stat:SlashPower", G.Sword, "F04848", B.Radial, F.Round),
-        new Spec("stat:ImpactPower", G.Anvil, "F09030", B.Radial, F.Round),
-        new Spec("stat:PiercePower", G.Arrows, "D0D050", B.Radial, F.Round),
         // lower (combat) stats
         new Spec("stat:MaxHp", G.Heart, "E04848", B.Plate, F.Cut),
         new Spec("stat:MaxStamina", G.Bolt, "F0C040", B.Plate, F.Cut),
@@ -443,6 +440,7 @@ public static class SoulMercenariesAssetBuilder
         new Spec("status:Silence", G.Chain, "F0E0A0", B.Halo, F.Rivet),
         // monster souls' skills (영혼 스킬): a split plate · the bosses' a halo with a rivet frame
         new Spec("skill:soul_mud_roll", G.Shield, "A08050", B.Split, F.Cut, D.None),
+        new Spec("skill:soul_gore", G.Horn, "C05A40", B.Split, F.Cut, D.None),
         new Spec("skill:soul_wolf_howl", G.Horn, "8090C0", B.Split, F.Cut, D.None),
         new Spec("skill:soul_shadow_pounce", G.Fist, "6060A0", B.Split, F.Cut, D.None),
         new Spec("skill:soul_statue", G.Anvil, "A0A0A0", B.Split, F.Cut, D.None),
@@ -573,6 +571,11 @@ public static class SoulMercenariesAssetBuilder
         Popup<SoulAltarPopup>("SoulAltarPopup", PopupType.SoulAltar);
         Popup<SoulMerchantPopup>("SoulMerchantPopup", PopupType.SoulMerchant);
         Popup<SoulBoardPopup>("SoulBoardPopup", PopupType.SoulBoard);
+        Popup<SoulHeroPopup>("SoulHeroPopup", PopupType.SoulHero);
+        Popup<SoulHeroDetailPopup>("SoulHeroDetailPopup", PopupType.SoulHeroDetail);
+        Popup<SoulHeroEquipPopup>("SoulHeroEquipPopup", PopupType.SoulHeroEquip);
+        Popup<SoulHeroStylePopup>("SoulHeroStylePopup", PopupType.SoulHeroStyle);
+        Popup<SoulLevelUpPopup>("SoulLevelUpPopup", PopupType.SoulLevelUp);
         Popup<ConfirmPopup>("ConfirmPopup", PopupType.Confirm);
     }
 

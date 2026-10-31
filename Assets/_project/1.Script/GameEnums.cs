@@ -23,4 +23,9 @@ public enum PopupType
     SoulAltar       = 28,  // 마을: 영혼 제단
     SoulMerchant    = 29,  // 마을: 떠돌이 상인
     SoulBoard       = 30,  // 마을: 게시판 (의뢰)
+    SoulHero        = 31,  // 용병: 간단히 보기 (주요 스탯·장비·스킬)
+    SoulHeroDetail  = 32,  // 용병: 자세히 보기 (모든 스탯·장비 교체)
+    SoulHeroEquip   = 33,  // 용병: 장비 장착 (종이 인형·슬롯 교체)
+    SoulHeroStyle   = 34,  // 용병: 전투 스타일 (성향·방어·공격·포지션·숙련)
+    SoulLevelUp     = 35,  // 용병: 레벨업 선택 (카드 3장)
 }

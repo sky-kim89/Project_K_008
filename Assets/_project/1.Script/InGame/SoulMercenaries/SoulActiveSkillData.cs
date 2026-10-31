@@ -8,6 +8,13 @@ namespace SoulMercenaries
     // reach (Radius), or, a healing spirit (Heal, no Damage), mends the most hurt ally in reach.
     public enum SoulFieldKind { None, Trap, Sanctuary, Aura, Hazard, Spirit }
 
+    // The body when a skill goes off. Auto: from the skill (a bow skill shoots, a spell is cast, a blow swings).
+    public enum SoulSkillAnim { Auto, Slash, Jab, Shot, Push, Cast, Heal, Roll }
+    // The impact on the caster the moment a skill starts, before it lands (멀티샷: a flash, then the arrows fly).
+    public enum SoulStartFx { None, Flash, Charge, Circle, Burst }
+    // The impact where the skill lands (SoulSkillFx draws it). Auto: from what the skill does.
+    public enum SoulFxLook { Auto, Slash, Spin, Nova, Blast, Pillar, Bolt, Beam, Arrow, Cone, Vortex, Sigil, Puff, Rain, Meteor, Shout, Ward, Heal, Drain, Leap, Tongue, Field, Throw }
+
     [CreateAssetMenu(menuName = "Soul Mercenaries/Active Skill")]
     public sealed class SoulActiveSkillData : ScriptableObject
     {
@@ -16,7 +23,24 @@ namespace SoulMercenaries
         [Min(0f)] public float Cooldown = 15f;
         public string SoulId;
         public SoulTrigger Trigger = SoulTrigger.InRange;
-        public SoulPatternData RequiredPattern;
+        [Header("Skill")]
+        [Tooltip("Skill grade (등급) 1–5.")]
+        [Range(1, 5)] public int Grade = 1;
+        [Tooltip("필요 재능: only a mercenary with this talent (at TalentTier or higher) can use it. Empty: anyone.")]
+        public SoulTalentData RequiredTalent;
+        [Range(1, 5)] public int TalentTier = 1;
+        [Tooltip("주력 무기: weapon tags, one of them in the main hand (sword, bow …). Empty: any weapon.")]
+        public string[] Weapons = Array.Empty<string>();
+        [Tooltip("일반 공격: used whenever nothing better is ready, no cooldown of its own.")]
+        public bool Basic;
+        [Tooltip("The action this skill is (베기, 기도, 위협 …): the action engine runs it; the skill's own numbers below stay unused.")]
+        public SoulPatternData Motion;
+        [Header("Presentation")]
+        public SoulSkillAnim Animation;
+        [Tooltip("캐릭터 전체에 합성하는 표시용 트윈. 신규 스킬도 Auto로 기본 연출이 연결됩니다.")]
+        public SoulCastTween CastTween = new SoulCastTween();
+        public SoulStartFx StartFx;
+        public SoulFxLook ImpactFx;
         public SoulResourceCost[] Costs = Array.Empty<SoulResourceCost>();
         public SoulDamageSchool DamageSchool;
         public SoulDamageKind DamageKind;
@@ -34,6 +58,9 @@ namespace SoulMercenaries
         public bool WoundRoll => WoundChance != null && (WoundChance.Flat > 0 || WoundChance.Terms != null && WoundChance.Terms.Length > 0);
         [Tooltip("Only a mercenary with this job can use it (e.g. 성직자 for healing). Empty = anyone.")]
         public string RequiredJob;
+        [Tooltip("스킬의 원형 직업. 하급기는 타 직업도 책·수련으로 배우지만 레벨업은 원형 직업만 가능합니다.")]
+        public string OriginJob;
+        public string GradeName => Grade <= 1 ? "하급" : Grade == 2 ? "중급" : "고급";
         [Tooltip("AllySupport: SelfBuffs and Imbue go to every ally within Radius (the caster included) for Duration.")]
         public SoulStatusApply Imbue = new SoulStatusApply();
         [Tooltip("AllyFallen: share of max HP the revived ally comes back with.")]
@@ -47,9 +74,12 @@ namespace SoulMercenaries
         public SoulValue Radius = new SoulValue();
         public SoulValue Duration = new SoulValue();
         [Min(0)] public float Knockback;
-        [Tooltip("0 = the required pattern's range (or 2.5 without one).")]
+        [Tooltip("0 = the motion's range (or 2.5 without one).")]
         [Min(0)] public float Range;
-        [Tooltip("Seconds the caster is busy (before action speed). 0 = the required pattern's action time, or 1.")]
+        [Tooltip("0: 기존 공격. 양수: 이 속도로 직진하며 벽이나 처음 닿은 적에서 멈추는 단일 투사체.")]
+        [Min(0)] public float ProjectileSpeed;
+        [Min(.01f)] public float ProjectileRadius = .12f;
+        [Tooltip("Seconds the caster is busy (before action speed). 0 = the motion's action time, or 1.")]
         [Min(0)] public float CastTime;
         public SoulStatusApply Status = new SoulStatusApply();
         public Sprite Icon;
@@ -117,10 +147,14 @@ namespace SoulMercenaries
         // a cleansing, the way out …). Only one that does none of it is a mistake in the data.
         static bool Has(SoulValue value) => value != null && (value.Flat != 0 || (value.Terms != null && value.Terms.Length > 0));
         public bool HasEffect()
-            => Has(Damage) || Has(Heal) || Has(Barrier) || ReviveRatio > 0
+            => Motion != null || Basic || Has(Damage) || Has(Heal) || Has(Barrier) || ReviveRatio > 0
                || (Status != null && Status.Kind != SoulStatus.None) || (Extra != null && Extra.Kind != SoulStatus.None) || (Imbue != null && Imbue.Kind != SoulStatus.None)
                || (SelfBuffs != null && SelfBuffs.Length > 0)
                || Field != SoulFieldKind.None || Shortcut || Cleanse || GuardShare > 0 || Pull > 0 || Dispel || Sap > 0 || Steal > 0 || Retreat > 0 || LeapToTarget;
+
+        public bool NeedsWeapon(string tag) => Weapons == null || Weapons.Length == 0 || (!string.IsNullOrEmpty(tag) && Array.IndexOf(Weapons, tag) >= 0);
+        // 공통 스킬: anyone with the talent may learn it; 직업 전용: only RequiredJob.
+        public bool JobOnly => !string.IsNullOrEmpty(RequiredJob);
 
         void OnValidate()
         {

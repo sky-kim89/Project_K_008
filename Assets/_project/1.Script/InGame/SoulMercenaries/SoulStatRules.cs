@@ -26,10 +26,6 @@ namespace SoulMercenaries
     {
         public SoulStatConversion[] Conversions = Array.Empty<SoulStatConversion>();
         public SoulStatInfo[] UpperStatInfo = Array.Empty<SoulStatInfo>();
-        [Min(1)] public int StatPointsPerLevel = 3;
-
-        public static int PointsPerLevel(SoulStatRules rules) => rules != null ? Mathf.Max(1, rules.StatPointsPerLevel) : 3;
-
         public static SoulStatConversion[] Effective(SoulStatRules rules)
             => rules != null && rules.Conversions != null && rules.Conversions.Length > 0 ? rules.Conversions : Defaults;
 
@@ -65,7 +61,7 @@ namespace SoulMercenaries
                 case StatType.SpellReflect: return "마법 반사";
                 case StatType.DuelFocus: return "결투 집중";
                 case StatType.CrowdFury: return "난전의 흥분";
-                case StatType.DarkSight: return "어둠 눈";
+                case StatType.DarkSight: return "어둠 시야";
                 case StatType.FearAura: return "공포 오라";
                 case StatType.RegenAura: return "재생 오라";
                 case StatType.GuardAura: return "수호 오라";
@@ -76,23 +72,23 @@ namespace SoulMercenaries
                 case StatType.BattleCaster: return "전투 시전";
                 case StatType.PotionPower: return "포션 효과";
                 case StatType.HolyBane: return "퇴마";
-                case StatType.StatusGrade: return "상태 이상 강화";
+                case StatType.StatusGrade: return "상태이상 강화";
                 case StatType.KillMana: return "처치 시 MP";
                 case StatType.LowHpDamage: return "위기의 일격";
                 case StatType.WoundMend: return "추가 부상 치료";
-                case StatType.BuffDuration: return "강화 지속";
+                case StatType.BuffDuration: return "버프 지속시간";
                 case StatType.ManaRegenRate: return "MP 회복 속도";
                 case StatType.StaffBound: return "마법 효과";
                 case StatType.PetrifyResist: return "석화 내성";
                 case StatType.KnockbackResist: return "넉백 저항";
-                case StatType.PatternCostReduce: return "패턴 비용";
+                case StatType.PatternCostReduce: return "스태미나 소모";
                 case StatType.Threat: return "위협도";
                 case StatType.BodyWeight: return "몸무게";
                 case StatType.ExecuteBonus: return "저체력 적 추가 피해";
                 case StatType.FreePatternChance: return "무소모 확률";
-                case StatType.RepeatCostReduce: return "연속 사용 비용";
+                case StatType.RepeatCostReduce: return "연속 사용 소모";
                 case StatType.TirelessWalk: return "지친 걸음 속도";
-                case StatType.LowHpCostReduce: return "위기 시 비용";
+                case StatType.LowHpCostReduce: return "위기 시 소모";
                 case StatType.FireAttack: return "화염 공격";
                 case StatType.ColdAttack: return "냉기 공격";
                 case StatType.LightningAttack: return "번개 공격";
@@ -105,7 +101,7 @@ namespace SoulMercenaries
                 case StatType.EarthResist: return "대지 저항";
                 case StatType.WindResist: return "바람 저항";
                 case StatType.ToxicResist: return "독 저항";
-                case StatType.LoadRatio: return "무게 부하";
+                case StatType.LoadRatio: return "무게 비율";
                 case StatType.LifeSteal: return "흡혈";
                 case StatType.KillStamina: return "처치 시 스태미나";
                 case StatType.EliteDamage: return "엘리트·보스 피해";
@@ -113,7 +109,7 @@ namespace SoulMercenaries
                 case StatType.ArmorShred: return "방어 무시";
                 case StatType.FreeSkillChance: return "스킬 무소모 확률";
                 case StatType.Thorns: return "가시 반사";
-                case StatType.DeathDefy: return "거부 (층마다 1회)";
+                case StatType.DeathDefy: return "쓰러짐 방지 (층당 1회)";
                 case StatType.WoundResist: return "부상 저항";
                 case StatType.GoldFind: return "금화 획득";
                 case StatType.LootFind: return "장비 드롭";

@@ -5,253 +5,310 @@ using UnityEngine.UI;
 
 namespace SoulMercenaries
 {
-    // ── 길드: 파티, 용병단, 고용, 길드 능력 ──────────────────────
-    // 파티: the open presets as cards in a strip that slides sideways (members, 전투력, target floor and mode, the
-    // provisions it holds — set at the portal); a click picks one. Below, always, the company as portrait cards (drop
-    // one on a preset, drag a face out), the selected mercenary in the side panel.
-    // 용병단: the whole company and the selected mercenary — stats as icons, or the paper doll with its six slots;
-    // 해고 at the right end of the header, across from the portrait.
-
+    // Separate workspaces for formation, the company, recruitment and guild management.
     public sealed class SoulGuildPopup : SoulBuildingPopup
     {
         protected override SoulBuildingKind Kind => SoulBuildingKind.Guild;
-        protected override string[] Tabs => new[] { "파티", "용병단", "고용", "길드 능력" };
-        const float SideWidth = 600;
-        int selected, selectedOffer;
-        bool gearView;                    // side panel: stats or equipment
+        protected override bool CompactHeader => true;
+        protected override string[] Tabs => new[] { "파티 편성", "용병 명부", "용병 고용", "길드 관리" };
 
         protected override void BuildBody(RectTransform body, int tab)
         {
             if (tab == 0) Parties(body);
             else if (tab == 1) Company(body);
             else if (tab == 2) Hiring(body);
-            else Abilities(body);
+            else Management(body);
+        }
+
+        // ── parties ──────────────────────────────────────────────
+
+        // The company in party order (1파티 … then the rest), taken when the guild opens or 파티 is picked and kept
+        // while editing, so a card does not jump away when it is clicked.
+        readonly List<SoulMercenary> partyOrder = new List<SoulMercenary>();
+
+        protected override void OnBeforeOpen() { base.OnBeforeOpen(); partyOrder.Clear(); }
+        protected override void TabChosen(int index) { if (index == 0) partyOrder.Clear(); }
+
+        List<SoulMercenary> InPartyOrder()
+        {
+            if (partyOrder.Count == 0)
+            {
+                foreach (var each in Campaign.Parties) partyOrder.AddRange(each.Members.FindAll(Campaign.Roster.Contains));
+                partyOrder.AddRange(Campaign.Roster.FindAll(hero => Campaign.PartyOf(hero) == null));
+            }
+            var list = partyOrder.FindAll(Campaign.Roster.Contains);
+            list.AddRange(Campaign.Roster.FindAll(hero => !partyOrder.Contains(hero))); // hired since
+            return list;
+        }
+
+        // Every mercenary tab is one screen: the list, and beside it the one picked from it.
+        const float Gap = 12, RailWidth = 256, PartyTabHeight = 120, PartyBarHeight = 248, SeatFace = 96, CardMinWidth = 440;
+        SoulMercenary picked;
+        SoulHireOffer pickedOffer;
+        int rosterFilter;
+        static readonly string[] FloorOptions = { "1층", "2층", "3층", "4층", "5층", "6층", "7층", "8층" };
+        static readonly string[] ModeOptions = { "사냥", "탐험" };
+
+        SoulMercenary Picked(List<SoulMercenary> list)
+        {
+            if (picked == null || Campaign.FindHero(picked.Id) == null) picked = list.Count > 0 ? list[0] : null;
+            return picked;
+        }
+
+        void Pick(SoulMercenary hero) { picked = hero; Message = null; Refresh(); }
+
+        // Whoever it is, wherever it is (a party down in the dungeon still shows its members).
+        void ShowHero(SoulMercenary hero) => SoulHeroPopup.Open(() => Campaign.FindHero(hero.Id), HeroActions);
+
+        // The parties down the left edge, always the same size; the chosen one's seats and aim on top of the list.
+        void Parties(RectTransform body)
+        {
+            var (work, sideArea) = SoulKit.Split(body, SummaryWidth, Gap);
+            var rail = SoulUi.Rect("PartyRail", work);
+            SoulUi.Place(rail, Vector2.zero, new Vector2(0, 1), Vector2.zero, new Vector2(RailWidth, 0));
+            var tabs = SoulKit.Scroll(rail);
+            foreach (var each in Campaign.Parties) PartyTab(tabs, each);
+
+            var party = EditedParty;
+            var center = SoulUi.Rect("Center", work);
+            SoulUi.Place(center, Vector2.zero, Vector2.one, new Vector2(RailWidth + Gap, 0), Vector2.zero);
+            var bar = SoulUi.Framed("PartyBar", center, SoulKit.CardBg, SoulUi.Accent, 3);
+            SoulUi.Place(bar, new Vector2(0, 1), Vector2.one, new Vector2(0, -PartyBarHeight), Vector2.zero);
+            var order = InPartyOrder();
+            var hero = Picked(order);
+            PartyEditor(bar, party);
+
+            var rosterArea = SoulUi.Rect("Roster", center);
+            SoulUi.Place(rosterArea, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PartyBarHeight - Gap));
+            var main = SoulKit.Scroll(rosterArea);
+            var head = SoulKit.Section(main, "용병", $"{Campaign.HeadCount}/{Campaign.RosterLimit}");
+            var filters = new[] { "전체", "미편성" };
+            for (int i = 0; i < filters.Length; i++)
+            {
+                int selected = i;
+                var button = SoulUi.Button(head, filters[i], rosterFilter == i ? SoulUi.TabActive : SoulUi.TabInactive,
+                    () => { rosterFilter = selected; Restart(); }, 20);
+                SoulUi.Layout(button.gameObject, 140, 80);
+            }
+            var cards = SoulKit.FitGrid(main, RailWidth, 150, 10);
+            foreach (var one in order)
+            {
+                var home = Campaign.PartyOf(one);
+                if (rosterFilter == 1 && home != null) continue;
+                FormationCard(cards, one, home, party);
+            }
+
+            var side = SoulKit.Side(sideArea);
+            if (hero != null) HeroSummary(side, hero, row => PartyAction(row, hero, party), () => ShowHero(hero));
+        }
+
+        void PartyTab(Transform rail, SoulParty party)
+        {
+            string state = Campaign.IsAway(party) ? "원정 중" : $"{party.Members.Count}/{Campaign.PartySize} · {party.TargetFloor}층";
+            var button = SoulUi.Button(rail, $"<b>{party.Name}</b>\n<size=24>{state}</size>", party == EditedParty ? SoulUi.TabActive : SoulUi.TabInactive,
+                () => { partyIndex = Campaign.Parties.IndexOf(party); Message = null; Restart(); }, 22);
+            SoulUi.Layout(button.gameObject, -1, PartyTabHeight);
+            SoulTooltip.Attach(button, SoulIconSet.Ui("party"), party.Name, () => PartyLines(party));
+        }
+
+        // The party's name, strength and aim, then all five seats: taken, free, or not yet open.
+        void PartyEditor(RectTransform bar, SoulParty party)
+        {
+            var top = SoulUi.Rect("Top", bar);
+            SoulUi.Place(top, new Vector2(0, 1), Vector2.one, new Vector2(16, -96), new Vector2(-16, -12));
+            SoulUi.Horizontal(top.gameObject, 14).childAlignment = TextAnchor.MiddleLeft;
+            var name = SoulUi.Text(top, party.Name, 32, SoulUi.Accent);
+            name.fontStyle = FontStyles.Bold;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            SoulUi.Layout(name.gameObject, -1, -1);
+            var info = SoulUi.Text(top, $"{party.Members.Count}/{Campaign.PartySize} · 전투력 {party.Power}", 22, SoulUi.SubText);
+            info.textWrappingMode = TextWrappingModes.NoWrap;
+            SoulUi.Layout(info.gameObject, -1, -1, 1);
+            var floor = SoulUi.Dropdown(top, FloorOptions, party.TargetFloor - 1, value => Campaign.SetTarget(party, value + 1, party.TargetMode));
+            SoulUi.Layout(floor.gameObject, 170, 80);
+            floor.interactable = !Campaign.IsAway(party);
+            var mode = SoulUi.Dropdown(top, ModeOptions, party.TargetMode == SoulExploreMode.Farm ? 1 : 0,
+                value => Campaign.SetTarget(party, party.TargetFloor, value == 1 ? SoulExploreMode.Farm : SoulExploreMode.Hunt));
+            SoulUi.Layout(mode.gameObject, 170, 80);
+            mode.interactable = !Campaign.IsAway(party);
+
+            var seats = SoulUi.Rect("Seats", bar);
+            SoulUi.Place(seats, Vector2.zero, Vector2.one, new Vector2(16, 12), new Vector2(-16, -104));
+            SoulKit.Fit(seats.gameObject, 100, 128, 8, SoulCampaign.MaxParty);
+            for (int i = 0; i < SoulCampaign.MaxParty; i++)
+            {
+                if (i < party.Members.Count) Seat(seats, party.Members[i]);
+                else EmptySeat(seats, SoulIconSet.Ui(i < Campaign.PartySize ? "party" : "lock"));
+            }
+        }
+
+        void Seat(Transform parent, SoulMercenary hero)
+        {
+            bool on = hero == picked;
+            var seat = SoulUi.Framed("Seat", parent, on ? new Color(.12f, .14f, .23f, 1f) : new Color(.04f, .045f, .07f, .9f), on ? SoulUi.Accent : SoulUi.PanelBorder, on ? 4 : 2);
+            seat.GetComponent<Image>().raycastTarget = true;
+            SoulUi.Clickable(seat.gameObject).onClick.AddListener(() => Pick(hero));
+            var face = SoulUi.Portrait(seat, SoulPortraits.For(hero), SeatFace, SoulIconSet.Ui("race"), 2.4f, .34f);
+            face.anchorMin = face.anchorMax = face.pivot = new Vector2(0, .5f);
+            face.anchoredPosition = new Vector2(8, 0);
+            face.sizeDelta = new Vector2(SeatFace, SeatFace);
+            HeroVitals(face, hero);
+            SoulKit.JobBadge(face, hero, 34, Vector2.one);
+            var name = SoulUi.Text(seat, hero.Name, 24, hero.Rarity != SoulStyleRarity.Normal ? SoulHireStyles.RarityColor(hero.Rarity) : Color.white);
+            name.fontStyle = FontStyles.Bold;
+            SoulUi.FitLine(name, 18);
+            SoulUi.Place(name.rectTransform, new Vector2(0, .5f), new Vector2(1, 1), new Vector2(SeatFace + 14, 2), new Vector2(-6, -8));
+            var level = SoulUi.Text(seat, hero.LevelText, 20, SoulUi.Accent);
+            SoulUi.FitLine(level, 18);
+            SoulUi.Place(level.rectTransform, Vector2.zero, new Vector2(1, .5f), new Vector2(SeatFace + 14, 8), new Vector2(-6, -2));
+        }
+
+        // The side panel's one button: in, out, or across from another party.
+        void PartyAction(Transform row, SoulMercenary hero, SoulParty party)
+        {
+            var from = Campaign.PartyOf(hero);
+            bool member = from == party, away = Campaign.IsAway(hero) || Campaign.IsAway(party), full = party.Members.Count >= Campaign.PartySize;
+            string label = away ? "원정 중" : member ? $"{party.Name}에서 빼기" : full ? $"{party.Name} 인원 초과" : from != null ? $"{from.Name} → {party.Name}" : $"{party.Name}에 편성";
+            var button = SoulUi.Button(row, label, member ? new Color(.45f, .16f, .16f) : new Color(.2f, .5f, .28f), () => ToggleMember(hero, party), 20);
+            button.interactable = !away && (member || !full);
+        }
+
+        void ToggleMember(SoulMercenary hero, SoulParty party)
+        {
+            if (party.Members.Contains(hero)) Campaign.Assign(hero, null);
+            else if (!Campaign.Assign(hero, party)) { Message = $"{party.Name} 인원 초과"; Refresh(); return; }
+            Message = null;
+        }
+
+        // Who it is and where it stands; a click picks it (its stats are in the side panel).
+        void FormationCard(Transform parent, SoulMercenary hero, SoulParty home, SoulParty selected)
+        {
+            bool member = home == selected, on = hero == picked;
+            var card = SoulUi.Framed("FormationCard", parent, member ? new Color(.10f, .19f, .20f) : SoulKit.CardBg,
+                on ? SoulUi.Accent : member ? SoulUi.Good : SoulUi.PanelBorder, on ? 4 : member ? 3 : 2);
+            card.GetComponent<Image>().raycastTarget = true;
+            SoulUi.Clickable(card.gameObject).onClick.AddListener(() => Pick(hero));
+            const float size = 126;
+            var face = SoulUi.Portrait(card, SoulPortraits.For(hero), size, SoulIconSet.Ui("race"), 2.4f, .34f);
+            face.anchorMin = face.anchorMax = face.pivot = new Vector2(0, .5f);
+            face.anchoredPosition = new Vector2(10, 0);
+            face.sizeDelta = new Vector2(size, size);
+            HeroVitals(face, hero);
+            LevelBadge(face, hero);
+            var name = SoulUi.Text(card, hero.Name, 24, hero.Rarity != SoulStyleRarity.Normal ? SoulHireStyles.RarityColor(hero.Rarity) : Color.white);
+            name.fontStyle = FontStyles.Bold;
+            SoulUi.FitLine(name, 18);
+            SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(size + 18, -54), new Vector2(-8, -12));
+            var job = SoulUi.Text(card, hero.Job, 20, SoulUi.SubText);
+            SoulUi.FitLine(job, 18);
+            SoulUi.Place(job.rectTransform, new Vector2(0, .5f), new Vector2(1, .5f), new Vector2(size + 18, -21), new Vector2(-8, 21));
+            string status = Campaign.IsAway(hero) ? "원정 중" : home?.Name ?? "미편성";
+            var tag = SoulUi.Text(card, status, 20, member ? SoulUi.Good : home == null ? SoulUi.SubText : SoulUi.Accent);
+            SoulUi.FitLine(tag, 18);
+            SoulUi.Place(tag.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(size + 18, 12), new Vector2(-8, 54));
+        }
+
+        List<SoulLine> PartyLines(SoulParty party)
+        {
+            var lines = new List<SoulLine> { new SoulLine(null, $"{party.Members.Count}/{Campaign.PartySize}명 · 전투력 {party.Power}"),
+                new SoulLine(null, $"{party.TargetFloor}층 · {SoulParty.ModeName(party.TargetMode)}") };
+            foreach (var entry in party.Carry)
+            {
+                var def = SoulSupplies.Get(entry.Id);
+                if (def != null) lines.Add(new SoulLine(SoulIconSet.Ui(def.Icon), $"{def.Name} ×{entry.Count}"));
+            }
+            return lines;
+        }
+
+        void Management(RectTransform body)
+        {
+            var building = Campaign.Building(Kind);
+            int level = Campaign.Level(Kind), cost = Campaign.UpgradeCost(Kind);
+            var head = SoulUi.Panel("BuildingManagement", body, SoulUi.HeaderBg, true).rectTransform;
+            SoulUi.Place(head, new Vector2(0, 1), Vector2.one, new Vector2(0, -180), Vector2.zero);
+            var name = SoulUi.Text(head, $"길드 건물 · Lv.{level}  <size=28>금화 {Campaign.Gold}</size>", 32, SoulUi.Accent);
+            SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(24, -64), new Vector2(-420, -16));
+            string next = building.LevelNotes != null && level < building.LevelNotes.Length && cost >= 0 ? building.LevelNotes[level] : "최고 레벨입니다.";
+            var info = SoulUi.Text(head, next, 26, SoulUi.SubText);
+            SoulUi.Place(info.rectTransform, Vector2.zero, Vector2.one, new Vector2(24, 16), new Vector2(-420, -72));
+            string block = Campaign.UpgradeBlock(Kind);
+            var upgrade = SoulUi.Button(head, cost < 0 ? "최고 레벨" : block ?? $"Lv.{level + 1}로 강화 · {cost} 금화", SoulUi.TabActive,
+                () => { Message = Campaign.UpgradeBlock(Kind) ?? (Campaign.Upgrade(Kind) ? null : "금화가 부족합니다"); Refresh(); }, 28, SoulIconSet.Ui("level"));
+            upgrade.interactable = cost >= 0 && Campaign.Gold >= cost && block == null;
+            SoulUi.Place((RectTransform)upgrade.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-396, -48), new Vector2(-16, 48));
+            var abilities = SoulUi.Rect("GuildAbilities", body);
+            SoulUi.Place(abilities, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -196));
+            Abilities(abilities);
         }
 
         // ── the company ──────────────────────────────────────────
 
-        const float PresetWidth = 470, PresetHeight = 214, PresetTitle = 40;
-        static float presetScroll; // where the preset strip was slid to (kept across rebuilds)
-
-        // The presets side by side in a strip that slides; a click picks one. The company is always below it (drag a
-        // card onto a preset, or use the side panel's button), the selected mercenary in the side panel.
-        void Parties(RectTransform body)
-        {
-            var (mainArea, sideArea) = SoulKit.Split(body, SideWidth);
-            var party = EditedParty;
-            var top = SoulUi.Rect("Presets", mainArea);
-            SoulUi.Place(top, new Vector2(0, 1), Vector2.one, new Vector2(0, -PresetTitle - PresetHeight), Vector2.zero);
-            var heading = SoulUi.Rect("Heading", top);
-            SoulUi.Place(heading, new Vector2(0, 1), Vector2.one, new Vector2(4, -PresetTitle), Vector2.zero);
-            SoulUi.Vertical(heading.gameObject, 0);
-            SoulKit.Section(heading, "파티", $"{Campaign.Parties.Count}/{SoulCampaign.MaxParties}");
-            var stripArea = SoulUi.Rect("Strip", top);
-            SoulUi.Place(stripArea, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PresetTitle));
-            var strip = SoulKit.Slider(stripArea, 12, out var slider);
-            foreach (var each in Campaign.Parties) SoulUi.Layout(PresetCard(strip, each).gameObject, PresetWidth, PresetHeight);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(strip);
-            slider.horizontalNormalizedPosition = presetScroll;
-            slider.onValueChanged.AddListener(value => presetScroll = value.x);
-
-            var listArea = SoulUi.Rect("Company", mainArea);
-            SoulUi.Place(listArea, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PresetTitle - PresetHeight - 12));
-            var main = SoulKit.Scroll(listArea);
-            SoulKit.Section(main, "용병", $"{Campaign.HeadCount}/{Campaign.RosterLimit}");
-            if (Campaign.Roster.Count == 0) return;
-            selected = Mathf.Clamp(selected, 0, Campaign.Roster.Count - 1);
-            var cards = SoulKit.Grid(main, new Vector2(150, 196), 12);
-            for (int i = 0; i < Campaign.Roster.Count; i++)
-            {
-                int index = i;
-                var hero = Campaign.Roster[i];
-                var card = HeroCard(cards, hero, i == selected, () => { selected = index; pending = null; slotOpen = false; Refresh(); }, Campaign.PartyOf(hero)?.Name, SoulUi.SubText);
-                SoulKit.Draggable(card, "hero:" + hero.Id, SoulPortraits.For(hero) ?? SoulIconSet.Ui("race"));
-            }
-            HeroPanel(sideArea, Campaign.Roster[selected], party);
-        }
-
         void Company(RectTransform body)
         {
-            var (mainArea, sideArea) = SoulKit.Split(body, SideWidth);
+            var (mainArea, sideArea) = SoulKit.Split(body, SummaryWidth, Gap);
             var main = SoulKit.Scroll(mainArea);
             SoulKit.Section(main, "용병단", $"{Campaign.HeadCount}/{Campaign.RosterLimit}");
-            if (Campaign.Roster.Count == 0) return;
-            selected = Mathf.Clamp(selected, 0, Campaign.Roster.Count - 1);
-            var cards = SoulKit.Grid(main, new Vector2(150, 196), 12);
-            for (int i = 0; i < Campaign.Roster.Count; i++)
+            var hero = Picked(Campaign.Roster);
+            var cards = SoulKit.FitGrid(main, CardMinWidth, RosterCardSize.y, 12);
+            foreach (var each in Campaign.Roster)
             {
-                int index = i;
-                var hero = Campaign.Roster[i];
-                HeroCard(cards, hero, i == selected, () => { selected = index; pending = null; slotOpen = false; Refresh(); }, Campaign.PartyOf(hero)?.Name, SoulUi.SubText);
+                var one = each;
+                RosterCard(cards, each, each == hero, () => Pick(one), Campaign.PartyOf(each)?.Name, SoulUi.SubText);
             }
-            HeroPanel(sideArea, Campaign.Roster[selected], null);
-        }
-
-        // The selected mercenary: header (해고 at its right end), the party toggle when a preset is open, stats or
-        // the paper doll.
-        void HeroPanel(RectTransform sideArea, SoulMercenary hero0, SoulParty party)
-        {
             var side = SoulKit.Side(sideArea);
-            if (gearView && slotOpen) { SlotSwap(side, hero0); return; } // only the swap: no stats, no doll
-            var header = HeroHeader(side, hero0);
-            if (Campaign.Roster.Count > 1)
-            {
-                var dismiss = SoulUi.Button(header, "해고", new Color(.45f, .16f, .16f),
-                    () => Confirm("dismiss", $"정말 해고하시겠습니까?\n<size=22><color=#{SoulUi.Hex(SoulUi.Accent)}>{hero0.Name}</color> · 장착한 장비도 함께 떠납니다</size>", () => { Campaign.Dismiss(hero0); selected = 0; }),
-                    18, SoulIconSet.Ui("exit"));
-                SoulUi.Layout(dismiss.gameObject, 110, 44);
-            }
-            var actions = SoulUi.Row(side, 48, 8);
-            if (party != null)
-            {
-                bool away = Campaign.IsAway(party), inParty = party.Members.Contains(hero0);
-                var toggle = SoulKit.Action(actions, inParty ? $"{party.Name} 제외" : $"{party.Name} 편성", inParty ? SoulUi.TabInactive : new Color(.2f, .5f, .28f),
-                    !away && (inParty || party.Members.Count < Campaign.PartySize), () => Campaign.TogglePartyMember(hero0, party), 48, SoulIconSet.Ui("party"));
-                SoulUi.Layout(toggle.gameObject, -1, 48, 1);
-            }
-            foreach (var (label, gear) in new[] { ("능력치", false), ("장비", true) })
-            {
-                bool target = gear;
-                var button = SoulKit.Action(actions, label, gearView == gear ? SoulUi.TabActive : SoulUi.TabInactive, true, () => { gearView = target; pending = null; slotOpen = false; Refresh(); }, 48);
-                SoulUi.Layout(button.gameObject, party != null ? 120 : -1, 48, party != null ? -1 : 1);
-            }
-            if (hero0.Wounds > 0)
-            {
-                var wounds = SoulUi.Row(side, 32, 8);
-                SoulUi.Icon(wounds, SoulIconSet.Status(SoulStatus.Bleed), 28);
-                SoulKit.Pips(wounds, hero0.Wounds, SoulMercenary.MaxWounds, SoulUi.Bad, new Color(.25f, .2f, .22f), 14);
-                if (Campaign.Potions > 0)
-                {
-                    var potion = SoulKit.Action(wounds, $"포션 ({Campaign.Potions})", SoulUi.TabInactive, true, () => Campaign.UsePotion(hero0), 32, SoulIconSet.Ui("potion"));
-                    SoulUi.Layout(potion.gameObject, 150, 32);
-                }
-                SoulTooltip.Attach(wounds, SoulIconSet.Status(SoulStatus.Bleed), "부상", () => WoundLines(hero0));
-            }
-            if (gearView || pending != null) { Paperdoll(side, hero0); return; }
-            HeroStats(side, hero0);
-            HeroKit(side, hero0);
-        }
-
-        bool JoinParty(SoulParty party, string payload)
-        {
-            if (!payload.StartsWith("hero:")) return false;
-            var hero = Campaign.Roster.Find(h => h.Id == payload.Substring(5));
-            if (hero == null || party.Members.Contains(hero)) return false;
-            if (!Campaign.Assign(hero, party)) { Message = $"{party.Name} 인원 초과"; Refresh(); return false; }
-            return true;
-        }
-
-        static readonly string[] FloorOptions = { "1층", "2층", "3층", "4층", "5층", "6층", "7층", "8층" };
-        static readonly string[] ModeOptions = { "사냥", "탐험" };
-
-        // A preset: name and 전투력, five member slots, target floor and mode, provisions (icon + count).
-        RectTransform PresetCard(Transform parent, SoulParty party)
-        {
-            bool chosen = party == EditedParty, away = Campaign.IsAway(party);
-            var card = SoulUi.Framed("Preset", parent, SoulKit.CardBg, chosen ? SoulUi.Accent : SoulUi.PanelBorder, chosen ? 4 : 2);
-            card.GetComponent<Image>().raycastTarget = true;
-            int index = party.Number - 1;
-            SoulUi.Clickable(card.gameObject).onClick.AddListener(() => { partyIndex = index; Refresh(); });
-            if (!away) SoulKit.DropZone(card, payload => JoinParty(party, payload));
-
-            var title = SoulUi.Text(card, $"<b>{party.Name}</b>", 21, Color.white, TextAlignmentOptions.TopLeft);
-            SoulUi.Place(title.rectTransform, new Vector2(0, 1), new Vector2(.5f, 1), new Vector2(14, -38), new Vector2(0, -8));
-            var power = SoulUi.Text(card, away ? "원정 중" : $"전투력 {party.Power}", 19, away ? SoulUi.Accent : SoulUi.Good, TextAlignmentOptions.TopRight);
-            SoulUi.Place(power.rectTransform, new Vector2(.5f, 1), Vector2.one, new Vector2(0, -38), new Vector2(-14, -8));
-
-            var slots = SoulUi.Row(card, 62, 6);
-            SoulUi.Place(slots, new Vector2(0, 1), Vector2.one, new Vector2(12, -106), new Vector2(-12, -44));
-            for (int i = 0; i < Mathf.Max(Campaign.PartySize, party.Members.Count); i++)
-            {
-                if (i >= party.Members.Count) { SoulUi.Layout(EmptySeat(slots, SoulIconSet.Ui("party")).gameObject, 62, 62); continue; }
-                var member = party.Members[i];
-                var face = SoulUi.Portrait(slots, SoulPortraits.For(member), 62, SoulIconSet.Ui("race"));
-                SoulKit.JobBadge(face, member, 22, new Vector2(1, 0));
-                if (Campaign.EnteredToday(member)) foreach (var image in face.GetComponentsInChildren<Image>()) image.color *= new Color(.45f, .45f, .45f, 1); // went down today
-                int heroIndex = Campaign.Roster.IndexOf(member);
-                if (heroIndex < 0) continue; // down in the dungeon
-                face.GetComponent<Image>().raycastTarget = true;
-                SoulUi.Clickable(face.gameObject).onClick.AddListener(() => { selected = heroIndex; partyIndex = index; pending = null; slotOpen = false; Refresh(); });
-                SoulKit.Draggable(face, "hero:" + member.Id, SoulPortraits.For(member) ?? SoulIconSet.Ui("race"), () => Campaign.Assign(member, null));
-            }
-
-            var orders = SoulUi.Row(card, 38, 8);
-            SoulUi.Place(orders, new Vector2(0, 1), Vector2.one, new Vector2(12, -152), new Vector2(-12, -114));
-            var floor = SoulUi.Dropdown(orders, FloorOptions, party.TargetFloor - 1, value => Campaign.SetTarget(party, value + 1, party.TargetMode));
-            SoulUi.Layout(floor.gameObject, 110, 38);
-            floor.interactable = !away;
-            var mode = SoulUi.Dropdown(orders, ModeOptions, party.TargetMode == SoulExploreMode.Farm ? 1 : 0,
-                value => Campaign.SetTarget(party, party.TargetFloor, value == 1 ? SoulExploreMode.Farm : SoulExploreMode.Hunt));
-            SoulUi.Layout(mode.gameObject, 110, 38);
-            mode.interactable = !away;
-
-            var kit = SoulUi.Row(card, 34, 6);
-            SoulUi.Place(kit, Vector2.zero, new Vector2(1, 0), new Vector2(12, 10), new Vector2(-12, 44));
-            foreach (var entry in party.Carry)
-            {
-                var def = SoulSupplies.Get(entry.Id);
-                if (def == null) continue;
-                var chip = SoulUi.Chip(kit, SoulIconSet.Ui(def.Icon), $"{entry.Count}", Color.white, 34);
-                SoulUi.Layout(chip.gameObject, 72, 34);
-                foreach (var graphic in chip.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
-            }
-            return card;
-        }
-
-        void Paperdoll(Transform side, SoulMercenary hero)
-        {
-            var doll = Paperdoll(side, hero, (slot, index) => gearSlot == slot && (slot != SoulEquipSlot.Accessory || gearAccessory == index),
-                (slot, index, shown) => { gearSlot = slot; gearAccessory = index; pending = null; slotOpen = true; Refresh(); });
-            // 자동 장착 — beside the head, above the off hand: the storehouse's best for this one (what it replaces is destroyed)
-            bool better = Campaign.Roster.Contains(hero) && Campaign.NextUpgrade(hero, out _) != null;
-            var auto = SoulUi.Button(doll, "자동 장착", better ? new Color(.2f, .45f, .6f) : SoulUi.TabInactive,
-                () => Confirm("autoequip", $"창고에서 더 나은 장비를 장착할까요?\n<size=22><color=#{SoulUi.Hex(SoulUi.Accent)}>{hero.Name}</color> · 교체되는 장비는 창고로 돌아갑니다</size>",
-                    () => { var worn = Campaign.AutoEquip(hero); Message = worn.Count > 0 ? $"{hero.Name}: {string.Join(", ", worn.ConvertAll(i => i.Name))} 장착" : "더 나은 장비가 없습니다"; }), 18);
-            auto.interactable = better;
-            var autoRect = (RectTransform)auto.transform;
-            autoRect.anchorMin = autoRect.anchorMax = new Vector2(.85f, .87f);
-            autoRect.sizeDelta = new Vector2(120, 44);
-            autoRect.anchoredPosition = Vector2.zero;
-            var load = SoulUi.Text(doll, LoadText(hero), 16, Color.white, TextAlignmentOptions.TopLeft);
-            SoulUi.Place(load.rectTransform, new Vector2(0, 1), new Vector2(.4f, 1), new Vector2(12, -40), new Vector2(0, -8));
-
+            if (hero != null) HeroSummary(side, hero, null, () => ShowHero(hero));
         }
 
         // ── hiring ───────────────────────────────────────────────
 
         void Hiring(RectTransform body)
         {
-            var (mainArea, sideArea) = SoulKit.Split(body, SideWidth);
+            var (mainArea, sideArea) = SoulKit.Split(body, SummaryWidth, Gap);
             var main = SoulKit.Scroll(mainArea);
-            SoulKit.Section(main, "고용 후보", $"용병단 {Campaign.HeadCount}/{Campaign.RosterLimit}");
-            if (Campaign.Offers.Count == 0) return;
-            selectedOffer = Mathf.Clamp(selectedOffer, 0, Campaign.Offers.Count - 1);
-            var cards = SoulKit.Grid(main, new Vector2(150, 196), 12);
-            for (int i = 0; i < Campaign.Offers.Count; i++)
+            var head = SoulKit.Section(main, "고용 후보", $"용병단 {Campaign.HeadCount}/{Campaign.RosterLimit}");
+            var reroll = SoulUi.Button(head, $"새로고침  {SoulCampaign.OfferRerollCost}", SoulUi.TabInactive, () =>
             {
-                int index = i;
-                var offer = Campaign.Offers[i];
-                HeroCard(cards, offer.Preview(Campaign.Rules), i == selectedOffer, () => { selectedOffer = index; Refresh(); }, $"{offer.Price}", SoulUi.Accent);
+                Message = Campaign.RerollOffers() ? null : "금화가 부족합니다";
+                Refresh();
+            }, 18, SoulIconSet.Ui("gold"));
+            foreach (var label in reroll.GetComponentsInChildren<TMP_Text>()) label.textWrappingMode = TextWrappingModes.NoWrap;
+            SoulUi.Layout(reroll.gameObject, 250, 34);
+            reroll.interactable = Campaign.Gold >= SoulCampaign.OfferRerollCost;
+            if (!Campaign.Offers.Contains(pickedOffer)) pickedOffer = Campaign.Offers.Count > 0 ? Campaign.Offers[0] : null;
+            var cards = SoulKit.FitGrid(main, CardMinWidth, RosterCardSize.y, 12);
+            foreach (var offer in Campaign.Offers)
+            {
+                var chosen = offer;
+                RosterCard(cards, offer.Preview(Campaign.Rules), offer == pickedOffer, () => { pickedOffer = chosen; Message = null; Refresh(); }, $"{offer.Price}", SoulUi.Accent);
             }
-
-            var chosen = Campaign.Offers[selectedOffer];
-            var hero = chosen.Preview(Campaign.Rules);
             var side = SoulKit.Side(sideArea);
-            var header = HeroHeader(side, hero);
-            // 고용 at the right end of the header — where 해고 is for the company's own
-            bool full = Campaign.HeadCount >= Campaign.RosterLimit, poor = Campaign.Gold < chosen.Price;
-            var hire = SoulUi.Button(header, full ? "정원 초과" : poor ? "금화 부족" : $"고용 {chosen.Price}", full || poor ? SoulUi.TabInactive : new Color(.2f, .5f, .28f),
-                () => Confirm("hire", $"정말 고용하시겠습니까?\n<size=22><color=#{SoulUi.Hex(chosen.Rarity != SoulStyleRarity.Normal ? SoulHireStyles.RarityColor(chosen.Rarity) : SoulUi.Accent)}>{(chosen.Rarity != SoulStyleRarity.Normal ? SoulHireStyles.RarityName(chosen.Rarity) + " " : "")}{hero.Name}</color> · {chosen.Price} 금화</size>", () => { Message = Campaign.Hire(chosen) ? null : "고용할 수 없습니다"; selectedOffer = 0; }),
-                18, SoulIconSet.Ui("gold"));
-            hire.interactable = !full && !poor;
-            SoulUi.Layout(hire.gameObject, 130, 44);
-            HeroStats(side, hero);
-            HeroKit(side, hero);
-            if (hero.Equipment.Count > 0)
+            if (pickedOffer == null) return;
+            var shown = pickedOffer;
+            var hero = shown.Preview(Campaign.Rules);
+            HeroSummary(side, hero, row => HeroActions(row, hero),
+                () => SoulHeroPopup.Open(() => Campaign.Offers.Contains(shown) ? shown.Preview(Campaign.Rules) : null, HeroActions));
+        }
+
+        // The mercenary popup's buttons: 고용 for a candidate, 해고 for one of the company.
+        void HeroActions(Transform row, SoulMercenary hero)
+        {
+            var offer = Campaign.Offers.Find(each => each.Preview(Campaign.Rules) == hero);
+            if (offer != null)
             {
-                var gear = SoulKit.Grid(side, new Vector2(72, 72), 8);
-                foreach (var item in Sorted(hero.Equipment)) ItemTile(gear, item, 72, false, null, hero);
+                bool full = Campaign.HeadCount >= Campaign.RosterLimit, poor = Campaign.Gold < offer.Price;
+                string shown = offer.Rarity != SoulStyleRarity.Normal ? SoulUi.Colored(hero.Name, SoulHireStyles.RarityColor(offer.Rarity)) : SoulUi.Colored(hero.Name, SoulUi.Accent);
+                var hire = SoulUi.Button(row, full ? "정원 초과" : poor ? "금화 부족" : $"고용 {offer.Price}", full || poor ? SoulUi.TabInactive : new Color(.2f, .5f, .28f),
+                    () => Confirm("hire", $"정말 고용하시겠습니까?\n<size=24>{shown} · {offer.Price} 금화</size>", () => Message = Campaign.Hire(offer) ? null : "고용할 수 없습니다"),
+                    20, SoulIconSet.Ui("gold"));
+                hire.interactable = !full && !poor;
+                SoulUi.Layout(hire.gameObject, 160, 50);
+                return;
             }
+            if (!Campaign.Roster.Contains(hero) || Campaign.Roster.Count <= 1) return;
+            var dismiss = SoulUi.Button(row, "해고", new Color(.45f, .16f, .16f),
+                () => Confirm("dismiss", $"정말 해고하시겠습니까?\n<size=24><color=#{SoulUi.Hex(SoulUi.Accent)}>{hero.Name}</color> · 장착한 장비도 함께 떠납니다</size>", () => Campaign.Dismiss(hero)),
+                20, SoulIconSet.Ui("exit"));
+            SoulUi.Layout(dismiss.gameObject, 120, 50);
         }
 
         // ── guild abilities (길드 능력): gold for company-wide upgrades, by group ──
@@ -267,8 +324,7 @@ namespace SoulMercenaries
                 var defs = System.Array.FindAll(SoulCampaign.PerkDefs, def => (int)def.Group == group && Shown(def));
                 if (defs.Length == 0) continue;
                 SoulKit.Section(main, SoulCampaign.GroupNames[group]);
-                bool stats = group == (int)SoulPerkGroup.Stats;
-                var grid = SoulKit.Grid(main, stats ? new Vector2(250, 132) : new Vector2(330, 132), 12);
+                var grid = SoulKit.FitGrid(main, 380, 280, 12);
                 foreach (var def in defs) AbilityCard(grid, def);
             }
         }
@@ -282,19 +338,18 @@ namespace SoulMercenaries
             var icon = SoulUi.Icon(card, SoulIconSet.Get(def.Icon), 44);
             icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0, 1);
             icon.rectTransform.anchoredPosition = new Vector2(32, -32);
-            var name = SoulUi.Text(card, $"<b>{def.Name}</b>  <size=15><color=#{SoulUi.Hex(SoulUi.Accent)}>{level}/{def.MaxLevel}</color></size>", 19, Color.white, TextAlignmentOptions.MidlineLeft);
-            SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(62, -32), new Vector2(-8, -8));
-            string now = level > 0 ? def.Effects[level - 1] : "—";
-            string next = maxed ? "" : $"  →  <color=#{SoulUi.Hex(SoulUi.Good)}>{def.Effects[level]}</color>";
-            var effect = SoulUi.Text(card, now + next, 16, SoulUi.SubText, TextAlignmentOptions.TopLeft);
-            SoulUi.Place(effect.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(62, -80), new Vector2(-8, -36));
+            var name = SoulUi.Text(card, $"<b>{def.Name}</b>  <size=24><color=#{SoulUi.Hex(SoulUi.Accent)}>{level}/{def.MaxLevel}</color></size>", 19, Color.white, TextAlignmentOptions.MidlineLeft);
+            SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(62, -56), new Vector2(-12, -8));
+            string summary = maxed ? def.Effects[level - 1] : SoulUi.Colored("다음 · " + def.Effects[level], SoulUi.Good);
+            var effect = SoulUi.Text(card, summary, 16, SoulUi.SubText, TextAlignmentOptions.TopLeft);
+            SoulUi.Place(effect.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(16, -168), new Vector2(-16, -64));
             var perk = def.Perk;
             // the next level wants a bigger guild: said on the button, in red
             bool needsGuild = !maxed && Campaign.Level(SoulBuildingKind.Guild) < def.GuildLevels[level];
-            var button = SoulUi.Button(card, maxed ? "최고 단계" : needsGuild ? $"길드 {def.GuildLevels[level]}단계 필요" : $"{def.Costs[level]} 금화", new Color(.2f, .42f, .7f), () => { Campaign.BuyPerk(perk); Message = null; }, 17);
+            var button = SoulUi.Button(card, maxed ? "MAX" : needsGuild ? $"길드 Lv.{def.GuildLevels[level]} 필요" : $"{def.Costs[level]} 금화", new Color(.2f, .42f, .7f), () => { Campaign.BuyPerk(perk); Message = null; }, 17);
             button.interactable = block == null;
             if (needsGuild) foreach (var label in button.GetComponentsInChildren<TMPro.TMP_Text>()) label.color = SoulUi.Bad;
-            SoulUi.Place((RectTransform)button.transform, Vector2.zero, new Vector2(1, 0), new Vector2(10, 10), new Vector2(-10, 46));
+            SoulUi.Place((RectTransform)button.transform, Vector2.zero, new Vector2(1, 0), new Vector2(12, 12), new Vector2(-12, 92));
             SoulTooltip.Attach(card, SoulIconSet.Get(def.Icon), def.Name, () => AbilityLines(def));
         }
 
@@ -305,7 +360,7 @@ namespace SoulMercenaries
             for (int i = 0; i < def.MaxLevel; i++)
             {
                 string need = (def.GuildLevels[i] > 1 ? $" · 길드 {def.GuildLevels[i]}" : "") + (def.RenownTiers[i] > 0 ? $" · 명성 {SoulCampaign.RenownNameOf(def.RenownTiers[i])}" : "");
-                string text = $"{i + 1}단계  {def.Effects[i]}  <size=15><color=#{SoulUi.Hex(SoulUi.SubText)}>{def.Costs[i]} 금화{need}</color></size>";
+                string text = $"Lv.{i + 1}  {def.Effects[i]}  <size=24><color=#{SoulUi.Hex(SoulUi.SubText)}>{def.Costs[i]} 금화{need}</color></size>";
                 lines.Add(new SoulLine(null, i < level ? SoulUi.Colored(text, SoulUi.Good) : text));
             }
             string block = Campaign.PerkBlock(def.Perk);

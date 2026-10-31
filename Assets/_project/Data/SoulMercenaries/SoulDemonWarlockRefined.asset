@@ -15,18 +15,18 @@ MonoBehaviour:
   Id: demon_warlock_refined
   OriginMonster: "\uC545\uB9C8 \uC8FC\uC220\uC0AC(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: 30f7894b8f4e23b4884ecfa297abe30a, type: 2}
-  Grade: 2
+  Grade: 9
   CharacteristicStats:
   - Stat: 19
     Value: 3
   - Stat: 20
     Value: 1.5
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: 8ba20cc7d2b7f144783fd90b71f06fb9, type: 2}
   - {fileID: 11400000, guid: c94d4fc77a788384d9b8267c542fccd6, type: 2}
   Passives:
   - {fileID: 11400000, guid: 7ca893c58509ad749a3f0bd5ebc1d830, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -42,5 +42,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

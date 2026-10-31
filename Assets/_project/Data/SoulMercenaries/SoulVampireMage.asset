@@ -15,15 +15,15 @@ MonoBehaviour:
   Id: vampire_mage
   OriginMonster: "\uD761\uD608 \uB9C8\uB3C4\uC0AC"
   Source: {fileID: 11400000, guid: 77feb330b0b1e314294c85d061b69596, type: 2}
-  Grade: 1
+  Grade: 7
   CharacteristicStats:
   - Stat: 19
     Value: 3
-  Patterns:
-  - {fileID: 11400000, guid: 572c56d2c580f9a48bcfaed13871afbe, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: 09b349253a9f38c4aabe7fd94cf944f2, type: 2}
+  - {fileID: 11400000, guid: fab83f7ffcbb9a64cba646ac965bc222, type: 2}
   Passives: []
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -39,5 +39,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: 5f8b2d4aad519eb44ac79c2579c32b03, type: 2}

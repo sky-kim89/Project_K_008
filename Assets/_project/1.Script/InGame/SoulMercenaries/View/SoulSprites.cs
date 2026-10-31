@@ -326,6 +326,7 @@ namespace SoulMercenaries
     // Visual-only projectile: the hit is already resolved by the session, this just shows where it came from.
     public sealed class SoulProjectileFx : MonoBehaviour
     {
+        SoulSkillProjectile tracked;
         Vector3 from, to;
         float duration, age;
 
@@ -342,9 +343,27 @@ namespace SoulMercenaries
 
         void Update()
         {
+            if (tracked != null)
+            {
+                transform.position = SoulWorldView.ToWorld(tracked.Position) + Vector3.up * .35f;
+                if (tracked.Finished) Destroy(gameObject);
+                return;
+            }
             age += Time.deltaTime;
             transform.position = Vector3.Lerp(from, to, age / duration);
             if (age >= duration) Destroy(gameObject);
+        }
+
+        public static void Spawn(Transform parent, Sprite sprite, SoulSkillProjectile shot)
+        {
+            if (sprite == null || shot.Finished) return;
+            var color = shot.Skill.DamageKind == SoulDamageKind.Fire ? new Color(1f, .45f, .12f) : new Color(.5f, .85f, 1f);
+            var renderer = SoulSprites.Renderer("SkillProjectile", parent, sprite, color, 850);
+            var fx = renderer.gameObject.AddComponent<SoulProjectileFx>();
+            fx.tracked = shot;
+            var direction = new Vector3(shot.Direction.x, -shot.Direction.y, 0);
+            renderer.transform.SetPositionAndRotation(SoulWorldView.ToWorld(shot.Position) + Vector3.up * .35f,
+                Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg));
         }
     }
 

@@ -15,16 +15,16 @@ MonoBehaviour:
   Id: demon_refined
   OriginMonster: "\uC545\uB9C8(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: 2b2e561b31462514b9f0809ad59d493d, type: 2}
-  Grade: 2
+  Grade: 9
   CharacteristicStats:
   - Stat: 16
     Value: 4.5
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: e6b22497a9bbb944396d18e52b8bfa43, type: 2}
   - {fileID: 11400000, guid: 1a983af2214b10142b30b2bf0a39d5c3, type: 2}
   Passives:
   - {fileID: 11400000, guid: fd4d4934d1636f748898996779d10470, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -40,5 +40,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

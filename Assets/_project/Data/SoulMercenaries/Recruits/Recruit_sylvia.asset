@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Id: sylvia
   DisplayName: "\uC2E4\uBE44\uC544"
-  Template: {fileID: 11400000, guid: 2b35804c9c67b814f92b04c0bec75e39, type: 2}
+  Template: {fileID: 11400000, guid: 1761738f42d4ca940a962b1ced4497e3, type: 2}
   Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
   PriceShift: 0
   Rarity: 1
@@ -35,11 +35,12 @@ MonoBehaviour:
     Value: 1
   - Stat: 19
     Value: 1
-  Patterns: []
+  Talents: []
   Actives:
-  - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
+  - {fileID: 11400000, guid: 2e92e77b027cb984b96c5b6589fde472, type: 2}
+  - {fileID: 11400000, guid: 7d0f9104203216146998f9ec4dc73316, type: 2}
+  - {fileID: 11400000, guid: d39596bd05139f94da75df235096c30f, type: 2}
   - {fileID: 11400000, guid: 5f337c5ce472eca4ea71ab7d93a8c400, type: 2}
-  - {fileID: 11400000, guid: 45110b6c5fbe4a24084abcf4fde7be58, type: 2}
   Passives:
   - {fileID: 11400000, guid: ac670be9a97808345bc83ea89c01c3ba, type: 2}
   Frontline: 0

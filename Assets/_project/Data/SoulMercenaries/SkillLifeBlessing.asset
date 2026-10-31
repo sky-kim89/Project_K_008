@@ -18,7 +18,15 @@ MonoBehaviour:
   Cooldown: 12
   SoulId: life_blessing
   Trigger: 11
-  RequiredPattern: {fileID: 0}
+  Grade: 2
+  RequiredTalent: {fileID: 11400000, guid: 3ba6df930fe17b2449aa3e08bfb707c4, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 3
+  ImpactFx: 16
   Costs:
   - Resource: 1
     Amount: 19
@@ -48,6 +56,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: "\uC131\uC9C1\uC790"
+  OriginJob: "\uC131\uC9C1\uC790"
   Imbue:
     Kind: 0
     Chance:
@@ -72,7 +81,7 @@ MonoBehaviour:
       Minimum: -1e+9
       Maximum: 1e+9
   ReviveRatio: 0
-  BookTier: 1
+  BookTier: 2
   UpgradeTo: {fileID: 11400000, guid: b675f2f01880495408aed0f3dadd7270, type: 2}
   Chance:
     Flat: 0
@@ -91,6 +100,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1
   Status:
     Kind: 0

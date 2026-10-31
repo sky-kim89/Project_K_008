@@ -17,7 +17,15 @@ MonoBehaviour:
   Cooldown: 8
   SoulId: petrify_gaze
   Trigger: 9
-  RequiredPattern: {fileID: 0}
+  Grade: 2
+  RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 5
+  StartFx: 3
+  ImpactFx: 11
   Costs:
   - Resource: 1
     Amount: 38
@@ -46,7 +54,8 @@ MonoBehaviour:
     Terms: []
     Minimum: -1e+9
     Maximum: 1e+9
-  RequiredJob: "\uB9C8\uBC95\uC0AC"
+  RequiredJob: "\uC800\uC8FC\uC220\uC0AC"
+  OriginJob: "\uC800\uC8FC\uC220\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -90,6 +99,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 4.5
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1.6
   Status:
     Kind: 8

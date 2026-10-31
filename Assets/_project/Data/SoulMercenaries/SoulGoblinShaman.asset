@@ -19,11 +19,11 @@ MonoBehaviour:
   CharacteristicStats:
   - Stat: 19
     Value: 2
-  Patterns:
-  - {fileID: 11400000, guid: 572c56d2c580f9a48bcfaed13871afbe, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: 38dd8270b6ab8cc42a38c4781ed95e14, type: 2}
+  - {fileID: 11400000, guid: fab83f7ffcbb9a64cba646ac965bc222, type: 2}
   Passives: []
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -39,5 +39,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: b5137a0c96e40b5449d7f9d29ba90cc3, type: 2}

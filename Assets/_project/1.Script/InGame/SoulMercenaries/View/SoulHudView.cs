@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -15,14 +15,13 @@ namespace SoulMercenaries
     //  ├──────────── party cards, centred (portrait · bars · status · level) ────────────┤
     public sealed class SoulHudView : MonoBehaviour
     {
-        const float TopHeight = 76, BottomHeight = 206, MinimapWidth = 400, MinimapHeight = 270;
+        const float TopHeight = 184, BottomHeight = 300, MinimapWidth = 400, MinimapHeight = 270;
 
         sealed class PartyCard
         {
             public Image Background, Portrait;
             public TextMeshProUGUI Name, Action, HpText;
             public RectTransform Hp, Stamina, Mana, Statuses;
-            public Button LevelUp;
             public Image Crown;
             public string StatusKey;
         }
@@ -71,7 +70,7 @@ namespace SoulMercenaries
         void Start()
         {
             var canvas = SoulUi.OverlayCanvas("HUD Canvas", 10, transform);
-            var root = canvas.transform;
+            var root = SoulUi.SafeRoot(canvas);
             mapArea = SoulUi.Rect("MapArea", root);
             SoulUi.Place(mapArea, Vector2.zero, Vector2.one, new Vector2(0, BottomHeight), new Vector2(0, -TopHeight));
             BuildTopBar(root);
@@ -93,50 +92,40 @@ namespace SoulMercenaries
             var line = SoulUi.Panel("Line", bar, SoulUi.PanelBorder).rectTransform;
             SoulUi.Place(line, Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 2));
 
-            // left: where (and what the party is doing), when · right: what the party has, how it is steered (auto,
-            // aim, who moves), and the menus (souls, settings, back to the village)
-            var mark = SoulUi.Icon(bar, SoulIconSet.Ui("exit"), 52);
-            SoulUi.Place(mark.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(16, -26), new Vector2(68, 26));
-            where = SoulUi.Text(bar, "", 30, SoulUi.Accent, TextAlignmentOptions.BottomLeft);
+            where = SoulUi.Text(bar, "", 32, SoulUi.Accent);
             where.fontStyle = FontStyles.Bold;
             where.textWrappingMode = TextWrappingModes.NoWrap;
-            where.overflowMode = TextOverflowModes.Overflow;
-            SoulUi.Place(where.rectTransform, new Vector2(0, .5f), new Vector2(0, 1), new Vector2(80, -4), new Vector2(LeftWidth, 0));
-            when = SoulUi.Text(bar, "", 22, new Color(.82f, .86f, .96f), TextAlignmentOptions.TopLeft);
+            where.overflowMode = TextOverflowModes.Ellipsis;
+            SoulUi.Place(where.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(24, -54), new Vector2(-620, -8));
+            when = SoulUi.Text(bar, "", 26, SoulUi.SubText);
             when.textWrappingMode = TextWrappingModes.NoWrap;
-            when.overflowMode = TextOverflowModes.Overflow;
-            SoulUi.Place(when.rectTransform, Vector2.zero, new Vector2(0, .5f), new Vector2(80, 2), new Vector2(LeftWidth, 2));
-
-            var right = SoulUi.Row(bar, TopHeight - 20, 8);
-            right.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleRight;
-            SoulUi.Place(right, new Vector2(1, 0), Vector2.one, new Vector2(-RightWidth - 16, 10), new Vector2(-16, -10));
-            gold = Stat(right, SoulIconSet.Ui("gold"), "금화");
-            preserve = Stat(right, SoulIconSet.Ui("preserve"), "영혼석");
-            vault = Stat(right, SoulIconSet.Ui("vault"), "보관한 영혼");
-            Divider(right);
-            speedButton = SoulUi.Button(right, "×1", SoulUi.TabInactive, SoulExpeditionRunner.NextGameSpeed, 22, SoulIconSet.Ui("cooldown"));
-            SoulUi.Layout(speedButton.gameObject, 92, -1);
+            when.overflowMode = TextOverflowModes.Ellipsis;
+            SoulUi.Place(when.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(24, -92), new Vector2(-620, -54));
+            var resources = SoulUi.Row(bar, 64, 12);
+            SoulUi.Place(resources, new Vector2(1, 1), Vector2.one, new Vector2(-590, -78), new Vector2(-20, -14));
+            gold = Stat(resources, SoulIconSet.Ui("gold"), "금화");
+            preserve = Stat(resources, SoulIconSet.Ui("preserve"), "영혼석");
+            vault = Stat(resources, SoulIconSet.Ui("vault"), "보관한 영혼");
+            var right = SoulUi.Row(bar, 80, 14);
+            SoulUi.Place(right, new Vector2(0, 0), new Vector2(1, 0), new Vector2(24, 10), new Vector2(-24, 90));
+            speedButton = SoulUi.Button(right, "×1", SoulUi.TabInactive, SoulExpeditionRunner.NextGameSpeed, 28, SoulIconSet.Ui("cooldown"));
+            SoulUi.Layout(speedButton.gameObject, 140, 80);
             SoulTooltip.Attach(speedButton, SoulIconSet.Ui("cooldown"), "배속", () => new List<SoulLine> { new SoulLine(null, "누를 때마다 ×1 → ×2 → ×4 → ×8") });
-            autoButton = SoulUi.Button(right, "자동 ON", SoulUi.TabActive, () => Session.AutoExplore = !Session.AutoExplore, 19, SoulIconSet.Ui("follow"));
-            SoulUi.Layout(autoButton.gameObject, 124, -1);
-            // The aim: 기본 ↔ 탈출 for anyone; a pathfinder also picks 사냥 / 탐험 / 돌파 on the way (then 탈출).
-            aimButton = SoulUi.Button(right, "기본", SoulUi.TabInactive, NextAim, 19, SoulIconSet.Ui("map"));
-            SoulUi.Layout(aimButton.gameObject, 124, -1);
-            partyButton = SoulUi.Button(right, "개별 이동", SoulUi.TabInactive, () => Controller.MoveParty = !Controller.MoveParty, 19, SoulIconSet.Ui("party"));
+            autoButton = SoulUi.Button(right, "자동 ON", SoulUi.TabActive, () => Session.AutoExplore = !Session.AutoExplore, 28, SoulIconSet.Ui("follow"));
+            SoulUi.Layout(autoButton.gameObject, 200, 80);
+            aimButton = SoulUi.Button(right, "기본", SoulUi.TabInactive, NextAim, 28, SoulIconSet.Ui("map"));
+            SoulUi.Layout(aimButton.gameObject, 170, 80);
+            partyButton = SoulUi.Button(right, "개별 이동", SoulUi.TabInactive, () => Controller.MoveParty = !Controller.MoveParty, 28, SoulIconSet.Ui("party"));
             partyLabel = partyButton.GetComponentInChildren<TextMeshProUGUI>();
-            SoulUi.Layout(partyButton.gameObject, 124, -1);
-            Divider(right);
-            soulButton = SoulUi.Button(right, "영혼", SoulUi.TabInactive, () => OpenPopup(SoulMercenaryPopup.Tab.Souls), 19, SoulIconSet.Ui("soul"));
-            SoulUi.Layout(soulButton.gameObject, 108, -1);
-            var settings = SoulUi.Button(right, "", SoulUi.TabInactive, () => PopupManager.Instance?.Open(PopupType.Settings), 22, SoulIconSet.Ui("gear"));
-            SoulUi.Layout(settings.gameObject, 56, -1);
-            // watching an expedition: back to the village (the party stays down)
-            homeButton = SoulUi.Button(right, "마을", new Color(.2f, .5f, .28f), () => Controller.ReturnToVillage(), 19, SoulIconSet.Ui("exit"));
-            SoulUi.Layout(homeButton.gameObject, 100, -1);
+            SoulUi.Layout(partyButton.gameObject, 220, 80);
+            soulButton = SoulUi.Button(right, "영혼", SoulUi.TabInactive, () => OpenPopup(SoulMercenaryPopup.Tab.Souls), 28, SoulIconSet.Ui("soul"));
+            SoulUi.Layout(soulButton.gameObject, 200, 80);
+            var settings = SoulUi.Button(right, "설정", SoulUi.TabInactive, () => PopupManager.Instance?.Open(PopupType.Settings), 28, SoulIconSet.Ui("gear"));
+            SoulUi.Layout(settings.gameObject, 170, 80);
+            homeButton = SoulUi.Button(right, "마을", new Color(.2f, .5f, .28f), () => Controller.ReturnToVillage(), 28, SoulIconSet.Ui("exit"));
+            SoulUi.Layout(homeButton.gameObject, 170, 80);
             homeButton.gameObject.SetActive(Controller.FromVillage);
         }
-
-        const float LeftWidth = 780, RightWidth = 1110;
 
         static void Divider(Transform parent)
         {
@@ -148,10 +137,10 @@ namespace SoulMercenaries
         // Pouch (tap: read a scroll / camp) and belt (potions drink themselves) under the top bar, left.
         void BuildSupplyBar(Transform root)
         {
-            supplyBar = SoulUi.Row(root, 64, 8);
+            supplyBar = SoulUi.Row(root, 80, 12);
             supplyBar.anchorMin = supplyBar.anchorMax = supplyBar.pivot = Vector2.zero;
             supplyBar.anchoredPosition = new Vector2(14, BottomHeight + 10);
-            supplyBar.sizeDelta = new Vector2(1400, 64);
+            supplyBar.sizeDelta = new Vector2(1400, 80);
             supplyBar.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.LowerLeft;
         }
 
@@ -172,14 +161,14 @@ namespace SoulMercenaries
                 if (stock <= 0) continue;
                 var def = supply;
                 bool ready = Controller.ScrollBlock(def.Id) == null;
-                var button = SoulUi.Button(supplyBar, $"{supply.Name} ×{stock}", ready ? new Color(.35f, .25f, .5f) : SoulUi.TabInactive, () =>
+                var button = SoulUi.Button(supplyBar, $"{stock}", ready ? new Color(.35f, .25f, .5f) : SoulUi.TabInactive, () =>
                 {
                     string block = Controller.ScrollBlock(def.Id);
                     if (block != null) { Toast($"{def.Name}: {block}"); return; }
                     Controller.ReadScroll(def.Id);
                     Toast($"{def.Name} 사용");
                 }, 17, SoulIconSet.Ui(supply.Icon));
-                SoulUi.Layout(button.gameObject, 190, 56);
+                SoulUi.Layout(button.gameObject, 116, 80);
                 SoulTooltip.Attach(button, SoulIconSet.Ui(def.Icon), def.Name, () => new List<SoulLine> { new SoulLine(null, def.Description), new SoulLine(null, Controller.ScrollBlock(def.Id) ?? "사용 가능") });
             }
             foreach (var supply in SoulSupplies.All)
@@ -188,14 +177,14 @@ namespace SoulMercenaries
                 if (count <= 0) continue;
                 var def = supply;
                 bool ready = Session.SupplyBlock(supply.Id) == null;
-                var button = SoulUi.Button(supplyBar, $"{supply.Name} ×{count}", ready ? new Color(.22f, .3f, .5f) : SoulUi.TabInactive, () =>
+                var button = SoulUi.Button(supplyBar, $"{count}", ready ? new Color(.22f, .3f, .5f) : SoulUi.TabInactive, () =>
                 {
                     string block = Session.SupplyBlock(def.Id);
                     if (block != null) { Toast($"{def.Name}: {block}"); return; }
                     Session.UseSupply(def.Id, Controller.SelectedMercenary);
                     Toast($"{def.Name} 사용");
                 }, 17, SoulIconSet.Ui(supply.Icon));
-                SoulUi.Layout(button.gameObject, 190, 56);
+                SoulUi.Layout(button.gameObject, 116, 80);
                 SoulTooltip.Attach(button, SoulIconSet.Ui(def.Icon), def.Name, () => new List<SoulLine> { new SoulLine(null, def.Description), new SoulLine(null, Session.SupplyBlock(def.Id) ?? "지금 쓸 수 있습니다") });
             }
             foreach (var supply in SoulSupplies.All)
@@ -211,8 +200,8 @@ namespace SoulMercenaries
 
         static TextMeshProUGUI Stat(Transform parent, Sprite icon, string name)
         {
-            var chip = SoulUi.Chip(parent, icon, "", Color.white, 48);
-            SoulUi.Layout(chip.gameObject, 96, 48);
+            var chip = SoulUi.Chip(parent, icon, "", Color.white, 64);
+            SoulUi.Layout(chip.gameObject, 176, 64);
             chip.GetComponent<Image>().raycastTarget = true;
             SoulTooltip.Attach(chip, icon, name, () => new List<SoulLine>());
             return chip.GetComponentInChildren<TextMeshProUGUI>();
@@ -226,20 +215,20 @@ namespace SoulMercenaries
             minimapPanel.anchoredPosition = new Vector2(-14, -TopHeight - 12);
             minimapPanel.sizeDelta = new Vector2(MinimapWidth, MinimapHeight);
 
-            var header = SoulUi.Row(minimapPanel, 40, 6);
-            SoulUi.Place(header, new Vector2(0, 1), Vector2.one, new Vector2(10, -44), new Vector2(-8, -4));
+            var header = SoulUi.Row(minimapPanel, 80, 8);
+            SoulUi.Place(header, new Vector2(0, 1), Vector2.one, new Vector2(10, -88), new Vector2(-8, -8));
             SoulUi.Icon(header, SoulIconSet.Ui("map"), 30);
             var title = SoulUi.Text(header, "지도", 22, Color.white);
             SoulUi.Layout(title.gameObject, -1, -1, 1);
             var follow = SoulUi.Button(header, "", SoulUi.TabInactive, () => World.Follow(), 18, SoulIconSet.Ui("follow"));
-            SoulUi.Layout(follow.gameObject, 40, 36);
+            SoulUi.Layout(follow.gameObject, 80, 80);
             var expand = SoulUi.Button(header, "", SoulUi.TabInactive, () => SoulMapPopup.Open(Controller, World), 18, SoulIconSet.Ui("expand"));
-            SoulUi.Layout(expand.gameObject, 40, 36);
+            SoulUi.Layout(expand.gameObject, 80, 80);
             foldButton = SoulUi.Button(header, "", SoulUi.TabInactive, ToggleMinimap, 18, SoulIconSet.Ui("fold"));
-            SoulUi.Layout(foldButton.gameObject, 40, 36);
+            SoulUi.Layout(foldButton.gameObject, 80, 80);
 
             minimapBody = SoulUi.Rect("Body", minimapPanel);
-            SoulUi.Place(minimapBody, Vector2.zero, Vector2.one, new Vector2(6, 6), new Vector2(-6, -46));
+            SoulUi.Place(minimapBody, Vector2.zero, Vector2.one, new Vector2(6, 6), new Vector2(-6, -94));
             var minimap = SoulMinimap.Create(minimapBody, Controller, World);
             minimap.OnCellClicked = cell => World.FocusOn(Session.Map.Center(cell));
         }
@@ -248,7 +237,7 @@ namespace SoulMercenaries
         {
             minimapFolded = !minimapFolded;
             minimapBody.gameObject.SetActive(!minimapFolded);
-            minimapPanel.sizeDelta = new Vector2(MinimapWidth, minimapFolded ? 48 : MinimapHeight);
+            minimapPanel.sizeDelta = new Vector2(MinimapWidth, minimapFolded ? 96 : MinimapHeight);
             foreach (var image in foldButton.GetComponentsInChildren<Image>(true))
                 if (image.gameObject != foldButton.gameObject) image.sprite = SoulIconSet.Ui(minimapFolded ? "unfold" : "fold");
         }
@@ -273,6 +262,7 @@ namespace SoulMercenaries
 
             // controls hint: a thin line above the bar, right side (the supply bar holds the left)
             var keys = SoulUi.Text(root, "좌클릭 이동 · 드래그 화면 이동 · 휠 확대 · Space 따라가기 · 선택된 카드 클릭 = 상세", 15, new Color(.5f, .54f, .68f), TextAlignmentOptions.BottomRight);
+            keys.gameObject.SetActive(!Application.isMobilePlatform);
             SoulUi.Place(keys.rectTransform, new Vector2(.5f, 0), new Vector2(1, 0), new Vector2(0, BottomHeight + 4), new Vector2(-16, BottomHeight + 26));
         }
 
@@ -309,28 +299,21 @@ namespace SoulMercenaries
             card.Action = SoulUi.Text(rect, "", 17, SoulUi.SubText);
             card.Action.textWrappingMode = TextWrappingModes.NoWrap;
             card.Action.overflowMode = TextOverflowModes.Ellipsis;
-            SoulUi.Place(card.Action.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(108, -66), new Vector2(-10, -42));
+            SoulUi.Place(card.Action.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(108, -82), new Vector2(-10, -42));
             card.Crown = SoulUi.Icon(rect, SoulIconSet.Ui("leader"), 34, "Leader");
             card.Crown.rectTransform.anchorMin = card.Crown.rectTransform.anchorMax = new Vector2(0, 1);
             card.Crown.rectTransform.anchoredPosition = new Vector2(22, -20); // on the portrait's corner
             card.Statuses = SoulUi.Row(rect, 30, 4);
-            SoulUi.Place(card.Statuses, new Vector2(0, 1), Vector2.one, new Vector2(108, -96), new Vector2(-10, -68));
+            SoulUi.Place(card.Statuses, new Vector2(0, 1), Vector2.one, new Vector2(10, -156), new Vector2(-10, -100));
 
             // HP / stamina / MP, each behind its own symbol (heart, bolt, drop) at a readable size
             var bars = SoulUi.Rect("Bars", rect);
-            SoulUi.Place(bars, Vector2.zero, new Vector2(1, 0), new Vector2(10, 8), new Vector2(-10, 84));
+            SoulUi.Place(bars, Vector2.zero, new Vector2(1, 0), new Vector2(10, 8), new Vector2(-10, 116));
             SoulUi.Vertical(bars.gameObject, 2);
             card.Hp = SoulUi.IconBar(bars, SoulIconSet.Stat(StatType.MaxHp), SoulUi.HpColor, 16, out card.HpText, 24);
             card.Stamina = SoulUi.IconBar(bars, SoulIconSet.Stat(StatType.MaxStamina), SoulUi.StaminaColor, 10, out _, 24);
             card.Mana = SoulUi.IconBar(bars, SoulIconSet.Stat(StatType.MaxMp), SoulUi.ManaColor, 10, out _, 24);
 
-            card.LevelUp = SoulUi.Button(rect, "", SoulUi.Accent, () =>
-            {
-                Controller.SelectedHero = index;
-                SoulMercenaryPopup.Open(Controller, World, index, SoulMercenaryPopup.Tab.Stats, pickPattern: true);
-            }, 20, SoulIconSet.Ui("level"));
-            SoulUi.Place((RectTransform)card.LevelUp.transform, Vector2.one, Vector2.one, new Vector2(-54, -54), new Vector2(-8, -8));
-            if (SoulIconSet.Ui("level") == null) SoulUi.SetLabel(card.LevelUp, "UP");
             return card;
         }
 
@@ -341,7 +324,7 @@ namespace SoulMercenaries
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
             rect.pivot = new Vector2(.5f, 1);
             rect.anchoredPosition = new Vector2(0, -TopHeight - 16);
-            rect.sizeDelta = new Vector2(720, 56);
+            rect.sizeDelta = new Vector2(1000, 84);
             toastText = toast.GetComponentInChildren<TextMeshProUGUI>();
             toast.gameObject.SetActive(false);
         }
@@ -351,14 +334,14 @@ namespace SoulMercenaries
             result = SoulUi.Panel("Result", root, new Color(0, 0, 0, .72f)).gameObject;
             SoulUi.Stretch((RectTransform)result.transform);
             var box = SoulUi.Framed("Box", result.transform, SoulUi.PanelBg, SoulUi.Accent, 3);
-            SoulUi.Place(box, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-420, -270), new Vector2(420, 270));
+            SoulUi.Stretch(box, 24);
             SoulUi.Vertical(box.gameObject, 14, 36);
             SoulUi.Layout(box.GetChild(0).gameObject, -1, -1).ignoreLayout = true;
             resultTitle = SoulUi.Text(box, "", 48, SoulUi.Accent, TextAlignmentOptions.Center);
             resultTitle.fontStyle = FontStyles.Bold;
             SoulUi.Layout(resultTitle.gameObject, -1, 64);
             resultBody = SoulUi.Text(box, "", 23, Color.white, TextAlignmentOptions.Center);
-            SoulUi.Layout(resultBody.gameObject, -1, 270);
+            SoulUi.Layout(resultBody.gameObject, -1, 320);
             nextFloorButton = SoulUi.Button(box, "다음 층으로", SoulUi.TabActive, () => Controller.NextFloor(), 28, SoulIconSet.Ui("follow"));
             SoulUi.Layout(nextFloorButton.gameObject, -1, 70);
             villageButton = SoulUi.Button(box, "마을로 귀환", new Color(.2f, .5f, .28f), () => Controller.ReturnToVillage(escape: Session.HasNextFloor), 26, SoulIconSet.Ui("exit"));
@@ -374,10 +357,10 @@ namespace SoulMercenaries
 
         void BuildTripTabs(Transform root)
         {
-            tripTabs = SoulUi.Row(root, 48, 6);
+            tripTabs = SoulUi.Row(root, 80, 12);
             tripTabs.anchorMin = tripTabs.anchorMax = tripTabs.pivot = new Vector2(0, 1);
             tripTabs.anchoredPosition = new Vector2(14, -TopHeight - 8);
-            tripTabs.sizeDelta = new Vector2(400, 48);
+            tripTabs.sizeDelta = new Vector2(600, 80);
             tripTabs.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
 
             questPanel = SoulUi.Panel("Quests", root, new Color(.04f, .045f, .08f, .78f), true).rectTransform;
@@ -400,7 +383,7 @@ namespace SoulMercenaries
             var quests = campaign != null && Controller.FromVillage ? campaign.Active : null;
             questPanel.gameObject.SetActive(quests != null && quests.Count > 0);
             if (quests == null || quests.Count == 0) return;
-            var lines = new StringBuilder($"<size=17><color=#{SoulUi.Hex(SoulUi.Accent)}><b>의뢰</b></color></size>");
+            var lines = new StringBuilder($"<size=24><color=#{SoulUi.Hex(SoulUi.Accent)}><b>의뢰</b></color></size>");
             foreach (var quest in quests)
             {
                 int progress = SoulCampaign.ProgressWith(quest, Session);
@@ -411,7 +394,7 @@ namespace SoulMercenaries
             if (questText.text != text) questText.text = text;
             float height = questText.GetPreferredValues(text, QuestWidth - 20, 0).y + 20;
             questPanel.sizeDelta = new Vector2(QuestWidth, height);
-            questPanel.anchoredPosition = new Vector2(14, -TopHeight - 8 - (tripsShown ? 56 : 0));
+            questPanel.anchoredPosition = new Vector2(14, -TopHeight - 8 - (tripsShown ? 92 : 0));
         }
 
         // A small face per party down there (its first living member); the watched one framed in gold.
@@ -429,7 +412,7 @@ namespace SoulMercenaries
             {
                 var shown = trip;
                 var face = trip.Party.Find(h => h.Alive) ?? trip.Party[0];
-                var icon = SoulUi.Portrait(tripTabs, SoulPortraits.For(face), 48, SoulIconSet.Ui("race"));
+                var icon = SoulUi.Portrait(tripTabs, SoulPortraits.For(face), 80, SoulIconSet.Ui("race"));
                 icon.GetComponent<Image>().color = trip == Controller.Expedition ? SoulUi.Accent : SoulUi.PanelBorder;
                 icon.GetComponent<Image>().raycastTarget = true;
                 SoulUi.Clickable(icon.gameObject).onClick.AddListener(() => Controller.Watch(shown));
@@ -449,6 +432,7 @@ namespace SoulMercenaries
         {
             if (Escaping) { Session.ExploreMode = SoulExploreMode.Explore; Session.CancelRetreat(); return; }
             if (Session.CanChooseRoute && (int)Session.ExploreMode < 3) { Session.ExploreMode = (SoulExploreMode)((int)Session.ExploreMode + 1); return; }
+            if (!Session.EscapeAllowed) { Session.ExploreMode = SoulExploreMode.Explore; Toast(Session.NoEscapeReason); return; }
             Session.OrderEscape();
         }
 
@@ -464,7 +448,7 @@ namespace SoulMercenaries
                 : Session.Camping > 0 ? "야영 중" : Session.Plan == SoulPartyPlan.Recover ? "휴식 중"
                 : Session.Plan == SoulPartyPlan.Stranded ? SoulUi.Colored("수동 조작", SoulUi.Bad) : Session.Resting ? "휴식 중" : null;
             if (Session.ExperienceBoost > 0) doing = (doing != null ? doing + "  " : "") + $"경험치 ×{SoulDungeonSession.AltarBoost} {Session.ExperienceBoost:0}초";
-            where.text = $"{Session.Floor}층 {Session.Theme.Name}" + (doing != null ? $"   <size=24><color=#FFFFFF>{doing}</color></size>" : "");
+            where.text = (Session.Wave ? $"{Session.WavePlan.Number}차 웨이브" : $"{Session.Floor}층 {Session.Theme.Name}") + (doing != null ? $"   <size=24><color=#FFFFFF>{doing}</color></size>" : "");
             when.text = Session.ClockText + TimeLeft();
             gold.text = Session.Gold.ToString();
             preserve.text = Session.PreservationItems.ToString();
@@ -512,6 +496,7 @@ namespace SoulMercenaries
             var trip = Controller.Expedition;
             var campaign = SoulCampaign.Current;
             if (trip == null || campaign == null) return "";
+            if (trip.Wave > 0) return $"  ·  마을 {SoulClock.HourMinute(campaign.Clock)}";
             int minutes = Mathf.FloorToInt(SoulClock.DungeonHoursLeft(campaign.Clock, trip.ReturnAt) * 60);
             return $"  ·  마을 {SoulClock.HourMinute(campaign.Clock)}  ·  남은 시간 {minutes / 60}시간 {minutes % 60}분";
         }
@@ -530,16 +515,13 @@ namespace SoulMercenaries
                 card.Portrait.color = hero.Alive ? Color.white : new Color(.4f, .4f, .4f, .8f);
                 int tired = SoulFatigue.Tier(hero.Fatigue);
                 var tiredColor = tired >= 3 ? SoulUi.Bad : tired == 2 ? new Color(1f, .6f, .3f) : tired == 1 ? new Color(.95f, .85f, .4f) : SoulUi.SubText;
-                card.Name.text = $"{(hero.Rarity != SoulStyleRarity.Normal ? SoulUi.Colored(hero.Name, SoulHireStyles.RarityColor(hero.Rarity)) : hero.Name)} <size=18><color=#{SoulUi.Hex(SoulUi.Accent)}>Lv.{hero.Level}</color> <color=#{SoulUi.Hex(SoulUi.SubText)}>{hero.Grade}등급</color></size>";
+                card.Name.text = $"{(hero.Rarity != SoulStyleRarity.Normal ? SoulUi.Colored(hero.Name, SoulHireStyles.RarityColor(hero.Rarity)) : hero.Name)} <size=24><color=#{SoulUi.Hex(SoulUi.Accent)}>{hero.LevelText}</color></size>";
                 string who = $"<color=#{SoulUi.Hex(new Color(.55f, .6f, .75f))}>{hero.Race.Id} {hero.Job}</color>";
                 card.Action.text = who + "  " + (hero.Alive ? hero.ShownAction ?? hero.Action : SoulUi.Colored("쓰러짐", SoulUi.Bad));
                 SoulUi.SetHp(card.Hp, hero);
                 card.HpText.text = $"{hero.Hp:0}";
                 SoulUi.SetRatio(card.Stamina, hero.Stamina / Mathf.Max(1, hero.Stats.Total(StatType.MaxStamina)));
                 SoulUi.SetRatio(card.Mana, hero.Mp / Mathf.Max(1, hero.Stats.Total(StatType.MaxMp)));
-                bool canLevel = hero.CanPickPattern && hero.Alive;
-                card.LevelUp.gameObject.SetActive(canLevel);
-                if (canLevel) card.LevelUp.transform.localScale = Vector3.one * (1 + .08f * Mathf.Sin(Time.time * 6));
 
                 // status and buff icons, rebuilt only when they change
                 var key = new StringBuilder();
@@ -550,8 +532,8 @@ namespace SoulMercenaries
                 card.StatusKey = key.ToString();
                 SoulUi.Clear(card.Statuses);
                 // fatigue and wounds as small labelled chips, then statuses and real buffs (not the internal layers)
-                if (tired > 0) SoulUi.Chip(card.Statuses, SoulIconSet.Ui("camp"), SoulFatigue.Name(hero.Fatigue), tiredColor, 28);
-                if (hero.Wounds > 0) SoulUi.Chip(card.Statuses, SoulIconSet.Status(SoulStatus.Bleed), $"부상 {hero.Wounds}", SoulUi.Bad, 28);
+                if (tired > 0) SoulUi.Chip(card.Statuses, SoulIconSet.Ui("camp"), $"{tired}", tiredColor, 56);
+                if (hero.Wounds > 0) SoulUi.Chip(card.Statuses, SoulIconSet.Status(SoulStatus.Bleed), $"{hero.Wounds}", SoulUi.Bad, 56);
                 foreach (var status in hero.Statuses) SoulUi.Icon(card.Statuses, SoulIconSet.Status(status.Kind), 28);
                 foreach (var buff in hero.TimedBuffs)
                     if (buff.Id != SoulCombat.StatusBuffId && buff.Id != SoulFatigue.BuffId) SoulUi.Icon(card.Statuses, SoulDescribe.BuffIcon(buff), 28);
@@ -563,7 +545,7 @@ namespace SoulMercenaries
             resultShown = true;
             result.SetActive(true);
             PopupManager.Instance?.CloseAll();
-            resultTitle.text = Session.Recalled ? "귀환" : !Session.Finished ? "용병단 전멸" : Session.HasNextFloor ? $"{Session.Floor}층 돌파" : "최종 8층 돌파!";
+            resultTitle.text = Session.Recalled ? "귀환" : !Session.Finished ? "용병단 전멸" : Session.Wave ? $"{Session.WavePlan.Number}차 웨이브 격퇴" : Session.HasNextFloor ? $"{Session.Floor}층 돌파" : "최종 8층 돌파!";
             nextFloorButton.gameObject.SetActive(Session.HasNextFloor);
             villageButton.gameObject.SetActive(Controller.FromVillage);
             againButton.gameObject.SetActive(!Controller.FromVillage);
@@ -571,7 +553,7 @@ namespace SoulMercenaries
             if (trip != null)
                 SoulUi.SetLabel(villageButton, Session.HasNextFloor ? "탈출 — 지금 마을로 귀환"
                     : trip.Waiting && !trip.Settled ? $"마을로 (원정대는 {SoulClock.HourMinute(trip.ReturnAt)}에 귀환)" : "마을로 돌아가기");
-            if (Session.HasNextFloor) SoulUi.SetLabel(nextFloorButton, $"{Session.Floor + 1}층으로 (적 ×{SoulDungeonSession.FloorPower(Session.Floor + 1):0.#})");
+            if (Session.HasNextFloor) SoulUi.SetLabel(nextFloorButton, $"{Session.Floor + 1}층으로 (적 ×{SoulDungeonSession.MonsterPower(Session.Floor + 1):0.#})");
             var body = new StringBuilder();
             if (Session.Recalled)
             {
@@ -583,7 +565,7 @@ namespace SoulMercenaries
             {
                 body.AppendLine($"획득 금화 {Session.Gold}");
                 body.AppendLine($"던전 밖으로 가져간 영혼 {Session.Vault.Count}개 (흡수하지 않은 영혼은 사라졌습니다)");
-                foreach (var hero in Session.Mercenaries) if (hero.Alive) body.AppendLine($"{hero.Name}  Lv.{hero.Level}  {hero.Grade}등급  영혼 {hero.Souls.Count}");
+                foreach (var hero in Session.Mercenaries) if (hero.Alive) body.AppendLine($"{hero.Name}  {hero.LevelText}  영혼 {hero.Souls.Count}");
                 foreach (var hero in Session.Mercenaries) if (!hero.Alive) body.AppendLine(SoulUi.Colored(SoulCampaign.FallenText(hero.Name), SoulUi.Bad));
                 foreach (var line in Session.MentalReport) body.AppendLine(SoulUi.Colored(line, SoulUi.Good));
                 if (trip != null && trip.Waiting) body.AppendLine(SoulUi.Colored($"더 내려갈 층이 없습니다 — 원정대는 {SoulClock.HourMinute(trip.ReturnAt)}에 마을로 돌아옵니다", SoulUi.Accent));

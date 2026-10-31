@@ -18,7 +18,15 @@ MonoBehaviour:
   Cooldown: 3.2
   SoulId: chain_lightning
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 2
+  RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 5
+  StartFx: 3
+  ImpactFx: 6
   Costs:
   - Resource: 1
     Amount: 35
@@ -50,6 +58,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: "\uB9C8\uBC95\uC0AC"
+  OriginJob: "\uB9C8\uBC95\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -93,6 +102,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 5
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1.2
   Status:
     Kind: 6

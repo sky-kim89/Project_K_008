@@ -18,5 +18,18 @@ namespace SoulMercenaries
         [Tooltip("Stamina restored when the passive fires (e.g. on a kill).")]
         [Min(0)] public float Stamina;
         public SoulMapTrait MapTraits;
+        [Header("Skill")]
+        [Tooltip("Skill grade (등급) 1–5.")]
+        [Range(1, 5)] public int Grade = 1;
+        [Tooltip("필요 재능: it works only with this talent (at TalentTier or higher). Empty: anyone.")]
+        public SoulTalentData RequiredTalent;
+        [Range(1, 5)] public int TalentTier = 1;
+        [Tooltip("Only this job can learn it (empty: a common skill).")]
+        public string RequiredJob;
+        [Tooltip("스킬의 원형 직업. 타 직업의 하급기는 레벨업 후보에 나오지 않습니다.")]
+        public string OriginJob;
+        public string GradeName => Grade <= 1 ? "하급" : Grade == 2 ? "중급" : "고급";
+        [Tooltip("Actions it adds to the way its owner fights (회피 반격, 치고 빠지기, 받아치기 …).")]
+        public SoulPatternData[] Motions = Array.Empty<SoulPatternData>();
     }
 }

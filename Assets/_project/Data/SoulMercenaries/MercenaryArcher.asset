@@ -26,8 +26,6 @@ MonoBehaviour:
     Value: 2
   - Stat: 21
     Value: 2
-  - Stat: 28
-    Value: 3
   StartingEquipment:
   - {fileID: 11400000, guid: 294877caf5de8184fb938c556f5a20bd, type: 2}
   Look:
@@ -46,15 +44,17 @@ MonoBehaviour:
   Job: "\uAD81\uC218"
   Role: 2
   Passives: []
+  Talents:
+  - Talent: {fileID: 11400000, guid: 1000c691844af80408f297508bd24a2f, type: 2}
+    Tier: 1
+  FavoredTalents:
+  - {fileID: 11400000, guid: 1000c691844af80408f297508bd24a2f, type: 2}
+  - {fileID: 11400000, guid: b992d01e6d8edba41ba3137b7b75dbb6, type: 2}
   GrowthWeights:
   - Stat: 18
     Value: 3
-  - Stat: 28
-    Value: 2
   - Stat: 16
     Value: 1
-  WeakGrowth: 130000001a0000001b000000
-  Patterns:
-  - {fileID: 11400000, guid: fea607a9c839ff34385b79282a55f86b, type: 2}
+  WeakGrowth: 13000000
   ActiveSkills:
   - {fileID: 11400000, guid: 353fe3d7fe4e8874db83f84924815569, type: 2}

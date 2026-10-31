@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52eb9cb5b74e40678fcaa3e554bbd7c2, type: 3}
+  m_Name: TalentSturdy
+  m_EditorClassIdentifier: 
+  Id: sturdy
+  TalentName: "\uAC15\uC778\uD55C \uC721\uCCB4"
+  Description: "\uC27D\uAC8C \uBC00\uB9AC\uC9C0\uB3C4 \uC9C0\uCE58\uC9C0\uB3C4 \uC54A\uB294
+    \uB4DC\uC6CC\uD504\uC758 \uBAB8."
+  Icon: {fileID: 21300000, guid: cc5c61e500f7b6c46a380765d5074b03, type: 3}
+  Kind: 3
+  WeaponTags: []
+  RaceOnly: "\uB4DC\uC6CC\uD504"
+  JobOnly: 
+  Tiers:
+  - Bonuses: []
+    Modifiers: []
+    Motions:
+    - {fileID: 11400000, guid: a2ed98eede175424f8ac81710a84c70c, type: 2}
+    - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
+    Skills: []
+    Effects:
+    - {fileID: 11400000, guid: 5fb37fbcdbf482d4da8a44108a081e0e, type: 2}
+    - {fileID: 11400000, guid: a33c0de5b1b130941896ea9ee11c6bb6, type: 2}
+  - Bonuses:
+    - Stat: 23
+      Value: 2
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 17
+      Value: 2
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 47
+      Value: 0.1
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses: []
+    Modifiers:
+    - Stat: 0
+      Value: 0.1
+      Scope: 2
+      Weapon: axe
+      Kind: 0
+      School: 0
+      Skill: {fileID: 0}
+    - Stat: 0
+      Value: 0.1
+      Scope: 2
+      Weapon: mace
+      Kind: 0
+      School: 0
+      Skill: {fileID: 0}
+    Motions: []
+    Skills: []
+    Effects: []

@@ -36,7 +36,7 @@ MonoBehaviour:
     Value: 2
   - Stat: 19
     Value: 1
-  Patterns: []
+  Talents: []
   Actives:
   - {fileID: 11400000, guid: d79cdd3c1fae84046a6b661175c5dc2d, type: 2}
   - {fileID: 11400000, guid: fcf0df7c4fcf6e14097262616595be5f, type: 2}

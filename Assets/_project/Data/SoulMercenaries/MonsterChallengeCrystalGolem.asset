@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67deb1c9581b9434bb20a2fa0ee4e38e, type: 3}
+  m_Name: MonsterChallengeCrystalGolem
+  m_EditorClassIdentifier: 
+  Id: "\uACB0\uC815 \uACE8\uB818_challenge"
+  Stats:
+  - Stat: 17
+    Value: 140
+  - Stat: 16
+    Value: 16
+  - Stat: 23
+    Value: 10
+  - Stat: 2
+    Value: 6.4
+  - Stat: 20
+    Value: 12
+  - Stat: 49
+    Value: 2.5
+  Patterns:
+  - {fileID: 11400000, guid: 0fb29992544e69048a895daab01f181b, type: 2}
+  - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
+  ActiveSkills: []
+  Passives: []
+  Height: 2.1
+  Weight: 180
+  Experience: 30
+  Gold: 40
+  DroppedSoul: {fileID: 11400000, guid: 9aeb7ff0af6ac9a4dbc081a9137191a9, type: 2}
+  Guardian: 1
+  Elite: 0
+  Evasive: 0
+  Undead: 0
+  Telegraphs:
+  - {fileID: 11400000, guid: c4537997bd862ff4cb2c2174d1ad5e88, type: 2}
+  - {fileID: 11400000, guid: dba6af3fa37c51d4fa0c6e4799555309, type: 2}
+  - {fileID: 11400000, guid: 5453991d5582e044bbdbd7c777e63b6f, type: 2}
+  - {fileID: 11400000, guid: c76586dfb4c33bd4a94fb09fcc7110d9, type: 2}
+  - {fileID: 11400000, guid: 9d0e84bd7af706f4f97baec238f99b36, type: 2}
+  - {fileID: 11400000, guid: 9c96053f71dc1fc40b6debde1ed94715, type: 2}
+  - {fileID: 11400000, guid: 8dc645c02b5caf54bbb8501faa7d9b6b, type: 2}
+  - {fileID: 11400000, guid: babea87f77ae17147a34b2b84b7848fa, type: 2}
+  EnrageTelegraphs:
+  - {fileID: 11400000, guid: 99338878a24276d4b801b27fcbfb3a5c, type: 2}
+  - {fileID: 11400000, guid: f046653048cb16141a2bb217fc3d7fe0, type: 2}
+  - {fileID: 11400000, guid: dba6af3fa37c51d4fa0c6e4799555309, type: 2}
+  - {fileID: 11400000, guid: 5453991d5582e044bbdbd7c777e63b6f, type: 2}
+  - {fileID: 11400000, guid: c76586dfb4c33bd4a94fb09fcc7110d9, type: 2}
+  - {fileID: 11400000, guid: 9d0e84bd7af706f4f97baec238f99b36, type: 2}
+  - {fileID: 11400000, guid: 9c96053f71dc1fc40b6debde1ed94715, type: 2}
+  - {fileID: 11400000, guid: 8dc645c02b5caf54bbb8501faa7d9b6b, type: 2}
+  - {fileID: 11400000, guid: 5453991d5582e044bbdbd7c777e63b6f, type: 2}
+  EnrageBuff:
+  - Stat: 39
+    Value: 0.25
+  DisplayName: "\uACE0\uBE14\uB9B0 \uAD11\uC0B0\uC655"
+  UseMonsterSprite: 0
+  MonsterRace: 18
+  Appearance:
+    Body: Goblin
+    Head: Goblin
+    Ears: Goblin
+    Eyes: Goblin
+    Hair: 
+    Armor: MinerArmour
+    Helmet: King
+    Mask: 
+    Horns: 
+    Cape: 
+    Weapon: LargePickaxe
+    Shield: 
+    Back: LargeBackpack
+    Firearm: 
+  Tint: {r: 1, g: 0.9, b: 0.8, a: 1}
+  Portrait: {fileID: -472283807753458992, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: AlertShot
   m_EditorClassIdentifier: 
   Id: "\uACBD\uACC4 \uC0AC\uACA9"
-  NowPassive: {fileID: 0}
   Category: 3
   WeaponTag: bow
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 0.6
   StaminaCost: 0

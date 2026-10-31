@@ -15,19 +15,19 @@ MonoBehaviour:
   Id: dark_elf_refined
   OriginMonster: "\uB2E4\uD06C\uC5D8\uD504(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: 6e5738f61ac874b45a91a2e080926a1d, type: 2}
-  Grade: 2
+  Grade: 4
   CharacteristicStats:
-  - Stat: 28
+  - Stat: 16
     Value: 3
   - Stat: 18
     Value: 1.5
-  Patterns:
-  - {fileID: 11400000, guid: 5a1a72eb736b2184a89494e0e07033ed, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: dde8d5000600b0040ad7d56170e2012d, type: 2}
   - {fileID: 11400000, guid: dc141eaf4bf69144b8254fc1d8e53923, type: 2}
+  - {fileID: 11400000, guid: 03eaeda8362959f4b9b3388c7ef14c1e, type: 2}
   Passives:
   - {fileID: 11400000, guid: 24f2af3d829041e4d8c2f673280cb28d, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -43,5 +43,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

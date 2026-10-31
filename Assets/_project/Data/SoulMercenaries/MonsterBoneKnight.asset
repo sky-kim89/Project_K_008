@@ -24,8 +24,8 @@ MonoBehaviour:
     Value: 4
   - Stat: 20
     Value: 8
-  - Stat: 27
-    Value: 4
+  - Stat: 2
+    Value: 3.2
   - Stat: 49
     Value: 1.5
   Patterns:
@@ -38,14 +38,15 @@ MonoBehaviour:
   Weight: 90
   Experience: 30
   Gold: 25
-  SoulDropChance: 0.12
   DroppedSoul: {fileID: 11400000, guid: 9e0ef3089d6f32845aaaf3275b0f9f83, type: 2}
   Guardian: 0
   Elite: 1
   Evasive: 0
   Undead: 1
   Telegraphs:
-  - {fileID: 11400000, guid: 6c75df59c98e8a64ba35bc62640e0be5, type: 2}
+  - {fileID: 11400000, guid: 76fdecbcb0cebe94fa1814f9912fc10e, type: 2}
+  EnrageTelegraphs: []
+  EnrageBuff: []
   DisplayName: "\uD574\uACE8 \uAE30\uC0AC"
   UseMonsterSprite: 0
   MonsterRace: 16

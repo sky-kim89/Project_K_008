@@ -15,17 +15,17 @@ MonoBehaviour:
   Id: lake_drake_refined
   OriginMonster: "\uD638\uC218\uC758 \uC8FC\uC778(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: 6a20f42cc2b2c3e449021eed3798d6b9, type: 2}
-  Grade: 2
+  Grade: 5
   CharacteristicStats:
   - Stat: 20
     Value: 3
   - Stat: 19
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: b2c2458856f06dd4091e5cc857505e4a, type: 2}
   - {fileID: 11400000, guid: d4718a8c9a56a884c936c0c8e23385c6, type: 2}
   Passives: []
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -41,5 +41,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

@@ -17,6 +17,7 @@ public enum SaveKey
     // ⚠ 번호는 세이브(PlayerPrefs "Save_<번호>")에 남는다 — 바꾸거나 재사용하지 말 것.
     ItemData        = 2,   // 금화·영혼석·소모품
     BattleSettings  = 13,  // 플레이어 설정
+    Tutorial        = 15,  // 튜토리얼 노출 기록 (영구 — 새 용병단을 만들어도 남는다)
     SoulCampaign    = 18,  // 영혼 용병단 — 마을·용병·장비·의뢰
 }
 

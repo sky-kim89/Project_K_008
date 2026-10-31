@@ -15,18 +15,18 @@ MonoBehaviour:
   Id: abyss_lord_refined
   OriginMonster: "\uC2EC\uC5F0\uC758 \uAD70\uC8FC(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: dc338641b9945be4580acc8161a5ae22, type: 2}
-  Grade: 2
+  Grade: 9
   CharacteristicStats:
   - Stat: 16
     Value: 6
   - Stat: 20
     Value: 4.5
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: afee845aab6c8e74a947e5bcfdc5f921, type: 2}
   - {fileID: 11400000, guid: a6884c2845838734f88e262c0eab356a, type: 2}
   Passives:
   - {fileID: 11400000, guid: 7db0f6a48f173cb47a617c8ac4c1fc3d, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -42,5 +42,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1.1
   WeightMultiplier: 1.2
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

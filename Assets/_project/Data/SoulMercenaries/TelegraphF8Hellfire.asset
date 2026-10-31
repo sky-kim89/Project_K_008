@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae375e71917f3ba4c8082b59da0a1e80, type: 3}
+  m_Name: TelegraphF8Hellfire
+  m_EditorClassIdentifier: 
+  Id: F8Hellfire
+  SkillName: "\uC9C0\uC625\uBD88"
+  Shape: 1
+  Anchor: 1
+  Size: 6
+  Width: 100
+  WindUp: 1.2
+  Rest: 1.5
+  TriggerRange: 5.5
+  DamageSchool: 0
+  DamageKind: 5
+  Damage:
+    Flat: 5
+    Terms:
+    - Stat: 2
+      Factor: 0.17999999
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Knockback: 0
+  Status:
+    Kind: 3
+    Chance:
+      Flat: 0.8
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 5
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms:
+      - Stat: 2
+        Factor: 0.08
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  ExtraStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Hits: 1
+  Zones: 1
+  Summons: []
+  SummonCount: 0

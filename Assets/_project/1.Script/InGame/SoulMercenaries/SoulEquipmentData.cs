@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace SoulMercenaries
@@ -31,12 +31,13 @@ namespace SoulMercenaries
         public SoulAppearancePatch Look;
         [Tooltip("Inventory icon (cut from the part sheet's icon frame; drawn for items without part art).")]
         public Sprite Icon;
-        [Tooltip("Used at reduced power when the wearer owns no attack pattern at all. Leave empty for staves: mages get no free physical attack.")]
+        [Tooltip("The weapon's own motion (베기, 휘두르기 …), swung at reduced power when the wearer has no attack skill it can use with it.")]
         public SoulPatternData BasicAttack;
         [Tooltip("Base options at grade 평범한 (the grade scales them).")]
         public SoulStatBonus[] Bonuses = Array.Empty<SoulStatBonus>();
-        public SoulPatternData[] Patterns = Array.Empty<SoulPatternData>();
         public SoulActiveSkillData[] ActiveSkills = Array.Empty<SoulActiveSkillData>();
         public SoulPassiveSkillData[] Passives = Array.Empty<SoulPassiveSkillData>();
+        [Tooltip("Talents it carries while worn (special talents, or a tier of 궁술 …): never learned, gone when it comes off.")]
+        public SoulTalentGrant[] Talents = Array.Empty<SoulTalentGrant>();
     }
 }

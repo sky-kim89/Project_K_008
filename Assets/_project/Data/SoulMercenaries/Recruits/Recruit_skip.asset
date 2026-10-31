@@ -25,7 +25,7 @@ MonoBehaviour:
   Down: 17
   Stats: []
   Growth: []
-  Patterns: []
+  Talents: []
   Actives: []
   Passives:
   - {fileID: 11400000, guid: cda411385a9087042b4071668536b009, type: 2}

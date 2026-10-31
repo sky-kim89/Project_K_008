@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Charge
   m_EditorClassIdentifier: 
   Id: "\uB3CC\uC9C4"
-  NowPassive: {fileID: 0}
   Category: 0
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 1.7
   StaminaCost: 9
@@ -30,8 +27,6 @@ MonoBehaviour:
     Terms:
     - Stat: 2
       Factor: 1.25
-    - Stat: 27
-      Factor: 0.6
     Minimum: -1e+9
     Maximum: 1e+9
   Pierce:

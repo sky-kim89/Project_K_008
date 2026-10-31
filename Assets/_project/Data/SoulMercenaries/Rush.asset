@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Rush
   m_EditorClassIdentifier: 
   Id: "\uB3CC\uC785"
-  NowPassive: {fileID: 0}
   Category: 2
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 2
   ActionTime: 0.7
   StaminaCost: 3

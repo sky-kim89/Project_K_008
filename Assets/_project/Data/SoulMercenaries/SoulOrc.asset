@@ -15,19 +15,19 @@ MonoBehaviour:
   Id: orc
   OriginMonster: "\uC624\uD06C"
   Source: {fileID: 11400000, guid: 178cd13b3fe8c2c40b16db2806118902, type: 2}
-  Grade: 1
+  Grade: 3
   CharacteristicStats:
   - Stat: 16
     Value: 2
   - Stat: 17
     Value: 1
-  Patterns:
-  - {fileID: 11400000, guid: eb3cf0d962cd75d4c806681c228a4ac0, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: 4dd72420e7cb84c49827439e98a72af7, type: 2}
   - {fileID: 11400000, guid: 54cdd1b5025abd64983129ef61be3897, type: 2}
+  - {fileID: 11400000, guid: bd6eb6f2923a2094a9e74acffa37560b, type: 2}
   Passives:
   - {fileID: 11400000, guid: d21a0bd73a92fc545baa7ed2baf3318a, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -43,5 +43,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1.05
   WeightMultiplier: 1.15
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: 203f4f27351b5e444b33e090163c8971, type: 2}

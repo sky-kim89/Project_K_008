@@ -13,11 +13,21 @@ MonoBehaviour:
   m_Name: SkillFireBolt
   m_EditorClassIdentifier: 
   SkillName: "\uD654\uC5FC\uD0C4"
-  Description: 
+  Description: "\uB2E8\uC77C \uD22C\uC0AC\uCCB4. \uBCBD\uC774\uB098 \uCC98\uC74C
+    \uB2FF\uC740 \uC801\uC5D0\uC11C \uBA48\uCD94\uBA70, \uBA85\uC911\uD55C \uC801\uC5D0\uAC8C
+    \uD654\uC0C1\uC744 \uC785\uD799\uB2C8\uB2E4."
   Cooldown: 2
   SoulId: fire_bolt
   Trigger: 9
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 5
+  StartFx: 3
+  ImpactFx: 4
   Costs:
   - Resource: 1
     Amount: 38
@@ -49,6 +59,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: "\uD654\uC5FC\uB9C8\uBC95\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -81,7 +92,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Radius:
-    Flat: 1.4
+    Flat: 0
     Terms: []
     Minimum: -1e+9
     Maximum: 1e+9
@@ -92,11 +103,13 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 4.5
+  ProjectileSpeed: 8
+  ProjectileRadius: 0.12
   CastTime: 1.4
   Status:
     Kind: 3
     Chance:
-      Flat: 0.6
+      Flat: 1
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
@@ -106,10 +119,10 @@ MonoBehaviour:
       Minimum: -1e+9
       Maximum: 1e+9
     DamagePerSecond:
-      Flat: 3
+      Flat: 1
       Terms:
       - Stat: 19
-        Factor: 0.3
+        Factor: 0.12
       Minimum: -1e+9
       Maximum: 1e+9
     Grade: 1

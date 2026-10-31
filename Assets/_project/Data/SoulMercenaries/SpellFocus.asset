@@ -13,12 +13,8 @@ MonoBehaviour:
   m_Name: SpellFocus
   m_EditorClassIdentifier: 
   Id: "\uC8FC\uBB38 \uC9D1\uC911"
-  NowPassive: {fileID: 0}
   Category: 4
   WeaponTag: 
-  RequiredRaceId: 
-  Tags:
-  - magic
   Priority: 0
   ActionTime: 1
   StaminaCost: 8

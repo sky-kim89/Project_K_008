@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace SoulMercenaries
 {
     // One mercenary of the guild's roster, always the same person: a job (the template), a grade (일반 · 정예 · 전설),
-    // a title and a concept, what it has on top of the job (stats, growth, patterns, skills, its own trait) and how
+    // a title and a concept, what it has on top of the job (stats, growth, talents, skills, its own trait) and how
     // it looks when nothing covers it. Founders (창단 멤버) start in the company and are never offered.
     [CreateAssetMenu(menuName = "Soul Mercenaries/Recruit")]
     public sealed class SoulRecruitData : ScriptableObject
@@ -32,9 +32,10 @@ namespace SoulMercenaries
         public SoulStatBonus[] Stats = Array.Empty<SoulStatBonus>();
         [Tooltip("On top of the job's level-up tendencies.")]
         public SoulStatBonus[] Growth = Array.Empty<SoulStatBonus>();
-        public SoulPatternData[] Patterns = Array.Empty<SoulPatternData>();
+        [Tooltip("Talents on top of the job's (or a tier higher than the job's).")]
+        public SoulTalentGrant[] Talents = Array.Empty<SoulTalentGrant>();
         public SoulActiveSkillData[] Actives = Array.Empty<SoulActiveSkillData>();
-        [Tooltip("The first one is its 고유 특성 (shown apart); the rest come with its concept.")]
+        [Tooltip("The first one is its 고유 특성 (shown among its talents); the rest come with its concept.")]
         public SoulPassiveSkillData[] Passives = Array.Empty<SoulPassiveSkillData>();
         [Tooltip("A healer that fights in the front (전투 사제): it goes in with its weapon instead of waiting behind.")]
         public bool Frontline;

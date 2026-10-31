@@ -53,26 +53,26 @@ public sealed class ConfirmPopup : PopupBase
 
         var window = SoulUi.Framed("Window", transform, SoulUi.PanelBg, SoulUi.Accent, 3);
         window.anchorMin = window.anchorMax = new Vector2(.5f, .5f);
-        window.sizeDelta = new Vector2(680, 300);
+        window.sizeDelta = new Vector2(1000, 480);
         window.GetComponent<Image>().raycastTarget = true;
         _question = SoulUi.Text(window, "", 28, Color.white, TextAlignmentOptions.Center);
-        SoulUi.Place(_question.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(24, -160), new Vector2(-24, -20));
+        SoulUi.Place(_question.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(36, -250), new Vector2(-36, -32));
 
         var check = SoulUi.Rect("DontAsk", window);
-        SoulUi.Place(check, Vector2.zero, Vector2.zero, new Vector2(28, 92), new Vector2(260, 128));
+        SoulUi.Place(check, Vector2.zero, Vector2.zero, new Vector2(36, 136), new Vector2(500, 216));
         check.gameObject.AddComponent<Image>().color = Color.clear;
         var box = SoulUi.Framed("Box", check, SoulUi.SlotBg, SoulUi.PanelBorder, 2);
-        SoulUi.Place(box, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(0, -15), new Vector2(30, 15));
+        SoulUi.Place(box, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(0, -26), new Vector2(52, 26));
         _tick = SoulUi.Panel("Tick", box, SoulUi.Accent, true);
         SoulUi.Stretch(_tick.rectTransform, 6);
         var label = SoulUi.Text(check, "다시 묻지 않기", 20, SoulUi.SubText, TextAlignmentOptions.MidlineLeft);
-        SoulUi.Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(42, 0), Vector2.zero);
+        SoulUi.Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(72, 0), Vector2.zero);
         check.gameObject.AddComponent<Button>().onClick.AddListener(() => { _skip = !_skip; _tick.enabled = _skip; });
 
         var no = SoulUi.Button(window, "아니오", SoulUi.TabInactive, () => Close(), 22);
-        SoulUi.Place((RectTransform)no.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-200, 20), new Vector2(-24, 76));
+        SoulUi.Place((RectTransform)no.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-280, 28), new Vector2(-36, 108));
         var ok = SoulUi.Button(window, "예", new Color(.2f, .5f, .28f), Accept, 22);
-        SoulUi.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-392, 20), new Vector2(-216, 76));
+        SoulUi.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-540, 28), new Vector2(-296, 108));
     }
 
     void Accept()

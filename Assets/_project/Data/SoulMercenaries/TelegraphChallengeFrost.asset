@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae375e71917f3ba4c8082b59da0a1e80, type: 3}
+  m_Name: TelegraphChallengeFrost
+  m_EditorClassIdentifier: 
+  Id: challenge_frost
+  SkillName: "\uBE59\uACB0 \uD30C\uB3D9"
+  Shape: 1
+  Anchor: 1
+  Size: 6
+  Width: 120
+  WindUp: 1.3
+  Rest: 1.5
+  TriggerRange: 5
+  DamageSchool: 0
+  DamageKind: 7
+  Damage:
+    Flat: 9
+    Terms:
+    - Stat: 16
+      Factor: 0.5
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Knockback: 0.3
+  Status:
+    Kind: 4
+    Chance:
+      Flat: 0.7
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 3
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Summons: []
+  SummonCount: 0

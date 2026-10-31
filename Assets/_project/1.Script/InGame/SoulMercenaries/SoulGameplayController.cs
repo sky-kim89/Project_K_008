@@ -40,7 +40,9 @@ namespace SoulMercenaries
             {
                 Expedition = campaign.Watching;
                 Session = Expedition.Session;
-                Session.CombatEvents.Clear(); // what happened unseen is not replayed
+                // what happened unseen is not replayed — on the whole floor: another party's feed, or a trip of earlier
+                // today that ended here (one of these mercenaries may have fallen in it), would play on the views now
+                foreach (var party in Session.FloorParties) party.CombatEvents.Clear();
                 carried = null;
                 return;
             }

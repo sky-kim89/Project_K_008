@@ -15,18 +15,17 @@ MonoBehaviour:
   Id: wolf_refined
   OriginMonster: "\uADF8\uB9BC\uC790 \uB291\uB300(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: d919757c7089e57499821481b9676b71, type: 2}
-  Grade: 2
+  Grade: 4
   CharacteristicStats:
   - Stat: 18
     Value: 4.5
-  Patterns:
-  - {fileID: 11400000, guid: 6ce1e75b9a0a0494188128e74bc89538, type: 2}
-  - {fileID: 11400000, guid: 1017381c8b716cc448ba171362b83fd9, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: a6b6d7327f4e5b149946e8605e9a5faf, type: 2}
   - {fileID: 11400000, guid: 06f383aeb5403094ab7cc7c2077e8e11, type: 2}
+  - {fileID: 11400000, guid: 7696122a7831b4947bebc9723d1a1a79, type: 2}
   Passives:
   - {fileID: 11400000, guid: 3d8566beb77e72c4bb70672079b51e95, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -42,5 +41,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

@@ -18,7 +18,15 @@ MonoBehaviour:
   Cooldown: 10
   SoulId: sacrifice
   Trigger: 10
-  RequiredPattern: {fileID: 0}
+  Grade: 3
+  RequiredTalent: {fileID: 11400000, guid: 3ba6df930fe17b2449aa3e08bfb707c4, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 3
+  ImpactFx: 17
   Costs:
   - Resource: 1
     Amount: 10
@@ -52,6 +60,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: "\uC131\uC9C1\uC790"
+  OriginJob: "\uC131\uC9C1\uC790"
   Imbue:
     Kind: 0
     Chance:
@@ -76,7 +85,7 @@ MonoBehaviour:
       Minimum: -1e+9
       Maximum: 1e+9
   ReviveRatio: 0
-  BookTier: 2
+  BookTier: 3
   UpgradeTo: {fileID: 11400000, guid: dfdfd1c8667a6c241872e9787bf55d6f, type: 2}
   Chance:
     Flat: 0
@@ -95,6 +104,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 4
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0.8
   Status:
     Kind: 0

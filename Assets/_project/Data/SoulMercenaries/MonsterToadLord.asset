@@ -20,35 +20,45 @@ MonoBehaviour:
     Value: 16
   - Stat: 23
     Value: 10
-  - Stat: 27
-    Value: 8
+  - Stat: 2
+    Value: 6.4
   - Stat: 20
     Value: 12
   - Stat: 49
     Value: 2.5
   Patterns:
-  - {fileID: 11400000, guid: be93bfabd595eb049ba3346500ad6d5a, type: 2}
+  - {fileID: 11400000, guid: 61ade7240542a4d4b943d06c945032e2, type: 2}
   - {fileID: 11400000, guid: a2ed98eede175424f8ac81710a84c70c, type: 2}
   - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: e7392fc01bd5cf94cb0970636c8842f2, type: 2}
   - {fileID: 11400000, guid: a6aae37bf03e1924f862bd3d3db4fd89, type: 2}
   Passives: []
-  Height: 2.6
-  Weight: 260
+  Height: 2.2
+  Weight: 320
   Experience: 30
   Gold: 40
-  SoulDropChance: 0.4
   DroppedSoul: {fileID: 11400000, guid: c4af9553e9b308841a6f559a111f0c76, type: 2}
   Guardian: 1
   Elite: 0
   Evasive: 0
   Undead: 0
   Telegraphs:
-  - {fileID: 11400000, guid: c2ddc7948e3b9464fa4339dd6dde6f0a, type: 2}
-  - {fileID: 11400000, guid: 8b5b30e65089d58458dfa228bedc3cba, type: 2}
-  - {fileID: 11400000, guid: 2be31bea5ba85e040bf001d24b85761a, type: 2}
-  - {fileID: 11400000, guid: b94f6c123c8de9349aa029583d6dd03e, type: 2}
+  - {fileID: 11400000, guid: 8625c78af0755574e820f82f09f05199, type: 2}
+  - {fileID: 11400000, guid: 7429bcba9ad69a2489418e6ed4dc7fbb, type: 2}
+  - {fileID: 11400000, guid: d0a1e2f748f27c241bdeb4d9bf21ff77, type: 2}
+  - {fileID: 11400000, guid: d6f3bde3e1db9544ab656e39367c4822, type: 2}
+  - {fileID: 11400000, guid: 7901e499be2512146bcf971efa8ad2ff, type: 2}
+  EnrageTelegraphs:
+  - {fileID: 11400000, guid: 12e1260d3b42e384181367600e88fd61, type: 2}
+  - {fileID: 11400000, guid: 4bdfd8809e3252448bf42b77cdb6cdfb, type: 2}
+  - {fileID: 11400000, guid: 7429bcba9ad69a2489418e6ed4dc7fbb, type: 2}
+  - {fileID: 11400000, guid: d0a1e2f748f27c241bdeb4d9bf21ff77, type: 2}
+  - {fileID: 11400000, guid: d6f3bde3e1db9544ab656e39367c4822, type: 2}
+  - {fileID: 11400000, guid: 7901e499be2512146bcf971efa8ad2ff, type: 2}
+  EnrageBuff:
+  - Stat: 2
+    Value: 0.25
   DisplayName: "\uB2AA\uC758 \uAD70\uC8FC"
   UseMonsterSprite: 0
   MonsterRace: 16

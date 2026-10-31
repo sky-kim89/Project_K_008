@@ -18,7 +18,15 @@ MonoBehaviour:
   Cooldown: 8
   SoulId: arcane_burst
   Trigger: 9
-  RequiredPattern: {fileID: 0}
+  Grade: 3
+  RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 5
+  StartFx: 3
+  ImpactFx: 4
   Costs:
   - Resource: 1
     Amount: 32
@@ -50,6 +58,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: "\uB9C8\uBC95\uC0AC"
+  OriginJob: "\uB9C8\uBC95\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -74,7 +83,7 @@ MonoBehaviour:
       Minimum: -1e+9
       Maximum: 1e+9
   ReviveRatio: 0
-  BookTier: 2
+  BookTier: 3
   UpgradeTo: {fileID: 11400000, guid: 8ad0cc7e84255ab4f92523fec88e3929, type: 2}
   Chance:
     Flat: 0
@@ -93,6 +102,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 4.5
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1.8
   Status:
     Kind: 0

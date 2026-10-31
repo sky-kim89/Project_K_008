@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae375e71917f3ba4c8082b59da0a1e80, type: 3}
+  m_Name: TelegraphF6Wail
+  m_EditorClassIdentifier: 
+  Id: F6Wail
+  SkillName: "\uB9DD\uC790\uC758 \uC6B8\uC74C"
+  Shape: 0
+  Anchor: 0
+  Size: 6
+  Width: 1
+  WindUp: 0.9
+  Rest: 0.2
+  TriggerRange: 5
+  DamageSchool: 1
+  DamageKind: 8
+  Damage:
+    Flat: 2
+    Terms:
+    - Stat: 2
+      Factor: 0.030000001
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Knockback: 0
+  Status:
+    Kind: 7
+    Chance:
+      Flat: 0.9
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 4
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 2
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  ExtraStatus:
+    Kind: 11
+    Chance:
+      Flat: 0.7
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 5
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Hits: 1
+  Zones: 1
+  Summons: []
+  SummonCount: 0

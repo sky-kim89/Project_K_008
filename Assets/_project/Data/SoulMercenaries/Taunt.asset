@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Taunt
   m_EditorClassIdentifier: 
   Id: "\uC704\uD611"
-  NowPassive: {fileID: 0}
   Category: 4
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 0.6
   StaminaCost: 4

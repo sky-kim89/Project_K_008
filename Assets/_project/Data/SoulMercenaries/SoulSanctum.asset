@@ -15,15 +15,15 @@ MonoBehaviour:
   Id: sanctum
   OriginMonster: "\uC131\uC18C \uC218\uD638\uC790"
   Source: {fileID: 11400000, guid: fce151aa905b3a4478ecfeb7eefbae25, type: 2}
-  Grade: 1
+  Grade: 7
   CharacteristicStats:
   - Stat: 20
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: e7c896149bd672246869699bbe47f385, type: 2}
   - {fileID: 11400000, guid: 4b0ccaed1fdb03e4e89ccc63fcd4afbe, type: 2}
   Passives: []
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -39,5 +39,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: b4b8d70b5715bd948b3ef9e52bfd9835, type: 2}

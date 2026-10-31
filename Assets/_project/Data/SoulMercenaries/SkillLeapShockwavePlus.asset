@@ -12,12 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0f20b8e9f122e64993b922e75eb9293, type: 3}
   m_Name: SkillLeapShockwavePlus
   m_EditorClassIdentifier: 
-  SkillName: "\uB300\uC9C0 \uAC15\uD0C0"
+  SkillName: "\uB300\uC9C0 \uBD95\uAD34"
   Description: " (\uC11C\uACE0\uC5D0\uC11C \uAC15\uD654\uB41C \uC0C1\uC704 \uC2A4\uD0AC)"
   Cooldown: 8
   SoulId: leap_shockwave_plus
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: cdbba3c20fb014f46846f8f349151781, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 4
+  StartFx: 2
+  ImpactFx: 19
   Costs:
   - Resource: 0
     Amount: 12
@@ -51,6 +59,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: "\uD22C\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -75,7 +84,7 @@ MonoBehaviour:
       Minimum: -1e+9
       Maximum: 1e+9
   ReviveRatio: 0
-  BookTier: 2
+  BookTier: 1
   UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
@@ -94,6 +103,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0.6
   Range: 4.5
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0
   Status:
     Kind: 0

@@ -20,33 +20,43 @@ MonoBehaviour:
     Value: 16
   - Stat: 23
     Value: 10
-  - Stat: 27
-    Value: 8
+  - Stat: 2
+    Value: 6.4
   - Stat: 20
     Value: 12
   - Stat: 49
     Value: 2.5
   Patterns:
-  - {fileID: 11400000, guid: be93bfabd595eb049ba3346500ad6d5a, type: 2}
+  - {fileID: 11400000, guid: 4955b1c0447cbea42a79abca760f5e25, type: 2}
   - {fileID: 11400000, guid: a2ed98eede175424f8ac81710a84c70c, type: 2}
   - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
   ActiveSkills: []
   Passives: []
-  Height: 2.8
-  Weight: 240
+  Height: 2.4
+  Weight: 300
   Experience: 30
   Gold: 40
-  SoulDropChance: 0.4
   DroppedSoul: {fileID: 11400000, guid: 9aeb7ff0af6ac9a4dbc081a9137191a9, type: 2}
   Guardian: 1
   Elite: 0
   Evasive: 0
   Undead: 0
   Telegraphs:
-  - {fileID: 11400000, guid: c2ddc7948e3b9464fa4339dd6dde6f0a, type: 2}
-  - {fileID: 11400000, guid: 8b5b30e65089d58458dfa228bedc3cba, type: 2}
-  - {fileID: 11400000, guid: 2be31bea5ba85e040bf001d24b85761a, type: 2}
-  - {fileID: 11400000, guid: b94f6c123c8de9349aa029583d6dd03e, type: 2}
+  - {fileID: 11400000, guid: b893268af3453a34d8ecbf044115fd51, type: 2}
+  - {fileID: 11400000, guid: 29389d9c3902e9e46ad06a999f26a4ff, type: 2}
+  - {fileID: 11400000, guid: 9fdd29698e160a940a912b06ab738ea9, type: 2}
+  - {fileID: 11400000, guid: babea87f77ae17147a34b2b84b7848fa, type: 2}
+  - {fileID: 11400000, guid: 9d0e84bd7af706f4f97baec238f99b36, type: 2}
+  EnrageTelegraphs:
+  - {fileID: 11400000, guid: db6c85d639a2afb40ac245ef7e98222e, type: 2}
+  - {fileID: 11400000, guid: 7fbae23149e43744c954329db357d60e, type: 2}
+  - {fileID: 11400000, guid: 29389d9c3902e9e46ad06a999f26a4ff, type: 2}
+  - {fileID: 11400000, guid: babea87f77ae17147a34b2b84b7848fa, type: 2}
+  - {fileID: 11400000, guid: 9d0e84bd7af706f4f97baec238f99b36, type: 2}
+  - {fileID: 11400000, guid: 9fdd29698e160a940a912b06ab738ea9, type: 2}
+  EnrageBuff:
+  - Stat: 39
+    Value: 0.2
   DisplayName: "\uACB0\uC815 \uACE8\uB818"
   UseMonsterSprite: 1
   MonsterRace: 18

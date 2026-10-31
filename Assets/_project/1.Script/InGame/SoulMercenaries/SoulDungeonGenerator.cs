@@ -68,6 +68,7 @@ namespace SoulMercenaries
         public readonly List<RectInt> Rooms = new List<RectInt>();
         public readonly List<RectInt> Halls = new List<RectInt>();
         public RectInt BossArena;
+        public RectInt Village; // a wave's field: the guild's ground at the west end (solid; the world view draws the guild there)
         public readonly List<SoulChestSpawn> Chests = new List<SoulChestSpawn>();
         public readonly List<(Vector2Int cell, SoulTrapKind kind)> Traps = new List<(Vector2Int, SoulTrapKind)>();
         public readonly Dictionary<Vector2Int, Vector2Int> TrapTargets = new Dictionary<Vector2Int, Vector2Int>(); // Warp traps: where they send
@@ -88,6 +89,88 @@ namespace SoulMercenaries
                 Exits = data.Exits != null && data.Exits.Length > 0 ? data.Exits : new[] { data.Exit }
             };
             if (data.Monsters != null) layout.Spawns.AddRange(data.Monsters);
+            return layout;
+        }
+
+        // A floor of the boss portal: one walled hall, the party's way in at the west end, the floor's challenge boss
+        // (the dungeon's guardian when there is none) in the middle facing it, the way on at the east end.
+        public const int ArenaWidth = 44, ArenaHeight = 30;
+
+        public static SoulLayout Arena(SoulDungeonData data, int floor)
+        {
+            var hall = new RectInt(4, 4, ArenaWidth - 8, ArenaHeight - 8);
+            var rows = new StringBuilder();
+            for (int y = 0; y < ArenaHeight; y++)
+            {
+                for (int x = 0; x < ArenaWidth; x++) rows.Append(hall.Contains(new Vector2Int(x, y)) ? '.' : '#');
+                if (y < ArenaHeight - 1) rows.Append('\n');
+            }
+            int middle = hall.yMin + hall.height / 2;
+            var layout = new SoulLayout
+            {
+                Rows = rows.ToString(), Start = new Vector2Int(hall.xMin + 3, middle),
+                Exits = new[] { new Vector2Int(hall.xMax - 3, middle) }, BossArena = hall,
+            };
+            layout.Halls.Add(hall);
+            var boss = data.ChallengeBoss(floor) ?? data.Roster(floor).Boss;
+            if (boss != null) layout.Spawns.Add(new SoulMonsterSpawn { Monster = boss, Cell = Center(hall), Group = 1, Facing = Vector2.left });
+            return layout;
+        }
+
+        // A wave (SoulCampaignWave): the fields outside the village. The guild at the west end with the defenders before
+        // it; the floor's horde spread over the east half in packs facing them (an elite leading every tenth), and the
+        // boss of the floor's boss portal at the back.
+        public const int SiegeWidth = 84, SiegeHeight = 46;
+
+        // The floor's horde in packs over the area from (xFrom, yFrom) to (xTo, yTo), facing west (an elite leading every tenth).
+        static void Horde(SoulLayout layout, SoulFloorRoster roster, SoulWavePlan plan, System.Random random, float xFrom, float xTo, int yFrom, int yTo)
+        {
+            SoulMonsterData Pick(SoulMonsterData[] list) => list != null && list.Length > 0 ? list[random.Next(list.Length)] : null;
+            int left = Mathf.Max(0, plan.Monsters), group = 2, packs = 0;
+            while (left > 0)
+            {
+                bool hasPack = roster.Packs.Length > 0;
+                var pack = hasPack ? roster.Packs[random.Next(roster.Packs.Length)] : default;
+                int size = Mathf.Min(left, hasPack ? random.Next(Mathf.Max(3, pack.Min), Mathf.Max(4, pack.Max) + 2) : random.Next(3, 7));
+                var center = new Vector2Int(Mathf.RoundToInt(Mathf.Lerp(xFrom, xTo, (float)random.NextDouble())), random.Next(yFrom, yTo));
+                bool lead = packs++ % 10 == 0 && roster.Elites.Length > 0;
+                for (int i = 0; i < size; i++)
+                {
+                    bool back = hasPack && pack.Back != null && pack.Back.Length > 0 && random.NextDouble() < Mathf.Max(.25f, pack.BackShare);
+                    var monster = lead && i == 0 ? Pick(roster.Elites) : back ? Pick(pack.Back) : (hasPack ? Pick(pack.Front) : null) ?? Pick(roster.Singles);
+                    if (monster == null) monster = Pick(roster.Singles) ?? Pick(roster.Elites);
+                    if (monster == null) break;
+                    // a loose block three deep, the back line behind the front
+                    var cell = new Vector2Int(center.x + (back ? 2 : 0) + i / 3, center.y + i % 3 - 1);
+                    layout.Spawns.Add(new SoulMonsterSpawn { Monster = monster, Cell = cell, Group = group, Facing = Vector2.left });
+                }
+                group++;
+                left -= size;
+            }
+        }
+
+        public static SoulLayout Siege(SoulDungeonData data, int floor, SoulWavePlan plan, int seed)
+        {
+            var random = new System.Random(seed);
+            var field = new RectInt(3, 3, SiegeWidth - 6, SiegeHeight - 6);
+            int middle = field.yMin + field.height / 2;
+            var guild = new RectInt(field.xMin + 1, middle - 4, 8, 7);
+            var rows = new StringBuilder();
+            for (int y = 0; y < SiegeHeight; y++)
+            {
+                for (int x = 0; x < SiegeWidth; x++) rows.Append(field.Contains(new Vector2Int(x, y)) && !guild.Contains(new Vector2Int(x, y)) ? '.' : '#');
+                if (y < SiegeHeight - 1) rows.Append('\n');
+            }
+            var layout = new SoulLayout
+            {
+                Rows = rows.ToString(), Start = new Vector2Int(guild.xMax + 3, middle), Village = guild,
+                Exits = new[] { new Vector2Int(guild.xMax + 1, middle) }, BossArena = new RectInt(field.xMax - 14, field.yMin, 14, field.height),
+            };
+            layout.Halls.Add(field);
+            var roster = data.Roster(floor);
+            var boss = data.ChallengeBoss(floor) ?? roster.Boss;
+            if (boss != null) layout.Spawns.Add(new SoulMonsterSpawn { Monster = boss, Cell = new Vector2Int(field.xMax - 6, middle), Group = 1, Facing = Vector2.left });
+            Horde(layout, roster, plan, random, field.xMin + field.width * .45f, field.xMax - 10, field.yMin + 3, field.yMax - 3);
             return layout;
         }
 

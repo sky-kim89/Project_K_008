@@ -147,11 +147,8 @@ public sealed class AndroidLocalNotificationManager : MonoBehaviour
         if (!Enabled || AndroidNotificationCenter.UserPermissionToPost != PermissionStatus.Allowed)
             return;
 
-        bool runInProgress = UserDataManager.Instance.Get<StageProgressData>().RunInProgress;
         string title = LocalizationManager.Instance.Get("픽셀 제너럴");
-        string text  = LocalizationManager.Instance.Get(runInProgress
-            ? "진행 중인 런이 있어요! 모험을 이어가 보세요."
-            : "새로운 모험을 시작해봐요!");
+        string text  = LocalizationManager.Instance.Get("새로운 모험을 시작해봐요!");
 
         DateTime now = DateTime.Now;
         for (int day = 1; day <= ReminderCount; day++)

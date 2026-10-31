@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67deb1c9581b9434bb20a2fa0ee4e38e, type: 3}
+  m_Name: MonsterChallengeGuardian
+  m_EditorClassIdentifier: 
+  Id: "\uC720\uC801 \uC218\uD638\uC790_challenge"
+  Stats:
+  - Stat: 17
+    Value: 140
+  - Stat: 16
+    Value: 16
+  - Stat: 23
+    Value: 10
+  - Stat: 2
+    Value: 6.4
+  - Stat: 20
+    Value: 12
+  - Stat: 49
+    Value: 2.5
+  Patterns:
+  - {fileID: 11400000, guid: bdc61df93b8f2b74ba8e0d0b7f85e09c, type: 2}
+  - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
+  ActiveSkills: []
+  Passives: []
+  Height: 3
+  Weight: 260
+  Experience: 30
+  Gold: 40
+  DroppedSoul: {fileID: 11400000, guid: de0dbbd7ad8e14f44a1ff85469b8acaa, type: 2}
+  Guardian: 1
+  Elite: 0
+  Evasive: 0
+  Undead: 0
+  Telegraphs:
+  - {fileID: 11400000, guid: ebdd3f42e168b104e98a4099228f80bc, type: 2}
+  - {fileID: 11400000, guid: 8c2793962b128274d918bd2e79480ac0, type: 2}
+  - {fileID: 11400000, guid: 844829272b529b2408cff792b46d756e, type: 2}
+  - {fileID: 11400000, guid: 10dab1346b504a741bb1b0d522369601, type: 2}
+  - {fileID: 11400000, guid: 8d4a074f44570164191ad11fd2fcec60, type: 2}
+  - {fileID: 11400000, guid: 376eb04df5cde81469ef59d4de5d4b04, type: 2}
+  - {fileID: 11400000, guid: 993306c305dc651438ca4d00e0960b6a, type: 2}
+  EnrageTelegraphs:
+  - {fileID: 11400000, guid: b32bd2cbfd8472c489db34ed1a4d81e5, type: 2}
+  - {fileID: 11400000, guid: 85592cc885040f1428f92eec49c2c58d, type: 2}
+  - {fileID: 11400000, guid: 8c2793962b128274d918bd2e79480ac0, type: 2}
+  - {fileID: 11400000, guid: 844829272b529b2408cff792b46d756e, type: 2}
+  - {fileID: 11400000, guid: 10dab1346b504a741bb1b0d522369601, type: 2}
+  - {fileID: 11400000, guid: 8d4a074f44570164191ad11fd2fcec60, type: 2}
+  - {fileID: 11400000, guid: 376eb04df5cde81469ef59d4de5d4b04, type: 2}
+  - {fileID: 11400000, guid: 993306c305dc651438ca4d00e0960b6a, type: 2}
+  - {fileID: 11400000, guid: 844829272b529b2408cff792b46d756e, type: 2}
+  EnrageBuff:
+  - Stat: 2
+    Value: 0.3
+  DisplayName: "\uC11D\uD654 \uBC14\uC2E4\uB9AC\uC2A4\uD06C"
+  UseMonsterSprite: 0
+  MonsterRace: 18
+  Appearance:
+    Body: Lizard
+    Head: Lizard
+    Ears: 
+    Eyes: Lizard
+    Hair: 
+    Armor: Spartan
+    Helmet: 
+    Mask: 
+    Horns: 
+    Cape: 
+    Weapon: Halberd
+    Shield: 
+    Back: 
+    Firearm: 
+  Tint: {r: 0.66, g: 0.72, b: 0.6, a: 1}
+  Portrait: {fileID: 4042553242115946389, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

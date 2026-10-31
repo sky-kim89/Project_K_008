@@ -13,12 +13,8 @@ MonoBehaviour:
   m_Name: Bow
   m_EditorClassIdentifier: 
   Id: "\uD65C\uC3D8\uAE30"
-  NowPassive: {fileID: 0}
   Category: 0
   WeaponTag: bow
-  RequiredRaceId: 
-  Tags:
-  - bow
   Priority: 0
   ActionTime: 1.5
   StaminaCost: 6
@@ -31,8 +27,6 @@ MonoBehaviour:
     Terms:
     - Stat: 2
       Factor: 0.8
-    - Stat: 28
-      Factor: 0.9
     Minimum: -1e+9
     Maximum: 1e+9
   Pierce:

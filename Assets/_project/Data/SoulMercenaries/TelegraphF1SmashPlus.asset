@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae375e71917f3ba4c8082b59da0a1e80, type: 3}
+  m_Name: TelegraphF1SmashPlus
+  m_EditorClassIdentifier: 
+  Id: F1SmashPlus
+  SkillName: "\uACB0\uC815 \uB300\uAC15\uD0C0"
+  Shape: 0
+  Anchor: 0
+  Size: 3.2
+  Width: 1
+  WindUp: 0.55
+  Rest: 0.2
+  TriggerRange: 3
+  DamageSchool: 0
+  DamageKind: 1
+  Damage:
+    Flat: 4
+    Terms:
+    - Stat: 2
+      Factor: 0.044999998
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Knockback: 0
+  Status:
+    Kind: 6
+    Chance:
+      Flat: 0.95
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 1.6
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  ExtraStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Hits: 1
+  Zones: 1
+  Summons: []
+  SummonCount: 0

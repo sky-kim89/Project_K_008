@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Sprint
   m_EditorClassIdentifier: 
   Id: "\uC9C8\uC8FC"
-  NowPassive: {fileID: 0}
   Category: 4
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 0.3
   StaminaCost: 4

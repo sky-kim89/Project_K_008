@@ -33,3 +33,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Stamina: 0
   MapTraits: 8
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  Motions: []

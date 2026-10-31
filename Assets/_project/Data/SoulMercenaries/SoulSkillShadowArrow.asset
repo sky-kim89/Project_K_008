@@ -18,7 +18,15 @@ MonoBehaviour:
   Cooldown: 10
   SoulId: soul_shadow_arrow
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 2
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 2
+  StartFx: 1
+  ImpactFx: 8
   Costs:
   - Resource: 0
     Amount: 8
@@ -29,8 +37,6 @@ MonoBehaviour:
     Terms:
     - Stat: 18
       Factor: 0.8
-    - Stat: 28
-      Factor: 0.4
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:

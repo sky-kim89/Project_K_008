@@ -11,6 +11,7 @@ namespace SoulMercenaries
         public string Name;
         public int Price;
         public int GearGrade = 2;    // the gear the hire brings (rolled with the offer, so the preview is the hire)
+        public int Seed;             // the company's: makes this one its own (SoulMercenary.Vary; 0: as the data says)
         SoulMercenary preview;
 
         public SoulStyleRarity Rarity => Recruit != null ? Recruit.Rarity : SoulStyleRarity.Normal;
@@ -26,6 +27,7 @@ namespace SoulMercenaries
             int top = Recruit != null && Recruit.Rarity == SoulStyleRarity.Rare ? 4 : 3;
             var hero = SoulDungeonSession.RecruitOne(Template, rules, id, Name, Mathf.Clamp(GearGrade, 1, top), Recruit != null ? Recruit.Race : null);
             SoulHireStyles.Apply(hero, Recruit, rules);
+            if (Seed != 0) hero.Vary(Seed ^ SoulMercenary.Hash(Name), rules);
             return hero;
         }
     }
@@ -39,20 +41,10 @@ namespace SoulMercenaries
         public SoulStatBonus[] Bonuses;
     }
 
-    public sealed class SoulTraining
-    {
-        public string Id, Name, Description;
-        public int BaseCost, Level;          // training ground level that unlocks it
-        public StatType Stat; public float Amount;
-        public bool LearnPattern;
-        public float Minutes;                // village minutes it takes (1 real second = 1 minute)
-    }
-
-    // A mercenary at the training ground: paid up front, the effect lands when the time is up. Going down to the
-    // dungeon pauses it (Paused: the minutes left) and it goes on when the mercenary is back.
+    // A mercenary in a slot of the training ground: paid up front, one more pick when the time is up. Going down to the
+    // dungeon pauses it (Paused: the minutes left; the slot stays taken) and it goes on when the mercenary is back.
     public sealed class SoulDrill
     {
-        public SoulTraining Training;
         public float EndsAt;
         public float Paused = -1;
         public bool IsPaused => Paused >= 0;
@@ -105,7 +97,6 @@ namespace SoulMercenaries
         public readonly List<SoulData> Vault = new List<SoulData>();
         public readonly Dictionary<SoulBuildingKind, int> Levels = new Dictionary<SoulBuildingKind, int>();
         public readonly List<SoulHireOffer> Offers = new List<SoulHireOffer>();
-        public readonly Dictionary<string, int> TrainingCounts = new Dictionary<string, int>();
         public readonly List<string> Log = new List<string>();
         public SoulBlessing Blessing;
         public int Expeditions;
@@ -140,7 +131,11 @@ namespace SoulMercenaries
             // the founders (창단 멤버) on the roster, else the first of the starting jobs
             foreach (var founder in data.Recruits)
                 if (founder != null && founder.Founder && founder.Template != null && Roster.Count < StartingMercenaries)
-                    Roster.Add(SoulHireOffer.Of(founder, 0, 2).Make(Rules, founder.Id));
+                {
+                    var offer = SoulHireOffer.Of(founder, 0, 2);
+                    offer.Seed = seed;
+                    Roster.Add(offer.Make(Rules, founder.Id));
+                }
             for (int i = 0; i < data.StartingRoster.Length && Roster.Count < StartingMercenaries; i++)
                 if (data.StartingRoster[i] != null) Roster.Add(SoulDungeonSession.RecruitOne(data.StartingRoster[i], Rules));
             for (int i = 0; i < Roster.Count && i / PartySize < Parties.Count; i++) Parties[i / PartySize].Members.Add(Roster[i]);
@@ -199,7 +194,7 @@ namespace SoulMercenaries
             if (kind == SoulBuildingKind.Board) RefreshBoard();
             if (kind == SoulBuildingKind.Shop) RefreshStock();
             if (kind == SoulBuildingKind.Church && Level(kind) == 1) RefreshOffers();
-            Changed(Level(kind) == 1 ? $"{Building(kind).Name} 건설 완료" : $"{Building(kind).Name} {Level(kind)}단계로 강화");
+            Changed(Level(kind) == 1 ? $"{Building(kind).Name} 건설 완료" : $"{Building(kind).Name} Lv.{Level(kind)}로 강화");
             return true;
         }
 
@@ -242,10 +237,24 @@ namespace SoulMercenaries
             Changed();
         }
 
+        // 새로고침 (길드): other candidates now, for gold.
+        public const int OfferRerollCost = 100;
+        public bool RerollOffers()
+        {
+            if (Level(SoulBuildingKind.Guild) <= 0 || !Spend(OfferRerollCost)) return false;
+            RefreshOffers();
+            Changed($"새 고용 후보가 왔습니다 (-{OfferRerollCost})");
+            return true;
+        }
+
         // What the guild asks for someone: the base, a priest's church fee, the grade; 전설 bring a grade better gear.
         public SoulHireOffer OfferFor(SoulRecruitData entry)
-            => SoulHireOffer.Of(entry, Mathf.Max(50, Data.HirePrice + (IsPriest(entry) ? 100 : 0) + SoulHireStyles.Premium(entry.Rarity) + entry.PriceShift),
+        {
+            var offer = SoulHireOffer.Of(entry, Mathf.Max(50, Data.HirePrice + (IsPriest(entry) ? 100 : 0) + SoulHireStyles.Premium(entry.Rarity) + entry.PriceShift),
                 Mathf.Clamp(Level(SoulBuildingKind.Guild), 1, 3) + SoulHireStyles.GearBonus(entry.Rarity));
+            offer.Seed = WorldSeed;
+            return offer;
+        }
 
         bool IsPriest(SoulRecruitData entry) => System.Array.IndexOf(Data.PriestTemplates, entry.Template) >= 0;
 
@@ -259,13 +268,15 @@ namespace SoulMercenaries
             if (!Offers.Contains(offer) || HeadCount >= RosterLimit || Level(SoulBuildingKind.Guild) <= 0 || !Spend(offer.Price)) return false;
             // a hire brings the gear the template lists, worn and bound: 조잡한–평범한 early, better with the guild
             var hero = offer.Make(Rules, offer.Template.Id + "_hire" + (++hired));
+            hero.NatureId = offer.Preview(Rules).NatureId; // the one met on the hire list, nature and all
+            hero.Rebuild(Rules);
             Roster.Add(hero);
             SeatFor()?.Members.Add(hero);
             ApplyGuildStats();
             Offers.Remove(offer);
             Record(hero);
             Changed(offer.Recruit != null && offer.Rarity != SoulStyleRarity.Normal
-                ? $"{SoulHireStyles.RarityName(offer.Rarity)} 용병 {offer.Name}({offer.Recruit.ShownTitle}) 합류"
+                ? $"{offer.Name}({offer.Recruit.ShownTitle}) 합류"
                 : $"{offer.Name}({offer.Template.Job}) 고용");
             return true;
         }
@@ -366,7 +377,7 @@ namespace SoulMercenaries
         // its tendencies fully, in its weak ones not at all, others a little; HP, armour, resistances … anyone.
         public static float StatWorth(SoulMercenary hero, StatType stat)
         {
-            bool caster = hero.Job == "마법사" || hero.Job == "성직자" || hero.Job == "소환사";
+            bool caster = SoulMercenaryData.IsMageJob(hero.Job) || hero.Job == "성직자" || hero.Job == "소환사";
             if (stat == StatType.Luck) return hero.Job == "길잡이" ? 1f : 0f;
             if (stat == StatType.Magic || stat == StatType.MaxMp || stat == StatType.MpRegen || stat == StatType.SpellPower || stat == StatType.ManaRegenRate) return caster ? 1f : 0f;
             if (!HeroStatPipeline.IsUpper(stat)) return .6f;
@@ -384,7 +395,7 @@ namespace SoulMercenaries
                 case SoulEquipSlot.OffHand:
                     var main = hero.Equipped(SoulEquipSlot.MainHand);
                     string kind = item.Data.Kind ?? "";
-                    if (kind == "마도서") return hero.Job == "마법사";
+                    if (kind == "마도서") return SoulMercenaryData.IsMageJob(hero.Job);
                     if (kind == "성물") return hero.Job == "성직자";
                     if (kind == "화살통") return main != null && main.WeaponTag == "bow";
                     bool shield = kind.Contains("방패") || kind.Contains("버클러");
@@ -485,6 +496,14 @@ namespace SoulMercenaries
             Changed();
         }
 
+        // 전투 스타일: the guild's call on one axis (the job's recommendation: back to following it).
+        public void SetStyle(SoulMercenary hero, SoulStyleAxis axis, int value)
+        {
+            if (hero == null || !Roster.Contains(hero) || !SoulTemper.Allowed(hero, axis, value)) return;
+            hero.SetStyle(axis, value, Rules);
+            Changed();
+        }
+
         public bool Equip(SoulMercenary hero, SoulItem item, SoulItem replace = null)
         {
             if (!Inventory.Contains(item) || !Roster.Contains(hero) || EquipBlock(hero, item) != null) return false;
@@ -513,7 +532,11 @@ namespace SoulMercenaries
             Changed();
         }
 
-        public static int SellPrice(SoulItem item) => item.SellPrice;
+        // 테스트용 금화 수급 배율 — 초반을 빨리 보려고 10배. 밸런스 값이 아니다: 출시 전에 1로 되돌린다.
+        // 던전에서 줍는 금화(SoulDungeonSession.FloorGold), 의뢰 보상, 장비·스킬북 판매가에 곱한다 (사는 값은 그대로).
+        public const float GoldRate = 10f;
+
+        public static int SellPrice(SoulItem item) => Mathf.RoundToInt(item.SellPrice * GoldRate);
 
         public bool Buy(SoulItem item)
         {
@@ -558,7 +581,7 @@ namespace SoulMercenaries
             if (Potions <= 0 || hero.Wounds <= 0) return false;
             Potions--;
             hero.HealWounds(1);
-            Changed($"{hero.Name}: 회복 포션 — 부상 {hero.Wounds}단계");
+            Changed($"{hero.Name}: 회복 포션 — 부상 {hero.Wounds}");
             return true;
         }
 
@@ -567,29 +590,70 @@ namespace SoulMercenaries
         public int HealCost(SoulMercenary hero)
             => Mathf.RoundToInt(25 * hero.Wounds * (1 - .2f * Mathf.Max(0, Level(SoulBuildingKind.Church) - 1)) * (Event == SoulVillageEvent.Plague ? 2 : 1));
 
-        // Everyone at home with a wound, at once: the sum of their costs.
+        // Treatment takes village time, the longer the deeper the wounds — short beside a trip (six hours): 2 wounds
+        // 20 minutes, one carried home fallen (5) an hour. The mercenary stays in the church meanwhile (no trip; no
+        // drill either, as with any wound); the wounds go when it is over.
+        static readonly float[] HealMinutesByWounds = { 0, 10, 20, 30, 45, 60 };
+        public static float HealMinutes(int wounds) => HealMinutesByWounds[Mathf.Clamp(wounds, 0, HealMinutesByWounds.Length - 1)];
+
+        // Mercenary id → the clock its treatment ends at.
+        public readonly Dictionary<string, float> Treatments = new Dictionary<string, float>();
+        public bool InTreatment(SoulMercenary hero) => hero != null && Treatments.ContainsKey(hero.Id);
+        public float TreatmentLeft(SoulMercenary hero) => hero != null && Treatments.TryGetValue(hero.Id, out float end) ? Mathf.Max(0, end - Clock) : 0;
+
+        // Why this one cannot be treated now (null: it can).
+        public string HealBlock(SoulMercenary hero)
+        {
+            if (Level(SoulBuildingKind.Church) <= 0) return "성당이 없습니다";
+            if (hero.Wounds <= 0) return "부상 없음";
+            if (InTreatment(hero)) return "치료 중";
+            if (Gold < HealCost(hero)) return "금화 부족";
+            return null;
+        }
+
+        // (a wounded mercenary never drills: its drill waits, paused, until the wounds are gone)
+        List<SoulMercenary> Treatable => Roster.FindAll(hero => hero.Wounds > 0 && !InTreatment(hero));
+
+        // Everyone at home who can go in, at once: the sum of their costs.
         public int HealAllCost()
         {
             int cost = 0;
-            foreach (var hero in Roster) if (hero.Wounds > 0) cost += HealCost(hero);
+            foreach (var hero in Treatable) cost += HealCost(hero);
             return cost;
         }
 
+        public int HealAllCount => Treatable.Count;
+
         public bool HealAllAtChurch()
         {
-            var hurt = Roster.FindAll(hero => hero.Wounds > 0);
+            var hurt = Treatable;
             if (Level(SoulBuildingKind.Church) <= 0 || hurt.Count == 0 || !Spend(HealAllCost())) return false;
-            foreach (var hero in hurt) hero.HealWounds(SoulMercenary.MaxWounds);
-            Changed($"성당에서 {hurt.Count}명의 부상을 모두 치료");
+            foreach (var hero in hurt) Treatments[hero.Id] = Clock + HealMinutes(hero.Wounds);
+            Changed($"성당에서 {hurt.Count}명 치료 시작");
             return true;
         }
 
         public bool HealAtChurch(SoulMercenary hero)
         {
-            if (Level(SoulBuildingKind.Church) <= 0 || hero.Wounds <= 0 || !Spend(HealCost(hero))) return false;
-            hero.HealWounds(SoulMercenary.MaxWounds);
-            Changed($"{hero.Name}: 성당에서 부상 치료");
+            if (HealBlock(hero) != null || !Spend(HealCost(hero))) return false;
+            Treatments[hero.Id] = Clock + HealMinutes(hero.Wounds);
+            Changed($"{hero.Name}: 성당에서 치료 시작");
             return true;
+        }
+
+        // Treatments whose time is up (or whose wounds a potion already took) end (called as the village clock runs).
+        void FinishTreatments()
+        {
+            if (Treatments.Count == 0) return;
+            foreach (var pair in new List<KeyValuePair<string, float>>(Treatments))
+            {
+                var hero = Roster.Find(h => h.Id == pair.Key);
+                if (hero == null) { Treatments.Remove(pair.Key); continue; } // dismissed
+                if (Clock < pair.Value && hero.Wounds > 0) continue;
+                Treatments.Remove(pair.Key);
+                hero.HealWounds(SoulMercenary.MaxWounds);
+                Changed($"{hero.Name}: 성당 치료를 마쳤습니다");
+            }
         }
 
         public static readonly SoulBlessing[] Blessings =
@@ -612,132 +676,85 @@ namespace SoulMercenaries
 
         // ── training ground ──────────────────────────────────────
 
-        public static readonly SoulTraining[] Trainings =
-        {
-            new SoulTraining { Id = "stamina", Name = "지구력 훈련", Description = "최대 스태미나 +10", BaseCost = 60, Level = 1, Stat = StatType.MaxStamina, Amount = 10, Minutes = 40 },
-            new SoulTraining { Id = "strength", Name = "근력 단련", Description = "근력 +1", BaseCost = 90, Level = 1, Stat = StatType.Strength, Amount = 1, Minutes = 60 },
-            new SoulTraining { Id = "vitality", Name = "체력 단련", Description = "체력 +1", BaseCost = 90, Level = 1, Stat = StatType.Vitality, Amount = 1, Minutes = 60 },
-            new SoulTraining { Id = "learn", Name = "패턴 수련", Description = "새 패턴 셋 중 하나를 익힙니다", BaseCost = 200, Level = 1, LearnPattern = true, Minutes = 120 },
-            new SoulTraining { Id = "agility", Name = "민첩 단련", Description = "민첩 +1", BaseCost = 90, Level = 2, Stat = StatType.Agility, Amount = 1, Minutes = 60 },
-            new SoulTraining { Id = "magic", Name = "마력 명상", Description = "마력 +1", BaseCost = 90, Level = 2, Stat = StatType.Magic, Amount = 1, Minutes = 60 },
-            new SoulTraining { Id = "will", Name = "정신 수양", Description = "정신력 +1", BaseCost = 110, Level = 3, Stat = StatType.Will, Amount = 1, Minutes = 90 },
-        };
+        // Every level of the training ground is one more slot. Training has no subject: it is one more pick, as a level
+        // leaves (SoulLevelOption), MaxTrainings times in a mercenary's life.
+        public const int MaxTrainings = 10, TrainingBaseCost = 100;
+        public const float TrainingBaseMinutes = 60; // village minutes (1 real second = 1 minute)
+        public int TrainingSlots => Level(SoulBuildingKind.Training);
 
-        // Hero id → the training it is doing now (one at a time).
+        // Hero id → its training (one at a time), each in a slot.
         public readonly Dictionary<string, SoulDrill> Drills = new Dictionary<string, SoulDrill>();
         public SoulDrill DrillOf(SoulMercenary hero) => hero != null && Drills.TryGetValue(hero.Id, out var drill) ? drill : null;
         public bool IsTraining(SoulMercenary hero) => DrillOf(hero) != null;
 
         // Dearer the more it was done: base × (1 + n) × (1 + n/4) — 1, 2.5, 4.5, 7, 10 … times the base.
-        public int TrainingCost(SoulMercenary hero, SoulTraining training)
+        public int TrainingCost(SoulMercenary hero)
         {
-            int n = TimesTrained(hero, training);
-            return Mathf.RoundToInt(training.BaseCost * (1 + n) * (1 + n * .25f) * TrainingCostScale);
+            int n = hero.Trained;
+            return Mathf.RoundToInt(TrainingBaseCost * (1 + n) * (1 + n * .25f) * TrainingCostScale);
         }
 
-        // Longer the more it was done: +25% of the base time each time before.
-        public float TrainingMinutes(SoulMercenary hero, SoulTraining training) => TrainingMinutes(training) * (1 + .25f * TimesTrained(hero, training));
+        // Longer the more it was done: an hour more each time (1 h, 2 h … 10 h).
+        public float TrainingMinutes(SoulMercenary hero) => TrainingBaseMinutes * (1 + hero.Trained) * TrainingTimeScale;
 
-        // How often one drill can be done by one mercenary (the guild's 훈련 한계 raises it).
-        public const int BaseTrainingCap = 5, TrainingCapStep = 5;
-        public int TrainingCap => BaseTrainingCap + TrainingCapStep * PerkLevel(SoulPerk.TrainingCap);
-
-        public int TimesTrained(SoulMercenary hero, SoulTraining training)
-            => TrainingCounts.TryGetValue(hero.Id + ":" + training.Id, out int count) ? count : 0;
-
-        // A pattern the mercenary could learn: from the pool, compatible, not owned yet.
-        List<SoulPatternData> Learnable(SoulMercenary hero)
+        // Skipping is paid on top: what this training cost, for the share of its time still left.
+        public int SkipCost(SoulMercenary hero)
         {
-            var owned = hero.OwnedPatterns();
-            var result = new List<SoulPatternData>();
-            foreach (var pattern in Data.TrainingPatterns)
-                if (pattern != null && pattern.Compatible(hero) && !owned.Contains(pattern)) result.Add(pattern);
+            var drill = DrillOf(hero);
+            return drill == null ? 0 : Mathf.CeilToInt(TrainingCost(hero) * Mathf.Clamp01(drill.Left(Clock) / TrainingMinutes(hero)));
+        }
+
+        // A skill the mercenary could learn: from the pool, its job's (or common), a talent it has (the weapon may come
+        // later), not owned yet.
+        public static bool CanLearn(SoulMercenary hero, SoulActiveSkillData skill)
+            => skill != null && !(skill.JobOnly && skill.RequiredJob != hero.Job)
+               && (skill.RequiredTalent == null || hero.TalentTier(skill.RequiredTalent) >= skill.TalentTier) && !hero.AllActiveSkills().Contains(skill);
+        public static bool CanLearn(SoulMercenary hero, SoulPassiveSkillData passive)
+            => passive != null && (string.IsNullOrEmpty(passive.RequiredJob) || passive.RequiredJob == hero.Job)
+               && (passive.RequiredTalent == null || hero.TalentTier(passive.RequiredTalent) >= passive.TalentTier) && !hero.OwnedPassives().Contains(passive);
+
+        List<ScriptableObject> Learnable(SoulMercenary hero)
+        {
+            var result = new List<ScriptableObject>();
+            foreach (var skill in Data.TrainingActives) if (CanLearn(hero, skill)) result.Add(skill);
+            foreach (var passive in Data.TrainingPassives) if (CanLearn(hero, passive)) result.Add(passive);
             return result;
         }
 
-        // Pattern training: the three offered to a mercenary (null: none waiting).
-        public readonly Dictionary<string, List<SoulPatternData>> PatternOffers = new Dictionary<string, List<SoulPatternData>>();
-        public List<SoulPatternData> PatternOffer(SoulMercenary hero) => PatternOffers.TryGetValue(hero.Id, out var offer) ? offer : null;
-
-        public bool ChoosePattern(SoulMercenary hero, SoulPatternData pattern)
-        {
-            var offer = PatternOffer(hero);
-            // bought at the training ground: no level-up pick is spent
-            if (offer == null || !offer.Contains(pattern) || !pattern.Compatible(hero) || hero.AllPatterns().Contains(pattern)) return false;
-            hero.LearnedPatterns.Add(pattern);
-            hero.Rebuild(Rules);
-            PatternOffers.Remove(hero.Id);
-            Changed($"{hero.Name}: 새 패턴 '{pattern.Id}' 습득");
-            return true;
-        }
-
-        public string TrainBlock(SoulMercenary hero, SoulTraining training)
+        public string TrainBlock(SoulMercenary hero)
         {
             if (IsTraining(hero)) return "훈련 중";
-            if (Level(SoulBuildingKind.Training) < training.Level) return $"훈련소 {training.Level}단계 필요";
-            if (!training.LearnPattern && TimesTrained(hero, training) >= TrainingCap) return $"훈련 한계 ({TrainingCap}회) — 길드 능력 '훈련 한계'로 늘어납니다";
-            if (training.LearnPattern && Learnable(hero).Count == 0) return "익힐 수 있는 패턴이 없습니다";
-            if (PatternOffer(hero) != null) return "고를 패턴이 남아 있습니다";
-            if (Gold < TrainingCost(hero, training)) return "금화 부족";
+            if (hero.Trained >= MaxTrainings) return "훈련 MAX";
+            if (InTreatment(hero)) return "치료 중";
+            if (hero.Wounds > 0) return "부상 중";
+            if (Drills.Count >= TrainingSlots) return "빈 슬롯 없음";
+            if (Gold < TrainingCost(hero)) return "금화 부족";
             return null;
         }
 
-        public bool Train(SoulMercenary hero, SoulTraining training, out string result)
+        public bool Train(SoulMercenary hero)
         {
-            result = TrainBlock(hero, training);
-            if (result != null || !Spend(TrainingCost(hero, training))) return false;
-            float minutes = TrainingMinutes(hero, training); // this time's length (before it counts)
-            string key = hero.Id + ":" + training.Id;
-            TrainingCounts[key] = TimesTrained(hero, training) + 1;
-            Drills[hero.Id] = new SoulDrill { Training = training, EndsAt = Clock + minutes };
-            result = $"{hero.Name}: {training.Name}";
-            Changed(result);
+            if (TrainBlock(hero) != null || !Spend(TrainingCost(hero))) return false;
+            Drills[hero.Id] = new SoulDrill { EndsAt = Clock + TrainingMinutes(hero) };
+            Changed(); // (no message: its banner would cover the slots)
             return true;
         }
 
-        // ── auto training (자동 훈련) ──
-        // A mercenary on auto training, idle at home, starts a drill by itself: the stat training worth most to it for
-        // the gold (StatWorth ÷ cost — its tendencies first, the cheaper as the same drill grows dearer), never pattern
-        // training (a choice is the player's), never past its cap, and never below AutoTrainReserve gold. Going down to
-        // the dungeon pauses the drill; it goes on when the mercenary is back.
-        public const int AutoTrainReserve = 300;
-        public readonly HashSet<string> AutoTrain = new HashSet<string>();
-        public bool AutoTraining(SoulMercenary hero) => hero != null && AutoTrain.Contains(hero.Id);
-
-        public void ToggleAutoTrain(SoulMercenary hero)
+        public string SkipBlock(SoulMercenary hero)
         {
-            if (hero == null) return;
-            if (!AutoTrain.Remove(hero.Id)) AutoTrain.Add(hero.Id);
-            AutoDrills();
-            Changed();
+            var drill = DrillOf(hero);
+            if (drill == null) return "훈련 중이 아닙니다";
+            if (drill.IsPaused) return Roster.Contains(hero) ? "부상 중" : "원정 중";
+            if (Gold < SkipCost(hero)) return "금화 부족";
+            return null;
         }
 
-        public SoulTraining AutoPick(SoulMercenary hero)
+        public bool SkipTraining(SoulMercenary hero)
         {
-            SoulTraining best = null;
-            float bestPrice = float.MaxValue;
-            foreach (var training in Trainings)
-            {
-                if (training.LearnPattern || Level(SoulBuildingKind.Training) < training.Level || TimesTrained(hero, training) >= TrainingCap) continue;
-                float worth = StatWorth(hero, training.Stat);
-                if (worth < .5f) continue;
-                float price = TrainingCost(hero, training) / worth;
-                if (price < bestPrice) { bestPrice = price; best = training; }
-            }
-            return best;
-        }
-
-        void AutoDrills()
-        {
-            if (AutoTrain.Count == 0 || Level(SoulBuildingKind.Training) <= 0) return;
-            foreach (var hero in Roster.ToArray())
-            {
-                if (!AutoTraining(hero) || IsTraining(hero) || PatternOffer(hero) != null) continue;
-                var training = AutoPick(hero);
-                if (training == null) continue;
-                if (Gold - TrainingCost(hero, training) < AutoTrainReserve || TrainBlock(hero, training) != null) continue;
-                Train(hero, training, out _);
-            }
+            if (SkipBlock(hero) != null || !Spend(SkipCost(hero))) return false;
+            Drills.Remove(hero.Id);
+            Complete(hero);
+            return true;
         }
 
         // Down to the dungeon: the drill stops where it is; back home, it goes on.
@@ -747,53 +764,38 @@ namespace SoulMercenaries
             if (drill != null && !drill.IsPaused) drill.Paused = drill.Left(Clock);
         }
 
+        // (back wounded: it waits until the wounds are gone — FinishDrills picks it up then)
         void ResumeDrill(SoulMercenary hero)
         {
             var drill = DrillOf(hero);
-            if (drill == null || !drill.IsPaused) return;
+            if (drill == null || !drill.IsPaused || hero.Wounds > 0) return;
             drill.EndsAt = Clock + drill.Paused;
             drill.Paused = -1;
         }
 
-        // Trainings whose time is up take effect (called as the village clock runs).
+        // Trainings whose time is up end (called as the village clock runs); a mercenary gone for good frees its slot.
         void FinishDrills()
         {
             if (Drills.Count == 0) return;
             foreach (var pair in new List<KeyValuePair<string, SoulDrill>>(Drills))
             {
+                if (FindHero(pair.Key) == null) { Drills.Remove(pair.Key); continue; }
+                var home = Roster.Find(h => h.Id == pair.Key);
                 if (pair.Value.IsPaused)
                 {
-                    // away: it waits — unless the mercenary is gone for good
-                    if (!Roster.Exists(h => h.Id == pair.Key) && !Away.Exists(t => t.Party.Exists(h => h.Id == pair.Key))) Drills.Remove(pair.Key);
+                    if (home != null && home.Wounds <= 0) ResumeDrill(home); // home and healed, it goes on
                     continue;
                 }
                 if (Clock < pair.Value.EndsAt) continue;
                 Drills.Remove(pair.Key);
-                var hero = Roster.Find(h => h.Id == pair.Key);
-                if (hero != null) Complete(hero, pair.Value.Training);
+                if (home != null) Complete(home);
             }
         }
 
-        void Complete(SoulMercenary hero, SoulTraining training)
+        void Complete(SoulMercenary hero)
         {
-            string result;
-            if (training.LearnPattern)
-            {
-                // three to choose from (kept until one is picked)
-                var options = Learnable(hero);
-                for (int i = options.Count - 1; i > 0; i--) { int j = random.Next(i + 1); var t = options[i]; options[i] = options[j]; options[j] = t; }
-                PatternOffers[hero.Id] = options.GetRange(0, Mathf.Min(PatternChoices, options.Count));
-                result = $"{hero.Name}: 패턴 수련";
-            }
-            else
-            {
-                bool twice = random.NextDouble() < DoubleTrainingChance; // 집중 훈련
-                hero.TrainedStats[training.Stat] = (hero.TrainedStats.TryGetValue(training.Stat, out float value) ? value : 0) + training.Amount * (twice ? 2 : 1);
-                result = $"{hero.Name}: {training.Name} ({training.Description})" + (twice ? " — 집중 훈련: 두 배" : "");
-            }
-            hero.Rebuild(Rules);
-            RestoreAll(hero);
-            Changed(result);
+            hero.GainTraining();
+            Changed($"{hero.Name}: 훈련 완료");
         }
 
         // ── expeditions ──────────────────────────────────────────

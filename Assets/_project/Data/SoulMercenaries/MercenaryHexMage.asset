@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a1fc967e7ae4e6468a9a473a2873acf, type: 3}
+  m_Name: MercenaryHexMage
+  m_EditorClassIdentifier: 
+  Id: hex_mage
+  DisplayName: "\uC800\uC8FC\uC220\uC0AC"
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  BaseStats:
+  - Stat: 16
+    Value: 2
+  - Stat: 17
+    Value: 4
+  - Stat: 18
+    Value: 4
+  - Stat: 19
+    Value: 6
+  - Stat: 20
+    Value: 4
+  - Stat: 24
+    Value: 2
+  - Stat: 25
+    Value: 3
+  StartingEquipment:
+  - {fileID: 11400000, guid: c89becb79c89f4d49ba0c39ce8577bf8, type: 2}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair9#E6E0C8
+    Horns: 
+    Armor: BlueWizardTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 
+  Job: "\uC800\uC8FC\uC220\uC0AC"
+  Role: 2
+  Passives:
+  - {fileID: 11400000, guid: 4a6f028b296e2b3499e627ad65db5e7c, type: 2}
+  Talents:
+  - Talent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+    Tier: 1
+  FavoredTalents:
+  - {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+  GrowthWeights:
+  - Stat: 19
+    Value: 3
+  - Stat: 25
+    Value: 2
+  - Stat: 24
+    Value: 1
+  WeakGrowth: 10000000
+  ActiveSkills:
+  - {fileID: 11400000, guid: 2e92e77b027cb984b96c5b6589fde472, type: 2}
+  - {fileID: 11400000, guid: b52e806687236b04f867f9455a29c664, type: 2}
+  - {fileID: 11400000, guid: 29e0d78f920f56f4d963c5b57c401438, type: 2}

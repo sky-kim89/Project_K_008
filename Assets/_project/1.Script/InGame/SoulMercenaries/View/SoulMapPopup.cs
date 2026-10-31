@@ -32,13 +32,12 @@ namespace SoulMercenaries
             built = true;
 
             var root = (RectTransform)transform;
-            root.anchorMin = root.anchorMax = new Vector2(.5f, .5f);
-            root.sizeDelta = new Vector2(Width, Height);
+            SoulUi.Fullscreen(root);
             var frame = SoulUi.Framed("Frame", transform, SoulUi.PanelBg, SoulUi.PanelBorder, 3);
             SoulUi.Stretch(frame);
 
             var header = SoulUi.Row(frame, 60, 14);
-            SoulUi.Place(header, new Vector2(0, 1), Vector2.one, new Vector2(20, -74), new Vector2(-90, -14));
+            SoulUi.Place(header, new Vector2(0, 1), Vector2.one, new Vector2(20, -104), new Vector2(-140, -14));
             SoulUi.Icon(header, SoulIconSet.Ui("map"), 48);
             var title = SoulUi.Text(header, "던전 지도", 32, Color.white);
             title.fontStyle = FontStyles.Bold;
@@ -50,10 +49,10 @@ namespace SoulMercenaries
             Legend(header, SoulIconSet.Ui("exit"), "출구");
 
             var close = SoulUi.Button(frame, SoulIconSet.Ui("close") == null ? "X" : "", SoulUi.Bad, () => Close(), 26, SoulIconSet.Ui("close"));
-            SoulUi.Place((RectTransform)close.transform, Vector2.one, Vector2.one, new Vector2(-72, -70), new Vector2(-20, -18));
+            SoulUi.Place((RectTransform)close.transform, Vector2.one, Vector2.one, new Vector2(-112, -102), new Vector2(-20, -18));
 
             var area = SoulUi.Panel("Area", frame, new Color(0, 0, 0, .4f), true).rectTransform;
-            SoulUi.Place(area, Vector2.zero, Vector2.one, new Vector2(20, 20), new Vector2(-20, -86));
+            SoulUi.Place(area, Vector2.zero, Vector2.one, new Vector2(20, 20), new Vector2(-20, -118));
             minimap = SoulMinimap.Create(area, controller, world, 2.2f);
             minimap.OnCellClicked = cell => world.Command(cell);
         }

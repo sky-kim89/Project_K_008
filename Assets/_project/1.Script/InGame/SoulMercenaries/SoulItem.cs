@@ -72,7 +72,6 @@ namespace SoulMercenaries
         public bool TwoHanded => Data.TwoHanded;
         public SoulAppearancePatch Look => Data.Look;
         public SoulPatternData BasicAttack => Data.BasicAttack;
-        public SoulPatternData[] Patterns => Data.Patterns;
         public SoulActiveSkillData[] ActiveSkills => Data.ActiveSkills;
         public SoulPassiveSkillData[] Passives => Data.Passives;
         public string GradeName => SoulItemRules.GradeName(Grade);
@@ -214,6 +213,36 @@ namespace SoulMercenaries
 
         public const float LightLoad = .6f, OverLoad = 1.6f;
 
+        // ── weapons ──────────────────────────────────────────────
+
+        // A weapon tag as the UI says it (주력 무기).
+        public static string WeaponName(string tag)
+        {
+            switch (tag)
+            {
+                case "sword": return "검";
+                case "axe": return "도끼";
+                case "mace": return "둔기";
+                case "spear": return "창";
+                case "dagger": return "단검";
+                case "bow": return "활";
+                case "claw": return "클로";
+                case "fist": return "너클";
+                case "staff": return "지팡이";
+                case "wand": return "완드";
+                case "holy": return "성구";
+            }
+            return tag;
+        }
+
+        public static string WeaponNames(string[] tags)
+        {
+            if (tags == null || tags.Length == 0) return "무관";
+            var names = new List<string>();
+            foreach (string tag in tags) { string name = WeaponName(tag); if (!names.Contains(name)) names.Add(name); }
+            return string.Join("·", names);
+        }
+
         // ── enchant options (§2.3) ───────────────────────────────
 
         static SoulEnchantOption E(string id, string name, StatType stat, SoulSlotMask slots, params float[] values)
@@ -234,9 +263,6 @@ namespace SoulMercenaries
             E("anti", "항마력", StatType.AntiMagic, All, 1, 2, 3, 5),
             E("regen", "재생력", StatType.Regeneration, All, 1, 2, 3, 5),
             E("rec", "회복력", StatType.Recovery, All, 1, 2, 3, 5),
-            E("slash", "절삭력", StatType.SlashPower, All, 1, 2, 3, 5),
-            E("impact", "타격력", StatType.ImpactPower, All, 1, 2, 3, 5),
-            E("pierce", "관통력", StatType.PiercePower, All, 1, 2, 3, 5),
             E("hp", "최대 HP", StatType.MaxHp, All, 8, 15, 25, 40),
             E("sta", "최대 스태미나", StatType.MaxStamina, All, 8, 15, 25, 40),
             E("mp", "최대 MP", StatType.MaxMp, All, 6, 12, 20, 30),

@@ -13,8 +13,7 @@ namespace SoulMercenaries
         public SoulPassiveSkillData[] Passives = Array.Empty<SoulPassiveSkillData>();
         public float Height = 1.7f, Weight = 75f;
         public int Experience = 8, Gold = 5;
-        [Range(0, 1)] public float SoulDropChance = 0.1f;
-        public SoulData DroppedSoul;
+        public SoulData DroppedSoul; // how often: SoulDungeonSession.BaseSoulChance
         [Tooltip("Dungeon guardian: the exit opens once every guardian is down.")]
         public bool Guardian;
         [Tooltip("Elite: stands alone or leads a horde; shown larger.")]
@@ -25,6 +24,12 @@ namespace SoulMercenaries
         public bool Undead;
         [Tooltip("Telegraphed patterns (red area, then the hit), used in this order, one after another.")]
         public SoulTelegraphData[] Telegraphs = Array.Empty<SoulTelegraphData>();
+        [Header("Enrage (광폭화)")]
+        [Tooltip("At half health the rotation becomes this one: a new pattern, a stronger form of an old one. Empty: never enrages.")]
+        public SoulTelegraphData[] EnrageTelegraphs = Array.Empty<SoulTelegraphData>();
+        [Tooltip("Enraged for good: each stat grows by this share of its total (.25 = +25%).")]
+        public SoulStatBonus[] EnrageBuff = Array.Empty<SoulStatBonus>();
+        public bool CanEnrage => EnrageTelegraphs != null && EnrageTelegraphs.Length > 0;
         public string DisplayName;
         public string Name => string.IsNullOrEmpty(DisplayName) ? Id : DisplayName;
 

@@ -42,7 +42,7 @@ namespace SoulMercenaries
             }
             foreach (var record in fallen)
             {
-                var plate = SoulUi.Text(names, $"<b>{record.Name}</b>\n<size=15>{record.Job} · Lv.{record.Level} · {record.FellOnFloor}층</size>", 20, Carved, TextAlignmentOptions.Center);
+                var plate = SoulUi.Text(names, $"<b>{record.Name}</b>\n<size=24>{record.Job} · {SoulMercenary.LevelLabel(record.Level, record.Trained)} · {record.FellOnFloor}층</size>", 20, Carved, TextAlignmentOptions.Center);
                 plate.raycastTarget = true;
                 var shown = record;
                 SoulTooltip.Attach(plate, SoulIconSet.Ui("kills"), record.Name, () => RecordLines(shown));
@@ -51,7 +51,7 @@ namespace SoulMercenaries
 
             // the codex: everyone who served
             SoulKit.Section(main, "용병 도감", $"{Campaign.Records.Count}명 · 전사 {fallen.Count}");
-            var cards = SoulKit.Grid(main, new Vector2(150, 206), 12);
+            var cards = SoulKit.Grid(main, new Vector2(220, 280), 12);
             var records = new List<SoulMercenaryRecord>(Campaign.Records);
             records.Sort((a, b) => a.Status == b.Status ? b.Level.CompareTo(a.Level) : a.Status.CompareTo(b.Status));
             foreach (var record in records) RecordCard(cards, record);
@@ -77,12 +77,12 @@ namespace SoulMercenaries
             face.sizeDelta = new Vector2(118, 118);
             if (dead) foreach (var image in face.GetComponentsInChildren<Image>()) if (image.name == "Face") image.color = new Color(.55f, .55f, .6f);
             var name = SoulUi.Text(card, $"<b>{record.Name}</b>", 19, Color.white, TextAlignmentOptions.Top);
-            SoulUi.Place(name.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(4, 44), new Vector2(-4, 70));
-            var sub = SoulUi.Text(card, $"Lv.{record.Level} {record.Job}", 15, SoulUi.SubText, TextAlignmentOptions.Top);
-            SoulUi.Place(sub.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(4, 24), new Vector2(-4, 46));
-            string stamp = dead ? $"{record.FellOnFloor}층 전사" : record.Status == SoulRecordStatus.Serving ? "재직" : "해고";
+            SoulUi.Place(name.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(4, 100), new Vector2(-4, 144));
+            var sub = SoulUi.Text(card, $"{SoulMercenary.LevelLabel(record.Level, record.Trained)} {record.Job}", 15, SoulUi.SubText, TextAlignmentOptions.Top);
+            SoulUi.Place(sub.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(4, 56), new Vector2(-4, 100));
+            string stamp = dead ? $"{record.FellOnFloor}층 전사" : record.Status == SoulRecordStatus.Serving ? "활동 중" : "해고";
             var pill = SoulUi.Panel("Stamp", card, dead ? SoulUi.Bad : record.Status == SoulRecordStatus.Serving ? SoulUi.Good : SoulUi.SubText, true);
-            SoulUi.Place(pill.rectTransform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-52, 3), new Vector2(52, 23));
+            SoulUi.Place(pill.rectTransform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-82, 8), new Vector2(82, 48));
             var text = SoulUi.Text(pill.transform, stamp, 14, Color.black, TextAlignmentOptions.Center);
             text.fontStyle = FontStyles.Bold;
             SoulUi.Stretch(text.rectTransform);
@@ -91,7 +91,7 @@ namespace SoulMercenaries
 
         static List<SoulLine> RecordLines(SoulMercenaryRecord record) => new List<SoulLine>
         {
-            new SoulLine(SoulIconSet.Ui("race"), $"{record.Race} {record.Job} · Lv.{record.Level} · {record.Grade}등급"),
+            new SoulLine(SoulIconSet.Ui("race"), $"{record.Race} {record.Job} · {SoulMercenary.LevelLabel(record.Level, record.Trained)}"),
             new SoulLine(SoulIconSet.Ui("exit"), $"출정 {record.Expeditions}회"),
             new SoulLine(SoulIconSet.Ui("kills"), $"처치 {record.Kills}"),
             new SoulLine(SoulIconSet.Ui("party"), $"{record.JoinedAt + 1}번째 출정 무렵 합류"),

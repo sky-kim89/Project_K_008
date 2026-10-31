@@ -45,6 +45,6 @@ MonoBehaviour:
     Value: 2
   - Stat: 29
     Value: 15
-  Patterns: []
   ActiveSkills: []
   Passives: []
+  Talents: []

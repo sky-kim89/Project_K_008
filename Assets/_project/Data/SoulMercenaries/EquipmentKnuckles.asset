@@ -43,9 +43,7 @@ MonoBehaviour:
   Bonuses:
   - Stat: 2
     Value: 4
-  - Stat: 27
-    Value: 1
-  Patterns:
-  - {fileID: 11400000, guid: 7ac21669aa766b8478d02a95a441e65f, type: 2}
-  ActiveSkills: []
+  ActiveSkills:
+  - {fileID: 11400000, guid: f12ea98a266fdf147900105000bf78a4, type: 2}
   Passives: []
+  Talents: []

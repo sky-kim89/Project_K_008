@@ -12,12 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0f20b8e9f122e64993b922e75eb9293, type: 3}
   m_Name: SoulSkillArrowRain
   m_EditorClassIdentifier: 
-  SkillName: "\uD654\uC0B4\uBE44"
+  SkillName: "\uD654\uC0B4 \uC138\uB840"
   Description: "\uB300\uC0C1 \uC9C0\uC810\uC5D0 \uD654\uC0B4\uC744 \uD37C\uBD93\uC2B5\uB2C8\uB2E4."
   Cooldown: 14
   SoulId: soul_arrow_rain
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 2
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 2
+  StartFx: 1
+  ImpactFx: 13
   Costs:
   - Resource: 0
     Amount: 10

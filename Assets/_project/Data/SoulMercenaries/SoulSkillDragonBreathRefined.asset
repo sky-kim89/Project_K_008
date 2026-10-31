@@ -20,7 +20,15 @@ MonoBehaviour:
   Cooldown: 11.2
   SoulId: soul_dragon_breath_plus
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 4
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 1
+  StartFx: 1
+  ImpactFx: 9
   Costs:
   - Resource: 0
     Amount: 14

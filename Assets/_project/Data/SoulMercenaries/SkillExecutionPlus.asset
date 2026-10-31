@@ -19,7 +19,16 @@ MonoBehaviour:
   Cooldown: 9.6
   SoulId: execution_plus
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 2
+  RequiredTalent: {fileID: 11400000, guid: b10ec4aeb1777bc43a3b1ca542458d64, type: 2}
+  TalentTier: 1
+  Weapons:
+  - sword
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 1
+  StartFx: 2
+  ImpactFx: 1
   Costs:
   - Resource: 1
     Amount: 12
@@ -51,6 +60,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: "\uAC80\uC0AC"
+  OriginJob: "\uAC80\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -94,6 +104,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 2
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0.8
   Status:
     Kind: 0

@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_nua
   m_EditorClassIdentifier: 
   SkillName: "\uB3C5\uC190\uD1B1"
-  Description: "\uACF5\uACA9\uC5D0 \uB3C5\uC774 \uB354\uD574\uC9C0\uACE0 \uAC70\uB294
-    \uC0C1\uD0DC \uC774\uC0C1\uC774 \uD55C \uB2E8\uACC4 \uAC15\uD574\uC9D1\uB2C8\uB2E4."
+  Description: "\uACF5\uACA9\uC5D0 \uB3C5\uC774 \uB354\uD574\uC9C0\uACE0 \uAC70\uB294 \uC0C1\uD0DC\uC774\uC0C1 \uB808\uBCA8\uC774 1 \uC624\uB985\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 2c7df7f21ee8e1f439a9ab727110a3a1, type: 3}
   SoulId: sig_nua
   SoulEvent: 0
@@ -36,3 +35,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Stamina: 0
   MapTraits: 0
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  Motions: []

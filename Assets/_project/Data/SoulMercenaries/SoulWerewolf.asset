@@ -15,17 +15,17 @@ MonoBehaviour:
   Id: werewolf
   OriginMonster: "\uB291\uB300\uC778\uAC04"
   Source: {fileID: 11400000, guid: 48026320cb62c1046849ad8c17764ece, type: 2}
-  Grade: 1
+  Grade: 7
   CharacteristicStats:
   - Stat: 16
     Value: 2
   - Stat: 18
     Value: 2
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: c078b7a81561b8a45b0540ff0313fcc0, type: 2}
   Passives:
   - {fileID: 11400000, guid: 74d7f3d176d3b9a4db32fa8833e244f8, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -41,5 +41,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: fddd5325c995ad948810ec7a31be66f0, type: 2}

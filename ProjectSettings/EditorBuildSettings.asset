@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/SoulSplash.unity
+    guid: 95bb304a73970914c8286259f78e5b6c
+  - enabled: 1
+    path: Assets/Scenes/SoulTitle.unity
+    guid: 1ab11987fe58da44b8f639b06a2b552c
+  - enabled: 1
     path: Assets/Scenes/SoulVillage.unity
     guid: d35db3854bd56e5469a5af6f64a2091b
   - enabled: 1

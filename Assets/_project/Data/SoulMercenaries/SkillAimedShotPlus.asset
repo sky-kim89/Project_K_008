@@ -19,7 +19,16 @@ MonoBehaviour:
   Cooldown: 11.2
   SoulId: aimed_shot_plus
   Trigger: 3
-  RequiredPattern: {fileID: 11400000, guid: c460a1d40759edd4fa0fe230bbd81f25, type: 2}
+  Grade: 2
+  RequiredTalent: {fileID: 11400000, guid: 1000c691844af80408f297508bd24a2f, type: 2}
+  TalentTier: 1
+  Weapons:
+  - bow
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 3
+  StartFx: 2
+  ImpactFx: 1
   Costs:
   - Resource: 0
     Amount: 12
@@ -30,8 +39,6 @@ MonoBehaviour:
     Terms:
     - Stat: 18
       Factor: 2.1
-    - Stat: 28
-      Factor: 1.8000001
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -53,6 +60,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: "\uAD81\uC218"
+  OriginJob: "\uAD81\uC218"
   Imbue:
     Kind: 0
     Chance:
@@ -96,6 +104,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0.4
   Range: 6.5
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1.6
   Status:
     Kind: 0

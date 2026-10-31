@@ -3,15 +3,16 @@ using UnityEngine;
 
 namespace SoulMercenaries
 {
+    // An action (동작) the combat engine runs: a blow, a block, a dodge, a way of moving, a support action. A
+    // mercenary never owns one by itself — it comes from a skill (베기 → Slash, 기도 → Prayer), a passive skill
+    // (회피 반격) or a talent (방패술 → 막기, 궁술 → 거리 유지). Monsters fight with theirs directly.
     [CreateAssetMenu(menuName = "Soul Mercenaries/Pattern")]
     public sealed class SoulPatternData : ScriptableObject
     {
         public string Id;
-        [Tooltip("No longer handed out: it became this passive (명상). A save that has the pattern gets the passive instead.")]
-        public SoulPassiveSkillData NowPassive;
         public SoulPatternCategory Category;
-        public string WeaponTag, RequiredRaceId;
-        public string[] Tags = Array.Empty<string>();
+        [Tooltip("The weapon it is done with (bow, fist): how the body moves and sounds.")]
+        public string WeaponTag;
         public int Priority;
         [Min(0.05f)] public float ActionTime = 1f;
         [Min(0)] public float StaminaCost = 1f;
@@ -149,24 +150,6 @@ namespace SoulMercenaries
                     : .55f;
             }
             return Mathf.Max(.1f, actionTime * Mathf.Clamp(share, .05f, .9f));
-        }
-
-        public bool Compatible(SoulMercenary owner) => RaceAllows(owner) && WeaponAllows(owner);
-
-        public bool RaceAllows(SoulMercenary owner)
-        {
-            if (!string.IsNullOrEmpty(RequiredRaceId) && owner.Race.Id != RequiredRaceId) return false;
-            foreach (string tag in Tags)
-                foreach (string forbidden in owner.Race.ForbiddenPatternTags)
-                    if (tag == forbidden) return false;
-            return true;
-        }
-
-        public bool WeaponAllows(SoulMercenary owner)
-        {
-            if (string.IsNullOrEmpty(WeaponTag)) return true;
-            foreach (var item in owner.Equipment) if (item.WeaponTag == WeaponTag) return true;
-            return false;
         }
     }
 }

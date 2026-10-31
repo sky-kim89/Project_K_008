@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: CatchBreath
   m_EditorClassIdentifier: 
   Id: "\uC228 \uB3CC\uB9AC\uAE30"
-  NowPassive: {fileID: 0}
   Category: 4
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 1.5
   StaminaCost: 0

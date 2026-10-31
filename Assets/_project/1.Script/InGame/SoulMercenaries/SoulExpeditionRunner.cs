@@ -38,6 +38,7 @@ namespace SoulMercenaries
         {
             var campaign = SoulCampaign.Current;
             if (campaign == null) return;
+            if (campaign.GameOver) { if (SoulSave.HasSave) SoulSave.Delete(); return; } // a lost village: nothing to go back to
             float watching = campaign.Watching != null && !campaign.Watching.Settled ? GameSpeed : 1f;
             campaign.Advance(Mathf.Min(Time.unscaledDeltaTime, MaxFrame) * Speed * watching);
             // what just happened (the campaign's newest log line): a banner — not what was there before

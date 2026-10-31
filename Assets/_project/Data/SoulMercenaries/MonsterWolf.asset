@@ -27,13 +27,14 @@ MonoBehaviour:
   Weight: 55
   Experience: 8
   Gold: 5
-  SoulDropChance: 0.02
   DroppedSoul: {fileID: 11400000, guid: d13766af3876883428dd28816375411c, type: 2}
   Guardian: 0
   Elite: 0
   Evasive: 1
   Undead: 0
   Telegraphs: []
+  EnrageTelegraphs: []
+  EnrageBuff: []
   DisplayName: "\uADF8\uB9BC\uC790 \uB291\uB300"
   UseMonsterSprite: 1
   MonsterRace: 19

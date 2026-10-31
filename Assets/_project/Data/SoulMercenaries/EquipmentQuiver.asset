@@ -43,6 +43,6 @@ MonoBehaviour:
   Bonuses:
   - Stat: 37
     Value: 0.03
-  Patterns: []
   ActiveSkills: []
   Passives: []
+  Talents: []

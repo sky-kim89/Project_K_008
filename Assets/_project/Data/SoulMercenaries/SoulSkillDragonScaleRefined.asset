@@ -20,7 +20,15 @@ MonoBehaviour:
   Cooldown: 24
   SoulId: soul_dragon_scale_plus
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 4
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 3
+  ImpactFx: 16
   Costs:
   - Resource: 1
     Amount: 10

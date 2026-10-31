@@ -15,17 +15,17 @@ MonoBehaviour:
   Id: bone_king_refined
   OriginMonster: "\uBF08\uC758 \uC655(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: c234586ea4d7f8b47b4072ea956c5fdc, type: 2}
-  Grade: 2
+  Grade: 7
   CharacteristicStats:
   - Stat: 20
     Value: 6
-  Patterns:
-  - {fileID: 11400000, guid: d7dec572d7cb5d744a195db58bc73e01, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: ae4b8d643dfccac4ca09e30cabf01d1d, type: 2}
   - {fileID: 11400000, guid: a1da443553b865041855c5c50a61678d, type: 2}
+  - {fileID: 11400000, guid: 67b1680324b38084a8849cee971c7cce, type: 2}
   Passives:
   - {fileID: 11400000, guid: 84f6f1abdbe13fd449454a1b110c259b, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -41,5 +41,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

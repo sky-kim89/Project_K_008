@@ -10,7 +10,10 @@ namespace SoulMercenaries
     public sealed class SoulSparLine
     {
         public string Name;
-        public float Dealt, Taken, Stamina, Mana;
+        public float Stamina, Mana;
+        public readonly SoulMeter Meter = new SoulMeter();
+        public float Dealt => Meter.Total(SoulMeterKind.Damage);
+        public float Taken => Meter.Taken;
         public int Evasions, Guards, Downed;
         public readonly Dictionary<string, int> Used = new Dictionary<string, int>();
     }
@@ -70,7 +73,6 @@ namespace SoulMercenaries
             for (int y = 0; y < 18; y++) rows.Append(y == 0 || y == 17 ? new string('#', 30) : "#" + new string('.', 28) + "#").Append(y < 17 ? "\n" : "");
             arena.MapRows = rows.ToString();
             arena.PartyStart = new Vector2Int(6, 9); arena.Exit = new Vector2Int(28, 1);
-            arena.GuaranteeFirstSoul = false;
             arena.Monsters = new SoulMonsterSpawn[monsters.Length];
             for (int i = 0; i < monsters.Length; i++)
                 arena.Monsters[i] = new SoulMonsterSpawn { Monster = monsters[i], Cell = new Vector2Int(17 + i % 2 * 2, 6 + i / 2 * 2 + i % 2), Group = 1 };
@@ -122,12 +124,9 @@ namespace SoulMercenaries
         {
             int actor = evt.Actor is SoulMercenary a ? fight.Mercenaries.IndexOf(a) : -1;
             int target = evt.Target is SoulMercenary t ? fight.Mercenaries.IndexOf(t) : -1;
+            SoulMeter.Count(evt, hero => { int i = fight.Mercenaries.IndexOf(hero); return i >= 0 ? result.Lines[i].Meter : null; });
             switch (evt.Kind)
             {
-                case SoulEventKind.Hit:
-                    if (actor >= 0) result.Lines[actor].Dealt += evt.Amount;
-                    if (target >= 0) result.Lines[target].Taken += evt.Amount;
-                    break;
                 case SoulEventKind.Attack:
                 case SoulEventKind.Skill:
                     if (actor < 0) break;

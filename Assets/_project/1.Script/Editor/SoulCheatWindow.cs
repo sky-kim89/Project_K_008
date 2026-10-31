@@ -67,7 +67,7 @@ public class SoulCheatWindow : EditorWindow
             if (GUILayout.Button("+6시간")) Skip(360);
             if (GUILayout.Button("다음 날 00:00")) Skip(SoulClock.DayMinutes - SoulClock.TimeOfDay(c.Clock));
         }
-        if (GUILayout.Button("오늘 입장 기록 초기화")) { c.EnteredOn.Clear(); c.Touch("[치트] 입장 기록 초기화"); }
+        if (!c.Victory && !c.WaveActive && GUILayout.Button($"{c.NextWave}차 웨이브 1분 전으로")) { c.Clock = Mathf.Max(c.Clock, SoulCampaign.WaveTime(c.NextWave) - 1); c.Touch("[치트] " + SoulClock.Text(c.Clock)); }
     }
 
     // Straight to a time today: the clock jumps (parties below do not get the time in between).
@@ -176,8 +176,7 @@ public class SoulCheatWindow : EditorWindow
 
     static void LevelUp(SoulMercenary hero, int count)
     {
-        var random = new System.Random();
-        for (int i = 0; i < count && hero.ExperienceToNext > 0; i++) hero.AddExperience(hero.ExperienceToNext, Campaign.Rules, random);
+        for (int i = 0; i < count && hero.ExperienceToNext > 0; i++) hero.AddExperience(hero.ExperienceToNext, Campaign.Rules);
     }
 
     static void Restore(SoulMercenary hero)

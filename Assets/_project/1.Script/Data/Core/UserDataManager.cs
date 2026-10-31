@@ -80,6 +80,7 @@ public class UserDataManager : PureSingleton<UserDataManager>
     {
         RegisterSection(new ItemData());            // 금화·영혼석·소모품
         RegisterSection(new BattleSettingsData());  // 설정 (확인 창 "다시 묻지 않기" 등)
+        RegisterSection(new TutorialData());        // 튜토리얼 노출 기록
         RegisterSection(new SoulMercenaries.SoulCampaignData()); // 마을·용병·장비·의뢰
         LoadAll();
     }

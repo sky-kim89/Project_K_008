@@ -19,8 +19,15 @@ namespace SoulMercenaries
         protected override void BuildBody(RectTransform body, int tab)
         {
             var main = SoulKit.Scroll(body);
-            SoulKit.Section(main, "게시판", $"진행 {Campaign.Active.Count}/{Campaign.QuestSlots}");
-            var board = SoulKit.Grid(main, new Vector2(340, 196), 16);
+            var head = SoulKit.Section(main, "게시판", $"진행 {Campaign.Active.Count}/{Campaign.QuestSlots}");
+            var reroll = SoulUi.Button(head, $"새로고침  {SoulCampaign.BoardRerollCost}", SoulUi.TabInactive, () =>
+            {
+                Message = Campaign.RerollBoard() ? null : "금화가 부족합니다";
+                Refresh();
+            }, 18, SoulIconSet.Ui("gold"));
+            SoulUi.Layout(reroll.gameObject, 170, 34);
+            reroll.interactable = Campaign.Gold >= SoulCampaign.BoardRerollCost;
+            var board = SoulKit.Grid(main, new Vector2(440, 360), 16);
             foreach (var quest in Campaign.Board.ToArray())
             {
                 var taken = quest;
@@ -28,7 +35,7 @@ namespace SoulMercenaries
             }
             if (Campaign.Active.Count == 0) return;
             SoulKit.Section(main, "진행 중");
-            var active = SoulKit.Grid(main, new Vector2(340, 196), 16);
+            var active = SoulKit.Grid(main, new Vector2(440, 360), 16);
             foreach (var quest in Campaign.Active.ToArray())
             {
                 var done = quest;
@@ -51,21 +58,21 @@ namespace SoulMercenaries
 
             var title = SoulUi.Text(note, quest.Title, 19, Ink, TextAlignmentOptions.TopLeft);
             title.fontStyle = FontStyles.Bold;
-            SoulUi.Place(title.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(64, -64), new Vector2(-10, -16));
+            SoulUi.Place(title.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(80, -94), new Vector2(-16, -16));
             var target = SoulUi.Text(note, $"{quest.Floor}층 {SoulFloorTheme.For(quest.Floor).Name}", 16, Faded, TextAlignmentOptions.TopLeft);
-            SoulUi.Place(target.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(64, -90), new Vector2(-10, -66));
+            SoulUi.Place(target.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(80, -142), new Vector2(-16, -98));
 
             // reward: gold, then the extra with its icon
             var gold = SoulUi.Text(note, $"{Campaign.QuestReward(quest)} 금화", 18, new Color(.55f, .38f, .05f), TextAlignmentOptions.MidlineLeft);
-            SoulUi.Place(gold.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -124), new Vector2(-10, -98));
+            SoulUi.Place(gold.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(16, -190), new Vector2(-16, -146));
             string bonus = Campaign.BonusName(quest);
             if (bonus != null)
             {
                 var icon = SoulUi.Icon(note, Campaign.BonusIcon(quest), 24);
                 icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0, 1);
-                icon.rectTransform.anchoredPosition = new Vector2(26, -136);
+                icon.rectTransform.anchoredPosition = new Vector2(34, -214);
                 var extra = SoulUi.Text(note, "+ " + bonus, 16, Ink, TextAlignmentOptions.MidlineLeft);
-                SoulUi.Place(extra.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(42, -148), new Vector2(-10, -124));
+                SoulUi.Place(extra.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(58, -238), new Vector2(-16, -194));
             }
 
             if (Campaign.Active.Contains(quest))
@@ -74,13 +81,13 @@ namespace SoulMercenaries
                 SoulUi.Place(bar.parent as RectTransform, new Vector2(0, 0), new Vector2(.55f, 0), new Vector2(14, 22), new Vector2(0, 32));
                 SoulUi.SetRatio(bar, quest.Progress / (float)Mathf.Max(1, quest.Goal));
                 var progress = SoulUi.Text(note, $"{quest.Progress}/{quest.Goal}", 15, Ink, TextAlignmentOptions.MidlineLeft);
-                SoulUi.Place(progress.rectTransform, new Vector2(0, 0), new Vector2(.55f, 0), new Vector2(14, 34), new Vector2(0, 52));
+                SoulUi.Place(progress.rectTransform, new Vector2(0, 0), new Vector2(.55f, 0), new Vector2(16, 40), new Vector2(0, 84));
             }
             if (action != null)
             {
                 var button = SoulUi.Button(note, action, enabled ? new Color(.2f, .5f, .28f) : new Color(.5f, .45f, .38f), onClick, 17);
                 button.interactable = enabled;
-                SoulUi.Place((RectTransform)button.transform, new Vector2(.58f, 0), new Vector2(1, 0), new Vector2(0, 10), new Vector2(-10, 48));
+                SoulUi.Place((RectTransform)button.transform, new Vector2(.58f, 0), new Vector2(1, 0), new Vector2(0, 16), new Vector2(-16, 96));
             }
         }
     }

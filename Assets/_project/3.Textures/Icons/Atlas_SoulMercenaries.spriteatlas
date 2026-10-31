@@ -449,6 +449,7 @@ SpriteAtlas:
     - da933fcdbf867b348a5151ebbfd7d2c6: 21300000
     - 0a64f5dd923a71245b9632a57a18fa2a: 21300000
     - 8fcee9ddf3cdc7e4982777bd57588061: 21300000
+    - 3ce642ed29ab8a84f97e5d6187f2b622: 21300000
     - cca0eded6652bcc4a867359488bd8e5b: 21300000
     - defb15fdd936648418f89f5ff1a1162e: 21300000
     - a09f8cfd8da6bbb48b132054ab6c18b8: 21300000
@@ -927,6 +928,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: da933fcdbf867b348a5151ebbfd7d2c6, type: 3}
   - {fileID: 21300000, guid: 0a64f5dd923a71245b9632a57a18fa2a, type: 3}
   - {fileID: 21300000, guid: 8fcee9ddf3cdc7e4982777bd57588061, type: 3}
+  - {fileID: 21300000, guid: 3ce642ed29ab8a84f97e5d6187f2b622, type: 3}
   - {fileID: 21300000, guid: cca0eded6652bcc4a867359488bd8e5b, type: 3}
   - {fileID: 21300000, guid: defb15fdd936648418f89f5ff1a1162e, type: 3}
   - {fileID: 21300000, guid: a09f8cfd8da6bbb48b132054ab6c18b8, type: 3}
@@ -1404,6 +1406,7 @@ SpriteAtlas:
   - pattern_AnkleStrike
   - pattern_Counter
   - category_Attack
+  - skill_soul_gore
   - skill_bastion
   - skill_taunt
   - passive_sig_pipi

@@ -15,16 +15,16 @@ MonoBehaviour:
   Id: vampire_refined
   OriginMonster: "\uD761\uD608\uADC0(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: af04b41846a4214479c064a7d96c269f, type: 2}
-  Grade: 2
+  Grade: 8
   CharacteristicStats:
   - Stat: 18
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: 9e62408ea2a11b842bd3825445cf3a4d, type: 2}
   - {fileID: 11400000, guid: 41f9e531c412acc49acc0dc62a534bfa, type: 2}
   Passives:
   - {fileID: 11400000, guid: a1a7a5996c34ba04ea1ad465ad6f6cf4, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -40,5 +40,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

@@ -15,15 +15,15 @@ MonoBehaviour:
   Id: fish_caller_refined
   OriginMonster: "\uC5B4\uC778 \uBB3C\uC220\uC0AC(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: b2d7b3f45078eca4fa6f4c8570903c03, type: 2}
-  Grade: 2
+  Grade: 5
   CharacteristicStats:
   - Stat: 19
     Value: 4.5
-  Patterns:
-  - {fileID: 11400000, guid: 572c56d2c580f9a48bcfaed13871afbe, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: b6852f5837581a9479f409940b6b1e81, type: 2}
+  - {fileID: 11400000, guid: fab83f7ffcbb9a64cba646ac965bc222, type: 2}
   Passives: []
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -39,5 +39,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

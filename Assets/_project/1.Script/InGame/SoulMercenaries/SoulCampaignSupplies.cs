@@ -111,6 +111,11 @@ namespace SoulMercenaries
         // the party's own scrolls into the pouch, soul stones to the party (PreservationItems).
         public void Pack(SoulParty party, SoulDungeonSession session)
         {
+            if (party.Carry.Count > 0)
+            {
+                party.LastCarry.Clear();
+                party.LastCarry.AddRange(party.Carry.ConvertAll(c => new SoulCarry { Id = c.Id, Count = c.Count }));
+            }
             foreach (var entry in party.Carry)
             {
                 if (entry.Count <= 0) continue;
@@ -120,6 +125,17 @@ namespace SoulMercenaries
             party.Carry.Clear();
             session.StowStones();
             Changed();
+        }
+
+        // Everyone home: each party with nothing packed gets what it took down last time, party 1 first, when the
+        // store has all of it.
+        void RepackLast()
+        {
+            foreach (var party in Parties)
+            {
+                if (IsAway(party) || party.Carry.Count > 0 || party.LastCarry.Count == 0) continue;
+                if (party.LastCarry.TrueForAll(c => Supply(c.Id) >= c.Count)) SetCarry(party, party.LastCarry);
+            }
         }
 
         public static bool ForBelt(string id) => SoulSupplies.Get(id)?.Kind == SoulSupplyKind.Potion;

@@ -20,35 +20,48 @@ MonoBehaviour:
     Value: 16
   - Stat: 23
     Value: 10
-  - Stat: 27
-    Value: 8
+  - Stat: 2
+    Value: 6.4
   - Stat: 20
     Value: 12
   - Stat: 49
     Value: 2.5
   Patterns:
-  - {fileID: 11400000, guid: be93bfabd595eb049ba3346500ad6d5a, type: 2}
-  - {fileID: 11400000, guid: eb3cf0d962cd75d4c806681c228a4ac0, type: 2}
+  - {fileID: 11400000, guid: 42a75ec7f24d2f94d80713dfb8e58e67, type: 2}
   - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: 5afdb75e2ae76ea42b69d8cdcc0e23d6, type: 2}
   - {fileID: 11400000, guid: 46fee58c527f8674a947bfc7d27f3ffe, type: 2}
   Passives: []
-  Height: 3
-  Weight: 300
+  Height: 3.5
+  Weight: 380
   Experience: 30
   Gold: 40
-  SoulDropChance: 0.4
   DroppedSoul: {fileID: 11400000, guid: db970c40f064e7e44a492cb9be6d8311, type: 2}
   Guardian: 1
   Elite: 0
   Evasive: 0
   Undead: 0
   Telegraphs:
-  - {fileID: 11400000, guid: c2ddc7948e3b9464fa4339dd6dde6f0a, type: 2}
-  - {fileID: 11400000, guid: 8b5b30e65089d58458dfa228bedc3cba, type: 2}
-  - {fileID: 11400000, guid: 2be31bea5ba85e040bf001d24b85761a, type: 2}
-  - {fileID: 11400000, guid: b94f6c123c8de9349aa029583d6dd03e, type: 2}
+  - {fileID: 11400000, guid: 820c0bde320d1f848a8941f51c1fc6ee, type: 2}
+  - {fileID: 11400000, guid: d4fa94168a78bc447b853dd2e2935e1b, type: 2}
+  - {fileID: 11400000, guid: 6bb3ca114b483134091ffbb4bf6cdb75, type: 2}
+  - {fileID: 11400000, guid: 027f41118c008884885e71de238f376b, type: 2}
+  - {fileID: 11400000, guid: 6fb5231b7f197b3419e5d82722a719ee, type: 2}
+  - {fileID: 11400000, guid: 84f7ca3e021e9a24782b91eb40ba267a, type: 2}
+  - {fileID: 11400000, guid: a174be8dc66e52949a86dbb31ee26329, type: 2}
+  EnrageTelegraphs:
+  - {fileID: 11400000, guid: e386a0e3db1663b44be2a526bf75f56a, type: 2}
+  - {fileID: 11400000, guid: 96562e100ae127a4698938c627d6b893, type: 2}
+  - {fileID: 11400000, guid: d4fa94168a78bc447b853dd2e2935e1b, type: 2}
+  - {fileID: 11400000, guid: 84f7ca3e021e9a24782b91eb40ba267a, type: 2}
+  - {fileID: 11400000, guid: 027f41118c008884885e71de238f376b, type: 2}
+  - {fileID: 11400000, guid: 6bb3ca114b483134091ffbb4bf6cdb75, type: 2}
+  - {fileID: 11400000, guid: 6fb5231b7f197b3419e5d82722a719ee, type: 2}
+  - {fileID: 11400000, guid: a174be8dc66e52949a86dbb31ee26329, type: 2}
+  EnrageBuff:
+  - Stat: 2
+    Value: 0.3
   DisplayName: "\uC2EC\uC5F0\uC758 \uAD70\uC8FC"
   UseMonsterSprite: 0
   MonsterRace: 16

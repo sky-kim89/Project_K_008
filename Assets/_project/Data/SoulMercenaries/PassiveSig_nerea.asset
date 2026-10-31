@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   SkillName: "\uC11C\uB9AC \uACC4\uC57D"
   Description: "MP\uB97C \uC4F0\uB294 \uC2A4\uD0AC\uC758 \uD6A8\uACFC\uAC00 10% \uC624\uB974\uACE0
-    \uB9C8\uBC95 \uC800\uD56D\uC774 10% \uC624\uB985\uB2C8\uB2E4."
+    \uB9C8\uBC95 \uB0B4\uC131\uC774 10% \uC624\uB985\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 96819c8f40d081e45bd304dd6a74dc4a, type: 3}
   SoulId: sig_nerea
   SoulEvent: 0
@@ -36,3 +36,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Stamina: 0
   MapTraits: 0
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  Motions: []

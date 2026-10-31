@@ -18,7 +18,15 @@ MonoBehaviour:
   Cooldown: 20
   SoulId: soul_abyss_gate
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 3
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 1
+  StartFx: 2
+  ImpactFx: 10
   Costs:
   - Resource: 1
     Amount: 20

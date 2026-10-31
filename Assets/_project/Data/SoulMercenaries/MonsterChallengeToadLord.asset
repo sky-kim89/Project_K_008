@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67deb1c9581b9434bb20a2fa0ee4e38e, type: 3}
+  m_Name: MonsterChallengeToadLord
+  m_EditorClassIdentifier: 
+  Id: "\uB2AA\uC758 \uAD70\uC8FC_challenge"
+  Stats:
+  - Stat: 17
+    Value: 140
+  - Stat: 16
+    Value: 16
+  - Stat: 23
+    Value: 10
+  - Stat: 2
+    Value: 6.4
+  - Stat: 20
+    Value: 12
+  - Stat: 49
+    Value: 2.5
+  Patterns:
+  - {fileID: 11400000, guid: 3b539fb8eb1c7754a84da670e132fb72, type: 2}
+  - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
+  ActiveSkills:
+  - {fileID: 11400000, guid: e7392fc01bd5cf94cb0970636c8842f2, type: 2}
+  - {fileID: 11400000, guid: a6aae37bf03e1924f862bd3d3db4fd89, type: 2}
+  Passives: []
+  Height: 2.4
+  Weight: 420
+  Experience: 30
+  Gold: 40
+  DroppedSoul: {fileID: 11400000, guid: c4af9553e9b308841a6f559a111f0c76, type: 2}
+  Guardian: 1
+  Elite: 0
+  Evasive: 0
+  Undead: 0
+  Telegraphs:
+  - {fileID: 11400000, guid: 19b7cc35fbe144a47ae1d38f56965128, type: 2}
+  - {fileID: 11400000, guid: af129ea408f8dda4ebc90a4349e80aa2, type: 2}
+  - {fileID: 11400000, guid: 4d45e5a5cc09b39458cfc88b7df22dad, type: 2}
+  - {fileID: 11400000, guid: f7b2be9ec27ad604090521f436a1da16, type: 2}
+  - {fileID: 11400000, guid: d6f3bde3e1db9544ab656e39367c4822, type: 2}
+  - {fileID: 11400000, guid: 8625c78af0755574e820f82f09f05199, type: 2}
+  - {fileID: 11400000, guid: 7429bcba9ad69a2489418e6ed4dc7fbb, type: 2}
+  EnrageTelegraphs:
+  - {fileID: 11400000, guid: 6d454145dea901046bfac2345f6ac622, type: 2}
+  - {fileID: 11400000, guid: bcf698bfc0391e24ab09510779ea1361, type: 2}
+  - {fileID: 11400000, guid: af129ea408f8dda4ebc90a4349e80aa2, type: 2}
+  - {fileID: 11400000, guid: 4d45e5a5cc09b39458cfc88b7df22dad, type: 2}
+  - {fileID: 11400000, guid: f7b2be9ec27ad604090521f436a1da16, type: 2}
+  - {fileID: 11400000, guid: d6f3bde3e1db9544ab656e39367c4822, type: 2}
+  - {fileID: 11400000, guid: 8625c78af0755574e820f82f09f05199, type: 2}
+  - {fileID: 11400000, guid: 7429bcba9ad69a2489418e6ed4dc7fbb, type: 2}
+  - {fileID: 11400000, guid: 4d45e5a5cc09b39458cfc88b7df22dad, type: 2}
+  EnrageBuff:
+  - Stat: 5
+    Value: 0.4
+  DisplayName: "\uB2AA\uC758 \uC5B4\uBBF8"
+  UseMonsterSprite: 1
+  MonsterRace: 17
+  Appearance:
+    Body: Froggy
+    Head: Froggy
+    Ears: 
+    Eyes: Froggy
+    Hair: 
+    Armor: Chief
+    Helmet: 
+    Mask: 
+    Horns: 
+    Cape: 
+    Weapon: Crusher
+    Shield: 
+    Back: 
+    Firearm: 
+  Tint: {r: 0.45, g: 0.62, b: 0.35, a: 1}
+  Portrait: {fileID: 1828273263880610377, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

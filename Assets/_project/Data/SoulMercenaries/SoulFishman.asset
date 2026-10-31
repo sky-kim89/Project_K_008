@@ -15,15 +15,15 @@ MonoBehaviour:
   Id: fishman
   OriginMonster: "\uC5B4\uC778"
   Source: {fileID: 11400000, guid: 5d138c08752283947a55597a93c1a43a, type: 2}
-  Grade: 1
+  Grade: 4
   CharacteristicStats:
   - Stat: 24
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: ae2ac851617edcb4ab3d4a2d9814cf97, type: 2}
   Passives:
   - {fileID: 11400000, guid: 22627f01e43f811458a8537e83ddb407, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -39,5 +39,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: f1f9e3c3c7657924095a80462ec3da75, type: 2}

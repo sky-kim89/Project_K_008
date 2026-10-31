@@ -27,7 +27,7 @@ namespace SoulMercenaries
             var main = SoulKit.Scroll(mainArea);
 
             SoulKit.Section(main, "용병", $"{Campaign.Roster.Count}");
-            var cards = SoulKit.Grid(main, new Vector2(150, 196), 12);
+            var cards = SoulKit.Grid(main, new Vector2(200, 256), 12);
             foreach (var hero in Campaign.Roster)
             {
                 var one = hero;
@@ -48,8 +48,8 @@ namespace SoulMercenaries
             {
                 var known = skill;
                 int level = SoulCampaign.HeroSkillLevel(reader, skill);
-                var tile = SoulKit.Tile(grid, Icon(skill), 84, SoulUi.Accent, $"Lv{level}", level >= SoulCampaign.MaxSkillLevel ? SoulUi.Accent : Color.white, false, false,
-                    () => { book = Campaign.Books.Contains(known) ? known : book; Refresh(); });
+                var tile = SoulKit.Tile(grid, Icon(skill), 84, Color.clear, $"Lv{level}", level >= SoulCampaign.MaxSkillLevel ? SoulUi.Accent : Color.white, false, false,
+                    () => { book = Campaign.Books.Contains(known) ? known : book; Refresh(); }, pad: 4);
                 SoulTooltip.Attach(tile, Icon(known), SoulDescribe.SkillTitle(reader, known), () => SoulDescribe.SkillLines(reader, known, Campaign.Rules));
             }
 
@@ -63,8 +63,8 @@ namespace SoulMercenaries
                 string block = Campaign.BookBlock(reader, b, out var use);
                 string badge = block != null ? null : use == SoulCampaign.BookUse.Learn ? "배움" : use == SoulCampaign.BookUse.LevelUp ? "Lv+1" : "강화";
                 var tile = SoulKit.Tile(shelf, Icon(b), 84, Parchment, badge ?? (count > 1 ? $"×{count}" : null), block == null ? SoulUi.Good : Color.white, book == b, block != null,
-                    () => { book = one; Refresh(); });
-                SoulTooltip.Attach(tile, Icon(one), $"스킬북 '{one.SkillName}'" + (count > 1 ? $"  <size=18>×{count}</size>" : ""), () =>
+                    () => { book = one; Refresh(); }, pad: 4);
+                SoulTooltip.Attach(tile, Icon(one), $"스킬북 '{one.SkillName}'" + (count > 1 ? $"  <size=24>×{count}</size>" : ""), () =>
                 {
                     var lines = new List<SoulLine>();
                     string why = Campaign.BookBlock(reader, one, out var how);
@@ -80,7 +80,7 @@ namespace SoulMercenaries
             var picked = book;
             var row = SoulUi.Row(side, 52, 10);
             var spend = SoulKit.Action(row, reason ?? UseText(picked, action), new Color(.2f, .42f, .7f), reason == null,
-                () => Confirm("usebook", $"스킬북을 사용할까요?\n<size=22><color=#{SoulUi.Hex(SoulUi.Accent)}>{reader.Name}</color> · {UseText(picked, action)}</size>",
+                () => Confirm("usebook", $"스킬북을 사용할까요?\n<size=24><color=#{SoulUi.Hex(SoulUi.Accent)}>{reader.Name}</color> · {UseText(picked, action)}</size>",
                     () => { Campaign.UseBook(reader, picked, out _); }), 52, SoulIconSet.Ui("level"));
             SoulUi.Layout(spend.gameObject, -1, 52, 1);
             var sell = SoulKit.Action(row, $"팔기 {SoulCampaign.BookPrice(picked)}", SoulUi.TabInactive, true, () => { Campaign.SellBook(picked); }, 52, SoulIconSet.Ui("gold"));

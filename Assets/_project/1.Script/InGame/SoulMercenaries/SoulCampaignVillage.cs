@@ -8,7 +8,7 @@ namespace SoulMercenaries
     public sealed class SoulMercenaryRecord
     {
         public string Id, Name, Race, Job;
-        public int Level = 1, Grade = 9, Kills, Expeditions, JoinedAt, FellOnFloor;
+        public int Level = 1, Trained, Grade = 9, Kills, Expeditions, JoinedAt, FellOnFloor;
         public SoulRecordStatus Status;
         public string Look; // appearance (JSON) as last seen: the codex draws the fallen from it
     }
@@ -51,7 +51,7 @@ namespace SoulMercenaries
         // Quest rewards: +15% a renown tier; −30% for the next return after the company was wiped out.
         public bool Disgraced;
         public float QuestScale => (1 + .15f * RenownTier) * (Disgraced ? .7f : 1f);
-        public int QuestReward(SoulQuest quest) => quest.Kind == SoulQuestKind.Explore ? quest.Reward : Mathf.RoundToInt(quest.Reward * QuestScale);
+        public int QuestReward(SoulQuest quest) => Mathf.RoundToInt((quest.Kind == SoulQuestKind.Explore ? quest.Reward : quest.Reward * QuestScale) * GoldRate);
 
         void GainRenown(int amount, List<string> report, string why)
         {
@@ -90,6 +90,7 @@ namespace SoulMercenaries
             var record = Records.Find(r => r.Id == hero.Id);
             if (record == null) return;
             record.Level = hero.Level;
+            record.Trained = hero.Trained;
             record.Grade = hero.Grade;
             record.Look = JsonUtility.ToJson(hero.Stats.Appearance);
         }
@@ -105,8 +106,8 @@ namespace SoulMercenaries
         {
             if (AltarLevel <= 0) return "영혼 제단을 지어야 합니다";
             if (!Vault.Contains(soul)) return "보관 중인 영혼이 아닙니다";
-            if (!hero.HasFreeSoulSlot) return "영혼 슬롯이 없습니다 (10레벨마다 +1)";
-            if (hero.CoreBlocked(soul)) return "종족이 핵심 패턴을 쓸 수 없습니다";
+            if (!hero.HasFreeSoulSlot) return $"영혼 슬롯이 없습니다 ({SoulMercenary.MilestoneLevels}레벨마다 +1)";
+            if (hero.CoreBlocked(soul)) return "종족이 핵심 스킬을 쓸 수 없습니다";
             return null;
         }
 
@@ -129,7 +130,7 @@ namespace SoulMercenaries
 
         public string FuseBlock(SoulData soul)
         {
-            if (AltarLevel < 2) return "영혼 제단 2단계 필요";
+            if (AltarLevel < 2) return "영혼 제단 Lv.2 필요";
             if (soul.Refined == null) return "더 강해질 수 없는 영혼";
             if (Vault.FindAll(s => s == soul).Count < FuseCount) return $"같은 영혼 {FuseCount}개 필요";
             if (Gold < FuseCost(soul)) return "금화 부족";
@@ -201,7 +202,7 @@ namespace SoulMercenaries
                     if (StorageLevel >= 2) { report.Add("도둑이 들었지만 튼튼한 창고가 막아냈습니다"); break; }
                     int stolen = Gold / 10;
                     Wallet.Spend(eItem.Gold, stolen);
-                    report.Add($"도둑이 금화 {stolen}을 훔쳐 갔습니다 (창고 2단계면 막을 수 있습니다)");
+                    report.Add($"도둑이 금화 {stolen}을 훔쳐 갔습니다 (창고 Lv.2면 막을 수 있습니다)");
                     break;
                 case SoulVillageEvent.Pilgrim: Blessing = Blessings[0]; break;
             }
@@ -250,7 +251,7 @@ namespace SoulMercenaries
         void AfterReturn(SoulDungeonSession session, List<string> report)
         {
             Books.AddRange(session.FoundBooks);
-            if (session.FoundBooks.Count > 0) report.Add($"스킬북 {session.FoundBooks.Count}권 — 서고에 등록할 수 있습니다");
+            if (session.FoundBooks.Count > 0) report.Add($"스킬북 {session.FoundBooks.Count}권 — 서고에서 쓸 수 있습니다");
             foreach (var hero in session.Mercenaries)
             {
                 var record = Record(hero);

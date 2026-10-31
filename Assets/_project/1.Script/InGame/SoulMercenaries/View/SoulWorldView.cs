@@ -107,12 +107,12 @@ namespace SoulMercenaries
             var map = session.Map;
             BuildGround(map);
             BuildFog(map);
-            BuildFilter(session.Theme);
+            BuildFilter(session.Wave ? Dusk : session.Theme.Filter);
             effects = new GameObject("Effects").transform;
             effects.SetParent(transform, false);
             fieldFx = effects.gameObject.AddComponent<SoulFieldFx>();
 
-            foreach (var cell in session.Exits)
+            foreach (var cell in session.Wave ? new List<Vector2Int>() : new List<Vector2Int>(session.Exits)) // (a wave's field has no way out)
             {
                 // Above the fog: a pathfinder knows where the portals are before the party has been there.
                 var marker = SoulSprites.Renderer("Exit", transform, SoulSprites.Diamond, Color.white, 720);
@@ -144,8 +144,12 @@ namespace SoulMercenaries
             var theme = Controller.Session.Theme;
             var root = new GameObject("Ground").transform;
             root.SetParent(transform, false);
-            var floorGround = SoulSprites.FloorGround(Controller.Session.Floor);
-            if (floorGround != null)
+            // a wave: the village's own fields (PaintFields), not the dungeon floor's ground
+            var village = Controller.Session.Wave ? SoulCampaign.Current?.Data : null;
+            bool fields = village != null && village.Tile('.') != null;
+            var floorGround = fields ? null : SoulSprites.FloorGround(Controller.Session.Floor);
+            if (fields) { }
+            else if (floorGround != null)
             {
                 // the floor's own ground, tiled over the whole map in one renderer
                 var tiled = SoulSprites.Renderer("Backdrop", root, floorGround, Color.white, -100);
@@ -184,9 +188,15 @@ namespace SoulMercenaries
             var lavaTile = MakeTile(SoulSprites.Lava, Color.white, 1.01f);
             doorTile = MakeTile(SoulSprites.Door, Color.white, 1f);
             int floor = Controller.Session.Floor;
-            bool floorArt = SoulSprites.FloorWall(floor, 255, 0) != null;
+            bool floorArt = !fields && SoulSprites.FloorWall(floor, 255, 0) != null;
             lava.color = theme.Tint; // the floor's own colour on the dungeon itself
-            deep.color = rocks.color = floorArt ? Color.white : theme.Tint; // floor wall art is coloured already
+            deep.color = rocks.color = floorArt || fields ? Color.white : theme.Tint; // floor wall art is coloured already
+            var guild = fields ? Controller.Session.Layout.Village : default;
+            if (fields)
+            {
+                deepTile = MakeTile(SoulSprites.Pixel, new Color(.11f, .17f, .09f), 1.02f); // the woods beyond the fields
+                PaintFields(grid, map, village, guild);
+            }
             if (floorArt) deepTile = MakeTile(SoulSprites.FloorWall(floor, 255, 0), Color.white, 1f); // the rock mass itself
             var rockTiles = new Dictionary<Sprite, Tile>();
             var deepCells = new List<Vector3Int>(); var lavaCells = new List<Vector3Int>(); var rockCells = new List<Vector3Int>();
@@ -195,6 +205,7 @@ namespace SoulMercenaries
             {
                 var tile = map.Tile(x, y);
                 if (tile == SoulTile.Floor) continue;
+                if (fields && guild.Contains(new Vector2Int(x, y))) continue; // the guild stands there
                 if (tile == SoulTile.Lava) { lavaCells.Add(TileCell(x, y)); continue; }
                 // Deep rock (no floor around it) is a dark block; the boulder sprite only where walls face a floor.
                 if (!TouchesFloor(map, x, y)) { deepCells.Add(TileCell(x, y)); continue; }
@@ -208,6 +219,42 @@ namespace SoulMercenaries
             deep.SetTiles(deepCells.ToArray(), Fill(deepTile, deepCells.Count));
             lava.SetTiles(lavaCells.ToArray(), Fill(lavaTile, lavaCells.Count));
             rocks.SetTiles(rockCells.ToArray(), rockList.ToArray());
+        }
+
+        // A wave's field (SoulCampaignWave): the village's grass with a flower here and there, its road coming in from the
+        // east to the guild, and the guild itself (as built now) on its ground at the west end.
+        static readonly Color Dusk = new Color(1f, .55f, .3f, .1f);
+
+        // A wave's field (SoulCampaignWave): the village's grass with a flower here and there, its road coming in from the
+        // east to the guild, and the guild itself (as built now) on its ground at the west end.
+        void PaintFields(Transform grid, SoulMap map, SoulVillageData village, RectInt guild)
+        {
+            var layer = Layer(grid, "Fields", -100, TilemapRenderer.Mode.Chunk);
+            Tile Of(char key, Tile fallback) { var sprite = village.Tile(key); return sprite != null ? MakeTile(sprite, Color.white, 1f / sprite.bounds.size.x) : fallback; }
+            var grass = Of('.', null);
+            var grass2 = Of(',', grass);
+            var flowers = Of('*', grass);
+            var road = Of('=', grass);
+            int roadY = guild.yMin + guild.height / 2;
+            var cells = new Vector3Int[map.Width * map.Height];
+            var tiles = new TileBase[cells.Length];
+            for (int y = 0, i = 0; y < map.Height; y++)
+                for (int x = 0; x < map.Width; x++, i++)
+                {
+                    int hash = (x * 73856093) ^ (y * 19349663);
+                    hash = hash & int.MaxValue;
+                    cells[i] = TileCell(x, y);
+                    tiles[i] = x >= guild.xMax && (y == roadY || y == roadY - 1) ? road : hash % 29 == 0 ? flowers : hash % 5 == 0 ? grass2 : grass;
+                }
+            layer.SetTiles(cells, tiles);
+            var def = System.Array.Find(village.Buildings, b => b.Kind == SoulBuildingKind.Guild);
+            if (def.Sprites == null || def.Sprites.Length == 0) return;
+            var sprite = def.Sprites[Mathf.Clamp(SoulCampaign.Current?.Level(SoulBuildingKind.Guild) ?? 1, 0, def.Sprites.Length - 1)];
+            if (sprite == null) return;
+            var picture = SoulSprites.Renderer("Guild", transform, sprite, Color.white, 100);
+            float scale = guild.width / sprite.bounds.size.x, height = sprite.bounds.size.y * scale;
+            picture.transform.localScale = new Vector3(scale, scale, 1);
+            picture.transform.position = new Vector3(guild.center.x, -guild.yMax + height / 2, 0);
         }
 
         // Map cell (x, y) → tilemap cell whose square is centered on ToWorld(Center(x, y)).
@@ -306,9 +353,9 @@ namespace SoulMercenaries
 
         // The floor's signature filter: a translucent sheet of colour over the dungeon and its units, but *under*
         // the fog (order 700), so places the party has not seen stay black instead of taking the floor's colour.
-        void BuildFilter(SoulFloorTheme theme)
+        void BuildFilter(Color color)
         {
-            var filter = SoulSprites.Renderer("FloorFilter", Camera.transform, SoulSprites.Pixel, theme.Filter, 690);
+            var filter = SoulSprites.Renderer("FloorFilter", Camera.transform, SoulSprites.Pixel, color, 690);
             filter.transform.localPosition = new Vector3(0, 0, 2);
             filter.transform.localScale = new Vector3(600, 600, 1); // larger than any zoom level
         }
@@ -637,10 +684,18 @@ namespace SoulMercenaries
         }
 
         // What happened on the floor (every party's feed: a monster's blows are in the feed of the party moving it).
+        // The floor's parties still in it (and the one watched): a trip that already ended here keeps nothing to show.
         void PlayEvents(SoulDungeonSession session)
         {
-            foreach (var party in session.FloorParties) PlayFeed(party);
+            foreach (var party in session.FloorParties)
+            {
+                if (party != session && !party.Active) { party.CombatEvents.Clear(); continue; }
+                PlayFeed(party);
+            }
         }
+
+        // Whose skill already showed its start impact while winding up (its Skill event then skips it).
+        readonly Dictionary<SoulUnitView, SoulActiveSkillData> started = new Dictionary<SoulUnitView, SoulActiveSkillData>();
 
         void PlayFeed(SoulDungeonSession session)
         {
@@ -653,14 +708,25 @@ namespace SoulMercenaries
                 if (evt.Target != null) units.TryGetValue(evt.Target, out target);
                 switch (evt.Kind)
                 {
+                    case SoulEventKind.Projectile:
+                        actor?.ReleaseCastTween(evt.Skill);
+                        SoulProjectileFx.Spawn(effects, MagicBolt, evt.Projectile);
+                        break;
                     case SoulEventKind.Attack:
+                        if (actor != null && !actor.ReleaseCastTween(evt.Started, evt.Pattern)) actor.BeginCastTween(evt.Started, evt.Pattern, evt.Target);
                         Sound(AttackSound(evt), evt.Actor is SoulMercenary ? 1f : .6f);
-                        actor?.PlayAttack(evt.Pattern, evt.Target, evt.Magic);
+                        if (actor != null && !actor.PlaySkillMotion(evt.Started, evt.Target)) actor.PlayAttack(evt.Pattern, evt.Target, evt.Magic);
                         Projectile(evt.Pattern, actor, target, evt.Magic);
                         break;
                     case SoulEventKind.Skill:
+                        actor?.BeginCastTween(evt.Started, evt.Pattern, evt.Target);
                         Sound(SkillSound(evt), evt.Support && evt.Pattern == null && !evt.Magic ? .6f : 1f); // a potion: softer
-                        if (evt.Support) actor?.PlaySupport(evt.Target);
+                        // its start impact, unless its warning already showed it
+                        if (evt.Started != null && actor != null && !(started.TryGetValue(actor, out var shown) && shown == evt.Started))
+                            SoulSkillFx.PlayStart(effects, evt.Started, actor);
+                        if (actor != null) started.Remove(actor);
+                        if (actor != null && actor.PlaySkillMotion(evt.Started, evt.Target)) { if (!evt.Support && !evt.Magic) Projectile(evt.Pattern, actor, target); }
+                        else if (evt.Support) actor?.PlaySupport(evt.Target);
                         else
                         {
                             actor?.PlayAttack(evt.Pattern, evt.Target, evt.Magic);
@@ -707,15 +773,32 @@ namespace SoulMercenaries
                         if (target != null) { target.PlayHit(); SoulFloatingText.Spawn(effects, target.HeadPosition, Mathf.CeilToInt(evt.Amount).ToString(), Color.white); }
                         break;
                     case SoulEventKind.SkillFx:
+                        if (evt.Phase == SoulFxPhase.Land) actor?.ReleaseCastTween(evt.Skill);
                         SoulSkillFx.Play(effects, evt, actor, target);
                         break;
                     case SoulEventKind.Shockwave:
                         Sound(SfxKey.SKILL_Shockwave); // the picture comes with the skill's SkillFx
                         break;
                     case SoulEventKind.Telegraph:
+                        actor?.BeginCastTween(evt.Started, evt.Pattern, evt.Target, evt.Amount);
+                        // a skill shows its start impact as it winds up (and not again when it lands)
+                        if (evt.Started != null && actor != null && evt.Started.StartFx != SoulStartFx.None)
+                        {
+                            SoulSkillFx.PlayStart(effects, evt.Started, actor);
+                            started[actor] = evt.Started;
+                        }
                         // Named boss patterns announce themselves; an ordinary swing is told by its area alone.
                         if (actor != null && !string.IsNullOrEmpty(evt.Label))
                             SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .4f, evt.Label, SoulUi.Bad, 3.8f);
+                        break;
+                    case SoulEventKind.Enrage:
+                        if (actor == null) break;
+                        Sound(SfxKey.SKILL_BossEnrage);
+                        actor.Flash(new Color(1f, .3f, .25f));
+                        SoulRingFx.Spawn(effects, actor.transform.position, 2.4f);
+                        SoulRingFx.Spawn(effects, actor.transform.position, 4f);
+                        CameraShaker.Impulse(.6f, actor.transform.position);
+                        SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .5f, evt.Label + "!", SoulUi.Bad, 5.2f);
                         break;
                     case SoulEventKind.Impact:
                         Sound(SfxKey.SKILL_BossSlam);
@@ -786,7 +869,7 @@ namespace SoulMercenaries
                         int level = evt.Actor is SoulMercenary grown ? grown.Level : 0;
                         string text = floorBonus ? "모든 능력치 +1" : milestone ? $"LV {level}!" : "LEVEL UP";
                         SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .3f, text, SoulUi.Accent, milestone ? 6f : 4.4f);
-                        if (milestone && Hud != null && evt.Actor is SoulMercenary hero) Hud.Toast($"{hero.Name} Lv.{hero.Level} — 새 패턴 · 영혼 슬롯 +1");
+                        if (milestone && Hud != null && evt.Actor is SoulMercenary hero) Hud.Toast($"{hero.Name} Lv.{hero.Level} — 영혼 슬롯 +1");
                         break;
                     }
                 }

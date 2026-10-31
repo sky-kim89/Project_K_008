@@ -41,6 +41,6 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: ec9919193f9ac0a44b178c44a8973ca1, type: 3}
   BasicAttack: {fileID: 0}
   Bonuses: []
-  Patterns: []
   ActiveSkills: []
   Passives: []
+  Talents: []

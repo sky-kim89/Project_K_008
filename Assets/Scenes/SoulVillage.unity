@@ -481,14 +481,19 @@ MonoBehaviour:
   - {fileID: 1373358273983890810, guid: 6690684bb2bf40742947a7231868edde, type: 3}
   - {fileID: 5096012105235556664, guid: bd507ead14198d3499a8166446d71974, type: 3}
   - {fileID: 2527164697333673328, guid: aacdf748b10347a48843117fe938b8e8, type: 3}
+  - {fileID: 4739222446469681934, guid: 3654fc0cfabda544185e6178f3266404, type: 3}
   - {fileID: 1274694709851394891, guid: 84498d5db61bc8e46aed4e66e852e65f, type: 3}
   - {fileID: 2525778437266741690, guid: 5b62a3b4b5caa674080213b1744166e0, type: 3}
+  - {fileID: 4739222446469681934, guid: 610a427ad2354140a058b74050c7b662, type: 3}
+  - {fileID: 4739222446469681934, guid: 087a2bbaa9dc4b1da81b720031685a92, type: 3}
+  - {fileID: 4739222446469681934, guid: c6766562ca08448bb0d73fdab8abc3d7, type: 3}
+  - {fileID: 4739222446469681934, guid: f857b15e12f34650a7eb3af035ac0074, type: 3}
+  - {fileID: 4739222446469681934, guid: c1b992b88d164c8a80c60f6abb7f2686, type: 3}
   - {fileID: 2670477095004831757, guid: 8f41b267fff9cc64dab25c94accd4118, type: 3}
   - {fileID: 3344371275404134534, guid: ddf52b92920b16c4cab35405b00b38e3, type: 3}
   - {fileID: 7499916252341198054, guid: aeb3e41f2748063479676e94b9bc7a9c, type: 3}
   - {fileID: 1825287157299194894, guid: 5aec82a32f26d4b499d75e7daca80998, type: 3}
   - {fileID: 330094452191240261, guid: 6066f6c79f9db81468cd6d72c23ae918, type: 3}
-  - {fileID: 4739222446469681934, guid: 3654fc0cfabda544185e6178f3266404, type: 3}
   - {fileID: 8987061687277259609, guid: 2958fd809ff5a39449e856cda6d60229, type: 3}
   - {fileID: 2477178294612675746, guid: 4f641b81893dbdf439113089f684bb40, type: 3}
   - {fileID: 8824217693961404778, guid: adcdabd38d493a14fa3c358cafb58e2d, type: 3}
@@ -550,6 +555,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1444830352}
   - component: {fileID: 1444830351}
+  - component: {fileID: 1444830353}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -623,6 +629,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1444830353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444830350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_Version: 2
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

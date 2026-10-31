@@ -17,7 +17,15 @@ MonoBehaviour:
   Cooldown: 2.8
   SoulId: slow_spell
   Trigger: 9
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 5
+  StartFx: 3
+  ImpactFx: 11
   Costs:
   - Resource: 1
     Amount: 19
@@ -47,6 +55,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: "\uB9C8\uBC95\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -71,7 +80,7 @@ MonoBehaviour:
       Minimum: -1e+9
       Maximum: 1e+9
   ReviveRatio: 0
-  BookTier: 2
+  BookTier: 1
   UpgradeTo: {fileID: 11400000, guid: a20421342307d424bbc3e6e3713fd2db, type: 2}
   Chance:
     Flat: 0
@@ -90,6 +99,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 4
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1
   Status:
     Kind: 9

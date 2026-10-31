@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace SoulMercenaries
@@ -37,5 +37,14 @@ namespace SoulMercenaries
         public SoulValue Damage = new SoulValue();
         [Min(0)] public float Knockback;
         public SoulStatusApply Status = new SoulStatusApply();
+        [Tooltip("A second status on the same hit (a bog: slowed and poisoned).")]
+        public SoulStatusApply ExtraStatus = new SoulStatusApply();
+        [Tooltip("Strikes on each body inside; with more than one each deals 60% (a barrage of small blows).")]
+        [Min(1)] public int Hits = 1;
+        [Tooltip("Circles only: this many areas at once — on the target, on the others of its party, then scattered around it.")]
+        [Min(1)] public int Zones = 1;
+        [Tooltip("On the hit: this many of these (empty: the floor's lone monsters) rise around the caster.")]
+        public SoulMonsterData[] Summons = Array.Empty<SoulMonsterData>();
+        [Min(0)] public int SummonCount;
     }
 }

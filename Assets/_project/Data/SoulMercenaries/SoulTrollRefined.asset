@@ -15,18 +15,18 @@ MonoBehaviour:
   Id: troll_refined
   OriginMonster: "\uD2B8\uB864(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: 897554e201ac2d54197b50937ce05b8f, type: 2}
-  Grade: 2
+  Grade: 3
   CharacteristicStats:
   - Stat: 17
     Value: 6
   - Stat: 22
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: 8c8f8d796cff92a48a586bea7c5f544f, type: 2}
   - {fileID: 11400000, guid: bb7beb78870678f40a891d4e882bc3e9, type: 2}
   Passives:
   - {fileID: 11400000, guid: 0d8b4408f4540a648983b9608ea3fe18, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -42,5 +42,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1.1
   WeightMultiplier: 1.35
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Claw
   m_EditorClassIdentifier: 
   Id: "\uD560\uD034\uAE30"
-  NowPassive: {fileID: 0}
   Category: 0
   WeaponTag: claw
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 0.8
   StaminaCost: 4
@@ -30,8 +27,6 @@ MonoBehaviour:
     Terms:
     - Stat: 2
       Factor: 0.8
-    - Stat: 26
-      Factor: 0.6
     Minimum: -1e+9
     Maximum: 1e+9
   Pierce:
@@ -66,9 +61,7 @@ MonoBehaviour:
       Maximum: 1e+9
     DamagePerSecond:
       Flat: 1
-      Terms:
-      - Stat: 26
-        Factor: 0.2
+      Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
     Grade: 1

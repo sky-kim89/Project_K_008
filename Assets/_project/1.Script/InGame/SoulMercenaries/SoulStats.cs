@@ -46,7 +46,10 @@ namespace SoulMercenaries
         }
         // 대신 맞기: while the buff GuardBuff lasts, Guardian takes GuardShare of this unit's damage.
         public SoulCombatant Guardian;
+        public string GuardSource; // 전투 통계: what made the guardian stand in (a skill, 성벽의 맹세)
         public float Barrier; // 신성한 방패: damage it takes before HP, while its buff (SoulCombat.BarrierKey) lasts
+        public SoulCombatant BarrierBy; // 전투 통계: who laid the barrier, with which skill
+        public string BarrierSource;
         public int Focus;             // 주문 집중 stacks, waiting for the next attack spell
         public float FocusPower = 1f; // what the last attack spell took from them (× its power)
         public float GuardShare;
@@ -75,12 +78,13 @@ namespace SoulMercenaries
         public int FreeSteps;
 
         // Timed buffs live on the combat layer "timed:<id>" and survive stat rebuilds (ReapplyTimedBuffs).
-        public void AddTimedBuff(string id, SoulStatBonus[] bonuses, float duration)
+        // by / source: 전투 통계 credit for what the buff heals (HP 재생).
+        public void AddTimedBuff(string id, SoulStatBonus[] bonuses, float duration, SoulCombatant by = null, string source = null)
         {
             TimedBuffs.RemoveAll(buff => buff.Id == id);
             Stats.Combat.RemoveKey("timed:" + id);
             if (duration <= 0 || bonuses == null || bonuses.Length == 0) return;
-            TimedBuffs.Add(new SoulTimedBuff { Id = id, Bonuses = bonuses, Remaining = duration });
+            TimedBuffs.Add(new SoulTimedBuff { Id = id, Bonuses = bonuses, Remaining = duration, By = by, Source = source });
             foreach (var bonus in bonuses) Stats.Combat.Add(bonus.Stat, bonus.Value, "timed:" + id);
         }
 
@@ -104,9 +108,10 @@ namespace SoulMercenaries
         public abstract List<SoulPatternData> Patterns();
         public abstract List<SoulActiveSkillData> ActiveSkills();
         public abstract List<SoulPassiveSkillData> Passives();
+        // What the user's talents add to a skill, or to the action of a skill (monsters have no talents).
+        public virtual SoulTalentBoost Boost(SoulActiveSkillData skill) => SoulTalentBoost.None;
+        public virtual SoulTalentBoost Boost(SoulPatternData motion) => SoulTalentBoost.None;
     }
-
-    public enum SoulPatternFit { New, Owned, RaceBlocked, NeedsWeapon }
 
     public sealed class SoulTimedBuff
     {
@@ -114,6 +119,8 @@ namespace SoulMercenaries
         public SoulStatBonus[] Bonuses;
         public float Remaining;
         public int Stacks = 1; // a stacking pattern buff (자연 교감)
+        public SoulCombatant By; // 전투 통계: who gets the credit for its regeneration, under which name
+        public string Source;
     }
 
     public sealed class SoulMercenary : SoulCombatant
@@ -142,11 +149,11 @@ namespace SoulMercenaries
         // 비성향 stats get none (only the mercenary's own tendency counts there).
         public const float BaseGrowthWeight = 1f;
 
-        // Level-up stats are rolled, not chosen: weighted by race + job tendency.
+        // Stats rolled by race + job tendency: which ones a level-up offers (SoulCampaign.DrawLevelOffer).
         public Dictionary<StatType, int> RollGrowth(int points, System.Random random)
         {
             var weights = new Dictionary<StatType, float>();
-            for (int value = (int)StatType.Strength; value <= (int)StatType.PiercePower; value++) weights[(StatType)value] = BaseGrowthWeight;
+            for (int value = (int)StatType.Strength; value <= (int)StatType.Recovery; value++) weights[(StatType)value] = BaseGrowthWeight;
             foreach (var bonus in Race.GrowthWeights) if (weights.ContainsKey(bonus.Stat)) weights[bonus.Stat] += Mathf.Max(0, bonus.Value);
             foreach (var bonus in GrowthWeights) if (weights.ContainsKey(bonus.Stat)) weights[bonus.Stat] += Mathf.Max(0, bonus.Value);
             foreach (var stat in WeakGrowth)
@@ -181,12 +188,11 @@ namespace SoulMercenaries
         public float Fatigue;
         public int FatigueTier;
         public readonly List<SoulData> Souls = new List<SoulData>();
-        public readonly List<SoulPatternData> LearnedPatterns = new List<SoulPatternData>();
-        public readonly List<SoulPatternData> StartingPatterns = new List<SoulPatternData>();
         public readonly List<SoulActiveSkillData> StartingActives = new List<SoulActiveSkillData>();
-        // Skills are never learned by levelling: every one comes from somewhere (a teacher, a book, a quest...).
-        // Whatever the route, it ends here.
+        // Skills are never learned by levelling: every one comes from somewhere (the training ground, a book, a
+        // soul, a talent's tier ...). Whatever the route, it ends here.
         public readonly List<SoulActiveSkillData> LearnedActives = new List<SoulActiveSkillData>();
+        public readonly List<SoulPassiveSkillData> LearnedPassives = new List<SoulPassiveSkillData>();
         // Library level of a known skill (1–3, from duplicate books). Set by the campaign; 1 when unknown.
         public readonly Dictionary<string, int> SkillLevels = new Dictionary<string, int>();
         public int SkillLevel(SoulActiveSkillData skill)
@@ -196,7 +202,147 @@ namespace SoulMercenaries
         {
             if (skill == null || AllActiveSkills().Contains(skill)) return false;
             LearnedActives.Add(skill);
+            ForgetBoosts();
             return true;
+        }
+
+        public bool LearnPassive(SoulPassiveSkillData passive)
+        {
+            if (passive == null || OwnedPassives().Contains(passive)) return false;
+            LearnedPassives.Add(passive);
+            ForgetBoosts();
+            return true;
+        }
+
+        // ── talents (재능) ───────────────────────────────────────
+        // Talent → its tier (1 … MaxTier), its own: race, job and recruit give theirs at the start; after that only
+        // a level-up's pick raises one (SoulCampaign.ChooseLevel). Worn items and absorbed souls can carry talents
+        // too (EffectiveTalents) — never learned, gone with the item.
+        public readonly Dictionary<SoulTalentData, int> Talents = new Dictionary<SoulTalentData, int>();
+        // The job's leanings (the race's come from the race).
+        public SoulTalentData[] FavoredTalents = Array.Empty<SoulTalentData>();
+        public int OwnTalentTier(SoulTalentData talent) => talent != null && Talents.TryGetValue(talent, out int tier) ? tier : 0;
+        // What counts in a fight: its own tier, or what an item or a soul gives if that is higher.
+        public int TalentTier(SoulTalentData talent) => talent != null && EffectiveTalents().TryGetValue(talent, out int tier) ? tier : 0;
+
+        public Dictionary<SoulTalentData, int> EffectiveTalents()
+        {
+            var result = new Dictionary<SoulTalentData, int>(Talents);
+            void Carry(SoulTalentGrant[] grants)
+            {
+                if (grants == null) return;
+                foreach (var grant in grants)
+                {
+                    if (grant.Talent == null || grant.Talent.MaxTier == 0 || TalentForbidden(grant.Talent)) continue;
+                    int tier = Mathf.Clamp(grant.Tier, 1, grant.Talent.MaxTier);
+                    if (!result.TryGetValue(grant.Talent, out int had) || had < tier) result[grant.Talent] = tier;
+                }
+            }
+            foreach (var item in Equipment) Carry(item.Data.Talents);
+            foreach (var soul in Souls) Carry(soul.Talents);
+            return result;
+        }
+
+        // Never for this mercenary: the race forbids it (드워프: 궁술) or it is another race's own.
+        public bool RaceForbids(SoulTalentData talent)
+            => talent == null || Array.IndexOf(Race.ForbiddenTalents ?? Array.Empty<SoulTalentData>(), talent) >= 0
+               || (!string.IsNullOrEmpty(talent.RaceOnly) && talent.RaceOnly != Race.Id);
+        public bool TalentForbidden(SoulTalentData talent)
+            => RaceForbids(talent) || (!string.IsNullOrEmpty(talent.JobOnly) && talent.JobOnly != Job);
+
+        // Given (hire, a job's or a race's own): at least this tier, no pick spent.
+        public void GrantTalent(SoulTalentData talent, int tier)
+        {
+            if (talent == null || talent.MaxTier == 0 || TalentForbidden(talent)) return;
+            Talents[talent] = Mathf.Clamp(Mathf.Max(OwnTalentTier(talent), tier), 1, talent.MaxTier);
+            ForgetBoosts();
+        }
+
+        // A new talent at tier 1 (race and job talents are given, never found), or one a tier up.
+        public bool CanLearnTalent(SoulTalentData talent)
+            => talent != null && talent.Kind != SoulTalentKind.Special && !TalentForbidden(talent) && OwnTalentTier(talent) < talent.MaxTier
+               && (OwnTalentTier(talent) > 0 || !talent.Innate);
+
+        // A level-up's talent pick: one it has, a tier up.
+        public bool CanRaiseTalent(SoulTalentData talent) => OwnTalentTier(talent) > 0 && CanLearnTalent(talent);
+
+        public bool LearnTalent(SoulTalentData talent, SoulStatRules rules)
+        {
+            if (!CanLearnTalent(talent)) return false;
+            Talents[talent] = OwnTalentTier(talent) + 1;
+            Rebuild(rules);
+            return true;
+        }
+
+        // Every modifier of every talent it has that fits the skill (검술 → 검 스킬, a ring's 궁술 → 화살 스킬 사거리 …).
+        public override SoulTalentBoost Boost(SoulActiveSkillData skill)
+        {
+            var boost = SoulTalentBoost.None;
+            if (skill == null) return boost;
+            if (boosts.TryGetValue(skill, out boost)) return boost;
+            foreach (var entry in EffectiveTalents()) entry.Key.AddBoost(entry.Value, skill, ref boost);
+            SoulTemper.AddBoost(this, skill, ref boost);
+            boosts[skill] = boost;
+            return boost;
+        }
+
+        // Asked many times a second (every cost, every swing): kept until talents, skills or gear change (Rebuild).
+        readonly Dictionary<UnityEngine.Object, SoulTalentBoost> boosts = new Dictionary<UnityEngine.Object, SoulTalentBoost>();
+        void ForgetBoosts() { boosts.Clear(); for (int i = 0; i < StyleCache.Length; i++) StyleCache[i] = -1; }
+        // The style each axis comes to (SoulTemper.Chosen), kept with the boosts: its kit decides the recommendation.
+        public readonly int[] StyleCache = { -1, -1, -1, -1 };
+
+        // An action counts as the skill it belongs to (베기's swing gets what 베기 gets); a talent's own action
+        // (막기, 거리 유지) gets nothing.
+        public override SoulTalentBoost Boost(SoulPatternData motion)
+        {
+            if (motion == null) return SoulTalentBoost.None;
+            if (boosts.TryGetValue(motion, out var cached)) return cached;
+            var boost = SoulTalentBoost.None;
+            foreach (var skill in AllActiveSkills())
+                if (skill.Motion == motion)
+                {
+                    boost = Boost(skill);
+                    int above = SkillLevel(skill) - 1; // its level counts for the action too
+                    boost.Damage += SoulSkillUsePolicy.PowerPerLevel * above;
+                    boost.Cost += SoulSkillUsePolicy.CostCutPerLevel * above;
+                    break;
+                }
+            boosts[motion] = boost;
+            return boost;
+        }
+
+        // Every tier the mercenary has of every talent (tier 1 first).
+        public IEnumerable<SoulTalentTier> TalentTiers()
+        {
+            foreach (var entry in EffectiveTalents())
+            {
+                if (entry.Key == null || entry.Key.Tiers == null) continue;
+                for (int i = 0; i < Mathf.Min(entry.Value, entry.Key.MaxTier); i++)
+                    if (entry.Key.Tiers[i] != null) yield return entry.Key.Tiers[i];
+            }
+        }
+
+        string WeaponInHand => Equipped(SoulEquipSlot.MainHand)?.WeaponTag;
+
+        // Why an owned skill cannot be used right now (null: usable).
+        public string SkillBlock(SoulActiveSkillData skill)
+        {
+            if (skill == null) return "없음";
+            if (skill.JobOnly && skill.RequiredJob != Job) return $"{skill.RequiredJob} 전용";
+            if (skill.RequiredTalent != null && TalentTier(skill.RequiredTalent) < skill.TalentTier)
+                return $"재능 필요: {skill.RequiredTalent.Name}" + (skill.TalentTier > 1 ? $" Lv.{skill.TalentTier}" : "");
+            if (!skill.NeedsWeapon(WeaponInHand)) return "무기 필요: " + SoulItemRules.WeaponNames(skill.Weapons);
+            return null;
+        }
+
+        public string SkillBlock(SoulPassiveSkillData passive)
+        {
+            if (passive == null) return "없음";
+            if (!string.IsNullOrEmpty(passive.RequiredJob) && passive.RequiredJob != Job) return $"{passive.RequiredJob} 전용";
+            if (passive.RequiredTalent != null && TalentTier(passive.RequiredTalent) < passive.TalentTier)
+                return $"재능 필요: {passive.RequiredTalent.Name}" + (passive.TalentTier > 1 ? $" Lv.{passive.TalentTier}" : "");
+            return null;
         }
         public readonly Dictionary<string, SoulStatBonus[]> Buffs = new Dictionary<string, SoulStatBonus[]>();
         public readonly Dictionary<StatType, float> BaseStats = new Dictionary<StatType, float>();
@@ -225,7 +371,7 @@ namespace SoulMercenaries
         public void TakeWoundDamage(float damage)
         {
             if (damage <= 0 || Wounds >= MaxWounds) return;
-            WoundDamage += damage * (1 - Mathf.Clamp(Stats.Total(StatType.WoundResist), 0, .8f)); // 봉합의
+            WoundDamage += damage * (1 - Mathf.Clamp(Stats.Total(StatType.WoundResist), 0, .8f)) * SoulAptitude.WoundScale(this); // 봉합의
             float step = Mathf.Max(1, FullMaxHp * WoundThreshold);
             int before = Wounds;
             while (WoundDamage >= step && Wounds < MaxWounds) { WoundDamage -= step; Wounds++; }
@@ -260,8 +406,27 @@ namespace SoulMercenaries
 
         // Hidden resolve (0–1, never shown): how long this mercenary keeps its nerve — when it calls a crisis, whether
         // it stays behind to cover a wounded comrade (SoulSessionPlan). A personal share fixed by the id (two
-        // mercenaries with the same stats still differ), plus 정신력 and a little 마력 (a clearer head).
-        public float Resolve => Mathf.Clamp01(.2f + .35f * Temperament + .03f * Stats.Total(StatType.Will) + .01f * Stats.Total(StatType.Magic));
+        // mercenaries with the same stats still differ), plus 정신력 and a little 마력 (a clearer head), its nature's
+        // nerve and the party's mood around it (Morale).
+        public float Resolve => Mathf.Clamp01(.2f + .35f * Temperament + .03f * Stats.Total(StatType.Will) + .01f * Stats.Total(StatType.Magic)
+            + (NatureId >= 0 ? SoulTemper.ResolveShift(Nature) : 0) + Morale);
+
+        // 성향 (SoulTemper): its own for good, drawn once (-1: not yet — drawn on first ask, after its role is known).
+        public int NatureId = -1;
+        public SoulNature Nature { get { if (NatureId < 0) NatureId = (int)SoulTemper.Roll(this); return (SoulNature)NatureId; } }
+        // 전투 스타일, one choice an axis (SoulStyleAxis; -1: the job's recommendation), the combat seconds spent in
+        // each style (능숙), how hard each kind of monster has hit it (숙련, with the codex), and the party's share of
+        // its nerve (set by the session).
+        public readonly int[] StyleChoice = { -1, -1, -1, -1 };
+        public readonly Dictionary<string, float> StyleUse = new Dictionary<string, float>();
+        public readonly Dictionary<SoulMonsterData, int> HitsTaken = new Dictionary<SoulMonsterData, int>();
+        public float Morale;
+
+        public void SetStyle(SoulStyleAxis axis, int value, SoulStatRules rules)
+        {
+            StyleChoice[(int)axis] = value < 0 || value == SoulTemper.Recommended(this, axis) ? -1 : value;
+            Rebuild(rules);
+        }
         public float Temperament
         {
             get
@@ -274,22 +439,83 @@ namespace SoulMercenaries
         public readonly HashSet<string> Experiences = new HashSet<string>();
         public int Level { get; private set; } = 1;
         public int Experience { get; private set; }
-        public const int MaxLevel = 50, MilestoneLevels = 10;
+        public const int MaxLevel = 20, MilestoneLevels = 5;
         public int ExperienceToNext => Level >= MaxLevel ? 0 : ExperienceFor(Level);
 
-        // Experience from level L to L+1: steep up to 10 (level 5 comes after about 335, level 10 — the level for
-        // clearing floor 1 — after about 1,900), then +12% a level up to 50 (deeper floors pay much more).
-        public static int ExperienceFor(int level)
+        // Experience from level L to L+1 (index L-1): every level is a long way. A first trip brings 380–940 (first kills,
+        // measured on floor 1) and three in all 850–2,300: level 2 from one trip, level 3 from two or three.
+        static readonly int[] ExperienceTable =
         {
-            if (level < MilestoneLevels) return Mathf.RoundToInt(52 * Mathf.Pow(1.33f, level - 1));
-            return Mathf.RoundToInt(52 * Mathf.Pow(1.33f, MilestoneLevels - 1) * Mathf.Pow(1.12f, level - MilestoneLevels + 1));
+            350, 600, 1100, 1700, 2500, 3500, 5000, 7000, 10000, 13000,
+            17000, 22000, 28000, 36000, 46000, 62000, 82000, 108000, 142000,
+        };
+        public static int ExperienceFor(int level) => ExperienceTable[Mathf.Clamp(level, 1, MaxLevel - 1) - 1];
+
+        // A mercenary starts whole (its job's base stats × StartScale, SoulDungeonSession.RecruitOne): levels only add
+        // to what it is. Its own base stats grow with each level, to GrowthAtMax more at the top (twice the start) —
+        // layer "mercenary:growth".
+        public const float StartScale = 2f, GrowthAtMax = 1f;
+        public float GrowthShare => (Level - 1) / (float)(MaxLevel - 1) * GrowthAtMax;
+        public float Grown(StatType stat) // whole numbers, as every stat
+            => BaseStats.TryGetValue(stat, out float value) && value > 0 ? Mathf.Round(value * GrowthShare * (GrowthRates.TryGetValue(stat, out float rate) ? rate : 1)) : 0;
+
+        // Nobody is quite like another: each base stat a little off the job's (StatSpread, at least 1 either way) and
+        // growing by its own measure (GrowthSpread either way: a start of 10 ends at 18–22). The same seed, the same
+        // mercenary (the one on the hire list is the one hired).
+        public const float StatSpread = .15f, GrowthSpread = .2f;
+        public readonly Dictionary<StatType, float> GrowthRates = new Dictionary<StatType, float>();
+        public static int StatRange(float value) => Mathf.Max(1, Mathf.RoundToInt(value * StatSpread));
+
+        public void Vary(int seed, SoulStatRules rules)
+        {
+            var roll = new System.Random(seed);
+            foreach (var stat in new List<StatType>(BaseStats.Keys))
+            {
+                float value = BaseStats[stat];
+                if (value <= 0) continue;
+                int range = StatRange(value);
+                BaseStats[stat] = Mathf.Max(1, value + roll.Next(-range, range + 1));
+                GrowthRates[stat] = 1 + GrowthSpread * (float)(roll.NextDouble() * 2 - 1);
+            }
+            SoulAptitude.Roll(this, roll);
+            Rebuild(rules);
+            Hp = Stats.Total(StatType.MaxHp);
+            Mp = Stats.Total(StatType.MaxMp);
+            Stamina = Stats.Total(StatType.MaxStamina);
         }
 
-        // Every 10 levels: one more soul slot and one new pattern to pick (the only choice in levelling).
+        public static int Hash(string text)
+        {
+            uint hash = 2166136261; // FNV-1a: stable across runs and platforms (string.GetHashCode is not)
+            foreach (char c in text ?? "") hash = (hash ^ c) * 16777619;
+            return (int)hash;
+        }
+
+        // Each level also leaves a pick (스탯 · 재능 · 스킬), made at home after the trip (SoulCampaign.LevelOffer).
+        // The three cards drawn for the next one wait here (saved) with what rerolling them has cost so far.
+        public int PendingLevels { get; private set; }
+        public readonly List<SoulLevelOption> LevelOffer = new List<SoulLevelOption>();
+        public int LevelRerolls;
+        public void SpendLevel() { PendingLevels = Mathf.Max(0, PendingLevels - 1); LevelOffer.Clear(); LevelRerolls = 0; }
+
+        // Trainings finished (SoulCampaign.MaxTrainings at most): each left one more pick, as a level does, and shows
+        // beside the level. It is not a level: no growth, no soul slot.
+        public int Trained;
+        public void GainTraining() { Trained++; PendingLevels++; }
+        public string LevelText => LevelLabel(Level, Trained);
+        public static string LevelLabel(int level, int trained) => trained > 0 ? $"Lv.{level}(+{trained})" : $"Lv.{level}";
+
+        // 컨디션 (0–100): not the dungeon's 피로 (one trip's length) but trip after trip — every trip takes some, time
+        // at home gives it back. Low, it fights sluggishly (SoulCondition).
+        public float Condition = SoulCondition.Max;
+
+        // 자질 (SoulAptitude): a grade for each SoulAptitudeKind, and the % of its stats they came to.
+        public readonly int[] Aptitude = { SoulAptitude.Middle, SoulAptitude.Middle, SoulAptitude.Middle };
+        public int AptitudeBonus;
+
+        // Every MilestoneLevels levels: one more soul slot.
         public int SoulSlots => 1 + Level / MilestoneLevels;
         public bool HasFreeSoulSlot => Souls.Count < SoulSlots;
-        public int PatternPicks { get; private set; }
-        public bool CanPickPattern => PatternPicks > 0;
 
         // Dungeon floors cleared: grade 9 at the start, one grade up per floor, grade 1 after the last floor.
         public int HighestFloorCleared;
@@ -312,6 +538,7 @@ namespace SoulMercenaries
 
         public void Rebuild(SoulStatRules rules)
         {
+            ForgetBoosts();
             Stats = HeroStatPipeline.Build(this, rules);
             ReapplyTimedBuffs();
             ApplyWoundLock();
@@ -336,9 +563,9 @@ namespace SoulMercenaries
             return true;
         }
 
-        // Levels come by themselves: the stat points are rolled (race + job tendency) and applied at once.
+        // Levels come by themselves: the growth lands at once, the pick waits for home.
         // Returns how many levels were gained.
-        public int AddExperience(int amount, SoulStatRules rules, System.Random random)
+        public int AddExperience(int amount, SoulStatRules rules)
         {
             if (Level >= MaxLevel) return 0;
             Experience += Math.Max(0, amount);
@@ -348,9 +575,7 @@ namespace SoulMercenaries
                 Experience -= ExperienceToNext;
                 Level++;
                 gained++;
-                foreach (var entry in RollGrowth(SoulStatRules.PointsPerLevel(rules), random))
-                    LevelStats[entry.Key] = LevelStats.TryGetValue(entry.Key, out float value) ? value + entry.Value : entry.Value;
-                if (Level % MilestoneLevels == 0) PatternPicks++;
+                PendingLevels++;
             }
             if (Level >= MaxLevel) Experience = 0;
             if (gained > 0)
@@ -363,24 +588,14 @@ namespace SoulMercenaries
         }
 
         // Loading a saved game puts the progress back as it was (no level-up rolls).
-        public void RestoreProgress(int level, int experience, int picks, int wounds, float woundDamage)
+        public void RestoreProgress(int level, int experience, int pending, int wounds, float woundDamage)
         {
             Level = Mathf.Clamp(level, 1, MaxLevel);
             Experience = Mathf.Max(0, experience);
-            PatternPicks = Mathf.Max(0, picks);
+            PendingLevels = Mathf.Clamp(pending, 0, Level - 1 + Trained);
             Wounds = Mathf.Clamp(wounds, 0, MaxWounds);
             WoundDamage = Mathf.Max(0, woundDamage);
             ApplyWoundLock();
-        }
-
-        // The one manual step of growth: learning a pattern offered at a milestone level.
-        public bool LearnPattern(SoulPatternData pattern, SoulStatRules rules)
-        {
-            if (!CanPickPattern || pattern == null || !pattern.Compatible(this) || AllPatterns().Contains(pattern)) return false;
-            PatternPicks--;
-            LearnedPatterns.Add(pattern);
-            Rebuild(rules);
-            return true;
         }
 
         // Records a defeated monster; true when it is the first of its kind for this mercenary.
@@ -393,79 +608,65 @@ namespace SoulMercenaries
             return first;
         }
 
-        public bool CoreBlocked(SoulData soul) => soul.CorePattern != null && !soul.CorePattern.RaceAllows(this);
-
-        public SoulPatternFit Fit(SoulPatternData pattern)
-        {
-            if (!pattern.RaceAllows(this)) return SoulPatternFit.RaceBlocked;
-            if (AllPatterns().Contains(pattern)) return SoulPatternFit.Owned;
-            return pattern.WeaponAllows(this) ? SoulPatternFit.New : SoulPatternFit.NeedsWeapon;
-        }
+        // A soul whose core skill needs a talent this race can never have cannot be absorbed at all.
+        public bool CoreBlocked(SoulData soul) => soul.CoreSkill != null && soul.CoreSkill.RequiredTalent != null && RaceForbids(soul.CoreSkill.RequiredTalent);
 
         // Locked patterns and skills stay owned but the mercenary never uses them (set in the detail popup).
         public readonly HashSet<UnityEngine.Object> Locked = new HashSet<UnityEngine.Object>();
         public int LockVersion { get; private set; }
-        public bool IsLocked(UnityEngine.Object item) => item != null && Locked.Contains(item);
+        public bool IsLocked(UnityEngine.Object item) => item != null && Locked.Contains(LockKey(item));
         public void ToggleLock(UnityEngine.Object item)
         {
+            item = LockKey(item);
             if (item == null) return;
             if (!Locked.Remove(item)) Locked.Add(item);
+            ForgetBoosts();
             LockVersion++;
         }
 
-        // What the mercenary uses in a fight: everything owned minus what is locked.
-        public override List<SoulPatternData> Patterns()
+        // An action stands for the skill that carries it (locking 위협 locks the 위협 skill); a talent's own action
+        // (막기, 거리 유지) is no skill and cannot be locked.
+        UnityEngine.Object LockKey(UnityEngine.Object item)
         {
-            var result = AllPatterns();
-            if (Locked.Count > 0) result.RemoveAll(pattern => Locked.Contains(pattern));
-            return result;
-        }
-
-        public override List<SoulActiveSkillData> ActiveSkills()
-        {
-            var result = AllActiveSkills();
-            if (Locked.Count > 0) result.RemoveAll(skill => Locked.Contains(skill));
-            return result;
-        }
-
-        // Everything the mercenary carries, usable or not (a soul's bow pattern without a bow): for the UI.
-        public List<SoulPatternData> OwnedPatterns()
-        {
-            var result = new List<SoulPatternData>();
-            AddUnique(result, Race.StartingPatterns);
-            AddUnique(result, StartingPatterns);
-            foreach (var equipment in Equipment) AddUnique(result, equipment.Patterns);
-            foreach (var soul in Souls) AddUnique(result, soul.Patterns);
-            AddUnique(result, LearnedPatterns);
-            return result;
-        }
-
-        // Why an owned pattern cannot be used right now (null = usable).
-        public string BlockReason(SoulPatternData pattern)
-        {
-            if (!pattern.RaceAllows(this)) return "종족 제약 — 쓸 수 없음";
-            if (!pattern.WeaponAllows(this)) return $"무기 필요 ({pattern.WeaponTag}) — 맞는 무기를 들면 사용";
+            if (!(item is SoulPatternData motion)) return item;
+            foreach (var skill in AllActiveSkills()) if (skill.Motion == motion) return skill;
+            foreach (var passive in OwnedPassives()) if (passive.Motions != null && Array.IndexOf(passive.Motions, motion) >= 0) return passive;
             return null;
         }
 
-        public List<SoulPatternData> AllPatterns()
+        // What the mercenary fights with: the actions of its talents (the weapon they master in hand), of the skills
+        // it can use and of its passives — minus what is locked (a locked skill takes its action with it).
+        public override List<SoulPatternData> Patterns() => Motions(true);
+        // The same, locks ignored (the UI, a soul's fit).
+        public List<SoulPatternData> AllPatterns() => Motions(false);
+
+        List<SoulPatternData> Motions(bool skipLocked)
         {
             var result = new List<SoulPatternData>();
-            AddCompatible(result, Race.StartingPatterns);
-            AddCompatible(result, StartingPatterns);
-            foreach (var equipment in Equipment) AddCompatible(result, equipment.Patterns);
-            foreach (var soul in Souls) AddCompatible(result, soul.Patterns);
-            AddCompatible(result, LearnedPatterns);
+            string weapon = WeaponInHand;
+            foreach (var entry in EffectiveTalents())
+            {
+                if (entry.Key == null || entry.Key.Tiers == null || !entry.Key.Allows(weapon)) continue;
+                for (int i = 0; i < Mathf.Min(entry.Value, entry.Key.MaxTier); i++)
+                    if (entry.Key.Tiers[i] != null) AddUnique(result, entry.Key.Tiers[i].Motions);
+            }
+            foreach (var skill in AllActiveSkills())
+                if (skill.Motion != null && SkillBlock(skill) == null && !(skipLocked && Locked.Contains(skill)) && !result.Contains(skill.Motion)) result.Add(skill.Motion);
+            foreach (var passive in OwnedPassives())
+                if (SkillBlock(passive) == null && !(skipLocked && Locked.Contains(passive))) AddUnique(result, passive.Motions);
             return result;
         }
 
-        void AddCompatible(List<SoulPatternData> result, IEnumerable<SoulPatternData> candidates)
+        // The skills it casts (an action skill runs through Patterns instead; a weapon's untrained swing is the session's fallback).
+        public override List<SoulActiveSkillData> ActiveSkills()
         {
-            if (candidates == null) return;
-            foreach (var pattern in candidates)
-                if (pattern != null && pattern.Compatible(this) && !result.Contains(pattern)) result.Add(pattern);
+            var result = new List<SoulActiveSkillData>();
+            foreach (var skill in AllActiveSkills())
+                if (skill.Motion == null && !skill.Basic && SkillBlock(skill) == null && !Locked.Contains(skill)) result.Add(skill);
+            return result;
         }
 
+        // Every active skill it carries, usable or not (a bow skill without a bow, a sword skill without 검술): the UI.
         public List<SoulActiveSkillData> AllActiveSkills()
         {
             var result = new List<SoulActiveSkillData>();
@@ -473,16 +674,40 @@ namespace SoulMercenaries
             AddUnique(result, LearnedActives);
             foreach (var equipment in Equipment) AddUnique(result, equipment.ActiveSkills);
             foreach (var soul in Souls) AddUnique(result, soul.ActiveSkills);
+            foreach (var tier in TalentTiers()) AddUnique(result, tier.Skills);
+            // a weapon's untrained swing goes once the mercenary has the skill of that motion (베기 with 검술)
+            foreach (var equipment in Equipment)
+                if (equipment.BasicAttack != null && result.Exists(s => s.Motion == equipment.BasicAttack))
+                    result.RemoveAll(s => s.Basic && s.Motion == null && System.Array.IndexOf(equipment.ActiveSkills, s) >= 0);
+            return result;
+        }
+
+        // 고유 특성 stays a passive underneath but reads as a talent: the lists show it there, never among the passives.
+        public SoulPassiveSkillData Trait => Recruit != null ? Recruit.Signature : null;
+        public List<SoulPassiveSkillData> ShownPassives()
+        {
+            var shown = OwnedPassives();
+            shown.Remove(Trait);
+            return shown;
+        }
+
+        // Every passive skill it carries (talent effects are not skills: they are part of the talent).
+        public List<SoulPassiveSkillData> OwnedPassives()
+        {
+            var result = new List<SoulPassiveSkillData>();
+            AddUnique(result, StartingPassives);
+            AddUnique(result, LearnedPassives);
+            foreach (var equipment in Equipment) AddUnique(result, equipment.Passives);
+            foreach (var soul in Souls) AddUnique(result, soul.Passives);
             return result;
         }
 
         public override List<SoulPassiveSkillData> Passives()
         {
             var result = new List<SoulPassiveSkillData>();
-            AddUnique(result, Race.InnatePassives);
-            AddUnique(result, StartingPassives);
-            foreach (var equipment in Equipment) AddUnique(result, equipment.Passives);
-            foreach (var soul in Souls) AddUnique(result, soul.Passives);
+            foreach (var tier in TalentTiers()) AddUnique(result, tier.Effects);
+            foreach (var passive in OwnedPassives())
+                if (SkillBlock(passive) == null && !Locked.Contains(passive) && !result.Contains(passive)) result.Add(passive);
             return result;
         }
 
@@ -505,12 +730,17 @@ namespace SoulMercenaries
     {
         public readonly SoulMonsterData Data;
         public int Group; // pack / horde: one engaged, all engage (0 = alone)
+        public bool Summoned; // called up by a boss: no soul, no loot
+        public bool Enraged;  // 광폭화: below half health, for good
+        public Vector2 Home; // where it came into the world (a guardian keeps to its lair around it)
+        // The telegraphed patterns it goes through now: the enraged rotation once enraged.
+        public SoulTelegraphData[] Rotation => Enraged && Data.CanEnrage ? Data.EnrageTelegraphs : Data.Telegraphs;
         public SoulMonster(SoulMonsterData data, Vector2 position, SoulStatRules rules, string id, float power = 1)
         {
-            Data = data; CombatId = id; Position = position;
+            Data = data; CombatId = id; Position = position; Home = position;
             Stats = HeroStatPipeline.Build(data, rules);
-            // Deeper floors: health and attack multiply, armor grows with the square root.
-            if (power > 1)
+            // Deeper floors: health and attack multiply, armor grows with the square root (a boss's minion: below 1).
+            if (power != 1)
             {
                 Stats.Combat.Add(StatType.MaxHp, Stats.Total(StatType.MaxHp) * (power - 1), "floor");
                 Stats.Combat.Add(StatType.Attack, Stats.Total(StatType.Attack) * (power - 1), "floor");
@@ -532,12 +762,14 @@ namespace SoulMercenaries
 
 public static partial class HeroStatPipeline
 {
-    public static bool IsUpper(StatType id) => id >= StatType.Strength && id <= StatType.PiercePower;
+    public static bool IsUpper(StatType id) => id >= StatType.Strength && id <= StatType.Recovery;
 
     public static SoulStatBuild Build(SoulMercenary hero, SoulStatRules rules)
     {
         var build = new SoulStatBuild();
         foreach (var entry in hero.BaseStats) build.Upper.Add(entry.Key, entry.Value, "mercenary:base");
+        if (hero.Level > 1) foreach (var entry in hero.BaseStats) build.Upper.Add(entry.Key, hero.Grown(entry.Key), "mercenary:growth");
+        if (hero.AptitudeBonus != 0) foreach (var entry in SoulAptitude.Stats(hero)) build.Upper.Add(entry.Key, entry.Value, "mercenary:aptitude");
         foreach (var entry in hero.LevelStats) build.Upper.Add(entry.Key, entry.Value, "mercenary:level");
         foreach (var entry in hero.MentalStats) build.Upper.Add(entry.Key, entry.Value, "mercenary:mental");
         foreach (var entry in hero.TrainedStats) build.Upper.Add(entry.Key, entry.Value, "mercenary:training");
@@ -546,6 +778,10 @@ public static partial class HeroStatPipeline
         // A soul is meant to be felt the moment it goes in, so what it carries lands at full weight — the
         // characteristic stats of the monster it came from, multiplied, not sprinkled on. Rarity pays for it.
         for (int i = 0; i < hero.Souls.Count; i++) Add(build.Upper, hero.Souls[i].CharacteristicStats, "soul:" + i, SoulPower);
+        foreach (var entry in hero.EffectiveTalents())
+            if (entry.Key != null && entry.Key.Tiers != null)
+                for (int i = 0; i < Mathf.Min(entry.Value, entry.Key.MaxTier); i++)
+                    if (entry.Key.Tiers[i] != null) Add(build.Upper, entry.Key.Tiers[i].Bonuses, "talent:" + entry.Key.Id);
         foreach (var passive in hero.Passives()) Add(build.Upper, passive.AlwaysBonuses, "passive:" + passive.SoulId);
         foreach (var entry in hero.Buffs) Add(build.Upper, entry.Value, "buff:" + entry.Key);
 
@@ -586,6 +822,7 @@ public static partial class HeroStatPipeline
         if (moveScale < 1) build.Combat.Add(StatType.MoveSpeed, build.Combat.Get(StatType.MoveSpeed) * (moveScale - 1), "load");
         float cursed = build.Combat.Get(StatType.CursedHp);
         if (cursed > 0) build.Combat.Add(StatType.MaxHp, -build.Combat.Get(StatType.MaxHp) * Mathf.Clamp01(cursed), "cursed");
+        SoulTemper.AddStats(hero, build.Combat);
         return build;
     }
 

@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: GuardThrust
   m_EditorClassIdentifier: 
   Id: "\uB9C9\uACE0 \uCC0C\uB974\uAE30"
-  NowPassive: {fileID: 0}
   Category: 5
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 0.3
   StaminaCost: 0

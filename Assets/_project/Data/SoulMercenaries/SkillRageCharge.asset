@@ -17,7 +17,15 @@ MonoBehaviour:
   Cooldown: 8
   SoulId: rage_charge
   Trigger: 3
-  RequiredPattern: {fileID: 11400000, guid: adb9fc7e20528e94887f361315f3bdf3, type: 2}
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 4
+  StartFx: 2
+  ImpactFx: 1
   Costs:
   - Resource: 0
     Amount: 9
@@ -49,6 +57,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: "\uD22C\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -91,8 +100,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 1.2
-  Range: 0
-  CastTime: 0
+  Range: 1.8
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
+  CastTime: 1.7
   Status:
     Kind: 0
     Chance:

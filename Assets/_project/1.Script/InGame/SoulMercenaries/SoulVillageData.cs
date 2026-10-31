@@ -34,6 +34,7 @@ namespace SoulMercenaries
         public SoulDungeonData Dungeon;
         public string DungeonScene = "SoulMercenaries";
         public string VillageScene = "SoulVillage";
+        public string TitleScene = "SoulTitle"; // 이어하기 / 새 게임 (the splash, SoulSplash, comes before it)
 
         [Header("Start")]
         public SoulMercenaryData[] StartingRoster = Array.Empty<SoulMercenaryData>();
@@ -54,7 +55,13 @@ namespace SoulMercenaries
         [Min(0)] public int PotionPrice = 40, StonePrice = 60;
 
         [Header("Training")]
-        public SoulPatternData[] TrainingPatterns = Array.Empty<SoulPatternData>();
+        [Tooltip("기술 수련: skills the training ground teaches (one of three, for gold).")]
+        public SoulActiveSkillData[] TrainingActives = Array.Empty<SoulActiveSkillData>();
+        public SoulPassiveSkillData[] TrainingPassives = Array.Empty<SoulPassiveSkillData>();
+
+        [Header("Talents")]
+        [Tooltip("Every talent: level-ups offer from here.")]
+        public SoulTalentData[] AllTalents = Array.Empty<SoulTalentData>();
 
         [Header("Content index (save / load looks things up here by id)")]
         public SoulEquipmentData[] AllEquipment = Array.Empty<SoulEquipmentData>();

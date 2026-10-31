@@ -19,7 +19,15 @@ MonoBehaviour:
   Cooldown: 20
   SoulId: smoke_bomb_plus
   Trigger: 4
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 1
+  StartFx: 1
+  ImpactFx: 12
   Costs:
   - Resource: 0
     Amount: 5
@@ -48,7 +56,8 @@ MonoBehaviour:
     Terms: []
     Minimum: -1e+9
     Maximum: 1e+9
-  RequiredJob: "\uAE38\uC7A1\uC774"
+  RequiredJob: 
+  OriginJob: "\uAE38\uC7A1\uC774"
   Imbue:
     Kind: 0
     Chance:
@@ -92,6 +101,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 3
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0.4
   Status:
     Kind: 10

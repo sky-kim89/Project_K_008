@@ -16,22 +16,21 @@ MonoBehaviour:
   Bonuses:
   - Stat: 23
     Value: 2
-  StartingPatterns:
-  - {fileID: 11400000, guid: a2ed98eede175424f8ac81710a84c70c, type: 2}
-  - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
-  InnatePassives:
-  - {fileID: 11400000, guid: 5fb37fbcdbf482d4da8a44108a081e0e, type: 2}
-  - {fileID: 11400000, guid: a33c0de5b1b130941896ea9ee11c6bb6, type: 2}
-  ForbiddenPatternTags:
-  - bow
+  Talents:
+  - Talent: {fileID: 11400000, guid: 16e7391e34b5ae7449e6ff93fec6071c, type: 2}
+    Tier: 1
+  ForbiddenTalents:
+  - {fileID: 11400000, guid: 1000c691844af80408f297508bd24a2f, type: 2}
+  FavoredTalents:
+  - {fileID: 11400000, guid: 16e7391e34b5ae7449e6ff93fec6071c, type: 2}
+  - {fileID: 11400000, guid: cdbba3c20fb014f46846f8f349151781, type: 2}
+  - {fileID: 11400000, guid: ffd9ebd4cc1d77c4d9ffaf328c2a0df6, type: 2}
   GrowthWeights:
   - Stat: 17
     Value: 3
   - Stat: 23
     Value: 3
   - Stat: 16
-    Value: 2
-  - Stat: 27
     Value: 2
   Height: 1.35
   Weight: 85

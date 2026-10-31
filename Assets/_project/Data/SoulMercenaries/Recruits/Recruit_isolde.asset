@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Id: isolde
   DisplayName: "\uC774\uC194\uB370"
-  Template: {fileID: 11400000, guid: 2b35804c9c67b814f92b04c0bec75e39, type: 2}
+  Template: {fileID: 11400000, guid: 805e5be09b2de204d93ee34e7f2b215e, type: 2}
   Race: {fileID: 0}
   PriceShift: 0
   Rarity: 2
   Founder: 0
   Title: "\uB300\uB9C8\uB3C4\uC0AC\uC758 \uD6C4\uACC4"
-  Concept: "\uD0C0\uACE0\uB09C \uB9C8\uB825. \uB9C8\uB825\uD0C4\uACFC \uB0C9\uAE30\uB97C
-    \uC790\uC720\uB86D\uAC8C \uB2E4\uB8F9\uB2C8\uB2E4."
+  Concept: "\uD0C0\uACE0\uB09C \uB9C8\uB825\uC73C\uB85C \uAC70\uB300\uD55C \uD654\uC5FC\uACFC
+    \uC6B4\uC11D\uC744 \uB2E4\uB8E8\uB294 \uD654\uC5FC\uB9C8\uBC95\uC0AC\uC785\uB2C8\uB2E4."
   Up: 20
   Down: 17
   Stats:
@@ -36,12 +36,12 @@ MonoBehaviour:
     Value: 2
   - Stat: 20
     Value: 1
-  Patterns:
-  - {fileID: 11400000, guid: 4f6f2097273aaa049b6ecb353986e66b, type: 2}
+  Talents: []
   Actives:
   - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
-  - {fileID: 11400000, guid: c860d07130ac4004794b4d6d376566a6, type: 2}
-  - {fileID: 11400000, guid: 710d3d120eecfb048a8b820e99d72169, type: 2}
+  - {fileID: 11400000, guid: 589ce2fb0d758ed46ae35c28396bc8a9, type: 2}
+  - {fileID: 11400000, guid: 0b54d79111686f14ba7a0d98ab148123, type: 2}
+  - {fileID: 11400000, guid: d117906240b357143970d38513d98ac6, type: 2}
   - {fileID: 11400000, guid: d7936064277b3f449997d0e38e1ba33e, type: 2}
   Passives:
   - {fileID: 11400000, guid: 134336aa6f1545e40963240e11113603, type: 2}

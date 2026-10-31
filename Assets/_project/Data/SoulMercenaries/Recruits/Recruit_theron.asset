@@ -35,8 +35,9 @@ MonoBehaviour:
     Value: 1
   - Stat: 16
     Value: 1
-  Patterns:
-  - {fileID: 11400000, guid: 92ca46cd9e7ebc546b2291e8e91c632e, type: 2}
+  Talents:
+  - Talent: {fileID: 11400000, guid: b10ec4aeb1777bc43a3b1ca542458d64, type: 2}
+    Tier: 1
   Actives:
   - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
   - {fileID: 11400000, guid: e8c2fda311cb6a947aa20df0646ec7ee, type: 2}
@@ -44,7 +45,7 @@ MonoBehaviour:
   Passives:
   - {fileID: 11400000, guid: e0a0dfdf2e89a4f4e82fc4961df328c0, type: 2}
   Frontline: 1
-  Weapon: {fileID: 0}
+  Weapon: {fileID: 11400000, guid: 15067d4edd7aa1248a065b6a0179f8c5, type: 2}
   Look:
     Body: 
     Head: 

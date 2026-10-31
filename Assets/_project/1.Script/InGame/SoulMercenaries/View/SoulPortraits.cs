@@ -36,12 +36,12 @@ namespace SoulMercenaries
         }
 
         // Scales a feet-anchored figure (pivot at its bottom, `feet` = its y) by `shape`, keeping the point at the frame's
-        // middle where it was.
+        // middle — the face, in these zoomed portraits — where it was: a short one (a dwarf) is smaller, its face still in
+        // the frame (scaled about its feet it sank out of sight).
         public static void Place(RectTransform figure, Vector2 shape, float feet, float frame)
         {
             figure.localScale = new Vector3(shape.x * shape.y, shape.x, 1);
-            float about = shape.x < 1 ? .35f : 1f; // shorter: mostly about the feet, or it floats (a dwarf)
-            figure.anchoredPosition = new Vector2(0, feet + (1 - shape.x) * (frame * .5f - feet) * about);
+            figure.anchoredPosition = new Vector2(0, feet + (1 - shape.x) * (frame * .5f - feet));
         }
 
         // Someone no longer in the company (the codex): drawn from the look kept in its record.

@@ -19,6 +19,7 @@ public enum eItem
 
     // ── 재료 (Material) ─────────────────────── 100~199
     SoulStone           = 106,  // 영혼석 — 소모품: 흡수하지 않은 몬스터 영혼 하나를 담아 온다
+    Scrap               = 107,  // 장비 파편 — 장비를 분해해서 얻고, 대장간 재련(등급 +1)에 쓴다
 
     // ── 영혼 용병단 소모품 (Supply) ──────────── 300~399
     //  물약은 벨트, 두루마리·도구는 주머니에 담겨 던전으로 내려간다.
@@ -47,6 +48,7 @@ public static class ItemExtensions
     {
         eItem.Gold          => "금화",
         eItem.SoulStone     => "영혼석",
+        eItem.Scrap         => "장비 파편",
         eItem.PotionHeal    => "회복 포션",
         eItem.PotionGreater => "상급 회복 포션",
         eItem.PotionStamina => "스태미나 물약",

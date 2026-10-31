@@ -15,18 +15,18 @@ MonoBehaviour:
   Id: skeleton_refined
   OriginMonster: "\uD574\uACE8(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: 8d585166bbc7dc44b81ce5840c444c5e, type: 2}
-  Grade: 2
+  Grade: 7
   CharacteristicStats:
   - Stat: 20
     Value: 3
   - Stat: 23
     Value: 1.5
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: a9e94c69bad779a41989c5ba991b5a5b, type: 2}
   - {fileID: 11400000, guid: 9bb736fd59c21e749a24ad13c411b699, type: 2}
   Passives:
   - {fileID: 11400000, guid: 1aa458735e8c87747aa9f0feccc9f73e, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -42,5 +42,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 0.8
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

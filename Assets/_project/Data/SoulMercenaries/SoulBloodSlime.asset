@@ -15,15 +15,15 @@ MonoBehaviour:
   Id: blood_slime
   OriginMonster: "\uD54F\uBE5B \uC2AC\uB77C\uC784"
   Source: {fileID: 11400000, guid: db18d2b467e3a5d49abb70163bb5452d, type: 2}
-  Grade: 1
+  Grade: 8
   CharacteristicStats:
   - Stat: 22
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: 487d447c7d4699b419667e899ce6d844, type: 2}
   Passives:
   - {fileID: 11400000, guid: 3a25367bceaf6a94ca7cbf8fe6657995, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -39,5 +39,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: 5d14c66bdac50f24a8765df884d0ddf8, type: 2}

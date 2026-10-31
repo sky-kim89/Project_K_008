@@ -19,7 +19,15 @@ MonoBehaviour:
   Cooldown: 0
   SoulId: shortcut
   Trigger: 0
-  RequiredPattern: {fileID: 0}
+  Grade: 3
+  RequiredTalent: {fileID: 11400000, guid: b0c91aaedd804e541890be2668b545b6, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 4
+  ImpactFx: 12
   Costs:
   - Resource: 0
     Amount: 10
@@ -49,6 +57,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: "\uAE38\uC7A1\uC774"
+  OriginJob: "\uAE38\uC7A1\uC774"
   Imbue:
     Kind: 0
     Chance:
@@ -73,7 +82,7 @@ MonoBehaviour:
       Minimum: -1e+9
       Maximum: 1e+9
   ReviveRatio: 0
-  BookTier: 1
+  BookTier: 3
   UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
@@ -92,6 +101,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0.5
   Status:
     Kind: 0

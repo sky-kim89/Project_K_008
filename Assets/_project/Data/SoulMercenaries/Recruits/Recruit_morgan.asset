@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Id: morgan
   DisplayName: "\uBAA8\uB974\uAC04"
-  Template: {fileID: 11400000, guid: 2b35804c9c67b814f92b04c0bec75e39, type: 2}
+  Template: {fileID: 11400000, guid: 1761738f42d4ca940a962b1ced4497e3, type: 2}
   Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
   PriceShift: 0
   Rarity: 1
@@ -33,11 +33,12 @@ MonoBehaviour:
   Growth:
   - Stat: 20
     Value: 2
-  Patterns: []
+  Talents: []
   Actives:
-  - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
+  - {fileID: 11400000, guid: 2e92e77b027cb984b96c5b6589fde472, type: 2}
   - {fileID: 11400000, guid: 7d0f9104203216146998f9ec4dc73316, type: 2}
-  - {fileID: 11400000, guid: 60db81a04748b0b46b1a0a4557450d33, type: 2}
+  - {fileID: 11400000, guid: d39596bd05139f94da75df235096c30f, type: 2}
+  - {fileID: 11400000, guid: 5f337c5ce472eca4ea71ab7d93a8c400, type: 2}
   Passives:
   - {fileID: 11400000, guid: f8e107910da028e4d9c3b7c48b99c292, type: 2}
   Frontline: 0

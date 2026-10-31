@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Kick
   m_EditorClassIdentifier: 
   Id: "\uBC1C\uCC28\uAE30"
-  NowPassive: {fileID: 0}
   Category: 0
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 0.6
   StaminaCost: 4
@@ -30,8 +27,6 @@ MonoBehaviour:
     Terms:
     - Stat: 2
       Factor: 0.5
-    - Stat: 27
-      Factor: 0.3
     Minimum: -1e+9
     Maximum: 1e+9
   Pierce:

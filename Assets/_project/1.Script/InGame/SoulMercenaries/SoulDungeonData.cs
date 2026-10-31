@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -99,9 +99,8 @@ namespace SoulMercenaries
         }
 
         [Header("Rules")]
-        public SoulPatternData[] LevelPatternPool = Array.Empty<SoulPatternData>();
-        [Tooltip("Prototype onboarding: the first monster with a soul always drops it.")]
-        public bool GuaranteeFirstSoul = true;
+        [Tooltip("Every talent a mercenary can come to have (indexed for saves).")]
+        public SoulTalentData[] TalentPool = Array.Empty<SoulTalentData>();
         [Tooltip("On: the portals open only once every guardian (boss) is down. Off: the boss is optional (loot only).")]
         public bool BossGatesExit = true;
         [Tooltip("What drops from monsters and chests (the grade is rolled by floor).")]
@@ -111,5 +110,14 @@ namespace SoulMercenaries
         public int BossLootCount = 2;
         [Tooltip("Skill books that can drop (elites, bosses, hidden chests); SoulActiveSkillData.BookTier gates the floor.")]
         public SoulActiveSkillData[] SkillBooks = Array.Empty<SoulActiveSkillData>();
+
+        [Header("Boss portal")]
+        [Tooltip("The boss of each floor of the boss portal (index = floor - 1): stronger than the dungeon's, more patterns, summons.")]
+        public SoulMonsterData[] ChallengeBosses = Array.Empty<SoulMonsterData>();
+        [Tooltip("The unique piece each boss-portal boss drops (index = floor - 1).")]
+        public SoulEquipmentData[] ChallengeRewards = Array.Empty<SoulEquipmentData>();
+
+        public SoulMonsterData ChallengeBoss(int floor) => ChallengeBosses != null && floor >= 1 && floor <= ChallengeBosses.Length ? ChallengeBosses[floor - 1] : null;
+        public SoulEquipmentData ChallengeReward(int floor) => ChallengeRewards != null && floor >= 1 && floor <= ChallengeRewards.Length ? ChallengeRewards[floor - 1] : null;
     }
 }

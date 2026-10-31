@@ -113,6 +113,7 @@ namespace SoulMercenaries
             // alone and hurt: no patching up down here, straight home
             if (Living == 1 && hurt) { BeginRetreat("홀로 부상을 입었습니다"); return true; }
             bool supplies = Count(Pouch, SoulSupplies.CampKit) > 0 || HealPotions > 0;
+            if (fit && !hurt && UseObject(leader)) return true;
             // worn before it gets worse: two wounds on someone, or someone 피곤 (fatigue tier 1) — a camp kit mends and
             // rests (a wound, 70 fatigue); without one the party goes on, and only someone 지침 (tier 2) makes it
             // sleep where it stands — until back under 지침 (RestedFatigue), not until 피곤 is gone
@@ -159,6 +160,55 @@ namespace SoulMercenaries
                 : !fit ? "부상이 깊어 더 싸울 수 없습니다"
                 : PotionCaution >= 2 ? "포션이 떨어졌고 부상이 쌓였습니다"
                 : Living == 2 ? "둘뿐인데 부상이 깊습니다" : "부상이 깊은 동료가 있습니다");
+            return true;
+        }
+
+        // ── objects (길드 능력: 오브젝트 활용) ───────────────────
+
+        // How far the party turns aside for a campsite or a spring it needs (a campsite: further once someone is
+        // worn); a detour that takes longer is given up. A campsite on the way is taken from CampfireEarly fatigue on,
+        // before a camp kit is needed.
+        public const float ObjectDetour = 30f, WornDetour = 60f, DetourTime = 60f, CampfireEarly = 25f;
+        SoulInteractable detour;
+        float detourTime;
+        readonly HashSet<SoulInteractable> skippedObjects = new HashSet<SoulInteractable>();
+
+        // Under automatic control, with the guild's 오브젝트 활용: a campsite before a camp kit (someone tiring or
+        // wounded: one nearby; someone worn or scarred: further), a spring when someone is hurt or out of breath
+        // (both worth a detour); the blessing, the altar, the watchtower and a chest known to be no mimic when within
+        // reach. Warp stones and the fortune statue are the player's call. True: on its way to one, or used it.
+        bool UseObject(SoulMercenary leader)
+        {
+            if (!Perks.AutoObjects || !AutoControl || UnderAttack()) return false;
+            bool worn = Mercenaries.Exists(hero => hero.Alive && (SoulFatigue.Tier(hero.Fatigue) >= WornFatigue || hero.Wounds >= WornWounds));
+            bool tiring = Mercenaries.Exists(hero => hero.Alive && (hero.Fatigue >= CampfireEarly || hero.Wounds > 0));
+            bool low = Mercenaries.Exists(hero => hero.Alive && (Health(hero) < RestBelowNow || Breath(hero) < BreathBelow));
+            SoulInteractable best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var thing in Interactables)
+            {
+                if (!CanUse(thing) || !Knows(thing) || skippedObjects.Contains(thing)) continue;
+                float distance = Vector2.Distance(leader.Position, thing.Position);
+                bool needed = thing.Kind == SoulObjectKind.Campfire ? worn && distance <= WornDetour || tiring && distance <= ObjectDetour
+                    : thing.Kind == SoulObjectKind.Spring && low && distance <= ObjectDetour;
+                bool handy = thing.Kind == SoulObjectKind.Blessing || thing.Kind == SoulObjectKind.Altar || thing.Kind == SoulObjectKind.Watchtower
+                    || thing.Kind == SoulObjectKind.Suspicious && thing.Insight && !thing.Mimic;
+                if (!(needed || handy && AllyNear(thing)) || distance >= bestDistance) continue;
+                best = thing;
+                bestDistance = distance;
+            }
+            if (best == null) { detour = null; return false; }
+            autoGoal = new Vector2Int(-1, -1); // the way on is picked afresh afterwards
+            if (AllyNear(best) && Interact(best, leader)) { detour = null; return true; }
+            bool started = best != detour;
+            if (started) { detour = best; detourTime = 0; }
+            else detourTime += .5f; // AutoExploreStep's beat
+            if (detourTime > DetourTime || started && !SetDestination(leader, best.Position, out Vector2 _, playerOrder: false))
+            {
+                skippedObjects.Add(best); // out of reach: not tried again on this floor
+                detour = null;
+                return false;
+            }
             return true;
         }
 
@@ -255,8 +305,13 @@ namespace SoulMercenaries
         // called back (CancelRetreat).
         public bool EscapeOrdered { get; private set; }
 
+        // The boss portal: no way out while its boss stands — the fight is to the end (a win or a wipe).
+        public bool EscapeAllowed => !(Challenge && BossAlive) && !Wave; // a wave: the village has nowhere else to go
+        public string NoEscapeReason => Wave ? "웨이브 중에는 탈출할 수 없습니다" : "보스와 싸우는 중에는 탈출할 수 없습니다";
+
         public void OrderEscape()
         {
+            if (!EscapeAllowed) return;
             EscapeOrdered = true;
             BeginRetreat("탈출 명령");
         }
@@ -287,7 +342,7 @@ namespace SoulMercenaries
 
         public void BeginRetreat(string why, bool oddsLost = false, bool recoverable = true)
         {
-            if (Plan == SoulPartyPlan.Retreat || Plan == SoulPartyPlan.Escape || Recalled) return;
+            if (Plan == SoulPartyPlan.Retreat || Plan == SoulPartyPlan.Escape || Recalled || !EscapeAllowed) return;
             CancelCampCall(); // going home comes before a camp
             Plan = SoulPartyPlan.Retreat;
             oddsRetreat = oddsLost;
@@ -796,7 +851,7 @@ namespace SoulMercenaries
         void TickPlan(float dt)
         {
             if (!Sleeping) return;
-            foreach (var hero in Mercenaries) if (hero.Alive) SoulFatigue.Add(hero, -SleepRelief * dt);
+            foreach (var hero in Mercenaries) if (hero.Alive) SoulFatigue.Rest(hero, SleepRelief * dt);
         }
 
         // Out of the dungeon with what the party carries (time is up, or it chose to leave).
@@ -838,7 +893,7 @@ namespace SoulMercenaries
         static bool Suits(SoulMercenary hero, SoulData soul, SoulActiveSkillData skill, bool back, bool magical, System.Func<StatType, float> growth)
         {
             if (SoulSkillUsePolicy.Blocked(hero, skill) != null) return false;
-            if (skill.RequiredPattern != null && !hero.AllPatterns().Contains(skill.RequiredPattern) && System.Array.IndexOf(soul.Patterns, skill.RequiredPattern) < 0) return false;
+            if (skill.RequiredTalent != null && hero.TalentTier(skill.RequiredTalent) < skill.TalentTier) return false; // 활쏘기 without 궁술
             if (SoulSkillUsePolicy.Magical(skill) && !magical) return false;
             bool blow = skill.Damage != null && (skill.Damage.Flat > 0 || (skill.Damage.Terms != null && skill.Damage.Terms.Length > 0));
             bool close = !skill.AtTarget && !skill.Line && skill.Field == SoulFieldKind.None && SoulSkillUsePolicy.Range(hero, skill) <= 3f;
@@ -847,10 +902,10 @@ namespace SoulMercenaries
             return true;
         }
 
-        // The upper stat that powers a kind of blow (절삭력 a slash, 타격력 an impact, 관통력 a thrust).
+        // The upper stat that powers a kind of blow (근력 a slash or an impact, 민첩 a thrust, 마력 the rest).
         static StatType KindPower(SoulDamageKind kind)
-            => kind == SoulDamageKind.Slash ? StatType.SlashPower : kind == SoulDamageKind.Impact ? StatType.ImpactPower
-             : kind == SoulDamageKind.Pierce ? StatType.PiercePower : StatType.Magic;
+            => kind == SoulDamageKind.Slash || kind == SoulDamageKind.Impact ? StatType.Strength
+             : kind == SoulDamageKind.Pierce ? StatType.Agility : StatType.Magic;
 
         // Its power comes from a stat the mercenary grows (or from nothing in particular).
         static bool Grows(SoulValue value, System.Func<StatType, float> growth)
@@ -925,10 +980,9 @@ namespace SoulMercenaries
                 foreach (var passive in soul.Passives)
                     if (passive != null && !hero.Passives().Contains(passive)) fit += PassiveWorth(passive, Growth(StatType.Magic) > 0, Growth);
             }
-            foreach (var pattern in soul.Patterns)
+            if (hero.CoreBlocked(soul)) return float.NegativeInfinity;
+            foreach (var pattern in SoulMotions(hero, soul))
             {
-                if (pattern == null) continue;
-                if (!pattern.Compatible(hero)) return float.NegativeInfinity;
                 if (!again && !hero.AllPatterns().Contains(pattern)) fit += 2;
                 if (pattern.Category == SoulPatternCategory.Movement)
                 {
@@ -940,6 +994,19 @@ namespace SoulMercenaries
                 if (!back && pattern.DamageSchool == SoulDamageSchool.Magic) fit -= 2;
             }
             return fit;
+        }
+
+        // The actions a soul's skills would add to how this mercenary fights (a skill it has no talent for adds none).
+        static List<SoulPatternData> SoulMotions(SoulMercenary hero, SoulData soul)
+        {
+            var motions = new List<SoulPatternData>();
+            foreach (var skill in soul.ActiveSkills)
+                if (skill != null && skill.Motion != null && (skill.RequiredTalent == null || hero.TalentTier(skill.RequiredTalent) >= skill.TalentTier) && !motions.Contains(skill.Motion))
+                    motions.Add(skill.Motion);
+            foreach (var passive in soul.Passives)
+                if (passive != null && passive.Motions != null)
+                    foreach (var motion in passive.Motions) if (motion != null && !motions.Contains(motion)) motions.Add(motion);
+            return motions;
         }
 
         int lootSeen;

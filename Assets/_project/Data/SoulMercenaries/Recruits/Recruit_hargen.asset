@@ -28,14 +28,12 @@ MonoBehaviour:
     Value: 3
   - Stat: 17
     Value: 2
-  - Stat: 27
-    Value: 2
   - Stat: 18
     Value: -1
   Growth:
   - Stat: 16
     Value: 2
-  Patterns: []
+  Talents: []
   Actives:
   - {fileID: 11400000, guid: 2df90669a0d8da9438af9281f085c6c1, type: 2}
   - {fileID: 11400000, guid: fbd87e7c6ad518740b1becad9ce1ab04, type: 2}

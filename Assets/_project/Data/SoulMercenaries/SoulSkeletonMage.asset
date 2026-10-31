@@ -15,17 +15,17 @@ MonoBehaviour:
   Id: skeleton_mage
   OriginMonster: "\uD574\uACE8 \uB9C8\uBC95\uC0AC"
   Source: {fileID: 11400000, guid: 615bef71117bd464999d25a6475c65ba, type: 2}
-  Grade: 1
+  Grade: 6
   CharacteristicStats:
   - Stat: 19
     Value: 2
   - Stat: 20
     Value: 1
-  Patterns:
-  - {fileID: 11400000, guid: d7dec572d7cb5d744a195db58bc73e01, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: b960a8e9e174e184b8c74c4828cd64c9, type: 2}
+  - {fileID: 11400000, guid: 67b1680324b38084a8849cee971c7cce, type: 2}
   Passives: []
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -41,5 +41,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: e71ef9aa2f91ef5439c078e5546cdb82, type: 2}

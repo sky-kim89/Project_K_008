@@ -17,7 +17,15 @@ MonoBehaviour:
   Cooldown: 3.2
   SoulId: frost_shard
   Trigger: 9
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 5
+  StartFx: 3
+  ImpactFx: 4
   Costs:
   - Resource: 1
     Amount: 48
@@ -49,6 +57,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: "\uBE59\uACB0\uB9C8\uBC95\uC0AC"
   Imbue:
     Kind: 0
     Chance:
@@ -92,19 +101,19 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 4
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1.5
   Status:
     Kind: 4
     Chance:
-      Flat: 0.9
+      Flat: 1
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
     Duration:
-      Flat: 3
-      Terms:
-      - Stat: 19
-        Factor: 0.1
+      Flat: 4
+      Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
     DamagePerSecond:
@@ -141,14 +150,14 @@ MonoBehaviour:
   Behind: 0
   Retreat: 0
   Extra:
-    Kind: 0
+    Kind: 5
     Chance:
-      Flat: 0
+      Flat: 0.15
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
     Duration:
-      Flat: 0
+      Flat: 0.7
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9

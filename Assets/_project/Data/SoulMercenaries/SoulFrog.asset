@@ -15,17 +15,16 @@ MonoBehaviour:
   Id: frog
   OriginMonster: "\uAC1C\uAD6C\uB9AC\uC778"
   Source: {fileID: 11400000, guid: 49891a4b83c66ee42aca8afb4c3117f2, type: 2}
-  Grade: 1
+  Grade: 2
   CharacteristicStats:
   - Stat: 18
     Value: 2
-  Patterns:
-  - {fileID: 11400000, guid: 2e8b942a5b084e04ca04f1cbb6029672, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: ce227692e2ac4bc45a0d9c44118ceb9d, type: 2}
   - {fileID: 11400000, guid: ccd31c3b0b0dc8347bc2f562c1fa8c28, type: 2}
   Passives:
   - {fileID: 11400000, guid: d231be83b44492f44ad5b67386fed4fb, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -41,5 +40,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: f60d817df8830b04b9febee27ff3fc47, type: 2}

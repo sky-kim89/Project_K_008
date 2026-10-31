@@ -23,7 +23,7 @@ MonoBehaviour:
   - Stat: 18
     Value: 3
   Patterns:
-  - {fileID: 11400000, guid: f999f2372ad9a0f44b5a9beff613459b, type: 2}
+  - {fileID: 11400000, guid: d75d6c2996c595f4a9c19c58171a11e4, type: 2}
   - {fileID: 11400000, guid: fea607a9c839ff34385b79282a55f86b, type: 2}
   ActiveSkills: []
   Passives: []
@@ -31,13 +31,14 @@ MonoBehaviour:
   Weight: 80
   Experience: 8
   Gold: 5
-  SoulDropChance: 0.02
   DroppedSoul: {fileID: 11400000, guid: b9cd317010e85144eb92bdbee46225a3, type: 2}
   Guardian: 0
   Elite: 0
   Evasive: 0
   Undead: 0
   Telegraphs: []
+  EnrageTelegraphs: []
+  EnrageBuff: []
   DisplayName: "\uC545\uB9C8 \uC8FC\uC220\uC0AC"
   UseMonsterSprite: 0
   MonsterRace: 16

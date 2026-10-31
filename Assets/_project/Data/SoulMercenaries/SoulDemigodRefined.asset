@@ -15,16 +15,16 @@ MonoBehaviour:
   Id: demigod_refined
   OriginMonster: "\uD0C0\uB77D\uD55C \uBC18\uC2E0(\uC815\uC81C)"
   Source: {fileID: 11400000, guid: e11cee7e3b37fb34f8cce3e18e478687, type: 2}
-  Grade: 2
+  Grade: 8
   CharacteristicStats:
   - Stat: 20
     Value: 4.5
   - Stat: 16
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: 6052ae4feea48484d843b204304b5203, type: 2}
   Passives: []
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -40,5 +40,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 0}

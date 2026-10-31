@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: NatureCommunion
   m_EditorClassIdentifier: 
   Id: "\uC790\uC5F0 \uAD50\uAC10"
-  NowPassive: {fileID: 0}
   Category: 4
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 1
   StaminaCost: 6

@@ -11,11 +11,12 @@ namespace SoulMercenaries
     // once, and whatever the party brings back up goes back on the shelf. 보내기 sends the picked parties down.
     public sealed class SoulDispatchPanel
     {
-        const float Width = 1480, Height = 860, SideWidth = 560, HeaderHeight = 104, FooterHeight = 92;
+        const float Width = 1480, Height = 860, SideWidth = 680, HeaderHeight = 104, FooterHeight = 120;
         static readonly Color Go = new Color(.2f, .5f, .28f);
 
         readonly RectTransform shade, parties, provisions;
-        readonly TextMeshProUGUI subtitle, summary;
+        readonly TextMeshProUGUI title, subtitle, summary;
+        bool challenge; // the boss portal: one party, floor by floor against the bosses
         readonly Button sendButton;
         readonly HashSet<SoulParty> chosen = new HashSet<SoulParty>();
         readonly Action<List<SoulExpedition>> onSent;
@@ -32,6 +33,12 @@ namespace SoulMercenaries
         }
         public bool Visible => shade.gameObject.activeSelf;
 
+        // What the first-trip tutorial (SoulTutorial) points at: the toggle of the first party able to go, then 보내기.
+        public bool Challenge => challenge;
+        public bool Picked => chosen.Count > 0;
+        public RectTransform SendButton => (RectTransform)sendButton.transform;
+        public RectTransform FirstToggle { get; private set; }
+
         public SoulDispatchPanel(Transform root, Action<List<SoulExpedition>> onSent, Action openReports)
         {
             this.onSent = onSent;
@@ -40,12 +47,11 @@ namespace SoulMercenaries
             shade = dim.rectTransform;
             SoulUi.Stretch(shade);
             var box = SoulUi.Framed("Box", shade, SoulUi.PanelBg, SoulUi.Accent, 3);
-            SoulUi.Place(box, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-Width / 2, -Height / 2), new Vector2(Width / 2, Height / 2));
+            SoulUi.Stretch(box);
             var body = SoulUi.Panel("Body", box, new Color(.045f, .05f, .09f, 1f), true); // solid: the frame's gold does not show through
             body.raycastTarget = false;
             SoulUi.Stretch(body.rectTransform, 3);
             Line(box, -HeaderHeight - 7);
-            Line(box, FooterHeight - Height + 2);
 
             // header: the gate, the title, when a party sent now comes back; the records on the right
             var header = SoulUi.Panel("Header", box, SoulUi.HeaderBg, true).rectTransform;
@@ -55,13 +61,13 @@ namespace SoulMercenaries
             SoulUi.Place(glow.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(14, -42), new Vector2(98, 42));
             var gate = SoulUi.Icon(header, SoulSprites.Object(SoulObjectKind.Escape), 80, "Gate");
             SoulUi.Place(gate.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(16, -40), new Vector2(96, 40));
-            var title = SoulUi.Text(header, "출정", 38, SoulUi.Accent, TextAlignmentOptions.BottomLeft);
+            title = SoulUi.Text(header, "출정", 38, SoulUi.Accent, TextAlignmentOptions.BottomLeft);
             title.fontStyle = FontStyles.Bold;
             SoulUi.Place(title.rectTransform, new Vector2(0, .5f), new Vector2(.6f, 1), new Vector2(114, -2), new Vector2(0, -8));
             subtitle = SoulUi.Text(header, "", 19, SoulUi.SubText, TextAlignmentOptions.TopLeft);
             SoulUi.Place(subtitle.rectTransform, Vector2.zero, new Vector2(.75f, .5f), new Vector2(116, 8), new Vector2(0, -4));
             var records = SoulUi.Button(header, "원정 기록", SoulUi.TabInactive, () => openReports(), 20, SoulIconSet.Ui("map"));
-            SoulUi.Place((RectTransform)records.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-226, -28), new Vector2(-18, 28));
+            SoulUi.Place((RectTransform)records.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-246, -40), new Vector2(-18, 40));
 
             // body: the parties | the provisions of the one looked at
             var left = SoulUi.Rect("Parties", box);
@@ -74,7 +80,7 @@ namespace SoulMercenaries
 
             // footer: who goes, and the buttons
             var footer = SoulUi.Row(box, 62, 12);
-            SoulUi.Place(footer, Vector2.zero, new Vector2(1, 0), new Vector2(24, 18), new Vector2(-24, 80));
+            SoulUi.Place(footer, Vector2.zero, new Vector2(1, 0), new Vector2(24, 18), new Vector2(-24, 104));
             summary = SoulUi.Text(footer, "", 22, Color.white);
             SoulUi.Layout(summary.gameObject, -1, -1, 1);
             sendButton = SoulUi.Button(footer, "보내기", Go, Send, 24, SoulIconSet.Ui("exit"));
@@ -84,8 +90,10 @@ namespace SoulMercenaries
             shade.gameObject.SetActive(false);
         }
 
-        public void Show()
+        public void Show(bool challenge = false)
         {
+            this.challenge = challenge;
+            title.text = challenge ? "보스 포탈" : "출정";
             chosen.Clear();
             focus = null;
             shade.gameObject.SetActive(true);
@@ -98,25 +106,28 @@ namespace SoulMercenaries
         public void Refresh()
         {
             if (!Visible || Campaign == null) return;
-            chosen.RemoveWhere(party => !Campaign.Parties.Contains(party) || Campaign.DepartBlock(party) != null);
+            chosen.RemoveWhere(party => !Campaign.Parties.Contains(party) || Block(party) != null);
             if (focus == null || !Campaign.Parties.Contains(focus))
-                focus = Campaign.Parties.Find(party => Campaign.DepartBlock(party) == null) ?? Campaign.Parties[0];
+                focus = Campaign.Parties.Find(party => Block(party) == null) ?? Campaign.Parties[0];
             float clock = Campaign.Clock, back = SoulClock.ReturnTime(clock);
             subtitle.text = $"{SoulClock.Text(clock)}   ·   지금 출정하면 {SoulClock.HourMinute(back)} 귀환 (던전 {SoulClock.DungeonHoursLeft(clock, back):0}시간)";
             SoulUi.Clear(parties);
+            FirstToggle = null;
             foreach (var party in Campaign.Parties) Card(party);
             SoulUi.Clear(provisions);
             Provisions(focus);
             int people = 0;
             foreach (var party in chosen) people += party.Members.Count;
-            summary.text = chosen.Count > 0 ? $"<b>{chosen.Count}파티</b> · {people}명 출정" : "";
+            summary.text = chosen.Count == 0 ? "" : $"<b>{chosen.Count}파티</b> · {people}명 {(challenge ? "도전" : "출정")}";
             sendButton.interactable = chosen.Count > 0;
         }
+
+        string Block(SoulParty party) => challenge ? Campaign.ChallengeBlock(party) : Campaign.DepartBlock(party);
 
         // A party: name, aim, 전투력 or why it cannot go; faces; its provisions; the 출정 toggle on the right.
         void Card(SoulParty party)
         {
-            string block = Campaign.DepartBlock(party);
+            string block = Block(party);
             bool ready = block == null, pick = chosen.Contains(party), looked = party == focus;
             var card = SoulUi.Framed("Party", parties, SoulKit.CardBg, looked ? SoulUi.Accent : SoulUi.PanelBorder, looked ? 4 : 2);
             SoulUi.Layout(card.gameObject, -1, 176);
@@ -132,7 +143,8 @@ namespace SoulMercenaries
             SoulUi.Place(content, Vector2.zero, Vector2.one, new Vector2(20, 0), new Vector2(-150, 0));
             if (!ready) content.gameObject.AddComponent<CanvasGroup>().alpha = .5f;
 
-            var name = SoulUi.Text(content, $"<b>{party.Name}</b>   <size=18><color=#{SoulUi.Hex(SoulUi.SubText)}>{party.TargetFloor}층 {SoulParty.ModeName(party.TargetMode)}</color></size>",
+            var name = SoulUi.Text(content, challenge ? $"<b>{party.Name}</b>"
+                : $"<b>{party.Name}</b>   <size=18><color=#{SoulUi.Hex(SoulUi.SubText)}>{party.TargetFloor}층 {SoulParty.ModeName(party.TargetMode)}</color></size>",
                 24, Color.white, TextAlignmentOptions.TopLeft);
             SoulUi.Place(name.rectTransform, new Vector2(0, 1), new Vector2(.65f, 1), new Vector2(0, -42), new Vector2(0, -10));
             string state = ready ? $"전투력 {party.Power}" : Campaign.IsAway(party) ? "원정 중" : party.Members.Count == 0 ? "빈 파티" : block;
@@ -153,14 +165,17 @@ namespace SoulMercenaries
                 SoulUi.Layout(chip.gameObject, 70, 34);
             }
 
-            var toggle = SoulUi.Button(card, pick ? "출정" : "대기", pick ? Go : SoulUi.TabInactive, () =>
+            var toggle = SoulUi.Button(card, pick ? (challenge ? "도전" : "출정") : "대기", pick ? Go : SoulUi.TabInactive, () =>
             {
-                if (!chosen.Remove(party)) chosen.Add(party);
+                bool had = chosen.Remove(party);
+                if (challenge) chosen.Clear(); // one party at a time
+                if (!had) chosen.Add(party);
                 focus = party;
                 Refresh();
             }, 22, pick ? SoulIconSet.Ui("exit") : null);
             SoulUi.Place((RectTransform)toggle.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-134, -32), new Vector2(-16, 32));
             toggle.interactable = ready;
+            if (ready && FirstToggle == null) FirstToggle = (RectTransform)toggle.transform;
         }
 
         // Potions first, then the scrolls and tools; each with what is in the store and what the party holds.
@@ -172,7 +187,7 @@ namespace SoulMercenaries
             foreach (var def in SoulSupplies.All)
                 if (SoulSupplies.Packed(def.Id) && (Campaign.Supply(def.Id) > 0 || Campaign.Carried(party, def.Id) > 0)) kinds.Add(def);
             kinds.Sort((a, b) => a.Kind != b.Kind ? a.Kind.CompareTo(b.Kind) : a.Priority.CompareTo(b.Priority));
-            var grid = SoulKit.Grid(provisions, new Vector2(160, 186), 10);
+            var grid = SoulKit.Grid(provisions, new Vector2(296, 250), 10);
             foreach (var def in kinds) Tile(grid, party, def, away);
         }
 
@@ -183,15 +198,15 @@ namespace SoulMercenaries
             cell.GetComponent<Image>().raycastTarget = true;
             var icon = SoulUi.Icon(cell, SoulIconSet.Ui(def.Icon), 64);
             icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(.5f, 1);
-            icon.rectTransform.anchoredPosition = new Vector2(0, -48);
+            icon.rectTransform.anchoredPosition = new Vector2(0, -80);
             var store = SoulUi.Text(cell, $"창고 {stock}", 15, stock > 0 ? SoulUi.SubText : SoulUi.Bad, TextAlignmentOptions.TopLeft);
-            SoulUi.Place(store.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(8, -26), new Vector2(-4, -4));
+            SoulUi.Place(store.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(8, -44), new Vector2(-4, -4));
             var name = SoulUi.Text(cell, def.Name, 15, Color.white, TextAlignmentOptions.Center);
-            SoulUi.Place(name.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(4, 46), new Vector2(-4, 72));
+            SoulUi.Place(name.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(4, 100), new Vector2(-4, 144));
             SoulTooltip.Attach(cell, SoulIconSet.Ui(def.Icon), def.Name, () => new List<SoulLine> { new SoulLine(null, def.Description) });
 
             var counter = SoulUi.Row(cell, 36, 4);
-            SoulUi.Place(counter, Vector2.zero, new Vector2(1, 0), new Vector2(8, 8), new Vector2(-8, 44));
+            SoulUi.Place(counter, Vector2.zero, new Vector2(1, 0), new Vector2(8, 8), new Vector2(-8, 88));
             var minus = SoulUi.Button(counter, "−", SoulUi.TabInactive, () => Campaign.SetCarryCount(party, def.Id, held - 1), 22);
             SoulUi.Layout(minus.gameObject, 40, 36);
             minus.interactable = !away && held > 0;
@@ -208,9 +223,9 @@ namespace SoulMercenaries
         {
             var sent = new List<SoulExpedition>();
             foreach (var party in Campaign.Parties)
-                if (chosen.Contains(party) && Campaign.DepartBlock(party) == null)
+                if (chosen.Contains(party) && Block(party) == null)
                 {
-                    var trip = Campaign.Depart(party, Campaign.DaySeed);
+                    var trip = challenge ? Campaign.DepartChallenge(party) : Campaign.Depart(party, Campaign.DaySeed);
                     if (trip != null) sent.Add(trip);
                 }
             chosen.Clear();

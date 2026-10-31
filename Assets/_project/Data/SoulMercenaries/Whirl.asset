@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Whirl
   m_EditorClassIdentifier: 
   Id: "\uD68C\uC804 \uBCA0\uAE30"
-  NowPassive: {fileID: 0}
   Category: 0
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 1
   ActionTime: 1.5
   StaminaCost: 9
@@ -30,8 +27,6 @@ MonoBehaviour:
     Terms:
     - Stat: 2
       Factor: 0.9
-    - Stat: 26
-      Factor: 0.6
     Minimum: -1e+9
     Maximum: 1e+9
   Pierce:

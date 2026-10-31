@@ -15,9 +15,10 @@ namespace SoulMercenaries
         public static readonly Color PaneDark = new Color(.035f, .04f, .075f, .9f);
         public static readonly Color CardBg = new Color(.075f, .085f, .14f, 1f); // opaque: a frame colour behind would tint it (linear blending)
         public static readonly Color Empty = new Color(.22f, .23f, .3f);
+        public static readonly Color NatureColor = new Color(.55f, .85f, .95f); // 성향 (SoulTemper)
 
         // main (flexible) | side (fixed width, right)
-        public static (RectTransform main, RectTransform side) Split(RectTransform body, float sideWidth = 520, float gap = 16)
+        public static (RectTransform main, RectTransform side) Split(RectTransform body, float sideWidth = 640, float gap = 16)
         {
             var main = SoulUi.Rect("Main", body);
             SoulUi.Place(main, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-sideWidth - gap, 0));
@@ -73,10 +74,10 @@ namespace SoulMercenaries
             return content;
         }
 
-        // A short title with an optional count beside it — no explanations.
-        public static void Section(Transform parent, string title, string count = null)
+        // A short title with an optional count beside it — no explanations. Returns the row (room for a button).
+        public static RectTransform Section(Transform parent, string title, string count = null)
         {
-            var row = SoulUi.Row(parent, 34, 10);
+            var row = SoulUi.Row(parent, 52, 14);
             var label = SoulUi.Text(row, title, 22, SoulUi.Accent, TextAlignmentOptions.BottomLeft);
             label.fontStyle = FontStyles.Bold;
             label.textWrappingMode = TextWrappingModes.NoWrap;
@@ -87,22 +88,43 @@ namespace SoulMercenaries
                 small.textWrappingMode = TextWrappingModes.NoWrap;
                 SoulUi.Layout(small.gameObject, -1, -1, 1);
             }
+            return row;
         }
 
         public static RectTransform Grid(Transform parent, Vector2 cell, float spacing = 8)
         {
+            cell = new Vector2(Mathf.Max(80, cell.x), Mathf.Max(cell.x == cell.y ? 80 : 72, cell.y));
             var grid = SoulUi.Flow(parent, cell, spacing);
+            return grid;
+        }
+
+        // Cells that fill the width: as many columns as fit at minWidth (or just `columns`), no gap left at the end.
+        public static RectTransform FitGrid(Transform parent, float minWidth, float height, float spacing = 8, int columns = 0)
+        {
+            var flow = SoulUi.Rect("Flow", parent);
+            Fit(flow.gameObject, minWidth, height, spacing, columns);
+            return flow;
+        }
+
+        public static SoulFitGrid Fit(GameObject target, float minWidth, float height, float spacing = 8, int columns = 0)
+        {
+            var grid = target.AddComponent<SoulFitGrid>();
+            grid.MinWidth = minWidth;
+            grid.Columns = columns;
+            grid.cellSize = new Vector2(minWidth, height);
+            grid.spacing = new Vector2(spacing, spacing);
             return grid;
         }
 
         // A square tile: icon in a frame (grade colour), an optional badge (count, price, level) in the corner.
         public static RectTransform Tile(Transform parent, Sprite icon, float size, Color frame, string badge = null, Color? badgeColor = null,
-            bool selected = false, bool dim = false, UnityAction onClick = null)
+            bool selected = false, bool dim = false, UnityAction onClick = null, float pad = 7)
         {
+            size = Mathf.Max(80, size);
             var box = SoulUi.Framed("Tile", parent, new Color(.05f, .055f, .09f, 1f), frame, selected ? 3 : 2);
             SoulUi.Layout(box.gameObject, size, size);
-            var image = SoulUi.Icon(box, icon, size - 12);
-            SoulUi.Stretch(image.rectTransform, 7);
+            var image = SoulUi.Icon(box, icon, size - 2 * pad);
+            SoulUi.Stretch(image.rectTransform, pad); // pad: the icon's margin inside the frame (detailed art: small)
             if (selected)
             {
                 // chosen: an accent outline (four thin bars) inside the (grade) frame, so the grade still shows
@@ -125,7 +147,7 @@ namespace SoulMercenaries
             {
                 var pill = SoulUi.Panel("Badge", box, new Color(0, 0, 0, .78f), true);
                 pill.raycastTarget = false;
-                SoulUi.Place(pill.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-Mathf.Max(26, 10 + badge.Length * 10), 3), new Vector2(-3, 25));
+                SoulUi.Place(pill.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-Mathf.Max(26, 18 + badge.Length * 16), 3), new Vector2(-3, 40));
                 var text = SoulUi.Text(pill.transform, badge, 16, badgeColor ?? Color.white, TextAlignmentOptions.Center);
                 text.fontStyle = FontStyles.Bold;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
@@ -170,8 +192,10 @@ namespace SoulMercenaries
                 var face = SoulUi.Icon(box, sprite, 10, "Sprite");
                 face.rectTransform.anchorMin = face.rectTransform.anchorMax = new Vector2(.5f, 0);
                 face.rectTransform.pivot = new Vector2(.5f, 0);
-                face.rectTransform.sizeDelta = new Vector2(size * 3.2f, size * 3.2f);
-                face.rectTransform.anchoredPosition = new Vector2(0, -size * .62f);
+                // the body is about 22 of the frame's 64 pixels, its feet 7 up: that much fills the box, feet at the bottom
+                float frame = size * 64f / 22f;
+                face.rectTransform.sizeDelta = new Vector2(frame, frame);
+                face.rectTransform.anchoredPosition = new Vector2(0, -frame * 7f / 64f + size * .04f);
                 return;
             }
             var icon = SoulUi.Icon(box, sprite ?? SoulIconSet.Ui("soul"), 10);
@@ -227,19 +251,18 @@ namespace SoulMercenaries
         {
             foreach (var line in lines)
             {
-                if (line.Cost) continue; // a price belongs to a title
                 if (line.Header)
                 {
                     var header = SoulUi.Text(parent, line.Text, 18, SoulUi.Accent, TextAlignmentOptions.BottomLeft);
                     header.fontStyle = FontStyles.Bold;
-                    SoulUi.Layout(header.gameObject, -1, 28);
+                    SoulUi.Layout(header.gameObject, -1, 44);
                     continue;
                 }
                 var row = SoulUi.Rect("Line", parent);
                 var layout = SoulUi.Horizontal(row.gameObject, 8);
                 layout.childAlignment = TextAnchor.UpperLeft;
                 layout.childForceExpandHeight = false;
-                if (line.Icon != null) SoulUi.Icon(row, line.Icon, 26);
+                if (line.Icon != null) SoulUi.Icon(row, line.Icon, 36);
                 var text = SoulUi.Text(row, line.Text, 18, line.Icon == null ? SoulUi.SubText : Color.white, TextAlignmentOptions.TopLeft);
                 SoulUi.Layout(text.gameObject, -1, -1, 1);
             }
@@ -248,7 +271,7 @@ namespace SoulMercenaries
         // A big header for the side panel: icon or portrait on the left, title and a subtitle.
         public static RectTransform Header(Transform parent, RectTransform picture, string title, string subtitle)
         {
-            var row = SoulUi.Row(parent, 96, 14);
+            var row = SoulUi.Row(parent, 144, 18);
             if (picture != null) picture.SetParent(row, false);
             var texts = SoulUi.Rect("Texts", row);
             SoulUi.Vertical(texts.gameObject, 2);
@@ -257,7 +280,7 @@ namespace SoulMercenaries
             name.fontStyle = FontStyles.Bold;
             SoulUi.Layout(name.gameObject, -1, 40);
             var sub = SoulUi.Text(texts, subtitle, 17, SoulUi.SubText, TextAlignmentOptions.TopLeft);
-            SoulUi.Layout(sub.gameObject, -1, 50);
+            SoulUi.Layout(sub.gameObject, -1, 84);
             return row;
         }
 
@@ -314,6 +337,20 @@ namespace SoulMercenaries
             var zone = hit != null ? hit.GetComponentInParent<SoulDropTarget>() : null;
             if (zone != null && zone.Accept != null && zone.Accept(Payload)) return;
             DroppedOutside?.Invoke();
+        }
+    }
+
+    public sealed class SoulFitGrid : GridLayoutGroup
+    {
+        public float MinWidth;
+        public int Columns; // 0: as many as fit
+
+        public override void SetLayoutHorizontal()
+        {
+            float room = rectTransform.rect.width - padding.horizontal, gap = spacing.x;
+            int columns = Columns > 0 ? Columns : Mathf.Max(1, Mathf.FloorToInt((room + gap) / (MinWidth + gap)));
+            if (room > 0) m_CellSize.x = (room - gap * (columns - 1)) / columns - .01f; // (the base counts whole columns)
+            base.SetLayoutHorizontal();
         }
     }
 

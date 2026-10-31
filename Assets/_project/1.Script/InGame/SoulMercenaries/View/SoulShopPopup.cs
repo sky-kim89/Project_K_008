@@ -84,7 +84,7 @@ namespace SoulMercenaries
             if (selectedItem == null) return;
             ItemDetail(side, selectedItem);
             var sold = selectedItem;
-            SoulKit.Action(side, $"판매 — {SoulCampaign.SellPrice(sold)} 금화", new Color(.55f, .38f, .1f), true, () => Confirm("sell", $"정말 판매하시겠습니까?\n<size=22>{SoulDescribe.ItemName(sold)} · {SoulCampaign.SellPrice(sold)} 금화</size>", () => { Campaign.Sell(sold); selectedItem = null; }), 52, SoulIconSet.Ui("gold"));
+            SoulKit.Action(side, $"판매 — {SoulCampaign.SellPrice(sold)} 금화", new Color(.55f, .38f, .1f), true, () => Confirm("sell", $"정말 판매하시겠습니까?\n<size=24>{SoulDescribe.ItemName(sold)} · {SoulCampaign.SellPrice(sold)} 금화</size>", () => { Campaign.Sell(sold); selectedItem = null; }), 52, SoulIconSet.Ui("gold"));
         }
     }
 }

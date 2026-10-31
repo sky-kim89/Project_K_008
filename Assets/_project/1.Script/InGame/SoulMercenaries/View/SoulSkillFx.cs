@@ -40,7 +40,16 @@ namespace SoulMercenaries
             return skill.DamageSchool == SoulDamageSchool.Magic ? SoulFxPalette.Arcane : SoulFxPalette.Steel;
         }
 
+        // The skill's own impact (ImpactFx) when it names one; its palette and size still come from what it is.
         public static Style For(SoulActiveSkillData skill)
+        {
+            var style = Derived(skill);
+            if (skill.ImpactFx != SoulFxLook.Auto) style.Look = (Look)((int)skill.ImpactFx - 1);
+            return style;
+        }
+
+        // What the impact would be from the skill alone (the content creator writes it into ImpactFx).
+        public static Style Derived(SoulActiveSkillData skill)
         {
             switch (Base(skill))
             {
@@ -78,6 +87,7 @@ namespace SoulMercenaries
                 case "execution": return new Style(Look.Slash, SoulFxPalette.Blood, 1.3f);
                 case "soul_bone_breaker": return new Style(Look.Slash, SoulFxPalette.Stone, 1.2f);
                 case "soul_paralyze_claw": return new Style(Look.Slash, SoulFxPalette.Poison);
+                case "soul_gore": return new Style(Look.Slash, SoulFxPalette.Blood);
                 case "soul_pickpocket": case "rage_charge": return new Style(Look.Slash, SoulFxPalette.Beast);
                 case "chain_lightning": return new Style(Look.Bolt, SoulFxPalette.Lightning);
                 case "piercing_shot": case "alert_shot": return new Style(Look.Arrow, SoulFxPalette.Holy);
@@ -129,6 +139,33 @@ namespace SoulMercenaries
         static Vector3 WorldDir(Vector2 dir) => new Vector3(dir.x, -dir.y, 0);
         static float Angle(Vector3 dir) => Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         static Color Tone(SoulFxPalette palette, int shade) => SoulFxArt.Colors(palette)[shade];
+
+        // The start impact on the caster the moment a skill goes off, before it lands (멀티샷: a flash, then the arrows).
+        public static void PlayStart(Transform fx, SoulActiveSkillData skill, SoulUnitView actor)
+        {
+            if (fx == null || skill == null || actor == null || skill.StartFx == SoulStartFx.None) return;
+            var pal = For(skill).Palette;
+            Vector3 body = actor.BodyPosition, feet = actor.transform.position;
+            switch (skill.StartFx)
+            {
+                case SoulStartFx.Flash: // a quick flare at the hands
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, body, 1.1f, 10, SoulFx.High, WithAlpha(Tone(pal, 1), .8f), true, false, 0, .14f, actor.transform);
+                    SoulFx.Particles(fx, SoulFxArt.Spark, body, 8, 2.4f, Tone(pal, 0), Tone(pal, 2), .3f, 0, .1f);
+                    break;
+                case SoulStartFx.Charge: // power gathered into the body, motes drawn upward
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, body, 1.6f, 6, SoulFx.Air, WithAlpha(Tone(pal, 1), .6f), true, false, 0, .4f, actor.transform);
+                    SoulFx.Particles(fx, SoulFxArt.Mote, feet, 14, 1.2f, Tone(pal, 0), Tone(pal, 2), .6f, -2.2f, .09f, 90, 80, .4f);
+                    break;
+                case SoulStartFx.Circle: // a casting circle under the feet
+                    SoulFx.Anim(fx, SoulFxArt.Sigil(pal), feet, 1.6f, 14, SoulFx.Ground, null, true, true, 0, .35f, actor.transform);
+                    SoulFx.Particles(fx, SoulFxArt.Mote, feet, 8, .8f, Tone(pal, 0), Tone(pal, 2), .5f, -1.4f, .08f, 90, 60, .5f);
+                    break;
+                case SoulStartFx.Burst: // a ring pushed out from the body (shouts, wards)
+                    SoulFx.Anim(fx, SoulFxArt.Nova(pal), feet, 2f, 20, SoulFx.Ground, WithAlpha(Color.white, .8f), true, true);
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, body, 1.3f, 8, SoulFx.Air, WithAlpha(Tone(pal, 1), .6f), true, false, 0, .2f, actor.transform);
+                    break;
+            }
+        }
 
         public static void Play(Transform fx, SoulCombatEvent evt, SoulUnitView actor, SoulUnitView target)
         {

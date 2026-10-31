@@ -30,7 +30,7 @@ namespace SoulMercenaries
             }
 
             marked.RemoveWhere(item => !Campaign.Inventory.Contains(item));
-            SoulKit.Section(main, "장비", $"{Campaign.Inventory.Count}/{Campaign.StorageCapacity}");
+            SoulKit.Section(main, "장비", $"{Campaign.Inventory.Count}/{Campaign.StorageCapacity} · 파편 {Campaign.Scraps}");
             var gear = SoulKit.Grid(main, new Vector2(92, 92), 10);
             foreach (var item in Sorted(Campaign.Inventory))
             {
@@ -82,7 +82,7 @@ namespace SoulMercenaries
         // the lot. Unique pieces and those with enchants or special options are never picked at once (a tap still does).
         void SellPanel(Transform side)
         {
-            SoulKit.Section(side, "일괄 판매", marked.Count > 0 ? $"{marked.Count}개" : null);
+            SoulKit.Section(side, "일괄 판매 · 분해", marked.Count > 0 ? $"{marked.Count}개" : null);
             bool shop = Campaign.Level(SoulBuildingKind.Shop) > 0;
             var quick = SoulUi.Row(side, 44, 8);
             var surplus = SoulKit.Action(quick, "안 쓰는 장비", SoulUi.TabInactive, Campaign.Inventory.Exists(Campaign.Surplus),
@@ -110,7 +110,20 @@ namespace SoulMercenaries
             SoulUi.Layout(total.gameObject, -1, 40);
             SoulKit.Action(side, !shop ? "상점이 있어야 팔 수 있습니다" : marked.Count > 0 ? $"일괄 판매 — {gold} 금화" : "일괄 판매",
                 new Color(.55f, .38f, .1f), shop && marked.Count > 0,
-                () => Confirm("bulksell", $"장비 {marked.Count}개를 판매할까요?\n<size=22>{gold} 금화</size>", () => { Campaign.SellMany(marked); marked.Clear(); }), 52, SoulIconSet.Ui("gold"));
+                () => Confirm("bulksell", $"장비 {marked.Count}개를 판매할까요?\n<size=24>{gold} 금화</size>", () => { Campaign.SellMany(marked); marked.Clear(); }), 52, SoulIconSet.Ui("gold"));
+            // 일괄 분해: the same lot into 장비 파편 (unique pieces are never broken down)
+            int scraps = 0, breakable = 0;
+            foreach (var item in marked) if (!item.Data.Unique) { scraps += SoulCampaign.ScrapYield(item); breakable++; }
+            SoulKit.Action(side, breakable > 0 ? $"일괄 분해 — 파편 {scraps}" : "일괄 분해", new Color(.45f, .3f, .2f), breakable > 0,
+                () => Confirm("bulkscrap", $"장비 {breakable}개를 분해할까요?\n<size=24>장비 파편 {scraps}</size>", () => { Campaign.Dismantle(marked); marked.Clear(); }), 52, SoulIconSet.Ui("gear"));
+            // 자동 분해: on the way back, pieces nobody needs up to the chosen grade
+            var auto = SoulUi.Row(side, 44, 10);
+            var label = SoulUi.Text(auto, "자동 분해", 20, Color.white, TextAlignmentOptions.MidlineLeft);
+            SoulUi.Layout(label.gameObject, -1, 44, 1);
+            var options = new List<string> { "끔" };
+            for (int grade = 1; grade < SoulItemRules.MaxGrade; grade++) options.Add($"{SoulItemRules.GradeName(grade)} 이하");
+            var pick = SoulUi.Dropdown(auto, options, Campaign.AutoScrapGrade, value => Campaign.SetAutoScrap(value));
+            SoulUi.Layout(pick.gameObject, 180, 44);
         }
     }
 }

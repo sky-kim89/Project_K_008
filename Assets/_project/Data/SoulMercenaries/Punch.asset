@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Punch
   m_EditorClassIdentifier: 
   Id: "\uC8FC\uBA39\uC9C8"
-  NowPassive: {fileID: 0}
   Category: 0
   WeaponTag: fist
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 0.7
   StaminaCost: 3
@@ -30,15 +27,11 @@ MonoBehaviour:
     Terms:
     - Stat: 2
       Factor: 0.8
-    - Stat: 27
-      Factor: 0.8
     Minimum: -1e+9
     Maximum: 1e+9
   Pierce:
     Flat: 1
-    Terms:
-    - Stat: 27
-      Factor: 0.4
+    Terms: []
     Minimum: -1e+9
     Maximum: 1e+9
   DefenseMode: 0

@@ -39,7 +39,7 @@ namespace SoulMercenaries
             }
 
             SoulKit.Section(main, "용병");
-            var cards = SoulKit.Grid(main, new Vector2(150, 196), 12);
+            var cards = SoulKit.Grid(main, new Vector2(200, 256), 12);
             for (int i = 0; i < Campaign.Roster.Count; i++)
             {
                 int index = i;
@@ -49,7 +49,7 @@ namespace SoulMercenaries
 
             var side = SoulKit.Side(sideArea);
             HeroHeader(side, hero);
-            SoulKit.Section(side, "영혼 칸", $"{hero.Souls.Count}/{hero.SoulSlots}");
+            SoulKit.Section(side, "영혼 슬롯", $"{hero.Souls.Count}/{hero.SoulSlots}");
             var slots = SoulKit.Grid(side, new Vector2(84, 84), 8);
             for (int i = 0; i < hero.SoulSlots; i++)
             {

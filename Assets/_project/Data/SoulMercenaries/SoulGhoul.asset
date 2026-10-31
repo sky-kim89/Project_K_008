@@ -15,16 +15,16 @@ MonoBehaviour:
   Id: ghoul
   OriginMonster: "\uAD6C\uC6B8"
   Source: {fileID: 11400000, guid: 92a0176baa27916419127f00f5f986bd, type: 2}
-  Grade: 1
+  Grade: 6
   CharacteristicStats:
   - Stat: 17
     Value: 3
-  Patterns: []
   ActiveSkills:
   - {fileID: 11400000, guid: c56f614f62154b04aac8d6a31fb4dbe4, type: 2}
   - {fileID: 11400000, guid: c0769cde0824238489f3e2f2ed1e43ac, type: 2}
   Passives:
   - {fileID: 11400000, guid: 0d8207cd6363c744c8dd2adc2ff505e0, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -40,5 +40,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: dba803cd547ea6d4fbbcce8c4fdf6c46, type: 2}

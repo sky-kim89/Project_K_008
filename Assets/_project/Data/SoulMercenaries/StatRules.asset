@@ -273,22 +273,4 @@ MonoBehaviour:
       \uD68C\uBCF5 \uC18D\uB3C4\uB97C \uC870\uAE08 \uC62C\uB9BD\uB2C8\uB2E4."
     Icon: {fileID: 21300000, guid: cd137da7b1675044487de167b580e078, type: 3}
     Color: {r: 0.35, g: 0.85, b: 0.85, a: 1}
-  - Id: 26
-    DisplayName: "\uC808\uC0AD\uB825"
-    Description: "\uBCA0\uAE30\xB7\uAC80 \uACC4\uC5F4 \uD53C\uD574\uC640 \uADF8 \uACF5\uACA9\uC758
-      \uBC29\uC5B4 \uAD00\uD1B5\uC744 \uC62C\uB9BD\uB2C8\uB2E4."
-    Icon: {fileID: 21300000, guid: 4ff5085c5eaa0a2408ddd4e5917aac70, type: 3}
-    Color: {r: 0.95, g: 0.38, b: 0.38, a: 1}
-  - Id: 27
-    DisplayName: "\uD0C0\uACA9\uB825"
-    Description: "\uD718\uB450\uB974\uAE30\xB7\uB454\uAE30\xB7\uCDA9\uACA9\uD30C
-      \uD53C\uD574\uC640 \uACBD\uC9C1(\uC2A4\uD134) \uD655\uB960\uC744 \uC62C\uB9BD\uB2C8\uB2E4."
-    Icon: {fileID: 21300000, guid: 43dfc233bfbffc444bb2983aebd05a74, type: 3}
-    Color: {r: 1, g: 0.6, b: 0.2, a: 1}
-  - Id: 28
-    DisplayName: "\uAD00\uD1B5\uB825"
-    Description: "\uCC0C\uB974\uAE30\xB7\uD65C \uACC4\uC5F4 \uD53C\uD574\uC640 \uBC29\uC5B4
-      \uAD00\uD1B5, \uCD9C\uD608 \uD53C\uD574\uB97C \uC62C\uB9BD\uB2C8\uB2E4."
-    Icon: {fileID: 21300000, guid: 19fd14de4f69f794c93132f212b6f8e8, type: 3}
-    Color: {r: 0.8, g: 0.8, b: 0.3, a: 1}
   StatPointsPerLevel: 3

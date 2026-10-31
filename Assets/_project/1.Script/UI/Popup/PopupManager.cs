@@ -266,6 +266,7 @@ public class PopupManager : Singleton<PopupManager>
         // ① 전용 캔버스(CanvasPopup) 안에 들어 있는 정상 배치
         if (GetComponentInParent<Canvas>() != null)
         {
+            SoulMercenaries.SoulUi.ConfigureCanvas(GetComponentInParent<Canvas>());
             _popupRoot = transform;
             return;
         }
@@ -274,6 +275,7 @@ public class PopupManager : Singleton<PopupManager>
         var child = GetComponentInChildren<Canvas>(includeInactive: true);
         if (child != null)
         {
+            SoulMercenaries.SoulUi.ConfigureCanvas(child);
             _popupRoot = child.transform;
             return;
         }
@@ -292,7 +294,7 @@ public class PopupManager : Singleton<PopupManager>
         scaler.uiScaleMode         = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.screenMatchMode     = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight  = 0.5f;
+        SoulMercenaries.SoulUi.ConfigureCanvas(canvas);
 
         Debug.LogWarning("[PopupManager] 전용 캔버스를 찾지 못해 임시로 만들었습니다 — CanvasPopup 아래에 두세요.");
         _popupRoot = go.transform;

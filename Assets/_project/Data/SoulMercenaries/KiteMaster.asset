@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: KiteMaster
   m_EditorClassIdentifier: 
   Id: "\uCE58\uACE0 \uBE60\uC9C0\uAE30 \uAC15\uD654"
-  NowPassive: {fileID: 0}
   Category: 2
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 3
   ActionTime: 0.6
   StaminaCost: 2

@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67deb1c9581b9434bb20a2fa0ee4e38e, type: 3}
+  m_Name: MonsterChallengeBoneKing
+  m_EditorClassIdentifier: 
+  Id: "\uBF08\uC758 \uC655_challenge"
+  Stats:
+  - Stat: 17
+    Value: 140
+  - Stat: 16
+    Value: 16
+  - Stat: 23
+    Value: 10
+  - Stat: 2
+    Value: 6.4
+  - Stat: 20
+    Value: 12
+  - Stat: 49
+    Value: 2.5
+  Patterns:
+  - {fileID: 11400000, guid: 3c274892d887a8447b371756c8c620b8, type: 2}
+  - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
+  ActiveSkills:
+  - {fileID: 11400000, guid: e70f9fb1a17ad88489509eba7ee42883, type: 2}
+  - {fileID: 11400000, guid: b0143a42a933d72408f15cc70286a708, type: 2}
+  Passives: []
+  Height: 2.6
+  Weight: 150
+  Experience: 30
+  Gold: 40
+  DroppedSoul: {fileID: 11400000, guid: 96c97f82d1ca33047b841f2fa03efd7a, type: 2}
+  Guardian: 1
+  Elite: 0
+  Evasive: 0
+  Undead: 1
+  Telegraphs:
+  - {fileID: 11400000, guid: 10a88b4b3dfc67848a9920b3100963c7, type: 2}
+  - {fileID: 11400000, guid: c075b826bac0ed94ea47821ed1785ed8, type: 2}
+  - {fileID: 11400000, guid: b032b7ef8c5b03a458139f90711e808a, type: 2}
+  - {fileID: 11400000, guid: 1a60852191b842a45bb9a1b915ca4fda, type: 2}
+  - {fileID: 11400000, guid: 1ac01f669acc08e48967de016f28e1d8, type: 2}
+  - {fileID: 11400000, guid: 4315075777d73e94d9c0ffe24b58d49b, type: 2}
+  - {fileID: 11400000, guid: 243ea59fcbbadea4186d9e3e71973e8c, type: 2}
+  - {fileID: 11400000, guid: fe279077ffc6ab84db062b69947f8b65, type: 2}
+  EnrageTelegraphs:
+  - {fileID: 11400000, guid: c453630a360de14479d994889f54e991, type: 2}
+  - {fileID: 11400000, guid: 026fe0ce6f40d5a41b7a92a84149f3b5, type: 2}
+  - {fileID: 11400000, guid: 10a88b4b3dfc67848a9920b3100963c7, type: 2}
+  - {fileID: 11400000, guid: c075b826bac0ed94ea47821ed1785ed8, type: 2}
+  - {fileID: 11400000, guid: 1a60852191b842a45bb9a1b915ca4fda, type: 2}
+  - {fileID: 11400000, guid: 1ac01f669acc08e48967de016f28e1d8, type: 2}
+  - {fileID: 11400000, guid: 4315075777d73e94d9c0ffe24b58d49b, type: 2}
+  - {fileID: 11400000, guid: 243ea59fcbbadea4186d9e3e71973e8c, type: 2}
+  - {fileID: 11400000, guid: fe279077ffc6ab84db062b69947f8b65, type: 2}
+  - {fileID: 11400000, guid: b032b7ef8c5b03a458139f90711e808a, type: 2}
+  EnrageBuff:
+  - Stat: 39
+    Value: 0.25
+  DisplayName: "\uC5ED\uBCD1 \uC0AC\uB839\uC220\uC0AC"
+  UseMonsterSprite: 0
+  MonsterRace: 16
+  Appearance:
+    Body: ZombieA
+    Head: ZombieA
+    Ears: 
+    Eyes: ZombieA
+    Hair: 
+    Armor: PlagueDoctor
+    Helmet: PlagueDoctor
+    Mask: PlagueDoctorMask
+    Horns: 
+    Cape: 
+    Weapon: GoldenSkullWand
+    Shield: 
+    Back: 
+    Firearm: 
+  Tint: {r: 0.85, g: 1, b: 0.8, a: 1}
+  Portrait: {fileID: 3996459612304966201, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

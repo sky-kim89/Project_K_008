@@ -16,7 +16,7 @@ namespace SoulMercenaries
         // looks stout). The world and every portrait draw a body with it.
         public static Vector2 BodyShape(float height, float weight)
         {
-            float size = Mathf.Clamp(height / ReferenceHeight, .6f, 1.8f);
+            float size = Mathf.Clamp(height / ReferenceHeight, .6f, 2.1f); // up to a 3.6 m boss
             float build = weight / Mathf.Max(.5f, height);
             return new Vector2(size, Mathf.Clamp(Mathf.Sqrt(build / ReferenceBuild), .85f, 1.45f));
         }
@@ -27,6 +27,13 @@ namespace SoulMercenaries
         public bool IsMonsterSprite { get; private set; }
 
         Transform visual;
+        Transform castRoot;
+        readonly SoulCastTweenPlayer castTween = new SoulCastTweenPlayer();
+        readonly SoulCastTween fallbackTween = new SoulCastTween { Strength = .35f };
+        SoulActiveSkillData tweenSkill;
+        SoulPatternData tweenPattern;
+        Vector3 tweenTravelStart;
+        bool tweenTravel;
         Animator animator;
         UnitAppearanceBridge appearance;
         SpriteRenderer[] renderers;
@@ -66,7 +73,9 @@ namespace SoulMercenaries
             shadow = SoulSprites.Renderer("Shadow", transform, SoulSprites.Disc, new Color(0, 0, 0, .35f), 4);
             shadow.transform.localScale = new Vector3(.8f, .32f, 1);
 
-            visual = Instantiate(characterPrefab, transform).transform;
+            castRoot = new GameObject("CastTween").transform;
+            castRoot.SetParent(transform, false);
+            visual = Instantiate(characterPrefab, castRoot).transform;
             visual.name = "Character";
             visual.localPosition = Vector3.zero; // the PixelHeroes demo prefab root sits at x = -4
             var creature = visual.GetComponent<Creature>();
@@ -137,6 +146,7 @@ namespace SoulMercenaries
         public void SetHidden(bool value)
         {
             if (hidden == value || dead) return;
+            if (value) CancelCastTween();
             hidden = value;
             visual.gameObject.SetActive(!value);
             hud.gameObject.SetActive(!value);
@@ -149,6 +159,21 @@ namespace SoulMercenaries
             if (target != null) Face(target.Position.x - Unit.Position.x);
             animator.SetTrigger(IsMonsterSprite ? "Slash" : magic ? "Jab" : Motion(pattern)); // staff thrust while casting
             lastAction = Time.time;
+        }
+
+        // A skill's own motion (SoulActiveSkillData.Animation); Auto keeps the action's or the event's.
+        public bool PlaySkillMotion(SoulActiveSkillData skill, SoulCombatant target)
+        {
+            if (skill == null || skill.Animation == SoulSkillAnim.Auto || dead || hidden) return false;
+            switch (skill.Animation)
+            {
+                case SoulSkillAnim.Heal: PlaySupport(target); return true;
+                case SoulSkillAnim.Roll: PlayRoll(); return true;
+            }
+            if (target != null) Face(target.Position.x - Unit.Position.x);
+            animator.SetTrigger(IsMonsterSprite ? "Slash" : skill.Animation == SoulSkillAnim.Cast ? "Jab" : skill.Animation.ToString());
+            lastAction = Time.time;
+            return true;
         }
 
         // Dodge pattern succeeded: the PixelHeroes roll (a short tumble) instead of a hit reaction.
@@ -172,6 +197,7 @@ namespace SoulMercenaries
         public void PlayHit(Vector3? from = null)
         {
             if (dead || hidden) return;
+            CancelCastTween();
             animator.SetTrigger("Hit");
             lastAction = Time.time;
             flash = .18f;
@@ -189,6 +215,7 @@ namespace SoulMercenaries
         public void PlayDeath()
         {
             if (dead) return;
+            CancelCastTween();
             if (hidden) { dead = true; gameObject.SetActive(false); return; } // died in the fog
             dead = true;
             SetBool("Die");
@@ -200,6 +227,7 @@ namespace SoulMercenaries
         public void PlayRevive()
         {
             if (!dead) return;
+            CancelCastTween();
             dead = false;
             deadTime = 0;
             colorMultiplier = Color.white;
@@ -220,8 +248,8 @@ namespace SoulMercenaries
         public bool Hidden => hidden;
         SoulStatusFx statusFx;
 
-        public Vector3 HeadPosition => transform.position + Vector3.up * headHeight;
-        public Vector3 BodyPosition => transform.position + Vector3.up * (headHeight * .45f);
+        public Vector3 HeadPosition => (castRoot != null ? castRoot.position : transform.position) + Vector3.up * headHeight;
+        public Vector3 BodyPosition => (castRoot != null ? castRoot.position : transform.position) + Vector3.up * (headHeight * .45f);
 
         static string Motion(SoulPatternData pattern)
         {
@@ -232,6 +260,70 @@ namespace SoulMercenaries
             if (pattern.Knockback > 0) return "Push";
             return pattern.DamageKind == SoulDamageKind.Pierce ? "Jab" : "Slash";
         }
+
+        public void BeginCastTween(SoulActiveSkillData skill, SoulPatternData pattern, SoulCombatant target, float windup = -1)
+        {
+            if (dead || hidden || Unit == null || Unit.Disabled) return;
+            skill = skill ?? SoulDungeonSession.MotionSkill(Unit, pattern);
+            if (skill == null && pattern == null) return;
+            if (castTween.Waiting && SameCast(skill, pattern)) return; // the cast-start Skill after its Telegraph
+            var data = skill != null ? skill.CastTween ?? fallbackTween : fallbackTween;
+            if (skill == null)
+                fallbackTween.Style = pattern.WeaponTag == "bow" ? SoulTweenStyle.Aim : pattern.CastsSkills ? SoulTweenStyle.Cast
+                    : pattern.DamageKind == SoulDamageKind.Pierce ? SoulTweenStyle.Thrust : SoulTweenStyle.Sweep;
+            float speed = SoulCombat.ActionSpeed(Unit) * (skill != null ? Unit.Boost(skill).SpeedScale : 1);
+            bool projectile = skill != null && skill.ProjectileSpeed > 0;
+            if (projectile && windup < 0) windup = SoulSkillUsePolicy.ActionTime(skill) / SoulCombat.ActionSpeed(Unit) * .45f;
+            tweenSkill = skill; tweenPattern = pattern;
+            tweenTravelStart = castRoot.position;
+            tweenTravel = skill != null && (skill.LeapToTarget || skill.Retreat > 0)
+                && Vector3.Distance(tweenTravelStart, SoulWorldView.ToWorld(Unit.Position)) > .12f;
+            castTween.Begin(data, skill, target != null ? target.Position - Unit.Position : Unit.Facing, speed, windup >= 0, windup);
+        }
+
+        bool SameCast(SoulActiveSkillData skill, SoulPatternData pattern)
+            => skill != null ? tweenSkill == skill : pattern != null && tweenPattern == pattern;
+
+        public bool ReleaseCastTween(SoulActiveSkillData skill, SoulPatternData pattern = null)
+        {
+            skill = skill ?? SoulDungeonSession.MotionSkill(Unit, pattern);
+            if (!castTween.Waiting || !SameCast(skill, pattern)) return false;
+            castTween.ReleaseNow();
+            return true;
+        }
+
+        public void CancelCastTween()
+        {
+            castTween.Cancel(); tweenSkill = null; tweenPattern = null; tweenTravel = false;
+            if (castRoot != null) { castRoot.localPosition = Vector3.zero; castRoot.localRotation = Quaternion.identity; castRoot.localScale = Vector3.one; }
+            if (shadow != null) { shadow.transform.localPosition = Vector3.zero; shadow.transform.localScale = new Vector3(.8f, .32f, 1); }
+        }
+
+        public void TickCastTween(float delta)
+        {
+            if (castRoot == null) return;
+            if (dead || hidden || Unit == null || Unit.Disabled) CancelCastTween();
+            castTween.Tick(delta);
+            var pose = castTween.Pose;
+            var direction = new Vector3(castTween.Direction.x, -castTween.Direction.y, 0);
+            var side = new Vector3(-direction.y, direction.x, 0);
+            castRoot.localPosition = direction * pose.Offset.x + side * pose.Offset.y + Vector3.up * pose.Height;
+            if (tweenTravel && castTween.Active)
+            {
+                float travel = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.2f, .8f, pose.Time));
+                castRoot.localPosition += Vector3.Lerp(tweenTravelStart, SoulWorldView.ToWorld(Unit.Position), travel) - transform.position;
+            }
+            else tweenTravel = false;
+            castRoot.localRotation = Quaternion.Euler(0, 0, pose.Angle * castTween.Facing);
+            castRoot.localScale = new Vector3(pose.Scale.x, pose.Scale.y, 1);
+            if (shadow != null)
+            {
+                shadow.transform.localPosition = castRoot.localPosition - Vector3.up * pose.Height;
+                shadow.transform.localScale = new Vector3(.8f, .32f, 1) * Mathf.Clamp(1 - Mathf.Max(0, pose.Height) * .3f, .55f, 1);
+            }
+        }
+
+        void OnDisable() => CancelCastTween();
 
         void Update()
         {
@@ -306,7 +398,15 @@ namespace SoulMercenaries
         }
 
         // After the Animator: PixelHeroes' Hit/Heal clips key SpriteRenderer.color, which would wipe tint and flashes.
-        void LateUpdate() => ApplyColors(statusFx != null ? colorMultiplier * statusFx.Tint : colorMultiplier);
+        void LateUpdate()
+        {
+            TickCastTween(Time.deltaTime * Mathf.Max(0, SoulExpeditionRunner.GameSpeed * SoulExpeditionRunner.Speed));
+            var multiplier = statusFx != null ? colorMultiplier * statusFx.Tint : colorMultiplier;
+            // 광폭화: an enraged boss glows red, pulsing
+            if (Unit is SoulMonster monster && monster.Enraged)
+                multiplier *= Color.Lerp(Color.white, new Color(1f, .55f, .5f), .55f + .45f * Mathf.Sin(Time.time * 5f));
+            ApplyColors(multiplier);
+        }
 
         void ApplyColors(Color multiplier)
         {

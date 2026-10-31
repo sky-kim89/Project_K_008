@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System;
 using TMPro;
 using UnityEngine;
@@ -7,17 +7,18 @@ using UnityEngine.UI;
 
 namespace SoulMercenaries
 {
-    // Tooltip (icon, title, icon rows, section headers). Lives on its own overlay canvas above popups (200)
+    // Tooltip (icon, title, what using it takes at the header's right end, icon rows, section headers). Lives on its own overlay canvas above popups (200)
     // so it works from the HUD and from PopupManager popups alike. Show() opens it on click; Attach() opens it
     // on mouse hover and on tap (mobile). Any later click or tap closes it.
     public sealed class SoulTooltip : MonoBehaviour
     {
-        const float Width = 520;
+        const float Width = 720, Padding = 20, HeaderHeight = 84, Gap = 12, CornerIcon = 28;
 
         static SoulTooltip instance;
-        RectTransform panel, rows, costs, canvasRect;
-        Image icon;
-        TextMeshProUGUI title;
+        RectTransform panel, rows, canvasRect, header;
+        readonly List<(RectTransform row, TextMeshProUGUI text, float left)> entries = new List<(RectTransform, TextMeshProUGUI, float)>();
+        Image icon, cornerIcon;
+        TextMeshProUGUI title, price, times;
         int openedFrame, hideFrame = -1;
 
         public static bool IsOpen => instance != null && instance.panel.gameObject.activeSelf;
@@ -64,77 +65,115 @@ namespace SoulMercenaries
             instance = canvas.gameObject.AddComponent<SoulTooltip>();
             instance.canvasRect = (RectTransform)canvas.transform;
             var frame = SoulUi.Framed("Tooltip", canvas.transform, new Color(.05f, .055f, .1f, 1f), SoulUi.Accent, 2); // opaque: in linear colour even 2% of the gold behind turns it brown
-            frame.GetComponent<Image>().raycastTarget = false; // never steal the hover from what it describes
+            var group = frame.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false; // Hover must reach the stat or icon behind the tooltip.
+            group.interactable = false;
             frame.pivot = new Vector2(0, 1);
             frame.anchorMin = frame.anchorMax = new Vector2(0, 1);
-            frame.sizeDelta = new Vector2(Width, 100);
-            var layout = SoulUi.Vertical(frame.gameObject, 8, 16);
-            layout.childForceExpandWidth = true;
-            var fitter = frame.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            // the frame's inner fill must not take part in the layout
-            SoulUi.Layout(frame.GetChild(0).gameObject, -1, -1).ignoreLayout = true; // (a recycled object may already carry one)
-
-            var header = SoulUi.Row(frame, 44, 10);
-            instance.icon = SoulUi.Icon(header, null, 44);
-            instance.title = SoulUi.Text(header, "", 26, Color.white);
+            var header = instance.header = SoulUi.Row(frame, 56, 12);
+            SoulUi.Place(header, new Vector2(0, 1), Vector2.one, new Vector2(Padding, -HeaderHeight + 8), new Vector2(-Padding, -Padding));
+            instance.icon = SoulUi.Icon(header, null, 48);
+            instance.title = SoulUi.Text(header, "", 30, Color.white);
             instance.title.fontStyle = FontStyles.Bold;
+            SoulUi.FitLine(instance.title, 22);
             SoulUi.Layout(instance.title.gameObject, -1, -1, 1);
-            // the price at the right end of the title (stamina / MP / HP icons with their numbers)
-            instance.costs = SoulUi.Rect("Costs", header);
-            var costLayout = SoulUi.Horizontal(instance.costs.gameObject, 4);
-            costLayout.childAlignment = TextAnchor.MiddleRight;
-            costLayout.childForceExpandHeight = false;
+            // opposite the title: what using it takes, each line against the right edge
+            instance.price = CornerLine(frame, 28, 0, Color.white);
+            instance.times = CornerLine(frame, 28, 28, SoulUi.SubText);
+            instance.cornerIcon = SoulUi.Icon(frame, null, CornerIcon);
             instance.rows = SoulUi.Rect("Rows", frame);
-            SoulUi.Vertical(instance.rows.gameObject, 6);
+            SoulUi.Place(instance.rows, Vector2.zero, Vector2.one, new Vector2(Padding, Padding), new Vector2(-Padding, -HeaderHeight));
             instance.panel = frame;
             frame.gameObject.SetActive(false);
         }
 
+        static TextMeshProUGUI CornerLine(Transform frame, float height, float down, Color color)
+        {
+            var line = SoulUi.Text(frame, "", 20, color, TextAlignmentOptions.MidlineRight);
+            line.fontSize = 24;
+            line.textWrappingMode = TextWrappingModes.NoWrap;
+            SoulUi.Place(line.rectTransform, Vector2.one, Vector2.one, new Vector2(-Padding - 500, -Padding - down - height), new Vector2(-Padding, -Padding - down));
+            return line;
+        }
+
         void Open(RectTransform anchor, Sprite titleIcon, string titleText, IEnumerable<SoulLine> lines)
         {
+            Canvas.ForceUpdateCanvases();
             icon.sprite = titleIcon;
             icon.enabled = titleIcon != null;
             title.text = titleText;
             SoulUi.Clear(rows);
-            SoulUi.Clear(costs);
-            bool priced = false;
+            entries.Clear();
+            price.text = times.text = "";
             foreach (var line in lines)
             {
-                if (line.Cost)
+                if (line.Times != null && times.text.Length == 0)
                 {
-                    if (priced) SoulUi.Layout(SoulUi.Rect("Gap", costs).gameObject, 8, 1);
-                    SoulUi.Icon(costs, line.Icon, 28);
-                    var price = SoulUi.Text(costs, line.Text, 22, Color.white, TextAlignmentOptions.MidlineRight);
-                    price.fontStyle = FontStyles.Bold;
-                    price.textWrappingMode = TextWrappingModes.NoWrap;
-                    priced = true;
-                    continue;
-                }
-                if (line.Header)
-                {
-                    var header = SoulUi.Text(rows, line.Text, 18, SoulUi.Accent, TextAlignmentOptions.BottomLeft);
-                    header.fontStyle = FontStyles.Bold;
-                    SoulUi.Layout(header.gameObject, -1, 30);
-                    var rule = SoulUi.Panel("Rule", rows, new Color(SoulUi.Accent.r, SoulUi.Accent.g, SoulUi.Accent.b, .35f));
-                    rule.raycastTarget = false;
-                    SoulUi.Layout(rule.gameObject, -1, 2);
+                    price.text = line.Price;
+                    times.text = line.Times;
+                    cornerIcon.sprite = line.Icon;
                     continue;
                 }
                 var row = SoulUi.Rect("Line", rows);
-                var layout = SoulUi.Horizontal(row.gameObject, 8);
-                layout.childAlignment = TextAnchor.UpperLeft;
-                layout.childForceExpandHeight = false;
-                if (line.Icon != null) SoulUi.Icon(row, line.Icon, 28);
-                var text = SoulUi.Text(row, line.Text, 20, line.Icon == null ? SoulUi.SubText : Color.white, TextAlignmentOptions.TopLeft);
-                SoulUi.Layout(text.gameObject, -1, -1, 1);
+                float left = line.Icon != null && !line.Header ? 44 : 0;
+                if (left > 0)
+                {
+                    var image = SoulUi.Icon(row, line.Icon, 36);
+                    SoulUi.Place(image.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -36), new Vector2(36, 0));
+                }
+                var text = SoulUi.Text(row, line.Text, 20, line.Header ? SoulUi.Accent : line.Icon == null ? SoulUi.SubText : Color.white, TextAlignmentOptions.TopLeft);
+                if (line.Header) text.fontStyle = FontStyles.Bold;
+                SoulUi.Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(left, 0), Vector2.zero);
+                entries.Add((row, text, left));
             }
-            costs.gameObject.SetActive(priced);
             panel.gameObject.SetActive(true);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+            Corner();
+            Fit();
             Place(anchor);
             openedFrame = Time.frameCount;
             hideFrame = -1;
+        }
+
+        // The icon against the price, whatever its length; the title keeps what the corner leaves.
+        void Corner()
+        {
+            float cost = price.text.Length > 0 ? price.GetPreferredValues(price.text).x : 0;
+            float time = times.text.Length > 0 ? times.GetPreferredValues(times.text).x : 0;
+            cornerIcon.enabled = cost > 0;
+            SoulUi.Place(cornerIcon.rectTransform, Vector2.one, Vector2.one, new Vector2(-Padding - cost - 6 - CornerIcon, -Padding - CornerIcon), new Vector2(-Padding - cost - 6, -Padding));
+            float taken = Mathf.Max(cost > 0 ? cost + 6 + CornerIcon : 0, time);
+            header.offsetMax = new Vector2(-Padding - (taken > 0 ? taken + 12 : 0), header.offsetMax.y);
+        }
+
+        // Grow to the contents; long explanations use columns instead of hiding lines in a scroll view.
+        void Fit()
+        {
+            float scale = canvasRect.GetComponent<Canvas>().scaleFactor;
+            var available = Screen.safeArea.size / scale - Vector2.one * 32;
+            int maxColumns = Mathf.Max(1, Mathf.FloorToInt(available.x / 320));
+            for (int columns = 1; columns <= maxColumns; columns++)
+            {
+                float width = Mathf.Min(Width * columns, available.x);
+                float columnWidth = (width - Padding * 2 - Gap * (columns - 1)) / columns;
+                float y = 0, height = 0;
+                int column = 0;
+                foreach (var entry in entries)
+                {
+                    float lineHeight = Mathf.Max(36, entry.text.GetPreferredValues(entry.text.text, columnWidth - entry.left, 0).y);
+                    if (y > 0 && y + lineHeight > available.y - HeaderHeight - Padding)
+                    {
+                        column++;
+                        y = 0;
+                    }
+                    float x = column * (columnWidth + Gap);
+                    SoulUi.Place(entry.row, new Vector2(0, 1), new Vector2(0, 1),
+                        new Vector2(x, -y - lineHeight), new Vector2(x + columnWidth, -y));
+                    y += lineHeight + Gap;
+                    height = Mathf.Max(height, y - Gap);
+                }
+                panel.sizeDelta = new Vector2(width, HeaderHeight + height + Padding);
+                if (column < columns) return;
+            }
         }
 
         // Right of the anchor when it fits, otherwise left; always inside the screen.
@@ -146,12 +185,20 @@ namespace SoulMercenaries
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, RectTransformUtility.WorldToScreenPoint(null, corners[2]), null, out topRight);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, RectTransformUtility.WorldToScreenPoint(null, corners[1]), null, out topLeft);
             Vector2 size = panel.rect.size, canvas = canvasRect.rect.size;
+            float scale = canvasRect.GetComponent<Canvas>().scaleFactor;
+            var safe = Screen.safeArea;
+            if (Application.isMobilePlatform)
+            {
+                panel.anchoredPosition = new Vector2(safe.x / scale + (safe.width / scale - size.x) / 2,
+                    -(Screen.height - safe.yMax) / scale - 24);
+                return;
+            }
             // local points are relative to the canvas center; the panel anchors at its top-left corner
             float x = topRight.x + canvas.x / 2 + 8;
             if (x + size.x > canvas.x) x = topLeft.x + canvas.x / 2 - size.x - 8;
             float y = topRight.y - canvas.y / 2;
-            x = Mathf.Clamp(x, 8, canvas.x - size.x - 8);
-            y = Mathf.Clamp(y, -canvas.y + size.y + 8, -8);
+            x = Mathf.Clamp(x, safe.xMin / scale + 16, safe.xMax / scale - size.x - 16);
+            y = Mathf.Clamp(y, -canvas.y + safe.yMin / scale + size.y + 16, -canvas.y + safe.yMax / scale - 16);
             panel.anchoredPosition = new Vector2(x, y);
         }
 
@@ -162,23 +209,44 @@ namespace SoulMercenaries
         }
     }
 
-    sealed class SoulTooltipHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+    sealed class SoulTooltipHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, IPointerDownHandler, IPointerUpHandler
     {
         public Action Open;
         bool shown;
-        public void OnPointerEnter(PointerEventData eventData) { shown = true; Open?.Invoke(); }
-        // A touch "leaves" the moment the finger lifts (right after the click), so on touch the tooltip stays
-        // until the next tap anywhere; only a mouse (negative pointer ids) closes it by moving away.
+        PointerEventData held;
+        float pressedAt;
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (eventData.pointerId >= 0) return;
+            shown = true;
+            Open?.Invoke();
+        }
         public void OnPointerExit(PointerEventData eventData)
         {
+            held = null;
             if (eventData.pointerId < 0) Close();
         }
-        public void OnPointerClick(PointerEventData eventData) { shown = true; Open?.Invoke(); }
-        void OnDisable() => Close();
-
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            // Actions keep their normal tap; hold them to inspect before using them.
+            if (eventData.pointerId >= 0 && GetComponent<Selectable>() != null) return;
+            shown = true;
+            Open?.Invoke();
+        }
+        public void OnPointerDown(PointerEventData eventData) { held = eventData; pressedAt = Time.unscaledTime; }
+        public void OnPointerUp(PointerEventData eventData) => held = null;
+        void Update()
+        {
+            if (held == null || held.pointerId < 0 || held.dragging || Time.unscaledTime - pressedAt < .5f) return;
+            held.eligibleForClick = false;
+            held = null;
+            shown = true;
+            Open?.Invoke();
+        }
+        void OnDisable() { held = null; Close(); }
         void Close()
         {
-            if (shown) SoulTooltip.HideSoon();
+            if (shown && !Application.isMobilePlatform) SoulTooltip.HideSoon();
             shown = false;
         }
     }

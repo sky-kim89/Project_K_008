@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Swing
   m_EditorClassIdentifier: 
   Id: "\uD718\uB450\uB974\uAE30"
-  NowPassive: {fileID: 0}
   Category: 0
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 1.4
   StaminaCost: 7
@@ -30,15 +27,11 @@ MonoBehaviour:
     Terms:
     - Stat: 2
       Factor: 0.9
-    - Stat: 27
-      Factor: 0.9
     Minimum: -1e+9
     Maximum: 1e+9
   Pierce:
     Flat: 1
-    Terms:
-    - Stat: 27
-      Factor: 0.5
+    Terms: []
     Minimum: -1e+9
     Maximum: 1e+9
   DefenseMode: 0
@@ -58,9 +51,7 @@ MonoBehaviour:
     Kind: 6
     Chance:
       Flat: 0.08
-      Terms:
-      - Stat: 27
-        Factor: 0.01
+      Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
     Duration:

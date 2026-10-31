@@ -19,7 +19,15 @@ MonoBehaviour:
   Cooldown: 25
   SoulId: soul_bog_summon
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 3
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 1
+  StartFx: 1
+  ImpactFx: 21
   Costs:
   - Resource: 0
     Amount: 12

@@ -17,7 +17,16 @@ MonoBehaviour:
   Cooldown: 8
   SoulId: alert_shot
   Trigger: 2
-  RequiredPattern: {fileID: 11400000, guid: 41e822989a9e90e4ea5dbca5b5c46e76, type: 2}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: 1000c691844af80408f297508bd24a2f, type: 2}
+  TalentTier: 1
+  Weapons:
+  - bow
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 3
+  StartFx: 1
+  ImpactFx: 8
   Costs:
   - Resource: 0
     Amount: 4
@@ -49,6 +58,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: "\uAD81\uC218"
   Imbue:
     Kind: 0
     Chance:
@@ -92,7 +102,9 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 5
-  CastTime: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
+  CastTime: 0.6
   Status:
     Kind: 0
     Chance:

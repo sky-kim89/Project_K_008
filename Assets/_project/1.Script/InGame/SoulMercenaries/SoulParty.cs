@@ -15,6 +15,8 @@ namespace SoulMercenaries
         public SoulExploreMode TargetMode = SoulExploreMode.Hunt;
         // Provisions (준비물): kind and count, in the order chosen.
         public readonly List<SoulCarry> Carry = new List<SoulCarry>();
+        // What it took down last time: packed again when everyone is home and the store has it all.
+        public readonly List<SoulCarry> LastCarry = new List<SoulCarry>();
 
         public static string ModeName(SoulExploreMode mode) => mode == SoulExploreMode.Farm ? "탐험" : "사냥";
 

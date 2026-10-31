@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: Approach
   m_EditorClassIdentifier: 
   Id: "\uC811\uADFC"
-  NowPassive: {fileID: 0}
   Category: 2
   WeaponTag: 
-  RequiredRaceId: 
-  Tags: []
   Priority: 0
   ActionTime: 0.7
   StaminaCost: 2

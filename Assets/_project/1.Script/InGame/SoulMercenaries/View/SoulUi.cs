@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -64,13 +64,48 @@ namespace SoulMercenaries
         {
             var tmp = SoulUiPool.Take(SoulUiPool.Kind.Text, name, parent).GetComponent<TextMeshProUGUI>();
             tmp.text = text;
-            tmp.fontSize = size;
+            tmp.fontSize = ReadableSize(size);
             tmp.color = color;
             tmp.alignment = align;
             tmp.raycastTarget = false;
             tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.overflowMode = TextOverflowModes.Overflow;
             return tmp;
+        }
+
+        // One line that shrinks (down to `min`) instead of wrapping.
+        public static void FitLine(TMP_Text text, float min)
+        {
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = min;
+            text.enableAutoSizing = true;
+        }
+
+        public const float TouchSize = 80;
+        public static float ReadableSize(float size) => Mathf.Max(28, size * 1.15f);
+
+        // Expand keeps the full landscape layout visible on wide phones and tablets.
+        public static void ConfigureCanvas(Canvas canvas)
+        {
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler == null) return;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        }
+
+        public static void Fullscreen(RectTransform rect)
+        {
+            Stretch(rect);
+            if (rect.GetComponent<SoulSafeArea>() == null) rect.gameObject.AddComponent<SoulSafeArea>();
+        }
+
+        public static RectTransform SafeRoot(Canvas canvas)
+        {
+            var root = Rect("SafeArea", canvas.transform);
+            Fullscreen(root);
+            return root;
         }
 
         public static Image Icon(Transform parent, Sprite sprite, float size, string name = "Icon")
@@ -100,6 +135,7 @@ namespace SoulMercenaries
 
         public static Button Button(Transform parent, string label, Color color, UnityAction onClick, float size = 22, Sprite icon = null)
         {
+            size = ReadableSize(size);
             var image = Panel("Button", parent, color, true);
             var button = Clickable(image.gameObject, System.Array.IndexOf(BackLabels, label) >= 0);
             var colors = button.colors;
@@ -117,19 +153,25 @@ namespace SoulMercenaries
             if (icon != null) Icon(row, icon, size * 1.3f);
             if (!string.IsNullOrEmpty(label))
             {
-                var text = Text(row, label, size, Color.white, TextAlignmentOptions.Center, "Label");
-                text.textWrappingMode = TextWrappingModes.NoWrap;
+                var text = Text(row, label, size / 1.15f, Color.white, TextAlignmentOptions.Center, "Label");
+                text.textWrappingMode = TextWrappingModes.Normal;
+            }
+            Layout(button.gameObject, -1, TouchSize);
+            if (parent.TryGetComponent<HorizontalLayoutGroup>(out _) && parent.TryGetComponent<LayoutElement>(out var rowSize)
+                && rowSize.preferredHeight >= 0 && rowSize.preferredHeight < TouchSize)
+            {
+                rowSize.minHeight = rowSize.preferredHeight = TouchSize;
             }
             return button;
         }
 
         // A square tile: the icon on a dark ground inside a frame (items: the grade colour).
-        public static RectTransform Tile(Transform parent, Sprite sprite, float size, Color frame)
+        public static RectTransform Tile(Transform parent, Sprite sprite, float size, Color frame, float pad = 5)
         {
             var box = Framed("Tile", parent, new Color(.06f, .065f, .1f, 1f), frame, 2);
             Layout(box.gameObject, size, size);
-            var icon = Icon(box, sprite, size - 10);
-            Stretch(icon.rectTransform, 5);
+            var icon = Icon(box, sprite, size - 2 * pad);
+            Stretch(icon.rectTransform, pad);
             icon.raycastTarget = false;
             return box;
         }
@@ -168,6 +210,7 @@ namespace SoulMercenaries
             dropdown.AddOptions(new List<string>(options));
             dropdown.SetValueWithoutNotify(value);
             go.GetComponent<Image>().color = TabInactive;
+            size = ReadableSize(size);
             dropdown.captionText.fontSize = size;
             dropdown.captionText.color = Color.white;
             dropdown.itemText.fontSize = size;
@@ -182,9 +225,22 @@ namespace SoulMercenaries
                 if (toggle.graphic != null) toggle.graphic.color = Accent;
             }
             foreach (var image in go.GetComponentsInChildren<Image>(true))
-                if (image.name == "Arrow") image.color = SubText;
+                if (image.name == "Arrow")
+                {
+                    image.sprite = SoulIconSet.Ui("fold");
+                    image.enabled = image.sprite != null;
+                    image.preserveAspect = true;
+                    image.color = SubText;
+                }
             var scrollbar = dropdown.template.GetComponentInChildren<Scrollbar>(true);
             if (scrollbar != null) scrollbar.GetComponent<Image>().color = SlotBg;
+            if (toggle != null)
+            {
+                var item = (RectTransform)toggle.transform;
+                item.sizeDelta = new Vector2(item.sizeDelta.x, TouchSize);
+            }
+            dropdown.template.sizeDelta = new Vector2(dropdown.template.sizeDelta.x, TouchSize * 4);
+            Layout(go, -1, TouchSize);
             dropdown.RefreshShownValue();
             dropdown.onValueChanged.AddListener(onChange);
             return dropdown;
@@ -199,6 +255,7 @@ namespace SoulMercenaries
         // Icon + value, the basic "image first" unit of every screen. Clickable when onClick is given.
         public static RectTransform Chip(Transform parent, Sprite icon, string value, Color color, float height = 40, UnityAction onClick = null, Color? background = null)
         {
+            height = Mathf.Max(56, height);
             var image = Panel("Chip", parent, background ?? SlotBg, true);
             var rect = image.rectTransform;
             var layout = Horizontal(image.gameObject, 6, 5);
@@ -265,6 +322,7 @@ namespace SoulMercenaries
         // Icon + bar + number in one row (HP / stamina / MP).
         public static RectTransform IconBar(Transform parent, Sprite icon, Color fill, float height, out TextMeshProUGUI value, float iconSize = 18)
         {
+            iconSize = Mathf.Max(32, iconSize);
             var row = Rect("IconBar", parent);
             var layout = Horizontal(row.gameObject, 6);
             layout.childAlignment = TextAnchor.MiddleLeft;
@@ -275,7 +333,7 @@ namespace SoulMercenaries
             Layout(bar.parent.gameObject, -1, height, 1);
             value = Text(row, "", Mathf.Max(14, height * .9f), SubText, TextAlignmentOptions.MidlineRight);
             value.textWrappingMode = TextWrappingModes.NoWrap;
-            Layout(value.gameObject, 90, -1);
+            Layout(value.gameObject, 130, -1);
             return bar;
         }
 
@@ -306,7 +364,7 @@ namespace SoulMercenaries
         public static GridLayoutGroup Grid(GameObject go, Vector2 cell, Vector2 spacing)
         {
             var grid = go.AddComponent<GridLayoutGroup>();
-            grid.cellSize = cell;
+            grid.cellSize = new Vector2(Mathf.Max(80, cell.x), Mathf.Max(56, cell.y));
             grid.spacing = spacing;
             return grid;
         }
@@ -315,6 +373,12 @@ namespace SoulMercenaries
         public static LayoutElement Layout(GameObject go, float width, float height, float flexibleWidth = -1)
         {
             if (!go.TryGetComponent(out LayoutElement element)) element = go.AddComponent<LayoutElement>();
+            if (go.GetComponent<Button>() != null)
+            {
+                if (width >= 0) width = Mathf.Max(TouchSize, width);
+                if (height >= 0) height = Mathf.Max(TouchSize, height);
+            }
+            if (height >= 0 && go.TryGetComponent<TextMeshProUGUI>(out var text)) height = Mathf.Max(height, text.fontSize * 1.25f);
             if (width >= 0) { element.preferredWidth = width; element.minWidth = width; }
             if (height >= 0) { element.preferredHeight = height; element.minHeight = height; }
             if (flexibleWidth >= 0) element.flexibleWidth = flexibleWidth;
@@ -327,7 +391,7 @@ namespace SoulMercenaries
             var layout = Horizontal(row.gameObject, spacing);
             layout.childAlignment = TextAnchor.MiddleLeft;
             // fixed height: a force-expanding row would otherwise report itself flexible and soak up spare space
-            Layout(row.gameObject, -1, height).flexibleHeight = 0;
+            Layout(row.gameObject, -1, Mathf.Max(44, height)).flexibleHeight = 0;
             return row;
         }
 
@@ -392,11 +456,33 @@ namespace SoulMercenaries
             var scaler = go.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = .5f;
+            ConfigureCanvas(canvas);
             return canvas;
         }
 
         public static string Hex(Color color) => ColorUtility.ToHtmlStringRGB(color);
         public static string Colored(string text, Color color) => $"<color=#{Hex(color)}>{text}</color>";
+    }
+
+    // Screen.safeArea can change after launch (rotation, cutouts, system navigation).
+    sealed class SoulSafeArea : MonoBehaviour
+    {
+        Rect applied;
+        Vector2 screen;
+        void OnEnable() => Apply();
+        void Update()
+        {
+            if (applied != Screen.safeArea || screen != new Vector2(Screen.width, Screen.height)) Apply();
+        }
+        void Apply()
+        {
+            if (Screen.width <= 0 || Screen.height <= 0) return;
+            applied = Screen.safeArea;
+            screen = new Vector2(Screen.width, Screen.height);
+            var rect = (RectTransform)transform;
+            rect.anchorMin = applied.min / screen;
+            rect.anchorMax = applied.max / screen;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
     }
 }

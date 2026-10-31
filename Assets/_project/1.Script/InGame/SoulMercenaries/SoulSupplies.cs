@@ -28,9 +28,9 @@ namespace SoulMercenaries
         {
             // potions (automatic)
             new SoulSupply { Id = HealPotion, Item = eItem.PotionHeal, Name = "회복 포션", Icon = "potion", Kind = SoulSupplyKind.Potion, Price = 40, ShopLevel = 1, Priority = 0,
-                Description = "HP 30% 아래에서 자동 (부상 1단계마다 4%씩 일찍): HP 40% 회복 · 부상 1단계 치료" },
+                Description = "HP 30% 아래에서 자동 (부상 1당 4%씩 일찍): HP 40% 회복 · 부상 1 치료" },
             new SoulSupply { Id = "potion_greater", Item = eItem.PotionGreater, Name = "상급 회복 포션", Icon = "potion", Kind = SoulSupplyKind.Potion, Price = 150, ShopLevel = 3, MaxStack = 3, Priority = 1,
-                Description = "HP 25% 아래에서 자동 (부상 1단계마다 4%씩 일찍, 회복 포션보다 먼저): HP 70% 회복 · 부상 2단계 치료" },
+                Description = "HP 25% 아래에서 자동 (부상 1당 4%씩 일찍, 회복 포션보다 먼저): HP 70% 회복 · 부상 2 치료" },
             new SoulSupply { Id = "potion_stamina", Item = eItem.PotionStamina, Name = "스태미나 물약", Icon = "potion_stamina", Kind = SoulSupplyKind.Potion, Price = 30, ShopLevel = 1, Priority = 2,
                 Description = "전투 중 스태미나 20% 아래에서 자동: 스태미나 50% 회복" },
             new SoulSupply { Id = "potion_mana", Item = eItem.PotionMana, Name = "마나 물약", Icon = "potion_mana", Kind = SoulSupplyKind.Potion, Price = 50, ShopLevel = 2, Priority = 3,
@@ -38,7 +38,7 @@ namespace SoulMercenaries
             new SoulSupply { Id = "antidote", Item = eItem.Antidote, Name = "해독제", Icon = "antidote", Kind = SoulSupplyKind.Potion, Price = 25, ShopLevel = 1, Priority = 4,
                 Description = "중독·출혈·화상이 2등급 이상이면 자동: 셋 모두 해제, 10초 면역" },
             new SoulSupply { Id = "panacea", Item = eItem.Panacea, Name = "만능약", Icon = "antidote", Kind = SoulSupplyKind.Potion, Price = 120, ShopLevel = 3, MaxStack = 3, Priority = 5,
-                Description = "상태 이상 2개 이상 또는 행동 불가(스턴·빙결·공포·석화)일 때 자동: 모두 해제, 6초 면역" },
+                Description = "상태이상 2개 이상 또는 행동 불가(스턴·빙결·공포·석화)일 때 자동: 모두 해제, 6초 면역" },
             // scrolls (the player reads them) — one idea each: heal, strike, guard, speed, breath, cleanse
             new SoulSupply { Id = "scroll_heal", Item = eItem.ScrollHeal, Name = "치유의 두루마리", Icon = "scroll_heal", Kind = SoulSupplyKind.Scroll, Price = 90, ShopLevel = 1, MaxStack = 3, Priority = 10,
                 Description = "회복 — 파티 전원 HP 25% 즉시 회복, 10초 동안 초당 최대 HP의 3% 재생" },
@@ -51,14 +51,14 @@ namespace SoulMercenaries
             new SoulSupply { Id = "scroll_breath", Item = eItem.ScrollBreath, Name = "숨결의 두루마리", Icon = "scroll_breath", Kind = SoulSupplyKind.Scroll, Price = 90, ShopLevel = 2, MaxStack = 3, Priority = 14,
                 Description = "자원 — 파티 전원 스태미나 50% · MP 30% 즉시 회복, 20초 동안 스태미나 재생 2배" },
             new SoulSupply { Id = "scroll_purify", Item = eItem.ScrollPurify, Name = "정화의 두루마리", Icon = "scroll_purify", Kind = SoulSupplyKind.Scroll, Price = 110, ShopLevel = 3, MaxStack = 3, Priority = 15,
-                Description = "정화 — 파티 전원의 상태 이상을 모두 풀고 10초 동안 막음" },
+                Description = "정화 — 파티 전원의 상태이상을 모두 풀고 10초 동안 막음" },
             new SoulSupply { Id = MendScroll, Item = eItem.ScrollMend, Name = "봉합의 두루마리", Icon = "scroll_heal", Kind = SoulSupplyKind.Scroll, Price = 160, ShopLevel = 2, MaxStack = 3, Priority = 6,
-                Description = "부상 — 파티 전원의 부상 1단계 치료. 부상으로 탈출하기 직전이면 자동 탐험도 먼저 읽습니다" },
+                Description = "부상 — 파티 전원의 부상 1 치료. 부상으로 탈출하기 직전이면 자동 탐험도 먼저 읽습니다" },
             new SoulSupply { Id = ReturnScroll, Item = eItem.ScrollReturn, Name = "귀환의 두루마리", Icon = "scroll_return", Kind = SoulSupplyKind.Scroll, Price = 1500, ShopLevel = 0, MaxStack = 1, Rare = true, Priority = 8,
                 Description = "전투 중이 아닐 때만: 10초 동안 주문을 외워 파티 전원이 전리품을 들고 마을로 돌아갑니다. 전투가 시작되면 끊깁니다. 매우 귀합니다" },
             // tools
             new SoulSupply { Id = CampKit, Item = eItem.CampKit, Name = "야영 도구", Icon = "camp", Kind = SoulSupplyKind.Tool, Price = 70, ShopLevel = 1, MaxStack = 3, Priority = 9,
-                Description = "전투 중이 아닐 때: 그 자리에서 야영 (4초 동안 HP·MP·스태미나 회복), 끝까지 쉬면 피로도 −70 · 부상 1단계 치료" },
+                Description = "전투 중이 아닐 때: 그 자리에서 야영 (4초 동안 HP·MP·스태미나 회복), 끝까지 쉬면 피로도 −70 · 부상 1 치료" },
             // the soul stone: a supply, not a currency — each one carries an unabsorbed soul out of the dungeon
             new SoulSupply { Id = SoulStone, Item = eItem.SoulStone, Name = "영혼석", Icon = "preserve", Kind = SoulSupplyKind.Tool, Price = 60, ShopLevel = 1, MaxStack = 5, Priority = 7,
                 Description = "흡수하지 않은 몬스터 영혼 하나를 담아 던전 밖으로 가져옵니다 (파티원이 흡수하고 남은 영혼에 자동으로 씁니다)" },

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
+  m_Name: PassiveActionEvadeFollowup
+  m_EditorClassIdentifier: 
+  SkillName: "\uD68C\uD53C \uBC18\uACA9"
+  Description: "\uACF5\uACA9\uC744 \uD53C\uD558\uBA74 \uACE7\uBC14\uB85C \uBC18\uACA9\uD569\uB2C8\uB2E4."
+  Icon: {fileID: 21300000, guid: 930c5df18dc1ff34999688a52805af88, type: 3}
+  SoulId: pa_evade_followup
+  SoulEvent: 0
+  Every: 1
+  AlwaysBonuses: []
+  Damage:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Stamina: 0
+  MapTraits: 0
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  OriginJob: "\uD22C\uC0AC"
+  Motions:
+  - {fileID: 11400000, guid: 4d8e399645150954789748f908513bf4, type: 2}

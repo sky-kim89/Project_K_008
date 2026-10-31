@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67deb1c9581b9434bb20a2fa0ee4e38e, type: 3}
+  m_Name: MonsterChallengeFireDrake
+  m_EditorClassIdentifier: 
+  Id: "\uD654\uC5FC \uB4DC\uB77C\uCF54_challenge"
+  Stats:
+  - Stat: 17
+    Value: 140
+  - Stat: 16
+    Value: 16
+  - Stat: 23
+    Value: 10
+  - Stat: 2
+    Value: 6.4
+  - Stat: 20
+    Value: 12
+  - Stat: 49
+    Value: 2.5
+  Patterns:
+  - {fileID: 11400000, guid: 708866c6c353b044d83355d0aac8e350, type: 2}
+  - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
+  ActiveSkills:
+  - {fileID: 11400000, guid: 5e10293d8ec4eb34f9b05fa7852eab92, type: 2}
+  - {fileID: 11400000, guid: 719c872c417402043a1d40345b93d0c0, type: 2}
+  Passives: []
+  Height: 2.6
+  Weight: 450
+  Experience: 30
+  Gold: 40
+  DroppedSoul: {fileID: 11400000, guid: 003512708f302ec48908e59f433bdead, type: 2}
+  Guardian: 1
+  Elite: 0
+  Evasive: 0
+  Undead: 0
+  Telegraphs:
+  - {fileID: 11400000, guid: 23063cc7b9f48f5489cb0fdc538f12ef, type: 2}
+  - {fileID: 11400000, guid: ad5a9fd82c76db34c9b4865e41aa488b, type: 2}
+  - {fileID: 11400000, guid: 1bbabb855f85b2b4ba9483d0c2687d2c, type: 2}
+  - {fileID: 11400000, guid: dbe0322aefc30cd46827be476357e732, type: 2}
+  - {fileID: 11400000, guid: 8577d278f67affb4a9fb92fd6544fbc1, type: 2}
+  - {fileID: 11400000, guid: d096d43fed593254197f134fc40c71d7, type: 2}
+  - {fileID: 11400000, guid: 964829d278402ba4392d0096b85d64eb, type: 2}
+  EnrageTelegraphs:
+  - {fileID: 11400000, guid: a7a1ac9d05eb356419857210b9a16604, type: 2}
+  - {fileID: 11400000, guid: b221f62c2deb02b4285622bf78ecc90c, type: 2}
+  - {fileID: 11400000, guid: ad5a9fd82c76db34c9b4865e41aa488b, type: 2}
+  - {fileID: 11400000, guid: 1bbabb855f85b2b4ba9483d0c2687d2c, type: 2}
+  - {fileID: 11400000, guid: dbe0322aefc30cd46827be476357e732, type: 2}
+  - {fileID: 11400000, guid: 8577d278f67affb4a9fb92fd6544fbc1, type: 2}
+  - {fileID: 11400000, guid: d096d43fed593254197f134fc40c71d7, type: 2}
+  - {fileID: 11400000, guid: 964829d278402ba4392d0096b85d64eb, type: 2}
+  - {fileID: 11400000, guid: dbe0322aefc30cd46827be476357e732, type: 2}
+  EnrageBuff:
+  - Stat: 5
+    Value: 0.4
+  DisplayName: "\uD654\uC0B0 \uD3ED\uAD70"
+  UseMonsterSprite: 1
+  MonsterRace: 16
+  Appearance:
+    Body: Drakosha
+    Head: Drakosha
+    Ears: 
+    Eyes: Drakosha
+    Hair: 
+    Armor: FireWarriorArmor
+    Helmet: 
+    Mask: 
+    Horns: Drakosha
+    Cape: 
+    Weapon: FireSword
+    Shield: 
+    Back: 
+    Firearm: 
+  Tint: {r: 1, g: 0.45, b: 0.3, a: 1}
+  Portrait: {fileID: 7734856462644694875, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

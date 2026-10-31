@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_morgan
   m_EditorClassIdentifier: 
   SkillName: "\uAE4A\uC740 \uC800\uC8FC"
-  Description: "\uAC70\uB294 \uC0C1\uD0DC \uC774\uC0C1\uC774 \uD55C \uB2E8\uACC4
-    \uAC15\uD574\uC9C0\uACE0 MP\uB97C \uC4F0\uB294 \uC2A4\uD0AC\uC758 \uD6A8\uACFC\uAC00
-    10% \uC624\uB985\uB2C8\uB2E4."
+  Description: "\uAC70\uB294 \uC0C1\uD0DC\uC774\uC0C1 \uB808\uBCA8\uC774 1 \uC624\uB974\uACE0 MP\uB97C \uC4F0\uB294 \uC2A4\uD0AC\uC758 \uD6A8\uACFC\uAC00 10% \uC624\uB985\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 3756244df9327184b8d029adf3a8985d, type: 3}
   SoulId: sig_morgan
   SoulEvent: 0
@@ -37,3 +35,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Stamina: 0
   MapTraits: 0
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  Motions: []

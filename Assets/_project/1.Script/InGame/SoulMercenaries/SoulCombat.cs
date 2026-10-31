@@ -10,10 +10,12 @@ namespace SoulMercenaries
         public SoulDamageKind Kind;
         public float Raw, Pierce, Knockback;
         public float ArmorIgnore; // share of the target's armor ignored (막고 찌르기)
+        public float CritBonus;   // added to the attacker's 치명타 확률 for this blow (a blow into an opening: 교전)
         public bool Melee;
         public SoulStatus Status, Extra;
         public float StatusChance, StatusDuration, StatusDps, ExtraChance, ExtraDuration, ExtraDps;
         public int StatusGrade, ExtraGrade;
+        public string Source; // 전투 통계: the pattern or skill it came from
 
         // Status values are evaluated once from the attacker's stats when the hit is created. The first call
         // fills the pattern's own slot, the second the extra slot (a status coated on by 독 바르기).
@@ -47,6 +49,7 @@ namespace SoulMercenaries
         public bool Critical; // 치명타: CritChance rolled, ×(CritMultiplier + CritDamage)
         public float RollDistance; // > 0: a roll pattern avoided the hit and the body rolls this far away
         public SoulStatus Applied;
+        public string Source; // the hit's (전투 통계)
     }
 
     public sealed class SoulStatusState
@@ -56,15 +59,18 @@ namespace SoulMercenaries
         public int Stacks = 1;
         public int Grade = 1;
         public float Elapsed; // time under this status in one go (poison worsens the longer it lasts)
+        public SoulCombatant By; // 전투 통계: who put it on (its ticks are theirs), with what
+        public string Source;
     }
 
     // Both AI selection and execution use this policy. A pattern used by a skill is charged once.
     public static class SoulSkillUsePolicy
     {
-        // Job requirement (healing is for priests). Skills never unlock by level: they are learned somewhere.
+        // Job, talent and weapon (healing is for priests, 활쏘기 needs 궁술 and a bow). Monsters carry only their own.
         public static string Blocked(SoulCombatant owner, SoulActiveSkillData skill)
         {
-            if (!string.IsNullOrEmpty(skill.RequiredJob) && !(owner is SoulMercenary job && job.Job == skill.RequiredJob)) return $"{skill.RequiredJob}만 사용";
+            if (owner is SoulMercenary hero) return hero.SkillBlock(skill);
+            if (skill.JobOnly) return $"{skill.RequiredJob}만 사용";
             return null;
         }
 
@@ -77,7 +83,6 @@ namespace SoulMercenaries
             if (skill.Cleanse && skill.Trigger != SoulTrigger.AllyHurt && owner.Statuses.Count == 0) return false; // 탈피: only with something to shed
             if (skill.HpCost > 0 && owner.Hp <= 1) return false;
             if (owner.SkillCooldowns.TryGetValue(Id(skill), out float cooldown) && cooldown > 0) return false;
-            if (skill.RequiredPattern != null && !owner.Patterns().Contains(skill.RequiredPattern)) return false;
             if (skill.Trigger == SoulTrigger.LowHealth && owner.Hp > owner.Stats.Total(StatType.MaxHp) * .35f) return false;
             if ((skill.Trigger == SoulTrigger.InRange || skill.Trigger == SoulTrigger.Cast) && (target == null || !target.Alive || Vector2.Distance(owner.Position, target.Position) > Range(owner, skill))) return false;
             if (NeedsTarget(skill) && (target == null || !target.Alive)) return false;
@@ -105,21 +110,21 @@ namespace SoulMercenaries
                 owner.FocusPower = 1 + SoulDungeonSession.FocusPerStack * owner.Focus;
                 owner.Focus = 0;
             }
-            owner.SkillCooldowns[Id(skill)] = skill.Cooldown * (1 - Mathf.Clamp(owner.Stats.Total(StatType.SkillCooldownReduce), 0, .6f));
-            owner.Cooldown = ActionTime(skill) / SoulCombat.ActionSpeed(owner);
+            var boost = owner.Boost(skill);
+            owner.SkillCooldowns[Id(skill)] = skill.Cooldown * (1 - Mathf.Clamp(owner.Stats.Total(StatType.SkillCooldownReduce), 0, .6f)) * boost.CooldownScale;
+            owner.Cooldown = ActionTime(skill) / (SoulCombat.ActionSpeed(owner) * boost.SpeedScale);
             if (skill.HpCost > 0) owner.Hp = Mathf.Max(1, owner.Hp * (1 - skill.HpCost)); // 희생, 악마의 계약: paid in blood
             return true;
         }
 
         public static float ActionTime(SoulActiveSkillData skill)
-            => skill.CastTime > 0 ? skill.CastTime : skill.RequiredPattern != null ? skill.RequiredPattern.ActionTime : 1f;
+            => skill.CastTime > 0 ? skill.CastTime : skill.Motion != null ? skill.Motion.ActionTime : 1f;
 
-        // Pattern part gets pattern cost modifiers (e.g. human adaptability); the skill's own cost does not.
+        // Wounds, the skill's level and its talent make it cheaper or dearer.
         public static void Costs(SoulCombatant owner, SoulActiveSkillData skill, out float stamina, out float mana)
         {
             stamina = mana = 0;
-            if (skill.RequiredPattern != null) SoulCombat.PatternCost(owner, skill.RequiredPattern, out stamina, out mana);
-            float scale = SoulCombat.WoundCostScale(owner) * CostScale(owner, skill);
+            float scale = SoulCombat.WoundCostScale(owner) * CostScale(owner, skill) * owner.Boost(skill).CostScale;
             foreach (var cost in skill.Costs)
                 if (cost.Resource == SoulResource.Stamina) stamina += cost.Amount * scale;
                 else mana += cost.Amount * scale;
@@ -129,20 +134,38 @@ namespace SoulMercenaries
         public const float DefaultSpellRadius = 1.2f;
         public static float SpellRadius(SoulCombatant owner, SoulActiveSkillData skill)
         {
-            float radius = skill.Radius != null ? skill.Radius.Evaluate(owner.Stats.Combat) : 0;
-            return radius > 0 ? radius : DefaultSpellRadius;
+            float radius = Radius(owner, skill);
+            return radius > 0 ? radius : DefaultSpellRadius * owner.Boost(skill).AreaScale;
+        }
+
+        // The skill's radius, duration and push after its talents (범위 증가, 지속 증가 …).
+        public static float Radius(SoulCombatant owner, SoulActiveSkillData skill)
+            => skill.Radius != null ? skill.Radius.Evaluate(owner.Stats.Combat) * owner.Boost(skill).AreaScale : 0;
+        public static float Duration(SoulCombatant owner, SoulActiveSkillData skill)
+            => skill.Duration != null ? skill.Duration.Evaluate(owner.Stats.Combat) * owner.Boost(skill).DurationScale : 0;
+        public static float Knockback(SoulCombatant owner, SoulActiveSkillData skill) => skill.Knockback * owner.Boost(skill).KnockbackScale;
+
+        // The statuses a skill's blow carries, their chance and length after its talents.
+        public static void SetStatuses(SoulCombatant owner, SoulActiveSkillData skill, ref SoulHit hit)
+        {
+            hit.SetStatus(skill.Status, owner.Stats.Combat);
+            hit.SetStatus(skill.Extra, owner.Stats.Combat);
+            var boost = owner.Boost(skill);
+            hit.StatusChance *= boost.StatusScale; hit.ExtraChance *= boost.StatusScale;
+            hit.StatusDuration *= boost.DurationScale; hit.ExtraDuration *= boost.DurationScale;
         }
 
         public static float Range(SoulCombatant owner, SoulActiveSkillData skill)
-            => skill.Range > 0 ? skill.Range : skill.RequiredPattern != null ? skill.RequiredPattern.Range : 2.5f;
+            => (skill.Range > 0 ? skill.Range : skill.Motion != null ? skill.Motion.Range : 2.5f) + owner.Boost(skill).Range;
 
         public static string Id(SoulActiveSkillData skill) => string.IsNullOrEmpty(skill.SoulId) ? skill.name : skill.SoulId;
 
         // Skill level (library): +20% effect and −10% cost a level above 1. Monsters stay at 1.
+        // Its talent adds its own share on top (검술 5단계: 검 스킬 피해 +30% …).
         public const float PowerPerLevel = .2f, CostCutPerLevel = .1f;
         public static int Level(SoulCombatant owner, SoulActiveSkillData skill) => owner is SoulMercenary hero ? hero.SkillLevel(skill) : 1;
         public static float Power(SoulCombatant owner, SoulActiveSkillData skill)
-            => (1 + PowerPerLevel * (Level(owner, skill) - 1)) * (Magical(skill) ? SpellPower(owner) : 1)
+            => (1 + PowerPerLevel * (Level(owner, skill) - 1)) * owner.Boost(skill).DamageScale * (Magical(skill) ? SpellPower(owner) : 1)
                * (Magical(skill) && owner.FocusPower > 1 && skill.Damage != null && skill.Damage.Evaluate(owner.Stats.Combat) > 0 ? owner.FocusPower : 1)
                * (skill.DamageKind == SoulDamageKind.Fire || skill.DamageKind == SoulDamageKind.Burn ? 1 + Mathf.Max(0, owner.Stats.Total(StatType.FireFocus)) : 1);
 
@@ -185,6 +208,7 @@ namespace SoulMercenaries
 
     public static class SoulCombat
     {
+        public const float MinionStaminaDrain = .08f, MinionSlowChance = .35f;
         public const float MaxPatternCostReduce = .3f, MaxKnockbackResist = .9f, ControlImmunity = 2f, ChillSlow = .7f;
         public const int MaxBleedStacks = 5, MaxGrade = 3;
         // Poison eats a share of max HP each second by grade; the longer it lasts the more it takes away.
@@ -205,9 +229,10 @@ namespace SoulMercenaries
                 reduce += Mathf.Min(actor.AttackStreak, MaxRepeatStacks) * actor.Stats.Total(StatType.RepeatCostReduce);
             // 아드레날린: cheaper when close to falling
             if (actor.Hp < actor.Stats.Total(StatType.MaxHp) * LowHealth) reduce += actor.Stats.Total(StatType.LowHpCostReduce);
+            float talent = actor.Boost(pattern).CostScale; // the skill's talent (궁술 → 활쏘기)
             stamina = pattern.StaminaCost * (1 - Mathf.Clamp(reduce, 0, MaxTotalCostReduce)) * WoundCostScale(actor)
-                * SoulItemRules.LoadCostScale(actor.Stats.Total(StatType.LoadRatio)) * FatigueCostScale(actor);
-            mana = pattern.ManaCost * WoundCostScale(actor);
+                * SoulItemRules.LoadCostScale(actor.Stats.Total(StatType.LoadRatio)) * FatigueCostScale(actor) * talent;
+            mana = pattern.ManaCost * WoundCostScale(actor) * talent;
         }
 
         // Wounds: +15% stamina and MP per wound; from the fourth wound a pattern fails 7% a wound (4: 7%, 5: 14%).
@@ -235,6 +260,9 @@ namespace SoulMercenaries
             actor.Mp -= mana;
         }
 
+        // How far an attack action reaches, a talent's range on top (궁술: 활 사거리 +1).
+        public static float Reach(SoulCombatant actor, SoulPatternData pattern) => pattern.Range + actor.Boost(pattern).Range;
+
         public static float ActionSpeed(SoulCombatant actor)
             => Mathf.Clamp(actor.Stats.Total(StatType.ActionSpeed), .5f, 2f) * (actor.Has(SoulStatus.Chill) ? ChillSlow : 1f);
 
@@ -254,7 +282,11 @@ namespace SoulMercenaries
             actor.Cooldown = Mathf.Max(0, actor.Cooldown - dt);
             actor.MoveTime = Mathf.Max(0, actor.MoveTime - dt);
             if (!(actor is SoulMercenary torn) || torn.Regenerates)
+            {
+                float before = actor.Hp;
                 actor.Hp = Mathf.Min(actor.Stats.Total(StatType.MaxHp), actor.Hp + actor.Stats.Total(StatType.HpRegen) * dt);
+                CreditRegen(actor, actor.Hp - before);
+            }
             else if (torn.Wounds >= SoulMercenary.BleedingWounds && actor.Hp > 1)
                 actor.Hp = Mathf.Max(1, actor.Hp - actor.Stats.Total(StatType.MaxHp) * SoulMercenary.WoundBleed * dt);
             actor.Mp = Mathf.Min(actor.Stats.Total(StatType.MaxMp), actor.Mp + actor.Stats.Total(StatType.MpRegen) * actor.ManaRegenScale
@@ -274,7 +306,7 @@ namespace SoulMercenaries
                 else if (IsDamageOverTime(status.Kind)) dps *= DotScale(status.Grade);
                 if (dps > 0)
                 {
-                    actor.Hp = Mathf.Max(0, actor.Hp - dps * dt);
+                    SoulMeter.Hurt(status.By, actor, dps * dt, status.Source ?? StatusName(status.Kind));
                     if (actor is SoulMercenary wounded) wounded.TakeWoundDamage(dps * dt);
                     Defy(actor);
                 }
@@ -287,6 +319,22 @@ namespace SoulMercenaries
             var immune = new List<SoulStatus>(actor.StatusImmunity.Keys);
             foreach (var kind in immune) actor.StatusImmunity[kind] = Mathf.Max(0, actor.StatusImmunity[kind] - dt);
             RefreshStatusEffects(actor);
+        }
+
+        // 전투 통계: what a timed buff's HP 재생 healed goes to whoever laid it (재생의 서약, 숲의 숨결, a scroll); the
+        // unit's own regeneration is not counted.
+        static void CreditRegen(SoulCombatant unit, float healed)
+        {
+            if (SoulMeter.Feed == null || healed <= 0 || unit.TimedBuffs.Count == 0) return;
+            float total = unit.Stats.Total(StatType.HpRegen);
+            if (total <= 0) return;
+            foreach (var buff in unit.TimedBuffs)
+            {
+                if (buff.Source == null) continue;
+                float regen = 0;
+                foreach (var bonus in buff.Bonuses) if (bonus.Stat == StatType.HpRegen) regen += bonus.Value;
+                if (regen > 0) SoulMeter.Record(SoulEventKind.Heal, buff.By ?? unit, unit, healed * Mathf.Min(1, regen / total), buff.Source);
+            }
         }
 
         // ── status grades ────────────────────────────────────────
@@ -361,21 +409,26 @@ namespace SoulMercenaries
             if (!attacker.Alive || target == null || !target.Alive || attacker.Cooldown > 0 || attacker.Disabled) return false;
             if (pattern == null || pattern.Category != SoulPatternCategory.Attack) return false;
             if (!free && !CanPay(attacker, pattern)) return false;
-            if (Vector2.Distance(attacker.Position, target.Position) > pattern.Range + target.Stats.Radius) return false;
+            if (Vector2.Distance(attacker.Position, target.Position) > Reach(attacker, pattern) + target.Stats.Radius) return false;
             if (!free) Pay(attacker, pattern);
             if (pattern == attacker.LastAttack) attacker.AttackStreak++;
             else { attacker.LastAttack = pattern; attacker.AttackStreak = 1; }
-            attacker.Cooldown = pattern.ActionTime / ActionSpeed(attacker);
+            var boost = basicAttack ? SoulTalentBoost.None : attacker.Boost(pattern);
+            attacker.Cooldown = pattern.ActionTime / (ActionSpeed(attacker) * boost.SpeedScale);
             hit = new SoulHit
             {
                 School = pattern.DamageSchool,
                 Kind = pattern.DamageKind,
-                Raw = pattern.Damage.Evaluate(attacker.Stats.Combat) * damageScale,
+                Raw = pattern.Damage.Evaluate(attacker.Stats.Combat) * damageScale * boost.DamageScale,
                 Melee = pattern.Range < 2.5f,
                 Pierce = basicAttack ? 0 : pattern.Pierce.Evaluate(attacker.Stats.Combat),
-                Knockback = basicAttack ? 0 : pattern.Knockback
+                Knockback = basicAttack ? 0 : pattern.Knockback * boost.KnockbackScale
             };
-            if (!basicAttack) hit.SetStatus(pattern.Status, attacker.Stats.Combat);
+            if (!basicAttack)
+            {
+                hit.SetStatus(pattern.Status, attacker.Stats.Combat);
+                hit.StatusChance *= boost.StatusScale; hit.StatusDuration *= boost.DurationScale;
+            }
             if (attacker.ImbueRemaining > 0 && attacker.Imbue != null) hit.SetStatus(attacker.Imbue.Kind, attacker.ImbueChance, attacker.ImbueDuration, attacker.ImbueDps, attacker.ImbueGrade);
             FirePassives(attacker, SoulTrigger.OnAttack, target);
             return true;
@@ -392,10 +445,9 @@ namespace SoulMercenaries
                     School = skill.DamageSchool, Kind = skill.DamageKind,
                     Raw = skill.Damage.Evaluate(caster.Stats.Combat) * SoulSkillUsePolicy.Power(caster, skill),
                     Melee = SoulSkillUsePolicy.Range(caster, skill) < 2.5f,
-                    Knockback = skill.Knockback
+                    Knockback = SoulSkillUsePolicy.Knockback(caster, skill), Source = skill.SkillName
                 };
-                hit.SetStatus(skill.Status, caster.Stats.Combat);
-                hit.SetStatus(skill.Extra, caster.Stats.Combat);
+                SoulSkillUsePolicy.SetStatuses(caster, skill, ref hit);
                 if (SoulSkillUsePolicy.Magical(skill)) hit.Empower(SoulSkillUsePolicy.SpellPower(caster));
                 result = Resolve(caster, target, hit, random);
                 if (!result.Dodged) FirePassives(caster, SoulTrigger.OnAttackLanded, target);
@@ -406,13 +458,12 @@ namespace SoulMercenaries
                 // a mark or a trick with no blow (사냥감 표식, 모래 뿌리기): only the status
                 var stats = caster.Stats.Combat;
                 if (ApplyStatus(target, skill.Status.Kind, skill.Status.Chance.Evaluate(stats), skill.Status.Duration.Evaluate(stats),
-                    skill.Status.DamagePerSecond.Evaluate(stats), random, Mathf.Min(MaxGrade, skill.Status.GradeFor(stats) + Mathf.FloorToInt(caster.Stats.Total(StatType.StatusGrade)))))
+                    skill.Status.DamagePerSecond.Evaluate(stats), random, Mathf.Min(MaxGrade, skill.Status.GradeFor(stats) + Mathf.FloorToInt(caster.Stats.Total(StatType.StatusGrade))), caster, skill.SkillName))
                     result.Applied = skill.Status.Kind;
             }
             if (skill.Cleanse && skill.Trigger != SoulTrigger.AllyHurt) caster.Statuses.Clear(); // 탈피
             ApplySelfBuffs(caster, skill);
-            if (skill.Heal != null)
-                caster.Hp = Mathf.Min(caster.Stats.Total(StatType.MaxHp), caster.Hp + Mathf.Max(0, skill.Heal.Evaluate(caster.Stats.Combat) * SoulSkillUsePolicy.Power(caster, skill)));
+            if (skill.Heal != null) SoulMeter.Mend(caster, caster, skill.Heal.Evaluate(caster.Stats.Combat) * SoulSkillUsePolicy.Power(caster, skill), skill.SkillName);
             return true;
         }
 
@@ -428,13 +479,13 @@ namespace SoulMercenaries
 
         public static SoulHitResult Resolve(SoulCombatant attacker, SoulCombatant target, SoulHit hit, System.Random random)
         {
+            // No die roll: every blow is an area, and a body inside it when it lands is hit (getting out is movement —
+            // SoulDungeonSession.TryEvade). 명중 makes an attack harder to read, 회피 makes the dash out faster.
             var result = new SoulHitResult();
-            float evasion = SoulDungeonSession.CanEvade(target) ? target.Stats.Total(StatType.Evasion) : 0; // 회피 본능 없는 몬스터
-            float hitChance = Mathf.Clamp(attacker.Stats.Total(StatType.Accuracy) - evasion + target.Stats.Radius * .05f, .05f, 1f);
-            if (random.NextDouble() > hitChance) { result.Dodged = true; return result; }
 
             // A disabled target (stun/freeze/petrify) cannot react with a defense pattern.
             float guard = 1f;
+            SoulPatternData guardedBy = null; // 전투 통계: the block's credit
             var defenses = new List<SoulPatternData>();
             if (!target.Disabled)
                 foreach (var pattern in target.Patterns()) if (!Evasive(pattern)) defenses.Add(pattern);
@@ -444,8 +495,11 @@ namespace SoulMercenaries
                     if (pattern == null || pattern.Category != SoulPatternCategory.Defense || !CanPay(target, pattern)) continue;
                     if (pattern.DefenseMode == SoulDefenseMode.Guard)
                     {
+                        // 막기 먼저 not yet at home: now and then the block comes up too late
+                        if (random.NextDouble() < SoulTemper.Slip(target, SoulStyleAxis.Defense)) { target.Action = "실수: 막기 늦음"; break; }
                         Pay(target, pattern);
-                        guard = Mathf.Clamp01(pattern.GuardMultiplier);
+                        guard = Mathf.Clamp01(pattern.GuardMultiplier) * SoulTemper.GuardScale(target);
+                        guardedBy = pattern;
                         result.Guarded = true;
                         var riposte = ChainPattern(target, SoulChainTrigger.Guard); // 막고 찌르기
                         if (riposte != null) OpenFollowup(target, riposte);
@@ -456,8 +510,9 @@ namespace SoulMercenaries
                         if (!hit.Melee) continue;
                         Pay(target, pattern);
                         guard = Mathf.Clamp01(pattern.GuardMultiplier);
+                        guardedBy = pattern;
                         float counter = Mathf.Max(1, pattern.Damage.Evaluate(target.Stats.Combat) - attacker.Stats.Total(StatType.Armor) * .5f);
-                        attacker.Hp = Mathf.Max(0, attacker.Hp - counter);
+                        SoulMeter.Hurt(target, attacker, counter, pattern.Id);
                         result.Countered = true;
                         result.CounterDamage = counter;
                     }
@@ -466,6 +521,8 @@ namespace SoulMercenaries
                 }
 
             float raw = Mathf.Max(0, hit.Raw) * ExecuteScale(attacker, target, hit.Melee);
+            // 숙련: a kind of monster fought often is hit harder and hurts less
+            raw *= SoulTemper.VersusScale(attacker, target);
             // 사냥꾼의: more against elites and bosses
             if (target is SoulMonster big && (big.Data.Elite || big.Data.Guardian)) raw *= 1 + attacker.Stats.Total(StatType.EliteDamage);
             // 퇴마: the dead go back harder
@@ -474,7 +531,7 @@ namespace SoulMercenaries
             float desperate = attacker.Stats.Total(StatType.LowHpDamage);
             if (desperate > 0) raw *= 1 + desperate * (1 - Mathf.Clamp01(attacker.Hp / Mathf.Max(1, attacker.Stats.Total(StatType.MaxHp))));
             // 치명타 (blows and spells, not a status's ticking)
-            float crit = Mathf.Clamp01(attacker.Stats.Total(StatType.CritChance));
+            float crit = Mathf.Clamp01(attacker.Stats.Total(StatType.CritChance) + hit.CritBonus);
             if (crit > 0 && hit.School != SoulDamageSchool.Other && random.NextDouble() < crit) { raw *= CritScale(attacker); result.Critical = true; }
             float resist;
             if (hit.School == SoulDamageSchool.Physical)
@@ -485,15 +542,19 @@ namespace SoulMercenaries
             }
             else if (hit.School == SoulDamageSchool.Magic) resist = target.Stats.Total(StatType.MagicResist);
             else resist = StatusResist(target, hit.Kind);
-            result.Damage = DamageMath.AfterDefense(raw * guard,
-                Mathf.Clamp(resist, 0, .85f), 0, .65f, .25f, .85f) * (1 - ElementResist(target, hit.Kind));
+            result.Source = hit.Source;
+            float element = 1 - ElementResist(target, hit.Kind);
+            result.Damage = DamageMath.AfterDefense(raw * guard, Mathf.Clamp(resist, 0, .85f), 0, .65f, .25f, .85f) * element;
+            if (guardedBy != null && guard < 1)
+                SoulMeter.Record(SoulEventKind.Prevent, target, target,
+                    DamageMath.AfterDefense(raw, Mathf.Clamp(resist, 0, .85f), 0, .65f, .25f, .85f) * element - result.Damage, guardedBy.Id);
             // 연격의: the blow lands twice
             float twice = attacker.Stats.Total(StatType.DoubleHit);
             if (twice > 0 && hit.School == SoulDamageSchool.Physical && random.NextDouble() < twice) result.Damage *= 2;
             // weapon elements (equipment): extra damage of each element the attacker's weapon carries
             float knock = hit.Knockback;
             if (hit.School == SoulDamageSchool.Physical) result.Damage += ElementDamage(attacker, target, random, ref knock);
-            result.Damage = Absorb(target, result.Damage);
+            result.Damage = Absorb(attacker, target, result.Damage, hit.Source);
             target.Hp = Mathf.Max(0, target.Hp - result.Damage);
             if (target is SoulMercenary wounded)
             {
@@ -507,15 +568,21 @@ namespace SoulMercenaries
                 }
             }
             Defy(target);
+            // a boss's minion wears the party down: stamina for the next dodge, a stumble in the step
+            if (attacker is SoulMonster minion && minion.Summoned && target is SoulMercenary worn && worn.Alive && result.Damage > 0)
+            {
+                worn.Stamina = Mathf.Max(0, worn.Stamina - worn.Stats.Total(StatType.MaxStamina) * MinionStaminaDrain);
+                ApplyStatus(worn, SoulStatus.Slow, MinionSlowChance, 1.5f, 0, random);
+            }
             // 흡혈의
             float steal = attacker.Stats.Total(StatType.LifeSteal);
-            if (steal > 0 && attacker.Alive) attacker.Hp = Mathf.Min(attacker.Stats.Total(StatType.MaxHp), attacker.Hp + result.Damage * steal);
+            if (steal > 0 && attacker.Alive) SoulMeter.Mend(attacker, attacker, result.Damage * steal, "흡혈");
             // 가시의: a melee blow bites back
             float thorns = target.Stats.Total(StatType.Thorns);
-            if (thorns > 0 && hit.Melee && attacker.Alive) { attacker.Hp = Mathf.Max(0, attacker.Hp - result.Damage * thorns); Defy(attacker); }
+            if (thorns > 0 && hit.Melee && attacker.Alive) { SoulMeter.Hurt(target, attacker, result.Damage * thorns, "가시 반사"); Defy(attacker); }
             // 결정 반사: magic bounces back
             float reflect = Mathf.Clamp(target.Stats.Total(StatType.SpellReflect), 0, MaxSpellReflect);
-            if (reflect > 0 && hit.School == SoulDamageSchool.Magic && attacker.Alive && attacker != target) { attacker.Hp = Mathf.Max(0, attacker.Hp - result.Damage * reflect); Defy(attacker); }
+            if (reflect > 0 && hit.School == SoulDamageSchool.Magic && attacker.Alive && attacker != target) { SoulMeter.Hurt(target, attacker, result.Damage * reflect, "마법 반사"); Defy(attacker); }
             result.Killed = !target.Alive;
             if (result.Killed)
             {
@@ -528,8 +595,8 @@ namespace SoulMercenaries
             else
             {
                 int deeper = Mathf.FloorToInt(attacker.Stats.Total(StatType.StatusGrade)); // 깊은 저주, 독손톱 …
-                if (ApplyStatus(target, hit.Status, hit.StatusChance, hit.StatusDuration, hit.StatusDps, random, Mathf.Min(MaxGrade, hit.StatusGrade + deeper))) result.Applied = hit.Status;
-                if (ApplyStatus(target, hit.Extra, hit.ExtraChance, hit.ExtraDuration, hit.ExtraDps, random, Mathf.Min(MaxGrade, hit.ExtraGrade + deeper)) && result.Applied == SoulStatus.None) result.Applied = hit.Extra;
+                if (ApplyStatus(target, hit.Status, hit.StatusChance, hit.StatusDuration, hit.StatusDps, random, Mathf.Min(MaxGrade, hit.StatusGrade + deeper), attacker, hit.Source)) result.Applied = hit.Status;
+                if (ApplyStatus(target, hit.Extra, hit.ExtraChance, hit.ExtraDuration, hit.ExtraDps, random, Mathf.Min(MaxGrade, hit.ExtraGrade + deeper), attacker, hit.Source) && result.Applied == SoulStatus.None) result.Applied = hit.Extra;
                 if (knock > 0) result.Knockback = KnockbackDistance(attacker, target, knock);
             }
             FirePassives(target, SoulTrigger.OnHit, attacker);
@@ -539,7 +606,8 @@ namespace SoulMercenaries
         // 마나 보호막: MP pays for part of the blow · 대신 맞기: a guardian close by takes its share.
         public const float MaxManaShield = .8f, GuardReach = 6f, MaxSpellReflect = .6f;
         public const string BarrierKey = "holy_shield";
-        static float Absorb(SoulCombatant target, float damage)
+        // 전투 통계: each share kept off the target is its keeper's (the barrier's caster, the shield, the guardian).
+        static float Absorb(SoulCombatant attacker, SoulCombatant target, float damage, string source)
         {
             // 신성한 방패 first
             if (target.Barrier > 0 && target.TimedBuffs.Exists(b => b.Id == BarrierKey))
@@ -547,6 +615,7 @@ namespace SoulMercenaries
                 float taken = Mathf.Min(damage, target.Barrier);
                 target.Barrier -= taken;
                 damage -= taken;
+                SoulMeter.Record(SoulEventKind.Prevent, target.BarrierBy ?? target, target, taken, target.BarrierSource ?? "신성한 방패");
             }
             float shield = Mathf.Clamp(target.Stats.Total(StatType.ManaShield), 0, MaxManaShield);
             if (shield > 0 && target.Mp > 0)
@@ -554,13 +623,15 @@ namespace SoulMercenaries
                 float paid = Mathf.Min(damage * shield, target.Mp);
                 target.Mp -= paid;
                 damage -= paid;
+                SoulMeter.Record(SoulEventKind.Prevent, target, target, paid, "마나 보호막");
             }
             var guardian = target.Guardian;
             if (guardian != null && guardian != target && guardian.Alive && target.GuardShare > 0 && target.TimedBuffs.Exists(b => b.Id == target.GuardBuff)
                 && Vector2.Distance(guardian.Position, target.Position) <= GuardReach)
             {
                 float taken = damage * target.GuardShare;
-                guardian.Hp = Mathf.Max(0, guardian.Hp - taken);
+                SoulMeter.Hurt(attacker, guardian, taken, source); // a wound of the guardian's, the blow's damage
+                SoulMeter.Record(SoulEventKind.Prevent, guardian, target, taken, target.GuardSource ?? "대신 맞기");
                 Defy(guardian);
                 damage -= taken;
             }
@@ -651,7 +722,7 @@ namespace SoulMercenaries
             for (int i = 0; i < bonuses.Length; i++)
                 bonuses[i] = new SoulStatBonus { Stat = skill.SelfBuffs[i].Stat, Value = skill.SelfBuffs[i].Amount.Evaluate(caster.Stats.Combat) * SoulSkillUsePolicy.Power(caster, skill) };
             float power = SoulSkillUsePolicy.Magical(skill) ? SoulSkillUsePolicy.SpellPower(caster) : 1f;
-            caster.AddTimedBuff(string.IsNullOrEmpty(skill.SoulId) ? skill.name : skill.SoulId, bonuses, skill.Duration.Evaluate(caster.Stats.Combat) * SoulSkillUsePolicy.DurationScale(power));
+            caster.AddTimedBuff(string.IsNullOrEmpty(skill.SoulId) ? skill.name : skill.SoulId, bonuses, SoulSkillUsePolicy.Duration(caster, skill) * SoulSkillUsePolicy.DurationScale(power));
         }
 
         // Heavier attackers push lighter targets further; the target's knockback resist cuts the distance.
@@ -663,7 +734,8 @@ namespace SoulMercenaries
         // (grade × (1 - resist), rounded, at least 1). DoT damage itself is not reduced again. Control states
         // cannot be extended while active (a higher grade still replaces a lower one) and grant a short
         // immunity when they end, so repeated stuns cannot lock a unit forever.
-        public static bool ApplyStatus(SoulCombatant target, SoulStatus kind, float chance, float duration, float dps, System.Random random, int grade = 1)
+        public static bool ApplyStatus(SoulCombatant target, SoulStatus kind, float chance, float duration, float dps, System.Random random, int grade = 1,
+            SoulCombatant by = null, string source = null)
         {
             if (kind == SoulStatus.None || !target.Alive || duration <= 0) return false;
             if (target.StatusImmunity.TryGetValue(kind, out float immune) && immune > 0) return false;
@@ -676,7 +748,7 @@ namespace SoulMercenaries
             var current = target.Statuses.Find(status => status.Kind == kind);
             if (current == null)
             {
-                target.Statuses.Add(new SoulStatusState { Kind = kind, Remaining = duration, Grade = grade, DamagePerSecond = IsDamageOverTime(kind) ? dps : 0 });
+                target.Statuses.Add(new SoulStatusState { Kind = kind, Remaining = duration, Grade = grade, DamagePerSecond = IsDamageOverTime(kind) ? dps : 0, By = by, Source = source });
                 RefreshStatusEffects(target);
                 return true;
             }
@@ -691,6 +763,7 @@ namespace SoulMercenaries
             if (kind == SoulStatus.Bleed) current.Stacks = Mathf.Min(MaxBleedStacks, current.Stacks + 1);
             current.Remaining = Mathf.Max(current.Remaining, duration);
             if (IsDamageOverTime(kind)) current.DamagePerSecond = Mathf.Max(current.DamagePerSecond, dps);
+            if (by != null) { current.By = by; current.Source = source; } // the latest to renew it
             RefreshStatusEffects(target);
             return true;
         }
@@ -783,11 +856,11 @@ namespace SoulMercenaries
                 owner.PassiveCounters[key] = count;
                 if (count % Mathf.Max(1, passive.Every) != 0) continue;
                 float heal = passive.Heal.Evaluate(owner.Stats.Combat);
-                if (heal > 0) owner.Hp = Mathf.Min(owner.Stats.Total(StatType.MaxHp), owner.Hp + heal);
+                if (heal > 0) SoulMeter.Mend(owner, owner, heal, passive.SkillName);
                 if (passive.Stamina > 0) owner.Stamina = Mathf.Min(owner.Stats.Total(StatType.MaxStamina), owner.Stamina + passive.Stamina);
                 float damage = passive.Damage.Evaluate(owner.Stats.Combat);
                 if (damage > 0 && target != null && target.Alive)
-                    target.Hp = Mathf.Max(0, target.Hp - damage);
+                    SoulMeter.Hurt(owner, target, damage, passive.SkillName);
             }
         }
     }

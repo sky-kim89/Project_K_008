@@ -19,7 +19,15 @@ MonoBehaviour:
   Cooldown: 16
   SoulId: soul_gods_wrath_plus
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 4
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 1
+  StartFx: 2
+  ImpactFx: 5
   Costs:
   - Resource: 1
     Amount: 24

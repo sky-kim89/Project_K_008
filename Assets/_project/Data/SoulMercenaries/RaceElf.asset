@@ -18,19 +18,19 @@ MonoBehaviour:
     Value: 1
   - Stat: 19
     Value: 1
-  StartingPatterns:
-  - {fileID: 11400000, guid: 5404c11c84abbe14a94065e4363bf174, type: 2}
-  - {fileID: 11400000, guid: fea607a9c839ff34385b79282a55f86b, type: 2}
-  InnatePassives:
-  - {fileID: 11400000, guid: 439fb251a331647498348cba70449b93, type: 2}
-  ForbiddenPatternTags: []
+  Talents:
+  - Talent: {fileID: 11400000, guid: 2709d3dd391298348bf1c8216a0d9bd4, type: 2}
+    Tier: 1
+  ForbiddenTalents: []
+  FavoredTalents:
+  - {fileID: 11400000, guid: 2709d3dd391298348bf1c8216a0d9bd4, type: 2}
+  - {fileID: 11400000, guid: 1000c691844af80408f297508bd24a2f, type: 2}
+  - {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
   GrowthWeights:
   - Stat: 18
     Value: 3
   - Stat: 19
     Value: 3
-  - Stat: 28
-    Value: 2
   Height: 1.8
   Weight: 60
   Appearance:

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace SoulMercenaries
@@ -87,7 +87,9 @@ namespace SoulMercenaries
                     if (drunkAt.TryGetValue(key, out float last) && clock - last < SoulSupplies.PotionCooldown) continue;
                     drunkAt[key] = clock;
                     Belt[potion.Id]--;
+                    float before = hero.Hp;
                     SoulSupplies.Drink(potion.Id, hero, Perks.PotionPower * (1 + Mathf.Max(0, hero.Stats.Total(StatType.PotionPower))), Perks.AntidoteWard);
+                    SoulMeter.Record(SoulEventKind.Heal, hero, hero, hero.Hp - before, potion.Name);
                     CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.Skill, Actor = hero, Label = potion.Name, Support = true });
                     Log($"{hero.Name}: {potion.Name} (남은 {Belt[potion.Id]}개)");
                     break; // one potion a mercenary a moment
@@ -108,6 +110,7 @@ namespace SoulMercenaries
             if (id == SoulSupplies.ReturnScroll || id == SoulSupplies.CampKit)
             {
                 if (partyFighting) return "전투 중에는 쓸 수 없습니다";
+                if (id == SoulSupplies.ReturnScroll && !EscapeAllowed) return NoEscapeReason;
                 if (RecallLeft > 0) return "귀환 주문을 외우는 중";
                 if (id == SoulSupplies.CampKit && Camping > 0) return "야영 중";
                 return null;
@@ -138,7 +141,16 @@ namespace SoulMercenaries
             }
             else
             {
-                foreach (var hero in Mercenaries) if (hero.Alive) SoulSupplies.ApplyScroll(id, hero, Perks.ScrollDuration);
+                foreach (var hero in Mercenaries)
+                {
+                    if (!hero.Alive) continue;
+                    float before = hero.Hp;
+                    SoulSupplies.ApplyScroll(id, hero, Perks.ScrollDuration);
+                    // 전투 통계: read between ticks, so straight into the tally (its regeneration is credited as it ticks)
+                    SoulTripTally.Count(new SoulCombatEvent { Kind = SoulEventKind.Heal, Actor = hero, Target = hero, Amount = hero.Hp - before, Label = def.Name }, TallyOf);
+                    var laid = hero.TimedBuffs.Find(buff => buff.Id == id);
+                    if (laid != null) { laid.By = hero; laid.Source = def.Name; }
+                }
                 ScrollWait = SoulSupplies.ScrollCooldown;
                 text = $"{def.Name}: {def.Description}";
             }
@@ -172,8 +184,8 @@ namespace SoulMercenaries
         void EndCamp()
         {
             float relief = campRelief * Perks.CampRelief;
-            foreach (var hero in Mercenaries) if (hero.Alive) { SoulFatigue.Add(hero, -relief); hero.HealWounds(Perks.CampWounds); }
-            Log($"야영을 마쳤습니다 — 피로도 −{relief:0} · 부상 {Perks.CampWounds}단계 회복");
+            foreach (var hero in Mercenaries) if (hero.Alive) { SoulFatigue.Rest(hero, relief); hero.HealWounds(Perks.CampWounds); }
+            Log($"야영을 마쳤습니다 — 피로도 −{relief:0} · 부상 {Perks.CampWounds} 회복");
             campRelief = 0;
         }
 

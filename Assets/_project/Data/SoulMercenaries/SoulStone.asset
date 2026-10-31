@@ -15,17 +15,17 @@ MonoBehaviour:
   Id: stone
   OriginMonster: "\uACE0\uB300 \uC11D\uC0C1"
   Source: {fileID: 11400000, guid: 2c878ffae521a7c439102c42c8025028, type: 2}
-  Grade: 1
+  Grade: 3
   CharacteristicStats:
   - Stat: 23
     Value: 4
-  Patterns:
-  - {fileID: 11400000, guid: a2ed98eede175424f8ac81710a84c70c, type: 2}
-  - {fileID: 11400000, guid: 2b7a0ae4a23f2de4d848b2281ef738ca, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: ecb28e33e0387ca47bde75c881ea4917, type: 2}
   Passives:
   - {fileID: 11400000, guid: cfef2b0fffca860438ecc33fc07d88de, type: 2}
+  Talents:
+  - Talent: {fileID: 11400000, guid: ffd9ebd4cc1d77c4d9ffaf328c2a0df6, type: 2}
+    Tier: 1
   Appearance:
     Body: Human#9C9FA3
     Head: Human#9C9FA3
@@ -41,5 +41,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1.3
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: 171ef07fdddcc124ba5e544be9aafbc6, type: 2}

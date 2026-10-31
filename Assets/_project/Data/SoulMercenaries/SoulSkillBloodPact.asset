@@ -17,7 +17,15 @@ MonoBehaviour:
   Cooldown: 30
   SoulId: soul_blood_pact
   Trigger: 3
-  RequiredPattern: {fileID: 0}
+  Grade: 2
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 4
+  ImpactFx: 16
   Costs:
   - Resource: 0
     Amount: 8

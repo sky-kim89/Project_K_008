@@ -17,7 +17,15 @@ MonoBehaviour:
   Cooldown: 8
   SoulId: fire_enchant
   Trigger: 11
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 3
+  ImpactFx: 16
   Costs:
   - Resource: 1
     Amount: 22
@@ -47,25 +55,24 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: "\uD654\uC5FC\uB9C8\uBC95\uC0AC"
   Imbue:
     Kind: 3
     Chance:
-      Flat: 0.35
-      Terms:
-      - Stat: 19
-        Factor: 0.01
+      Flat: 0.5
+      Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
     Duration:
-      Flat: 3
+      Flat: 4
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
     DamagePerSecond:
-      Flat: 1.5
+      Flat: 1
       Terms:
       - Stat: 19
-        Factor: 0.3
+        Factor: 0.12
       Minimum: -1e+9
       Maximum: 1e+9
     Grade: 1
@@ -96,6 +103,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1
   Status:
     Kind: 0

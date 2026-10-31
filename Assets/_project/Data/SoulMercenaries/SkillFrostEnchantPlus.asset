@@ -13,11 +13,20 @@ MonoBehaviour:
   m_Name: SkillFrostEnchantPlus
   m_EditorClassIdentifier: 
   SkillName: "\uD639\uD55C \uBD80\uC5EC"
-  Description: " (\uC11C\uACE0\uC5D0\uC11C \uAC15\uD654\uB41C \uC0C1\uC704 \uC2A4\uD0AC)"
+  Description: "\uB3D9\uB8CC\uC758 \uBB34\uAE30\uC5D0 \uB0C9\uAE30\uB97C \uB458\uB7EC
+    \uBA85\uC911 \uC2DC 12% \uD655\uB960\uB85C \uC9E7\uC740 \uBE59\uACB0\uC744 \uAC81\uB2C8\uB2E4."
   Cooldown: 6.4
   SoulId: frost_enchant_plus
   Trigger: 11
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 3
+  ImpactFx: 16
   Costs:
   - Resource: 1
     Amount: 19
@@ -47,17 +56,16 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: "\uBE59\uACB0\uB9C8\uBC95\uC0AC"
   Imbue:
-    Kind: 4
+    Kind: 5
     Chance:
-      Flat: 0.48000002
-      Terms:
-      - Stat: 19
-        Factor: 0.012
+      Flat: 0.12
+      Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
     Duration:
-      Flat: 2.5
+      Flat: 0.7
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
@@ -94,6 +102,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1
   Status:
     Kind: 0

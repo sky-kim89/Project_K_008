@@ -18,7 +18,15 @@ MonoBehaviour:
   Cooldown: 25
   SoulId: guardian_cry
   Trigger: 11
-  RequiredPattern: {fileID: 0}
+  Grade: 2
+  RequiredTalent: {fileID: 11400000, guid: ffd9ebd4cc1d77c4d9ffaf328c2a0df6, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 4
+  ImpactFx: 15
   Costs:
   - Resource: 0
     Amount: 10
@@ -48,6 +56,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: "\uC218\uD638\uC790"
+  OriginJob: "\uC218\uD638\uC790"
   Imbue:
     Kind: 0
     Chance:
@@ -91,6 +100,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0.6
   Status:
     Kind: 0

@@ -15,16 +15,16 @@ MonoBehaviour:
   Id: frost_slime
   OriginMonster: "\uC5BC\uC74C \uC2AC\uB77C\uC784"
   Source: {fileID: 11400000, guid: eb75fb01c532f02409a6f421617c770a, type: 2}
-  Grade: 1
+  Grade: 4
   CharacteristicStats:
   - Stat: 20
     Value: 2
-  Patterns:
-  - {fileID: 11400000, guid: 5ec5338b736d554429fefc80e7e69515, type: 2}
   ActiveSkills:
   - {fileID: 11400000, guid: 1ab96aa4e79b1e348aa791fda7e62b0a, type: 2}
+  - {fileID: 11400000, guid: cfea73aec4fa4a4469086994b3dac52f, type: 2}
   Passives:
   - {fileID: 11400000, guid: 130f5f4d256642443b373325112f7057, type: 2}
+  Talents: []
   Appearance:
     Body: 
     Head: 
@@ -40,5 +40,5 @@ MonoBehaviour:
     Shield: 
   HeightMultiplier: 1
   WeightMultiplier: 1
-  CorePattern: {fileID: 0}
+  CoreSkill: {fileID: 0}
   Refined: {fileID: 11400000, guid: c216590219ac7124180f4c8341677d73, type: 2}

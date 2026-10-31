@@ -17,7 +17,15 @@ MonoBehaviour:
   Cooldown: 16
   SoulId: holy_touch
   Trigger: 10
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: 3ba6df930fe17b2449aa3e08bfb707c4, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 3
+  ImpactFx: 17
   Costs:
   - Resource: 1
     Amount: 10
@@ -49,6 +57,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: "\uC131\uC9C1\uC790"
   Imbue:
     Kind: 0
     Chance:
@@ -92,6 +101,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 4
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1
   Status:
     Kind: 0

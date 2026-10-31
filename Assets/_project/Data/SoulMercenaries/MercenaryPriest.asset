@@ -49,7 +49,12 @@ MonoBehaviour:
   Role: 3
   Passives:
   - {fileID: 11400000, guid: 4a6f028b296e2b3499e627ad65db5e7c, type: 2}
-  - {fileID: 11400000, guid: 08ad541f28dcdd24fbc85b1228947c6b, type: 2}
+  Talents:
+  - Talent: {fileID: 11400000, guid: 3ba6df930fe17b2449aa3e08bfb707c4, type: 2}
+    Tier: 1
+  FavoredTalents:
+  - {fileID: 11400000, guid: 3ba6df930fe17b2449aa3e08bfb707c4, type: 2}
+  - {fileID: 11400000, guid: ffd9ebd4cc1d77c4d9ffaf328c2a0df6, type: 2}
   GrowthWeights:
   - Stat: 20
     Value: 3
@@ -57,9 +62,7 @@ MonoBehaviour:
     Value: 2
   - Stat: 25
     Value: 1
-  WeakGrowth: 1a0000001b0000001c000000
-  Patterns:
-  - {fileID: 11400000, guid: fea607a9c839ff34385b79282a55f86b, type: 2}
-  - {fileID: 11400000, guid: 1cb8c79510e717f4bae227cb77edcc5c, type: 2}
+  WeakGrowth: 12000000
   ActiveSkills:
   - {fileID: 11400000, guid: d79cdd3c1fae84046a6b661175c5dc2d, type: 2}
+  - {fileID: 11400000, guid: 6c12e141853074343a4c36cc6f9822a6, type: 2}

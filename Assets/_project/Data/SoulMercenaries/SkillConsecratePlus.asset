@@ -20,7 +20,15 @@ MonoBehaviour:
   Cooldown: 8
   SoulId: consecrate_plus
   Trigger: 11
-  RequiredPattern: {fileID: 0}
+  Grade: 1
+  RequiredTalent: {fileID: 11400000, guid: 3ba6df930fe17b2449aa3e08bfb707c4, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  StartFx: 3
+  ImpactFx: 16
   Costs:
   - Resource: 1
     Amount: 16
@@ -49,7 +57,8 @@ MonoBehaviour:
     Terms: []
     Minimum: -1e+9
     Maximum: 1e+9
-  RequiredJob: "\uC131\uC9C1\uC790"
+  RequiredJob: 
+  OriginJob: "\uC131\uC9C1\uC790"
   Imbue:
     Kind: 0
     Chance:
@@ -93,6 +102,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0.8
   Status:
     Kind: 0
