@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_pinch
+  m_EditorClassIdentifier: 
+  Id: pinch
+  DisplayName: "\uD540\uCE58"
+  Template: {fileID: 11400000, guid: 920e13e9fe06c9c41a3a139487d03af8, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Founder: 0
+  Title: 
+  Concept: "\uC18C\uB9E4\uCE58\uAE30 \uCD9C\uC2E0\uC785\uB2C8\uB2E4. \uCE7C\uBCF4\uB2E4
+    \uC190\uC774 \uBE60\uB985\uB2C8\uB2E4."
+  Synopsis: "\uC2DC\uC7A5 \uBC14\uB2E5\uC5D0\uC11C \uC18C\uB9E4\uCE58\uAE30\uB85C
+    \uBA39\uACE0\uC0B4\uC558\uB2E4. \uBD99\uC7A1\uD78C \uB0A0 \uACBD\uBE44\uB300\uC7A5\uC774
+    \uADF8 \uC190\uC744 \uC544\uAE5D\uAC8C \uC5EC\uACA8 \uAE38\uB4DC\uB97C \uC18C\uAC1C\uD588\uB2E4.
+    \uB0A8\uC758 \uC8FC\uBA38\uB2C8\uB97C \uBCF4\uBA74 \uC544\uC9C1\uB3C4 \uC190\uC774
+    \uADFC\uC9C8\uAC70\uB9B0\uB2E4."
+  Up: 18
+  Down: 17
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b715a868160b292489fea32dd679391a, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair9#5A3A2A
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

@@ -11,7 +11,7 @@ namespace SoulMercenaries
     // the new scene. It lives through the scene change on its own overlay canvas above everything (sorting 300).
     public sealed class SoulLoading : MonoBehaviour
     {
-        const float FadeTime = .25f;
+        const float FadeTime = .25f, SettleMax = 1.5f;
         static SoulLoading running;
 
         RectTransform gate, fill;
@@ -64,6 +64,13 @@ namespace SoulMercenaries
             target = 1;
             while (shown < .99f) yield return null;
             yield return null; // the new scene's first frame (its views built) under the cover
+            // and its heavy first frames (a field of monsters coming into view): off only once frames run smooth again
+            int smooth = 0;
+            for (float waited = 0; waited < SettleMax && smooth < 3; waited += Time.unscaledDeltaTime)
+            {
+                smooth = Time.unscaledDeltaTime < .05f ? smooth + 1 : 0;
+                yield return null;
+            }
             for (float t = 0; t < FadeTime; t += Time.unscaledDeltaTime)
             {
                 group.alpha = 1 - t / FadeTime;

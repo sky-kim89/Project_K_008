@@ -375,6 +375,9 @@ public static class SoulMercenariesAssetBuilder
         new Spec("job:priest", G.Cross, "F0E080", B.Burst, F.Round),
         new Spec("job:archer", G.Bow, "C0E070", B.Burst, F.Round),
         new Spec("job:summoner", G.Aura, "80F0D0", B.Burst, F.Round),
+        new Spec("job:lancer", G.Arrows, "D0B070", B.Burst, F.Round),
+        new Spec("job:assassin", G.Skull, "9070C0", B.Burst, F.Round),
+        new Spec("job:necromancer", G.Skull, "90E0B0", B.Burst, F.Round),
         new Spec("stat:SpellReflect", G.Star, "A0F0F0", B.Plate, F.Cut, D.Percent),
         // every other stat gets its own too (tooltips, 상세 스탯, the marks of an enchant on a piece)
         new Spec("stat:CritChance", G.Star, "F0D040", B.Plate, F.Cut, D.Percent),
@@ -533,6 +536,8 @@ public static class SoulMercenariesAssetBuilder
         IconGenerator.EnsureDir(IconDir);
         foreach (var spec in Specs)
         {
+            // Keep authored artwork when rebuilding the sample content.
+            if (System.IO.File.Exists(FileFor(spec.Key))) continue;
             var style = new IconArt.Style(spec.Glyph, IconGenerator.Hex(spec.Hex), spec.Back, spec.Frame, spec.Badge);
             IconGenerator.Save(IconSize, IconSize, FileFor(spec.Key), p => IconArt.Compose(p, style));
         }
@@ -564,7 +569,6 @@ public static class SoulMercenariesAssetBuilder
         Popup<SoulShopPopup>("SoulShopPopup", PopupType.SoulShop);
         Popup<SoulChurchPopup>("SoulChurchPopup", PopupType.SoulChurch);
         Popup<SoulTrainingPopup>("SoulTrainingPopup", PopupType.SoulTraining);
-        Popup<SoulBlacksmithPopup>("SoulBlacksmithPopup", PopupType.SoulBlacksmith);
         Popup<SoulStoragePopup>("SoulStoragePopup", PopupType.SoulStorage);
         Popup<SoulLibraryPopup>("SoulLibraryPopup", PopupType.SoulLibrary);
         Popup<SoulMemorialPopup>("SoulMemorialPopup", PopupType.SoulMemorial);
@@ -573,9 +577,9 @@ public static class SoulMercenariesAssetBuilder
         Popup<SoulBoardPopup>("SoulBoardPopup", PopupType.SoulBoard);
         Popup<SoulHeroPopup>("SoulHeroPopup", PopupType.SoulHero);
         Popup<SoulHeroDetailPopup>("SoulHeroDetailPopup", PopupType.SoulHeroDetail);
-        Popup<SoulHeroEquipPopup>("SoulHeroEquipPopup", PopupType.SoulHeroEquip);
         Popup<SoulHeroStylePopup>("SoulHeroStylePopup", PopupType.SoulHeroStyle);
         Popup<SoulLevelUpPopup>("SoulLevelUpPopup", PopupType.SoulLevelUp);
+        Popup<SoulPartyPopup>("SoulPartyPopup", PopupType.SoulParty);
         Popup<ConfirmPopup>("ConfirmPopup", PopupType.Confirm);
     }
 

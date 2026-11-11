@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_lint
+  m_EditorClassIdentifier: 
+  Id: lint
+  DisplayName: "\uB9B0\uD2B8"
+  Template: {fileID: 11400000, guid: fc2009bc827f5144d824290a6e507a9e, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uC5BC\uC74C \uB3D9\uAD74 \uAD11\uBD80"
+  Concept: "\uC5BC\uC74C \uBCBD\uC744 \uC138\uC6CC \uB3D9\uB8CC\uB97C \uC9C0\uD0B5\uB2C8\uB2E4.
+    \uBC1C\uC774 \uB290\uB9BD\uB2C8\uB2E4."
+  Synopsis: "\uC5BC\uC74C \uB3D9\uAD74 \uAE4A\uC740 \uACF3\uC5D0\uC11C \uAE38\uC744
+    \uC783\uACE0 \uD55C \uB2EC\uC744 \uBC84\uD2F4 \uB4DC\uC6CC\uD504 \uAD11\uBD80.
+    \uADF8\uB54C \uC5BC\uC74C\uACFC \uCE5C\uD574\uC84C\uB2E4\uACE0 \uD55C\uB2E4.
+    \uB3D9\uAD74\uC5D0\uC11C \uB098\uC628 \uB4A4\uB85C \uD587\uBE5B\uC744 \uC2EB\uC5B4\uD55C\uB2E4."
+  Up: 20
+  Down: 18
+  Stats:
+  - Stat: 20
+    Value: 5
+  - Stat: 19
+    Value: 3
+  - Stat: 17
+    Value: 2
+  - Stat: 18
+    Value: -2
+  Growth:
+  - Stat: 20
+    Value: 1
+  - Stat: 19
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 710d3d120eecfb048a8b820e99d72169, type: 2}
+  - {fileID: 11400000, guid: eb5c3326596ab01418718828898b2ec2, type: 2}
+  - {fileID: 11400000, guid: c98fc8c88ae0d26459d2224d9415f937, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 5a2251f37511d734ea258557afe8691d, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair3#4A4A5A
+    Horns: 
+    Armor: MinerArmour
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

@@ -8,9 +8,10 @@ using UnityEngine.UI;
 
 namespace SoulMercenaries
 {
-    // A level-up's pick (PopupType.SoulLevelUp), opened from the rough look: the village dimmed, three cards in the
+    // A level-up's pick (PopupType.SoulLevelUp), opened by itself when a mercenary comes home with a new level
+    // (SoulVillageView), or from the rough look and the guild's roster: the village dimmed, three cards in the
     // middle of the screen, 스탯 blue, 재능 purple, 스킬 orange. A click on a card is the pick; with more picks waiting
-    // the next three follow, the last one closes it. A click beside the cards (or 나중에) leaves the pick for later.
+    // the next three follow, the last one closes it. 나중에 선택 leaves the pick for later.
     // A card is read at a glance, so it says little and says it large: what it is and what it adds. The rest is in the
     // tooltips of the mercenary's sheet.
     public sealed class SoulLevelUpPopup : PopupBase
@@ -222,8 +223,8 @@ namespace SoulMercenaries
             var reroll = SoulKit.Action(row, $"다시 뽑기  {Campaign.RerollCost(hero)}", SoulUi.TabActive, Campaign.RerollBlock(hero) == null,
                 () => Campaign.RerollLevel(hero), 56, SoulIconSet.Ui("gold"));
             SoulUi.Layout(reroll.gameObject, 400, 80);
-            var later = SoulKit.Action(row, "나중에", SoulUi.TabInactive, true, Leave, 56);
-            SoulUi.Layout(later.gameObject, 220, 80);
+            var later = SoulKit.Action(row, "나중에 선택", SoulUi.TabInactive, true, Leave, 56);
+            SoulUi.Layout(later.gameObject, 260, 80);
         }
 
         // What a card says: a stat what it raises, a talent what its next tier adds, a new skill what it is and does,
@@ -241,7 +242,7 @@ namespace SoulMercenaries
                     icon = SoulIconSet.Stat(option.Stat);
                     kind = "스탯";
                     title = Campaign.OptionName(hero, option);
-                    sub = $"{now:0.#} → {now + SoulCampaign.StatPick:0.#}";
+                    sub = $"{now:0.#} → {now + Campaign.StatCard:0.#}";
                     shade = StatColor;
                     frame = SoulDescribe.StatColor(rules, option.Stat);
                     foreach (var rule in SoulStatRules.Effective(rules))
@@ -249,7 +250,7 @@ namespace SoulMercenaries
                             foreach (var term in rule.Formula.Terms)
                                 if (term.Stat == option.Stat)
                                     lines.Add(new SoulLine(SoulIconSet.Stat(rule.Output), $"{SoulStatRules.CombatName(rule.Output)} "
-                                        + SoulUi.Colored($"+{SoulDescribe.Value(rule.Output, term.Factor * SoulCampaign.StatPick)}", SoulUi.Good)));
+                                        + SoulUi.Colored($"+{SoulDescribe.Value(rule.Output, term.Factor * Campaign.StatCard)}", SoulUi.Good)));
                     if (lines.Count == 0) lines.Add(new SoulLine(null, rules.Info(option.Stat).Description));
                     break;
                 case SoulLevelPick.Talent:
@@ -257,7 +258,7 @@ namespace SoulMercenaries
                     icon = SoulDescribe.TalentIcon(option.Talent);
                     kind = "재능";
                     title = option.Talent.Name;
-                    sub = $"Lv.{tier} → {tier + 1}";
+                    sub = $"Lv.{tier} → {tier + 1}" + (tier + 1 == option.Talent.MaxTier ? "  " + SoulUi.Colored("마스터", SoulUi.Accent) : "");
                     shade = TalentColor;
                     frame = SoulDescribe.TalentColor(option.Talent.Kind);
                     about = option.Talent.Description;

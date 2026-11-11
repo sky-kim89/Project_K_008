@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_mir
+  m_EditorClassIdentifier: 
+  Id: mir
+  DisplayName: "\uBBF8\uB974"
+  Template: {fileID: 11400000, guid: 920e13e9fe06c9c41a3a139487d03af8, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uBC24 \uACE0\uC591\uC774"
+  Concept: "\uC5B4\uB460 \uC18D\uC5D0\uC11C \uB354 \uC798 \uBD05\uB2C8\uB2E4. \uBC1C\uC18C\uB9AC\uAC00
+    \uC5C6\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC9C0\uBD95 \uC704\uB97C \uAC74\uB108\uB2E4\uB2C8\uB358 \uC5D8\uD504
+    \uB3C4\uB451. \uB2EC \uC5C6\uB294 \uBC24\uC5D0 \uAC00\uC7A5 \uC77C\uC774 \uC798\uB41C\uB2E4.
+    \uB358\uC804\uC740 \uB298 \uB2EC \uC5C6\uB294 \uBC24\uC774\uB77C \uB9C8\uC74C\uC5D0
+    \uB4E0\uB2E4."
+  Up: 18
+  Down: 16
+  Stats:
+  - Stat: 18
+    Value: 7
+  - Stat: 20
+    Value: 3
+  - Stat: 16
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b715a868160b292489fea32dd679391a, type: 2}
+  - {fileID: 11400000, guid: 88f7f2ab9b49ebc4b9480109ac789e3b, type: 2}
+  - {fileID: 11400000, guid: acb7bd82b2c5cb24c9b5548c7b3e2009, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: a78424c825b608e43bc8eb7592d0d326, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair1#1A1A2A
+    Horns: 
+    Armor: NinjaTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

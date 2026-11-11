@@ -78,7 +78,7 @@ namespace SoulMercenaries
         public static RectTransform Section(Transform parent, string title, string count = null)
         {
             var row = SoulUi.Row(parent, 52, 14);
-            var label = SoulUi.Text(row, title, 22, SoulUi.Accent, TextAlignmentOptions.BottomLeft);
+            var label = SoulUi.Text(row, title, 23, SoulUi.SectionLbl, TextAlignmentOptions.BottomLeft); // the dungeon popup's title colour
             label.fontStyle = FontStyles.Bold;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Layout(label.gameObject, -1, -1);
@@ -103,6 +103,14 @@ namespace SoulMercenaries
         {
             var flow = SoulUi.Rect("Flow", parent);
             Fit(flow.gameObject, minWidth, height, spacing, columns);
+            return flow;
+        }
+
+        // Square tiles that fill the width the same way.
+        public static RectTransform TileGrid(Transform parent, float minSize, float spacing = 8, int columns = 0)
+        {
+            var flow = FitGrid(parent, minSize, minSize, spacing, columns);
+            flow.GetComponent<SoulFitGrid>().Square = true;
             return flow;
         }
 
@@ -234,6 +242,19 @@ namespace SoulMercenaries
             return tile;
         }
 
+        // A soul's grade, top-left, worded ("3등급") so it never reads as the bottom-right count badge.
+        public static void GradeTag(RectTransform tile, int grade)
+        {
+            var pill = SoulUi.Panel("Grade", tile, new Color(0, 0, 0, .78f), true);
+            pill.raycastTarget = false;
+            SoulUi.Place(pill.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(3, -27), new Vector2(57, -3));
+            var text = SoulUi.Text(pill.transform, $"{grade}등급", 15, SoulUi.Soul, TextAlignmentOptions.Center);
+            text.fontSize = 17; // (Text lifts anything under 28: this one must fit its pill)
+            text.fontStyle = FontStyles.Bold;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            SoulUi.Stretch(text.rectTransform);
+        }
+
         // Filled / empty dots (wounds, levels).
         public static void Pips(Transform parent, int filled, int max, Color on, Color off, float size = 12)
         {
@@ -265,6 +286,11 @@ namespace SoulMercenaries
                 if (line.Icon != null) SoulUi.Icon(row, line.Icon, 36);
                 var text = SoulUi.Text(row, line.Text, 18, line.Icon == null ? SoulUi.SubText : Color.white, TextAlignmentOptions.TopLeft);
                 SoulUi.Layout(text.gameObject, -1, -1, 1);
+                if (string.IsNullOrEmpty(line.Right)) continue;
+                var note = SoulUi.Text(row, line.Right, 18, Color.white, TextAlignmentOptions.TopRight); // a comparison against the right edge (▲3)
+                note.fontStyle = FontStyles.Bold;
+                note.textWrappingMode = TextWrappingModes.NoWrap;
+                SoulUi.Layout(note.gameObject, 150, -1);
             }
         }
 
@@ -344,12 +370,14 @@ namespace SoulMercenaries
     {
         public float MinWidth;
         public int Columns; // 0: as many as fit
+        public bool Square; // as tall as wide
 
         public override void SetLayoutHorizontal()
         {
             float room = rectTransform.rect.width - padding.horizontal, gap = spacing.x;
             int columns = Columns > 0 ? Columns : Mathf.Max(1, Mathf.FloorToInt((room + gap) / (MinWidth + gap)));
             if (room > 0) m_CellSize.x = (room - gap * (columns - 1)) / columns - .01f; // (the base counts whole columns)
+            if (room > 0 && Square) m_CellSize.y = m_CellSize.x;
             base.SetLayoutHorizontal();
         }
     }
@@ -357,5 +385,306 @@ namespace SoulMercenaries
     public sealed class SoulDropTarget : MonoBehaviour
     {
         public Func<string, bool> Accept;
+    }
+
+    // The pieces of the dungeon's mercenary popup (SoulMercenaryPopup), the layout the user finds easiest to read:
+    // the six main stats as big tiles (icon, coloured name, number), other stats as icon · name · value rows,
+    // talents / skills / passives / souls as icon tiles (the name and the rest on hover), and every stat in four
+    // grouped columns. The village's mercenary sheets are built from the same pieces.
+    public static class SoulSheetKit
+    {
+        public static readonly StatType[] MainStats = { StatType.Strength, StatType.Vitality, StatType.Agility, StatType.Magic, StatType.Will, StatType.Luck };
+        public static readonly StatType[] KeyStats = { StatType.Attack, StatType.Armor, StatType.ActionSpeed, StatType.MoveSpeed, StatType.Accuracy, StatType.Evasion, StatType.PhysicalResist, StatType.MagicResist, StatType.SpellPower, StatType.MpRegen };
+        static readonly StatType[] OtherUpperStats = { StatType.Durability, StatType.AntiMagic, StatType.Regeneration, StatType.Recovery };
+        static readonly StatType[] ResourceStats = { StatType.MaxHp, StatType.MaxStamina, StatType.MaxMp, StatType.HpRegen, StatType.StaminaRegen, StatType.MpRegen, StatType.ManaRegenRate };
+        static readonly StatType[] OffenseStats = { StatType.Attack, StatType.SpellPower, StatType.Accuracy, StatType.ActionSpeed, StatType.CritChance, StatType.CritDamage, StatType.PatternCostReduce, StatType.FreePatternChance, StatType.ExecuteBonus };
+        static readonly StatType[] DefenseStats = { StatType.Armor, StatType.PhysicalResist, StatType.MagicResist, StatType.Evasion, StatType.KnockbackResist, StatType.Threat };
+        static readonly StatType[] BodyStats = { StatType.MoveSpeed, StatType.BodyWeight };
+        static readonly StatType[] ResistStats = { StatType.BleedResist, StatType.PoisonResist, StatType.BurnResist, StatType.ChillResist, StatType.FearResist, StatType.StunResist, StatType.PetrifyResist, StatType.DownResist };
+
+        public static readonly Vector2 StatTileSize = new Vector2(304, 96), StatRowSize = new Vector2(304, 64);
+        public const float AbilityTile = 84;
+        static readonly Color NoteColor = new Color(.55f, .58f, .7f);
+
+        // ── stats ────────────────────────────────────────────────
+
+        // hero: asked when the tooltip opens (a sheet built once and pointed at another mercenary later)
+        public static void AttachStat(Component target, Func<SoulMercenary> hero, StatType stat, SoulStatRules rules)
+            => SoulTooltip.Attach(target, () => StatIcon(stat),
+                () => $"{SoulDescribe.StatName(rules, stat)} {SoulDescribe.Value(stat, SoulDescribe.CombatValue(hero(), stat))}",
+                () => HeroStatPipeline.IsUpper(stat) ? SoulDescribe.UpperTooltip(hero(), stat, rules) : SoulDescribe.CombatTooltip(hero(), stat, rules));
+
+        // A main stat: big icon, its name in its colour, the number under it.
+        public static RectTransform StatTile(Transform parent, SoulMercenary hero, StatType stat, SoulStatRules rules)
+        {
+            var tile = SoulUi.Panel("Stat", parent, SoulUi.SlotBg, true);
+            tile.raycastTarget = true;
+            var icon = SoulUi.Icon(tile.transform, SoulIconSet.Stat(stat), 56);
+            SoulUi.Place(icon.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(12, -28), new Vector2(68, 28));
+            var label = SoulUi.Text(tile.transform, SoulDescribe.StatName(rules, stat), 20, SoulDescribe.StatColor(rules, stat), TextAlignmentOptions.BottomLeft);
+            SoulUi.Place(label.rectTransform, new Vector2(0, .5f), Vector2.one, new Vector2(80, 0), new Vector2(-8, -8));
+            var number = SoulUi.Text(tile.transform, $"{hero.Stats.Total(stat):0.#}", 32, Color.white, TextAlignmentOptions.TopLeft);
+            number.fontStyle = FontStyles.Bold;
+            SoulUi.Place(number.rectTransform, Vector2.zero, new Vector2(1, .5f), new Vector2(80, 4), new Vector2(-8, 0));
+            AttachStat(tile, () => hero, stat, rules);
+            return tile.rectTransform;
+        }
+
+        // icon · name · value in one row, the calculation on hover
+        public static RectTransform StatRow(Transform parent, SoulMercenary hero, StatType stat, SoulStatRules rules)
+        {
+            float amount = SoulDescribe.CombatValue(hero, stat);
+            var row = SoulUi.Panel("Row", parent, SoulUi.SlotBg, true);
+            row.raycastTarget = true;
+            var layout = SoulUi.Horizontal(row.gameObject, 8);
+            layout.padding = new RectOffset(6, 12, 3, 3);
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childForceExpandHeight = false;
+            SoulUi.Icon(row.transform, StatIcon(stat), 28);
+            var name = SoulUi.Text(row.transform, SoulDescribe.StatName(rules, stat), 18, HeroStatPipeline.IsUpper(stat) ? SoulDescribe.StatColor(rules, stat) : SoulUi.SubText);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            SoulUi.Layout(name.gameObject, -1, -1, 1);
+            var value = SoulUi.Text(row.transform, SoulDescribe.Value(stat, amount), 20, Mathf.Approximately(amount, 0) ? new Color(.45f, .47f, .58f) : Color.white, TextAlignmentOptions.MidlineRight);
+            value.fontStyle = FontStyles.Bold;
+            value.textWrappingMode = TextWrappingModes.NoWrap;
+            AttachStat(row, () => hero, stat, rules);
+            return row.rectTransform;
+        }
+
+        // Not every detail stat has its own icon; borrow the closest one so rows stay aligned and readable.
+        public static Sprite StatIcon(StatType stat)
+        {
+            var icon = SoulIconSet.Stat(stat);
+            if (icon != null) return icon;
+            switch (stat)
+            {
+                case StatType.HpRegen: return SoulIconSet.Stat(StatType.MaxHp);
+                case StatType.StaminaRegen: return SoulIconSet.Stat(StatType.MaxStamina);
+                case StatType.MpRegen: return SoulIconSet.Stat(StatType.MaxMp);
+                case StatType.BleedResist: return SoulIconSet.Status(SoulStatus.Bleed);
+                case StatType.PoisonResist: return SoulIconSet.Status(SoulStatus.Poison);
+                case StatType.BurnResist: return SoulIconSet.Status(SoulStatus.Burn);
+                case StatType.ChillResist: return SoulIconSet.Status(SoulStatus.Chill);
+                case StatType.FearResist: return SoulIconSet.Status(SoulStatus.Fear);
+                case StatType.StunResist: return SoulIconSet.Status(SoulStatus.Stun);
+                case StatType.PetrifyResist: return SoulIconSet.Status(SoulStatus.Petrify);
+                default: return SoulIconSet.Ui("base");
+            }
+        }
+
+        // Every stat, grouped by what it is for, in four columns (the 상세 스탯 view) — added to a scroll list.
+        public static void Details(Transform list, SoulMercenary hero, SoulStatRules rules)
+        {
+            var row = SoulUi.Rect("Columns", list);
+            var layout = SoulUi.Horizontal(row.gameObject, 16);
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var columns = new Transform[4];
+            for (int i = 0; i < columns.Length; i++)
+            {
+                var column = SoulUi.Rect("Group", row);
+                SoulUi.Vertical(column.gameObject, 5);
+                SoulUi.Layout(column.gameObject, 0, -1, 1); // equal widths whatever the names inside
+                columns[i] = column;
+            }
+            Group(columns[0], hero, rules, "기본 스탯", MainStats);
+            Group(columns[0], hero, rules, "기타 스탯", OtherUpperStats);
+            Group(columns[1], hero, rules, "자원", ResourceStats);
+            Group(columns[1], hero, rules, "이동 · 신체", BodyStats);
+            Group(columns[2], hero, rules, "공격", OffenseStats);
+            Group(columns[2], hero, rules, "방어", DefenseStats);
+            Group(columns[3], hero, rules, "상태이상 내성", ResistStats);
+            // everything else it has (traits, passives, gear options, elements): only what is not zero
+            var special = new List<StatType>();
+            foreach (StatType stat in Enum.GetValues(typeof(StatType)))
+            {
+                if ((int)stat < (int)StatType.MaxMp || stat == StatType.LoadRatio || Listed(stat)) continue;
+                if (stat == StatType.StaffBound && SoulSkillUsePolicy.Focus(hero) >= 1) continue; // holding a staff: no cut
+                if (Mathf.Abs(SoulDescribe.CombatValue(hero, stat)) > .0005f) special.Add(stat);
+            }
+            if (special.Count > 0) Group(columns[3], hero, rules, "특수 효과", special.ToArray());
+
+            var growth = columns[1];
+            GroupTitle(growth, "성장 성향");
+            var tendency = new Dictionary<StatType, float>();
+            foreach (var bonus in hero.Race.GrowthWeights) tendency[bonus.Stat] = (tendency.TryGetValue(bonus.Stat, out float a) ? a : 0) + bonus.Value;
+            foreach (var bonus in hero.GrowthWeights) tendency[bonus.Stat] = (tendency.TryGetValue(bonus.Stat, out float b) ? b : 0) + bonus.Value;
+            if (tendency.Count == 0) Line(growth, SoulIconSet.Ui("race"), "고른 성장", SoulUi.SubText);
+            // 비성향 (the job's): never grows — unless its own tendency asks (then it shows above instead)
+            foreach (var stat in hero.WeakGrowth) if (!Array.Exists(hero.GrowthWeights, g => g.Stat == stat && g.Value > 0)) tendency.Remove(stat);
+            foreach (var entry in tendency)
+                Line(growth, SoulIconSet.Stat(entry.Key), $"{SoulDescribe.Colored(rules, entry.Key)}  {SoulUi.Colored(new string('▲', Mathf.Clamp(Mathf.RoundToInt(entry.Value), 1, 4)), SoulUi.Good)}", Color.white);
+            foreach (var stat in hero.WeakGrowth)
+                if (!tendency.ContainsKey(stat))
+                    Line(growth, SoulIconSet.Stat(stat), $"{SoulDescribe.Colored(rules, stat)}  {SoulUi.Colored("▼ 비성향", SoulUi.Bad)}", Color.white);
+        }
+
+        static bool Listed(StatType stat)
+            => Array.IndexOf(ResourceStats, stat) >= 0 || Array.IndexOf(OffenseStats, stat) >= 0 || Array.IndexOf(DefenseStats, stat) >= 0
+            || Array.IndexOf(BodyStats, stat) >= 0 || Array.IndexOf(ResistStats, stat) >= 0;
+
+        static void Group(Transform column, SoulMercenary hero, SoulStatRules rules, string title, StatType[] stats)
+        {
+            GroupTitle(column, title);
+            foreach (var stat in stats) SoulUi.Layout(StatRow(column, hero, stat, rules).gameObject, -1, 32);
+        }
+
+        static void GroupTitle(Transform column, string title)
+        {
+            var label = SoulUi.Text(column, title, 21, SoulUi.Accent, TextAlignmentOptions.BottomLeft);
+            label.fontStyle = FontStyles.Bold;
+            SoulUi.Layout(label.gameObject, -1, 34);
+        }
+
+        // ── talents, skills, passives, souls ─────────────────────
+
+        // A talent: its icon and its tier in the corner; the tooltip lists every tier.
+        public static RectTransform TalentTile(Transform parent, SoulMercenary hero, SoulTalentData talent, int tier, bool dim, SoulStatRules rules)
+        {
+            var tile = SoulUi.Panel("Talent", parent, SoulUi.SlotBg, true);
+            tile.raycastTarget = true;
+            var image = SoulUi.Icon(tile.transform, SoulDescribe.TalentIcon(talent), 10);
+            SoulUi.Stretch(image.rectTransform, 3);
+            if (dim) image.color = new Color(1, 1, 1, .3f);
+            if (talent.Tiered) CornerNumber(tile.transform, tier.ToString());
+            SoulTooltip.Attach(tile, SoulDescribe.TalentIcon(talent), SoulDescribe.TalentTitle(hero, talent), () => SoulDescribe.TalentLines(hero, talent, rules));
+            return tile.rectTransform;
+        }
+
+        // Icon only; name and full description on hover (mouse) or tap (touch). Unusable ones are dimmed. A lockable
+        // (an active or a passive) carries a lock in the corner: locked, the mercenary keeps it but never uses it.
+        public static RectTransform IconTile(Transform parent, SoulMercenary hero, Sprite icon, string title, bool dim, Func<IEnumerable<SoulLine>> lines,
+            UnityEngine.Object lockable = null, Action locked = null)
+        {
+            bool isLocked = hero.IsLocked(lockable);
+            var tile = SoulUi.Panel("Ability", parent, SoulUi.SlotBg, true);
+            tile.raycastTarget = true;
+            var image = SoulUi.Icon(tile.transform, icon, 10);
+            SoulUi.Stretch(image.rectTransform, 3); // detailed art: as big as the tile allows
+            if (dim || isLocked) image.color = new Color(1, 1, 1, .3f);
+            SoulTooltip.Attach(tile, icon, title, () =>
+            {
+                var shown = new List<SoulLine>(lines());
+                if (isLocked) shown.Insert(0, new SoulLine(SoulIconSet.Ui("lock"), SoulUi.Colored("잠김 — 전투에서 사용하지 않습니다", SoulUi.Bad)));
+                return shown;
+            });
+            if (lockable == null || locked == null) return tile.rectTransform;
+            var button = SoulUi.Panel("Lock", tile.transform, isLocked ? SoulUi.Bad : new Color(0, 0, 0, .55f), true);
+            button.raycastTarget = true;
+            SoulUi.Place(button.rectTransform, Vector2.one, Vector2.one, new Vector2(-32, -32), new Vector2(-2, -2));
+            var mark = SoulUi.Icon(button.transform, SoulIconSet.Ui("lock"), 10);
+            SoulUi.Stretch(mark.rectTransform, 3);
+            mark.color = isLocked ? Color.white : new Color(1, 1, 1, .45f);
+            SoulUi.Clickable(button.gameObject).onClick.AddListener(() =>
+            {
+                hero.ToggleLock(lockable);
+                SoulTooltip.Hide();
+                locked();
+            });
+            return tile.rectTransform;
+        }
+
+        // A monster drawn in a square (a soul): a small dark pill in a corner for its level or grade.
+        public static RectTransform MonsterTile(Transform parent, SoulMonsterData monster, float size, string badge = null, Color? back = null)
+        {
+            var tile = SoulUi.Panel("Soul", parent, back ?? SoulUi.SlotBg, true);
+            tile.raycastTarget = true;
+            var picture = SoulUi.Rect("Picture", tile.transform);
+            SoulUi.Stretch(picture, 3);
+            SoulKit.MonsterPicture(picture, monster, size - 6);
+            if (!string.IsNullOrEmpty(badge)) Pill(tile.transform, badge, new Vector2(1, 0));
+            return tile.rectTransform;
+        }
+
+        // Talents, active skills and passives, each under its own title as icon tiles. locked: after a lock changed;
+        // tile: smaller where three sheets share a screen (the 창단 table).
+        public static void Abilities(Transform list, SoulMercenary hero, SoulStatRules rules, Action locked, float tile = AbilityTile)
+        {
+            var talents = new List<KeyValuePair<SoulTalentData, int>>(hero.EffectiveTalents());
+            var trait = hero.Trait;
+            Section(list, $"재능 {talents.Count + (trait != null ? 1 : 0)}", null);
+            var talentGrid = SoulUi.Flow(list, new Vector2(tile, tile), 10);
+            if (trait != null) IconTile(talentGrid, hero, trait.Icon, trait.SkillName, false, () => SoulDescribe.TraitLines(trait));
+            string weapon = hero.Equipped(SoulEquipSlot.MainHand)?.WeaponTag;
+            foreach (var entry in talents) TalentTile(talentGrid, hero, entry.Key, entry.Value, !entry.Key.Allows(weapon), rules);
+
+            var actives = hero.AllActiveSkills();
+            Section(list, $"액티브 스킬 {actives.Count}", actives.Count == 0 ? "없음" : null);
+            var activeGrid = SoulUi.Flow(list, new Vector2(tile, tile), 10);
+            foreach (var skill in actives)
+            {
+                var known = skill;
+                bool ready = SoulSkillUsePolicy.Blocked(hero, skill) == null;
+                IconTile(activeGrid, hero, skill.Icon != null ? skill.Icon : SoulIconSet.Ui("skill"), SoulDescribe.SkillTitle(hero, skill), !ready,
+                    () => SoulDescribe.SkillLines(hero, known, rules), skill, locked);
+            }
+
+            var passives = hero.ShownPassives();
+            Section(list, $"패시브 스킬 {passives.Count}", passives.Count == 0 ? "없음" : null);
+            var passiveGrid = SoulUi.Flow(list, new Vector2(tile, tile), 10);
+            foreach (var passive in passives)
+            {
+                var held = passive;
+                IconTile(passiveGrid, hero, passive.Icon != null ? passive.Icon : SoulIconSet.Ui("passive"), SoulDescribe.PassiveTitle(hero, passive), hero.SkillBlock(passive) != null,
+                    () => SoulDescribe.PassiveLines(hero, held, rules), passive, locked);
+            }
+        }
+
+        // ── titles, lines, badges ────────────────────────────────
+
+        public static RectTransform Section(Transform parent, string title, string note)
+        {
+            var row = SoulUi.Row(parent, 40, 10);
+            var label = SoulUi.Text(row, title, 23, SoulUi.SectionLbl, TextAlignmentOptions.BottomLeft);
+            label.fontStyle = FontStyles.Bold;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            if (!string.IsNullOrEmpty(note))
+            {
+                var hint = SoulUi.Text(row, note, 17, NoteColor, TextAlignmentOptions.BottomLeft);
+                hint.textWrappingMode = TextWrappingModes.NoWrap;
+                SoulUi.Layout(hint.gameObject, -1, -1, 1);
+            }
+            return row;
+        }
+
+        // Icon + text that wraps: the row grows with the text instead of clipping it.
+        public static void Line(Transform parent, Sprite icon, string text, Color color)
+        {
+            var row = SoulUi.Rect("Line", parent);
+            var layout = SoulUi.Horizontal(row.gameObject, 10);
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childForceExpandHeight = false;
+            SoulUi.Layout(row.gameObject, -1, -1).minHeight = 34;
+            if (icon != null) SoulUi.Icon(row, icon, 32);
+            var label = SoulUi.Text(row, text, 20, color, TextAlignmentOptions.TopLeft);
+            SoulUi.Layout(label.gameObject, -1, -1, 1);
+        }
+
+        // A number in the bottom-right corner of an icon tile (a talent's tier).
+        public static void CornerNumber(Transform tile, string number)
+        {
+            var badge = SoulUi.Text(tile, number, 22, Color.white, TextAlignmentOptions.BottomRight);
+            badge.fontStyle = FontStyles.Bold;
+            badge.raycastTarget = false;
+            SoulUi.Stretch(badge.rectTransform, 6);
+        }
+
+        // A short word on a dark pill in a corner (corner: (0,0) bottom-left … (1,1) top-right).
+        public static void Pill(Transform tile, string text, Vector2 corner)
+        {
+            float width = Mathf.Max(28, 14 + text.Length * 15);
+            var pill = SoulUi.Panel("Badge", tile, new Color(0, 0, 0, .78f), true);
+            pill.raycastTarget = false;
+            var rect = pill.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = corner;
+            rect.anchoredPosition = new Vector2(corner.x > .5f ? -3 : 3, corner.y > .5f ? -3 : 3);
+            rect.sizeDelta = new Vector2(width, 28);
+            var label = SoulUi.Text(pill.transform, text, 16, Color.white, TextAlignmentOptions.Center);
+            label.fontStyle = FontStyles.Bold;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.raycastTarget = false;
+            SoulUi.Stretch(label.rectTransform);
+        }
     }
 }

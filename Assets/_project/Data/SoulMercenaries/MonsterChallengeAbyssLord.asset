@@ -29,12 +29,10 @@ MonoBehaviour:
   Patterns:
   - {fileID: 11400000, guid: 75a1b8af852ccba4ca5a3a4d50ef39bf, type: 2}
   - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
-  ActiveSkills:
-  - {fileID: 11400000, guid: 5afdb75e2ae76ea42b69d8cdcc0e23d6, type: 2}
-  - {fileID: 11400000, guid: 46fee58c527f8674a947bfc7d27f3ffe, type: 2}
+  ActiveSkills: []
   Passives: []
-  Height: 3.2
-  Weight: 190
+  Height: 3.5
+  Weight: 380
   Experience: 30
   Gold: 40
   DroppedSoul: {fileID: 11400000, guid: db970c40f064e7e44a492cb9be6d8311, type: 2}
@@ -43,34 +41,40 @@ MonoBehaviour:
   Evasive: 0
   Undead: 0
   Telegraphs:
-  - {fileID: 11400000, guid: 8972777e9486619499dedc7046a16df0, type: 2}
-  - {fileID: 11400000, guid: 28ae5822ab8b20a43acf873b8574e8f7, type: 2}
-  - {fileID: 11400000, guid: 6047908041492a647a151592000e38bd, type: 2}
-  - {fileID: 11400000, guid: 54eeb99302b564446b0fbb669315b002, type: 2}
-  - {fileID: 11400000, guid: 350af26b3faa503499ee1b9b7429c235, type: 2}
-  - {fileID: 11400000, guid: 027f41118c008884885e71de238f376b, type: 2}
-  - {fileID: 11400000, guid: 6bb3ca114b483134091ffbb4bf6cdb75, type: 2}
-  - {fileID: 11400000, guid: 84f7ca3e021e9a24782b91eb40ba267a, type: 2}
-  - {fileID: 11400000, guid: 820c0bde320d1f848a8941f51c1fc6ee, type: 2}
-  - {fileID: 11400000, guid: d4fa94168a78bc447b853dd2e2935e1b, type: 2}
+  - {fileID: 11400000, guid: 937ac6c3740ff0743abbd15a162293c8, type: 2}
+  - {fileID: 11400000, guid: 359b5ebe6ab35604e93ca8e9a2c892c7, type: 2}
+  - {fileID: 11400000, guid: 3621fa8242c119c46a88646284352376, type: 2}
+  - {fileID: 11400000, guid: 01cc5ed4199c1134189ffb2fe1a816dc, type: 2}
+  - {fileID: 11400000, guid: d4b7843a02173264bbb7ce2b2458fc02, type: 2}
+  - {fileID: 11400000, guid: 27831b2339e7a9e4085c6b3f9f1167ec, type: 2}
+  - {fileID: 11400000, guid: 44d61c51496d53c48876b799f795c36c, type: 2}
+  - {fileID: 11400000, guid: aaa605d7851c7ea498f1039735b8701f, type: 2}
+  - {fileID: 11400000, guid: a27f8e9eb2d7546429f04b6338304a9c, type: 2}
+  - {fileID: 11400000, guid: ece63aeb2b9294e489b4b7c44c12fa2e, type: 2}
+  - {fileID: 11400000, guid: c36adb9e76c0c6c4ca3550f72627fa08, type: 2}
+  - {fileID: 11400000, guid: 1c096d5cb475bfe4c810aaea44d69586, type: 2}
+  - {fileID: 11400000, guid: 86db6f0c622137044a3700181fd8d1cb, type: 2}
   EnrageTelegraphs:
-  - {fileID: 11400000, guid: 2b09b22025ad6ca43b545572c0c0a59f, type: 2}
-  - {fileID: 11400000, guid: 705a0febf6753c04294b2dc65d1770b6, type: 2}
-  - {fileID: 11400000, guid: 28ae5822ab8b20a43acf873b8574e8f7, type: 2}
-  - {fileID: 11400000, guid: 6047908041492a647a151592000e38bd, type: 2}
-  - {fileID: 11400000, guid: 54eeb99302b564446b0fbb669315b002, type: 2}
-  - {fileID: 11400000, guid: 350af26b3faa503499ee1b9b7429c235, type: 2}
-  - {fileID: 11400000, guid: 027f41118c008884885e71de238f376b, type: 2}
-  - {fileID: 11400000, guid: 6bb3ca114b483134091ffbb4bf6cdb75, type: 2}
-  - {fileID: 11400000, guid: 84f7ca3e021e9a24782b91eb40ba267a, type: 2}
-  - {fileID: 11400000, guid: 820c0bde320d1f848a8941f51c1fc6ee, type: 2}
-  - {fileID: 11400000, guid: d4fa94168a78bc447b853dd2e2935e1b, type: 2}
-  - {fileID: 11400000, guid: 6047908041492a647a151592000e38bd, type: 2}
+  - {fileID: 11400000, guid: d1b29026f3280e9489f6d15424620f0a, type: 2}
+  - {fileID: 11400000, guid: 359b5ebe6ab35604e93ca8e9a2c892c7, type: 2}
+  - {fileID: 11400000, guid: 3621fa8242c119c46a88646284352376, type: 2}
+  - {fileID: 11400000, guid: 937ac6c3740ff0743abbd15a162293c8, type: 2}
+  - {fileID: 11400000, guid: 01cc5ed4199c1134189ffb2fe1a816dc, type: 2}
+  - {fileID: 11400000, guid: d4b7843a02173264bbb7ce2b2458fc02, type: 2}
+  - {fileID: 11400000, guid: 27831b2339e7a9e4085c6b3f9f1167ec, type: 2}
+  - {fileID: 11400000, guid: 44d61c51496d53c48876b799f795c36c, type: 2}
+  - {fileID: 11400000, guid: aaa605d7851c7ea498f1039735b8701f, type: 2}
+  - {fileID: 11400000, guid: a27f8e9eb2d7546429f04b6338304a9c, type: 2}
+  - {fileID: 11400000, guid: ece63aeb2b9294e489b4b7c44c12fa2e, type: 2}
+  - {fileID: 11400000, guid: c36adb9e76c0c6c4ca3550f72627fa08, type: 2}
+  - {fileID: 11400000, guid: 1c096d5cb475bfe4c810aaea44d69586, type: 2}
+  - {fileID: 11400000, guid: 86db6f0c622137044a3700181fd8d1cb, type: 2}
   EnrageBuff:
   - Stat: 2
-    Value: 0.3
-  DisplayName: "\uC2EC\uC5F0\uC758 \uC5EC\uC81C"
-  UseMonsterSprite: 0
+    Value: 0.15
+  DisplayName: "\uC885\uB9D0\uC758 \uACE0\uB8E1"
+  BossVisual: {fileID: 11400000, guid: 3f33b9d39f8395245b9d5f2f9eefa253, type: 2}
+  UseMonsterSprite: 1
   MonsterRace: 16
   Appearance:
     Body: DarkElf
@@ -87,5 +91,5 @@ MonoBehaviour:
     Shield: 
     Back: 
     Firearm: 
-  Tint: {r: 0.78, g: 0.62, b: 0.95, a: 1}
-  Portrait: {fileID: -1126573181572789525, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}
+  Tint: {r: 1, g: 1, b: 1, a: 1}
+  Portrait: {fileID: 8793639957104055765, guid: e82622fa099f68e4f8062ff6423ffd37, type: 3}

@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_azrael
+  m_EditorClassIdentifier: 
+  Id: azrael
+  DisplayName: "\uC544\uC988\uB77C\uC5D8"
+  Template: {fileID: 11400000, guid: 863cdbde69c195a41b92f1743dd088f5, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uC601\uD63C \uC218\uD655\uC790"
+  Concept: "\uADF8\uAC00 \uB0AB\uC744 \uB4E4\uBA74 \uC601\uD63C\uC774 \uC904\uC744
+    \uC12D\uB2C8\uB2E4."
+  Synopsis: "\uC804\uC7C1\uD130\uB9C8\uB2E4 \uB098\uD0C0\uB098 \uC4F0\uB7EC\uC9C4
+    \uC790\uB4E4\uC758 \uC601\uD63C\uC744 \uAC70\uB450\uC5B4 \uAC04\uB2E4\uB294 \uC0AC\uB839\uC220\uC0AC.
+    \uADF8\uAC00 \uB2E4\uB140\uAC04 \uC804\uC7A5\uC5D0\uB294 \uC2DC\uCCB4\uAC00 \uB0A8\uC9C0
+    \uC54A\uB294\uB2E4. \uB358\uC804\uC5D0\uB294 \uAC70\uB458 \uC601\uD63C\uC774
+    \uC544\uC9C1 \uB9CE\uB2E4\uACE0 \uD55C\uB2E4."
+  Up: 19
+  Down: 18
+  Stats:
+  - Stat: 19
+    Value: 11
+  - Stat: 20
+    Value: 6
+  - Stat: 17
+    Value: 3
+  - Stat: 21
+    Value: 2
+  Growth:
+  - Stat: 19
+    Value: 2
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: fce49ef64fd2c8f448ee62077da46f6f, type: 2}
+  - {fileID: 11400000, guid: 9368043b9449df74d8271e88bdf6c4cc, type: 2}
+  - {fileID: 11400000, guid: a8d1de46025815342a3db4fe98bb0d39, type: 2}
+  - {fileID: 11400000, guid: 118b141039d762c468890c7101a55829, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 8eeb1f79978383442aaf2eb620ac8f2e, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair1#E0E0E0
+    Horns: 
+    Armor: NecromancerRobe
+    Helmet: 
+    Mask: 
+    Cape: Cape#101010
+    Weapon: 
+    Shield: 

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace SoulMercenaries
@@ -26,49 +26,27 @@ namespace SoulMercenaries
         public string Name => Item != null ? Item.Name : Book != null ? $"스킬북 '{Book.SkillName}'" : SoulSupplies.Get(Supply)?.Name ?? Supply;
     }
 
-    // Village life beyond the buildings' own services: renown, the codex of mercenaries, the soul altar, the
-    // wandering merchant and what happens from day to day.
+    // Village life beyond the buildings' own services: what the waves held open, the codex of mercenaries, the soul
+    // altar, the wandering merchant and what happens from day to day.
     public sealed partial class SoulCampaign
     {
-        // ── renown ───────────────────────────────────────────────
+        // ── what the waves held open ─────────────────────────────
 
-        public int Renown;
-        static readonly int[] renownFrom = { 0, 100, 300, 700 };
-        static readonly string[] renownNames = { "무명", "알려진", "이름난", "전설의" };
-
-        public int RenownTier
-        {
-            get
-            {
-                for (int i = renownFrom.Length - 1; i > 0; i--) if (Renown >= renownFrom[i]) return i;
-                return 0;
-            }
-        }
-
-        public string RenownName => renownNames[RenownTier];
-        public static string RenownNameOf(int tier) => renownNames[Mathf.Clamp(tier, 0, renownNames.Length - 1)];
-        public int NextRenown => RenownTier + 1 < renownFrom.Length ? renownFrom[RenownTier + 1] : -1;
-        // Quest rewards: +15% a renown tier; −30% for the next return after the company was wiped out.
+        // Quest rewards: −30% for the next return after the company was wiped out.
         public bool Disgraced;
-        public float QuestScale => (1 + .15f * RenownTier) * (Disgraced ? .7f : 1f);
+        public float QuestScale => Disgraced ? .7f : 1f;
         public int QuestReward(SoulQuest quest) => Mathf.RoundToInt((quest.Kind == SoulQuestKind.Explore ? quest.Reward : quest.Reward * QuestScale) * GoldRate);
 
-        void GainRenown(int amount, List<string> report, string why)
-        {
-            if (amount <= 0) return;
-            int tier = RenownTier;
-            Renown += amount;
-            report?.Add($"명성 +{amount} ({why})");
-            if (RenownTier > tier) report?.Add(SoulUi.Colored($"용병단이 '{RenownName}' 용병단이 되었습니다!", SoulUi.Accent));
-        }
+        // Word of a village that holds gets around: every second wave held, a step up for what the merchant brings.
+        public int WaveTier => Mathf.Min(WavesCleared / 2, 3);
 
-        // The third level of any building wants a company people have heard of.
+        // Building on an empty plot asks only gold; every level above that wants waves held (index: the level reached).
+        public static readonly int[] WavesForLevel ={ 0, 0, 1, 2, 4, 6 };
+
         public string UpgradeBlock(SoulBuildingKind kind)
         {
-            // the third level wants 알려진, the fourth 이름난, the fifth 전설의
-            int tier = Mathf.Min(Level(kind) - 1, renownFrom.Length - 1);
-            if (tier >= 1 && RenownTier < tier) return $"명성 '{renownNames[tier]}' 필요 ({Renown}/{renownFrom[tier]})";
-            return null;
+            int need = WavesForLevel[Mathf.Clamp(Level(kind) + 1, 0, WavesForLevel.Length - 1)];
+            return WavesCleared < need ? $"{need}차 웨이브 격퇴 필요" : null;
         }
 
         // ── mercenary codex (추모비) ──────────────────────────────
@@ -98,14 +76,16 @@ namespace SoulMercenaries
         // ── soul altar (영혼 제단) ─────────────────────────────────
 
         public int AltarLevel => Level(SoulBuildingKind.SoulAltar);
-        public static int ReleaseCost(SoulData soul) => 150 * Mathf.Max(1, soul.Grade);
-        public int FuseCost(SoulData soul) => Mathf.RoundToInt(100 * Mathf.Max(1, soul.Grade) * (AltarLevel >= 3 ? .5f : 1f));
-        public const int FuseCount = 3;
+        // Taking a soul back out: the altar's level 2 halves it, level 3 makes it free.
+        public int ReleaseCost(SoulData soul) => AltarLevel >= 3 ? 0 : Mathf.RoundToInt(150 * Mathf.Max(1, soul.Grade) * (AltarLevel >= 2 ? .5f : 1f));
 
+        // The same soul it already has: a level up, no slot (SoulMercenary.SoulLevel).
         public string AbsorbBlock(SoulMercenary hero, SoulData soul)
         {
             if (AltarLevel <= 0) return "영혼 제단을 지어야 합니다";
+            if (!Roster.Contains(hero)) return "원정 중입니다";
             if (!Vault.Contains(soul)) return "보관 중인 영혼이 아닙니다";
+            if (hero.Holds(soul)) return hero.SoulLevelBlock(soul);
             if (!hero.HasFreeSoulSlot) return $"영혼 슬롯이 없습니다 ({SoulMercenary.MilestoneLevels}레벨마다 +1)";
             if (hero.CoreBlocked(soul)) return "종족이 핵심 스킬을 쓸 수 없습니다";
             return null;
@@ -113,37 +93,20 @@ namespace SoulMercenaries
 
         public bool AbsorbAtAltar(SoulMercenary hero, SoulData soul)
         {
+            bool again = hero.Holds(soul);
             if (AbsorbBlock(hero, soul) != null || !hero.Absorb(soul, Rules)) return false;
             Vault.Remove(soul);
-            Changed($"{hero.Name}: {soul.OriginMonster}의 영혼 흡수");
+            Changed(again ? $"{hero.Name}: {soul.OriginMonster}의 영혼 Lv.{hero.SoulLevel(soul)}" : $"{hero.Name}: {soul.OriginMonster}의 영혼 흡수");
             return true;
         }
 
         public bool Release(SoulMercenary hero, SoulData soul)
         {
-            if (AltarLevel <= 0 || !hero.Souls.Contains(soul) || !Spend(ReleaseCost(soul))) return false;
+            if (AltarLevel <= 0 || !Roster.Contains(hero) || !hero.Souls.Contains(soul) || ReleaseCost(soul) > 0 && !Spend(ReleaseCost(soul))) return false;
+            int level = hero.SoulLevel(soul); // every soul it took goes back
             hero.ReleaseAtChurch(soul, Rules);
-            Vault.Add(soul);
+            for (int i = 0; i < level; i++) Vault.Add(soul);
             Changed($"{hero.Name}: {soul.OriginMonster}의 영혼을 떼어 보관");
-            return true;
-        }
-
-        public string FuseBlock(SoulData soul)
-        {
-            if (AltarLevel < 2) return "영혼 제단 Lv.2 필요";
-            if (soul.Refined == null) return "더 강해질 수 없는 영혼";
-            if (Vault.FindAll(s => s == soul).Count < FuseCount) return $"같은 영혼 {FuseCount}개 필요";
-            if (Gold < FuseCost(soul)) return "금화 부족";
-            return null;
-        }
-
-        public bool Fuse(SoulData soul)
-        {
-            if (FuseBlock(soul) != null) return false;
-            Spend(FuseCost(soul));
-            for (int i = 0; i < FuseCount; i++) Vault.Remove(soul);
-            Vault.Add(soul.Refined);
-            Changed($"영혼 합성: {soul.OriginMonster} ×{FuseCount} → {soul.Refined.OriginMonster} ({soul.Refined.Grade}등급)");
             return true;
         }
 
@@ -170,14 +133,14 @@ namespace SoulMercenaries
             }
         }
 
-        // A new day: the guild's hires and board, the shop's stock, maybe the merchant, maybe an event.
+        // A new day: the guild's hires and board, maybe the merchant, maybe an event.
         void NewDay()
         {
             ClearDungeon();
+            ClearTournament(); // (one still being fought goes on past midnight)
             var report = new List<string>();
             VillageTurn(report);
             RefreshOffers();
-            RefreshStock();
             RefreshBoard(); // new notices every morning
             Note(report);
             Changed($"{SoulClock.Day(Clock)}일차가 밝았습니다");
@@ -187,7 +150,7 @@ namespace SoulMercenaries
         void VillageTurn(List<string> report)
         {
             MerchantStock.Clear();
-            if (random.NextDouble() < .35 + .05 * RenownTier) RollMerchant();
+            if (random.NextDouble() < .35 + .05 * WaveTier) RollMerchant();
             if (MerchantHere) report.Add("떠돌이 상인이 광장에 왔습니다");
             Event = SoulVillageEvent.None;
             double roll = random.NextDouble();
@@ -199,10 +162,10 @@ namespace SoulMercenaries
             {
                 case SoulVillageEvent.Plague: AddSupply("panacea", 1); break;
                 case SoulVillageEvent.Thief:
-                    if (StorageLevel >= 2) { report.Add("도둑이 들었지만 튼튼한 창고가 막아냈습니다"); break; }
+                    if (StorageLevel >= 2) { report.Add("도둑이 들었지만 튼튼한 무기고가 막아냈습니다"); break; }
                     int stolen = Gold / 10;
                     Wallet.Spend(eItem.Gold, stolen);
-                    report.Add($"도둑이 금화 {stolen}을 훔쳐 갔습니다 (창고 Lv.2면 막을 수 있습니다)");
+                    report.Add($"도둑이 금화 {stolen}을 훔쳐 갔습니다 (무기고 Lv.2면 막을 수 있습니다)");
                     break;
                 case SoulVillageEvent.Pilgrim: Blessing = Blessings[0]; break;
             }
@@ -220,7 +183,7 @@ namespace SoulMercenaries
             // the return scroll: rarely, and dear
             if (random.NextDouble() < .12) MerchantStock.Add(new SoulMerchantOffer { Supply = SoulSupplies.ReturnScroll, Price = SoulSupplies.Get(SoulSupplies.ReturnScroll).Price });
             var books = new List<SoulActiveSkillData>();
-            if (Data.Dungeon != null) foreach (var book in Data.Dungeon.SkillBooks) if (book != null && book.BookTier <= Mathf.Min(2, 1 + RenownTier)) books.Add(book);
+            if (Data.Dungeon != null) foreach (var book in Data.Dungeon.SkillBooks) if (book != null && book.BookTier <= Mathf.Min(2, 1 + WaveTier)) books.Add(book);
             if (books.Count > 0)
             {
                 var book = books[random.Next(books.Count)];
@@ -231,6 +194,7 @@ namespace SoulMercenaries
             {
                 var data = Data.Dungeon.LootTable[random.Next(Data.Dungeon.LootTable.Length)];
                 var item = new SoulItem(data, random.NextDouble() < .3 ? 4 : 3);
+                SoulItemRules.Randomize(item, 1 + WaveTier);
                 MerchantStock.Add(new SoulMerchantOffer { Item = item, Price = Mathf.RoundToInt(item.Price * 1.2f) });
             }
         }
@@ -261,9 +225,7 @@ namespace SoulMercenaries
                 UpdateRecord(hero);
                 if (!hero.Alive && Permadeath) { record.Status = SoulRecordStatus.Fallen; record.FellOnFloor = session.Floor; }
             }
-            int cleared = session.Finished ? session.Floor : session.Floor - 1;
             bool wiped = session.Defeated;
-            GainRenown(10 * Mathf.Max(0, cleared) + 5 * session.ElitesDefeated + 25 * session.BossesDefeated, report, "출정");
             Disgraced = wiped;
             if (wiped) report.Add(SoulUi.Colored("전멸한 용병단 — 다음 의뢰 보상 −30%", SoulUi.Bad));
         }

@@ -9,9 +9,11 @@ namespace SoulMercenaries
         public SoulDamageSchool School;
         public SoulDamageKind Kind;
         public float Raw, Pierce, Knockback;
+        public float KnockDown, KnockDownTime; // 넘어뜨리기: chance and seconds on the ground (SoulCombat.KnockDown)
         public float ArmorIgnore; // share of the target's armor ignored (막고 찌르기)
         public float CritBonus;   // added to the attacker's 치명타 확률 for this blow (a blow into an opening: 교전)
         public bool Melee;
+        public bool Unseen;       // the target did not react to it: no block (SoulDungeonSession.LandBlow)
         public SoulStatus Status, Extra;
         public float StatusChance, StatusDuration, StatusDps, ExtraChance, ExtraDuration, ExtraDps;
         public int StatusGrade, ExtraGrade;
@@ -46,6 +48,7 @@ namespace SoulMercenaries
     {
         public float Damage, Knockback, CounterDamage;
         public bool Dodged, Guarded, Killed, Countered, Evaded; // Evaded: a dodge pattern sidestepped in place
+        public bool KnockedDown; // 넘어뜨리기: the blow put it on the ground
         public bool Critical; // 치명타: CritChance rolled, ×(CritMultiplier + CritDamage)
         public float RollDistance; // > 0: a roll pattern avoided the hit and the body rolls this far away
         public SoulStatus Applied;
@@ -74,6 +77,9 @@ namespace SoulMercenaries
             return null;
         }
 
+        // The skill preview's forced cast (SoulSkillPreview): range does not stop a skill or a blow while it is set.
+        public static bool AnyRange;
+
         public static bool CanUse(SoulCombatant owner, SoulActiveSkillData skill, SoulCombatant target)
         {
             if (owner == null || !owner.Alive || owner.Disabled || skill == null) return false;
@@ -84,7 +90,7 @@ namespace SoulMercenaries
             if (skill.HpCost > 0 && owner.Hp <= 1) return false;
             if (owner.SkillCooldowns.TryGetValue(Id(skill), out float cooldown) && cooldown > 0) return false;
             if (skill.Trigger == SoulTrigger.LowHealth && owner.Hp > owner.Stats.Total(StatType.MaxHp) * .35f) return false;
-            if ((skill.Trigger == SoulTrigger.InRange || skill.Trigger == SoulTrigger.Cast) && (target == null || !target.Alive || Vector2.Distance(owner.Position, target.Position) > Range(owner, skill))) return false;
+            if ((skill.Trigger == SoulTrigger.InRange || skill.Trigger == SoulTrigger.Cast) && (target == null || !target.Alive || !AnyRange && Vector2.Distance(owner.Position, target.Position) > Range(owner, skill))) return false;
             if (NeedsTarget(skill) && (target == null || !target.Alive)) return false;
             if (skill.ExecuteBelow > 0 && (target == null || target.Hp > target.Stats.Total(StatType.MaxHp) * skill.ExecuteBelow)) return false; // 처형
             Costs(owner, skill, out float stamina, out float mana);
@@ -164,8 +170,11 @@ namespace SoulMercenaries
         // Its talent adds its own share on top (검술 5단계: 검 스킬 피해 +30% …).
         public const float PowerPerLevel = .2f, CostCutPerLevel = .1f;
         public static int Level(SoulCombatant owner, SoulActiveSkillData skill) => owner is SoulMercenary hero ? hero.SkillLevel(skill) : 1;
-        public static float Power(SoulCombatant owner, SoulActiveSkillData skill)
-            => (1 + PowerPerLevel * (Level(owner, skill) - 1)) * owner.Boost(skill).DamageScale * (Magical(skill) ? SpellPower(owner) : 1)
+        // Power: what it deals · SupportPower: its heals, barriers, revives and buffs (talent 치유·강화 효과, not 피해).
+        public static float Power(SoulCombatant owner, SoulActiveSkillData skill) => BasePower(owner, skill) * owner.Boost(skill).DamageScale;
+        public static float SupportPower(SoulCombatant owner, SoulActiveSkillData skill) => BasePower(owner, skill) * owner.Boost(skill).SupportScale;
+        static float BasePower(SoulCombatant owner, SoulActiveSkillData skill)
+            => (1 + PowerPerLevel * (Level(owner, skill) - 1)) * (Magical(skill) ? SpellPower(owner) : 1)
                * (Magical(skill) && owner.FocusPower > 1 && skill.Damage != null && skill.Damage.Evaluate(owner.Stats.Combat) > 0 ? owner.FocusPower : 1)
                * (skill.DamageKind == SoulDamageKind.Fire || skill.DamageKind == SoulDamageKind.Burn ? 1 + Mathf.Max(0, owner.Stats.Total(StatType.FireFocus)) : 1);
 
@@ -202,8 +211,8 @@ namespace SoulMercenaries
         public static int GradeBonus(float power) => power >= 2.2f ? 2 : power >= 1.6f ? 1 : 0;
         public static float CostScale(SoulCombatant owner, SoulActiveSkillData skill) => 1 - CostCutPerLevel * (Level(owner, skill) - 1);
 
-        static bool NeedsTarget(SoulActiveSkillData skill)
-            => skill.Damage != null && (skill.Damage.Flat > 0 || skill.Damage.Terms.Length > 0);
+        public static bool NeedsTarget(SoulActiveSkillData skill)
+            => skill.Advance > 0 || skill.Damage != null && (skill.Damage.Flat > 0 || skill.Damage.Terms.Length > 0);
     }
 
     public static class SoulCombat
@@ -264,7 +273,12 @@ namespace SoulMercenaries
         public static float Reach(SoulCombatant actor, SoulPatternData pattern) => pattern.Range + actor.Boost(pattern).Range;
 
         public static float ActionSpeed(SoulCombatant actor)
-            => Mathf.Clamp(actor.Stats.Total(StatType.ActionSpeed), .5f, 2f) * (actor.Has(SoulStatus.Chill) ? ChillSlow : 1f);
+            => Mathf.Clamp(actor.Stats.Total(StatType.ActionSpeed), .5f, 2f) * (actor.Has(SoulStatus.Chill) ? ChillSlow : 1f) * Tempo(actor);
+
+        // 보스 템포 (BattleSettingsData.BossTempo, a difficulty setting): a boss's attacks, skills and patterns all run at
+        // this rate — .9 a relaxed boss, 1.1 a quick one. Everyone else, and anyone's movement or statuses, at 1.
+        public static float Tempo(SoulCombatant actor)
+            => actor is SoulMonster { Data: { Guardian: true } } ? BattleSettingsData.BossTempo : 1f;
 
         public static float MoveSpeed(SoulCombatant actor)
             => actor.Stats.Total(StatType.MoveSpeed) * (actor.Has(SoulStatus.Chill) ? ChillSlow : 1f);
@@ -274,6 +288,25 @@ namespace SoulMercenaries
         public const int DownWounds = 2;
         public const float DownStamina = .1f, DownDuration = 2.5f, MaxDownResist = .75f;
         public static float DownResist(SoulCombatant unit) => Mathf.Clamp(unit.Stats.Total(StatType.DownResist), 0, MaxDownResist);
+
+        // 넘어뜨리기: a heavy blow or a shockwave puts the target on the ground (DownTime: no action, no dodge) — 다운 저항
+        // lowers the chance and shortens the fall. A big body (보스, 거구) and a passive that keeps its feet (수호자의 의지,
+        // 드워프의 강인한 육체) never fall, not even out of breath.
+        public const float BigBodyWeight = 200f, DefaultKnockDownTime = 1.6f;
+        public static bool Unshaken(SoulCombatant unit)
+        {
+            if (unit is SoulMonster monster && monster.Data.Weight >= BigBodyWeight) return true;
+            foreach (var passive in unit.Passives()) if (passive != null && passive.Unshaken) return true;
+            return false;
+        }
+        public static bool KnockDown(SoulCombatant target, float chance, float duration, System.Random random)
+        {
+            if (chance <= 0 || !target.Alive || target.Invulnerable || Unshaken(target)) return false;
+            float steady = DownResist(target);
+            if (random.NextDouble() >= chance * (1 - steady)) return false;
+            target.DownTime = Mathf.Max(target.DownTime, (duration > 0 ? duration : DefaultKnockDownTime) * (1 - steady * .5f));
+            return true;
+        }
 
         public static void TickResources(SoulCombatant actor, float dt)
         {
@@ -409,7 +442,7 @@ namespace SoulMercenaries
             if (!attacker.Alive || target == null || !target.Alive || attacker.Cooldown > 0 || attacker.Disabled) return false;
             if (pattern == null || pattern.Category != SoulPatternCategory.Attack) return false;
             if (!free && !CanPay(attacker, pattern)) return false;
-            if (Vector2.Distance(attacker.Position, target.Position) > Reach(attacker, pattern) + target.Stats.Radius) return false;
+            if (!SoulSkillUsePolicy.AnyRange && Vector2.Distance(attacker.Position, target.Position) > Reach(attacker, pattern) + target.Stats.Radius) return false;
             if (!free) Pay(attacker, pattern);
             if (pattern == attacker.LastAttack) attacker.AttackStreak++;
             else { attacker.LastAttack = pattern; attacker.AttackStreak = 1; }
@@ -463,7 +496,7 @@ namespace SoulMercenaries
             }
             if (skill.Cleanse && skill.Trigger != SoulTrigger.AllyHurt) caster.Statuses.Clear(); // 탈피
             ApplySelfBuffs(caster, skill);
-            if (skill.Heal != null) SoulMeter.Mend(caster, caster, skill.Heal.Evaluate(caster.Stats.Combat) * SoulSkillUsePolicy.Power(caster, skill), skill.SkillName);
+            if (skill.Heal != null) SoulMeter.Mend(caster, caster, skill.Heal.Evaluate(caster.Stats.Combat) * SoulSkillUsePolicy.SupportPower(caster, skill), skill.SkillName);
             return true;
         }
 
@@ -483,11 +516,13 @@ namespace SoulMercenaries
             // SoulDungeonSession.TryEvade). 명중 makes an attack harder to read, 회피 makes the dash out faster.
             var result = new SoulHitResult();
 
-            // A disabled target (stun/freeze/petrify) cannot react with a defense pattern.
+            if (target.Invulnerable) { result.Dodged = true; return result; }
+
+            // A disabled target (stun/freeze/petrify) cannot react with a defense pattern, nor can one that missed the blow.
             float guard = 1f;
             SoulPatternData guardedBy = null; // 전투 통계: the block's credit
             var defenses = new List<SoulPatternData>();
-            if (!target.Disabled)
+            if (!target.Disabled && !hit.Unseen)
                 foreach (var pattern in target.Patterns()) if (!Evasive(pattern)) defenses.Add(pattern);
             if (!target.Disabled)
                 foreach (var pattern in defenses)
@@ -561,7 +596,7 @@ namespace SoulMercenaries
                 wounded.TakeWoundDamage(result.Damage);
                 // wounded (2+) and out of breath (stamina 10% or less): the blow puts it on the ground
                 if (wounded.Alive && result.Damage > 0 && wounded.DownTime <= 0 && wounded.Wounds >= DownWounds
-                    && wounded.Stamina <= wounded.Stats.Total(StatType.MaxStamina) * DownStamina)
+                    && wounded.Stamina <= wounded.Stats.Total(StatType.MaxStamina) * DownStamina && !Unshaken(wounded))
                 {
                     float steady = DownResist(wounded);
                     if (random.NextDouble() >= steady) wounded.DownTime = DownDuration * (1 - steady * .5f);
@@ -598,6 +633,7 @@ namespace SoulMercenaries
                 if (ApplyStatus(target, hit.Status, hit.StatusChance, hit.StatusDuration, hit.StatusDps, random, Mathf.Min(MaxGrade, hit.StatusGrade + deeper), attacker, hit.Source)) result.Applied = hit.Status;
                 if (ApplyStatus(target, hit.Extra, hit.ExtraChance, hit.ExtraDuration, hit.ExtraDps, random, Mathf.Min(MaxGrade, hit.ExtraGrade + deeper), attacker, hit.Source) && result.Applied == SoulStatus.None) result.Applied = hit.Extra;
                 if (knock > 0) result.Knockback = KnockbackDistance(attacker, target, knock);
+                if (result.Damage > 0 && hit.KnockDown > 0) result.KnockedDown = KnockDown(target, hit.KnockDown, hit.KnockDownTime, random);
             }
             FirePassives(target, SoulTrigger.OnHit, attacker);
             return result;
@@ -610,12 +646,13 @@ namespace SoulMercenaries
         static float Absorb(SoulCombatant attacker, SoulCombatant target, float damage, string source)
         {
             // 신성한 방패 first
-            if (target.Barrier > 0 && target.TimedBuffs.Exists(b => b.Id == BarrierKey))
+            if (target.Shield > 0)
             {
                 float taken = Mathf.Min(damage, target.Barrier);
                 target.Barrier -= taken;
                 damage -= taken;
-                SoulMeter.Record(SoulEventKind.Prevent, target.BarrierBy ?? target, target, taken, target.BarrierSource ?? "신성한 방패");
+                // 전투 통계: what the barrier soaked counts as its caster's healing (힐)
+                SoulMeter.Record(SoulEventKind.Heal, target.BarrierBy ?? target, target, taken, target.BarrierSource ?? "신성한 방패");
             }
             float shield = Mathf.Clamp(target.Stats.Total(StatType.ManaShield), 0, MaxManaShield);
             if (shield > 0 && target.Mp > 0)
@@ -720,9 +757,12 @@ namespace SoulMercenaries
             if (skill.SelfBuffs == null || skill.SelfBuffs.Length == 0) return;
             var bonuses = new SoulStatBonus[skill.SelfBuffs.Length];
             for (int i = 0; i < bonuses.Length; i++)
-                bonuses[i] = new SoulStatBonus { Stat = skill.SelfBuffs[i].Stat, Value = skill.SelfBuffs[i].Amount.Evaluate(caster.Stats.Combat) * SoulSkillUsePolicy.Power(caster, skill) };
+                bonuses[i] = new SoulStatBonus { Stat = skill.SelfBuffs[i].Stat, Value = skill.SelfBuffs[i].Amount.Evaluate(caster.Stats.Combat) * SoulSkillUsePolicy.SupportPower(caster, skill) };
             float power = SoulSkillUsePolicy.Magical(skill) ? SoulSkillUsePolicy.SpellPower(caster) : 1f;
-            caster.AddTimedBuff(string.IsNullOrEmpty(skill.SoulId) ? skill.name : skill.SoulId, bonuses, SoulSkillUsePolicy.Duration(caster, skill) * SoulSkillUsePolicy.DurationScale(power));
+            string key = string.IsNullOrEmpty(skill.SoulId) ? skill.name : skill.SoulId;
+            caster.AddTimedBuff(key, bonuses, SoulSkillUsePolicy.Duration(caster, skill) * SoulSkillUsePolicy.DurationScale(power));
+            var applied = caster.TimedBuffs.Find(b => b.Id == key);
+            if (applied != null) applied.RetaliationSkill = skill.RetaliationStatus != null && skill.RetaliationStatus.Kind != SoulStatus.None ? skill : null;
         }
 
         // Heavier attackers push lighter targets further; the target's knockback resist cuts the distance.
@@ -737,11 +777,12 @@ namespace SoulMercenaries
         public static bool ApplyStatus(SoulCombatant target, SoulStatus kind, float chance, float duration, float dps, System.Random random, int grade = 1,
             SoulCombatant by = null, string source = null)
         {
-            if (kind == SoulStatus.None || !target.Alive || duration <= 0) return false;
+            if (kind == SoulStatus.None || !target.Alive || target.Invulnerable || duration <= 0) return false;
             if (target.StatusImmunity.TryGetValue(kind, out float immune) && immune > 0) return false;
             float resist = Mathf.Clamp(StatusResist(target, kind), 0, .9f);
             if (random.NextDouble() >= Mathf.Clamp01(chance) * (1 - resist)) return false;
             duration *= 1 - resist * .5f;
+            if (IsControl(kind)) duration *= target.ControlTaken;
             dps = Mathf.Max(0, dps);
             grade = Mathf.Clamp(Mathf.RoundToInt(Mathf.Max(1, grade) * (1 - resist)), 1, MaxGrade);
 
@@ -855,10 +896,11 @@ namespace SoulMercenaries
                 int count = owner.PassiveCounters.TryGetValue(key, out int previous) ? previous + 1 : 1;
                 owner.PassiveCounters[key] = count;
                 if (count % Mathf.Max(1, passive.Every) != 0) continue;
-                float heal = passive.Heal.Evaluate(owner.Stats.Combat);
+                float scale = SoulSkillLevels.PassiveScale(owner, passive); // its level
+                float heal = passive.Heal.Evaluate(owner.Stats.Combat) * scale;
                 if (heal > 0) SoulMeter.Mend(owner, owner, heal, passive.SkillName);
-                if (passive.Stamina > 0) owner.Stamina = Mathf.Min(owner.Stats.Total(StatType.MaxStamina), owner.Stamina + passive.Stamina);
-                float damage = passive.Damage.Evaluate(owner.Stats.Combat);
+                if (passive.Stamina > 0) owner.Stamina = Mathf.Min(owner.Stats.Total(StatType.MaxStamina), owner.Stamina + passive.Stamina * scale);
+                float damage = passive.Damage.Evaluate(owner.Stats.Combat) * scale;
                 if (damage > 0 && target != null && target.Alive)
                     SoulMeter.Hurt(owner, target, damage, passive.SkillName);
             }

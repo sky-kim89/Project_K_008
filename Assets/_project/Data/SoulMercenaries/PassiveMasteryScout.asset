@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
+  m_Name: PassiveMasteryScout
+  m_EditorClassIdentifier: 
+  SkillName: "\uB178\uB828\uD55C \uAE38\uC7A1\uC774"
+  Description: "\uC9C0\uCCD0\uB3C4 \uAC78\uC74C\uC774 \uB290\uB824\uC9C0\uC9C0 \uC54A\uACE0,
+    \uC7A5\uBE44 \uB4DC\uB86D +20%, \uC601\uD63C \uB4DC\uB86D +15%."
+  Icon: {fileID: 21300000, guid: d084925e163eb584d8a55288f4e6cc5e, type: 3}
+  SoulId: mastery_scout
+  SoulEvent: 0
+  Every: 1
+  AlwaysBonuses:
+  - Stat: 54
+    Value: 0.2
+  - Stat: 79
+    Value: 0.2
+  - Stat: 80
+    Value: 0.15
+  Damage:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Stamina: 0
+  MapTraits: 0
+  ControlTaken: 1
+  Immune: 
+  Unshaken: 0
+  Grade: 3
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  OriginJob: 
+  MasterLevel: 1
+  Motions: []

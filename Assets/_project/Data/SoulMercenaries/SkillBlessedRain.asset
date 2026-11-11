@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: SkillBlessedRain
   m_EditorClassIdentifier: 
   SkillName: "\uCD95\uBCF5\uC758 \uBE44"
-  Description: "\uB113\uAC8C \uB0B4\uB9AC\uB294 \uCD95\uBCF5\uC758 \uBE44. \uACC1\uC758
-    \uBAA8\uB450\uAC00 \uC870\uAE08\uC529, \uC5EC\uB7EC \uBC88 \uCE58\uC720\uB429\uB2C8\uB2E4."
+  Description: "\uB113\uAC8C \uCD95\uBCF5\uC758 \uBE44\uB97C \uB0B4\uB9BD\uB2C8\uB2E4. \uBE44\uB97C \uB9DE\uC740 \uB3D9\uB8CC\uAC00 \uC870\uAE08\uC529 \uC5EC\uB7EC \uBC88 \uCE58\uC720\uB429\uB2C8\uB2E4."
   Cooldown: 8
   SoulId: blessed_rain
   Trigger: 11
@@ -25,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 6
+  CastTween:
+    Style: 10
+    Strength: 1.03
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 17
+  ImpactFx: 13
   Costs:
   - Resource: 1
     Amount: 29
@@ -84,7 +88,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 3
-  UpgradeTo: {fileID: 11400000, guid: fef4e7373baede040aca8b45609d4e47, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 public static class SoulMobileUiChecks
 {
-    [MenuItem("Tools/Project K/영혼 용병단/모바일 UI 검증")]
+    [MenuItem(ProjectKMenu.SoulDev + "모바일 UI 검증")]
     public static void Validate()
     {
         var canvas = SoulUi.OverlayCanvas("MobileUiCheck", 0);

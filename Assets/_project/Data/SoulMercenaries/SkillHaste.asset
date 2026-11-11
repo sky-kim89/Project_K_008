@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillHaste
   m_EditorClassIdentifier: 
   SkillName: "\uC2E0\uC18D"
-  Description: 
+  Description: "\uC8FC\uBCC0 \uB3D9\uB8CC\uC758 \uD589\uB3D9\uACFC \uAC78\uC74C\uC744 \uBE60\uB974\uAC8C \uD569\uB2C8\uB2E4."
   Cooldown: 9.6
   SoulId: haste
   Trigger: 11
@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 6
+  CastTween:
+    Style: 10
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 16
+  ImpactFx: 34
   Costs:
   - Resource: 1
     Amount: 22
@@ -81,7 +86,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 1
-  UpgradeTo: {fileID: 11400000, guid: dfc044e0ca17adf47ae897aa68a303ee, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

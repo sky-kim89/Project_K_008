@@ -28,7 +28,7 @@ namespace SoulMercenaries
         {
             this.controller = controller;
             this.world = world;
-            if (built) return;
+            if (built) { minimap.Bind(controller, world); return; } // pooled across scene loads: the party on screen now
             built = true;
 
             var root = (RectTransform)transform;
@@ -44,8 +44,9 @@ namespace SoulMercenaries
             SoulUi.Layout(title.gameObject, 200, -1);
             modeLabel = SoulUi.Text(header, "", 22, SoulUi.SubText);
             SoulUi.Layout(modeLabel.gameObject, -1, -1, 1);
-            Legend(header, SoulIconSet.Ui("dot_hero"), "용병");
             Legend(header, SoulIconSet.Ui("dot_monster"), "몬스터");
+            Legend(header, SoulIconSet.Ui("kills"), "보스");
+            Legend(header, SoulIconSet.Ui("vault"), "상자");
             Legend(header, SoulIconSet.Ui("exit"), "출구");
 
             var close = SoulUi.Button(frame, SoulIconSet.Ui("close") == null ? "X" : "", SoulUi.Bad, () => Close(), 26, SoulIconSet.Ui("close"));

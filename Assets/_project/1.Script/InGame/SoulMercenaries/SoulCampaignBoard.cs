@@ -31,7 +31,7 @@ namespace SoulMercenaries
 
         // Board level: 1 → 4 notices, 1 taken at a time, up to B; 2 → 6, 2, A; 3 → 8, 3, S.
         public int BoardLevel => Mathf.Max(1, Level(SoulBuildingKind.Board));
-        public int QuestSlots => BoardLevel;
+        public int QuestSlots => BoardLevel + ExtraQuestSlots; // 의뢰 확장
         int BoardSize => 2 + 2 * BoardLevel;
         int TopGrade => 2 + BoardLevel;
 
@@ -46,9 +46,10 @@ namespace SoulMercenaries
         public const int BoardRerollCost = 50;
         public bool RerollBoard()
         {
-            if (!Spend(BoardRerollCost)) return false;
+            int price = BoardRerollPrice; // 의뢰 수소문: free
+            if (!Spend(price)) return false;
             RefreshBoard();
-            Changed($"게시판 의뢰를 새로 받았습니다 (-{BoardRerollCost})");
+            Changed(price > 0 ? $"게시판 의뢰를 새로 받았습니다 (-{price})" : "게시판 의뢰를 새로 받았습니다");
             return true;
         }
 
@@ -191,7 +192,6 @@ namespace SoulMercenaries
             int reward = QuestReward(quest);
             Wallet.Add(eItem.Gold, reward);
             string bonus = GiveBonus(quest);
-            Renown += 5 + 5 * quest.Grade;
             Disgraced = false;
             Changed($"의뢰 완료: [{quest.GradeName}] {quest.Title} (+{reward} 금화" + (bonus != null ? $" · {bonus}" : "") + ")");
             return true;

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
+  m_Name: PassiveSig_veno
+  m_EditorClassIdentifier: 
+  SkillName: "\uB3C5\uC220\uC0AC"
+  Description: "\uACF5\uACA9\uC5D0 \uB3C5\uC774 \uB354\uD574\uC9C0\uACE0 \uAC70\uB294
+    \uC0C1\uD0DC\uC774\uC0C1 \uB808\uBCA8\uC774 1 \uC624\uB985\uB2C8\uB2E4."
+  Icon: {fileID: 21300000, guid: cf10a35d286a2014ba9d474760f0b9d1, type: 3}
+  SoulId: sig_veno
+  SoulEvent: 0
+  Every: 1
+  AlwaysBonuses:
+  - Stat: 61
+    Value: 3
+  - Stat: 99
+    Value: 1
+  Damage:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Stamina: 0
+  MapTraits: 0
+  ControlTaken: 1
+  Immune: 
+  Unshaken: 0
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  OriginJob: 
+  MasterLevel: 0
+  Motions: []

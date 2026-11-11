@@ -21,7 +21,7 @@ namespace SoulMercenaries
         }
 
         // Effects keep up with a sped-up expedition (not all the way: ×8 would be a blur).
-        public static float Speed => Mathf.Clamp(SoulExpeditionRunner.GameSpeed, 1f, 3f);
+        public static float Speed => Mathf.Clamp(SoulExpeditionRunner.GameSpeed, 0f, 3f);
         public static float Delta => Time.deltaTime * Speed;
 
         // The ground is seen at a slant: a circle on it is half as tall as it is wide.
@@ -87,10 +87,25 @@ namespace SoulMercenaries
 
         public void Stop() => loop = 0;
 
+        // Comes up softly instead of popping in: the alpha climbs from 0 over `seconds`.
+        float fadeIn;
+        public SoulFxAnim FadeIn(float seconds)
+        {
+            fadeIn = seconds;
+            if (renderer != null) { var c = color; c.a = 0; renderer.color = c; }
+            return this;
+        }
+
+        // Drifts upward while it plays (world units a second).
+        float rise;
+        public SoulFxAnim Rise(float speed) { rise = speed; return this; }
+
         void Update()
         {
             age += SoulFx.Delta;
+            if (rise != 0) offset += Vector3.up * rise * SoulFx.Delta;
             if (follow != null) transform.position = follow.position + offset;
+            else if (rise != 0) transform.position += Vector3.up * rise * SoulFx.Delta;
             float length = frames.Length / fps;
             int frame = Mathf.FloorToInt(age * fps);
             if (loop > 0 && age < loop) frame %= frames.Length;
@@ -99,10 +114,13 @@ namespace SoulMercenaries
             renderer.sprite = frames[Mathf.Clamp(frame, 0, frames.Length - 1)];
             if (growTo != 1 && baseScale != Vector3.zero)
                 transform.localScale = baseScale * Mathf.Lerp(1, growTo, Mathf.Clamp01(age / Mathf.Max(.01f, loop > 0 ? loop : length)));
-            if (loop > 0 && age >= loop)
+            bool fading = loop > 0 && age >= loop;
+            if (fading || fadeIn > 0)
             {
-                var c = color; c.a *= Mathf.Clamp01(fade); renderer.color = c;
-                if (fade <= 0) Destroy(gameObject);
+                var c = color;
+                c.a *= (fading ? Mathf.Clamp01(fade) : 1) * (fadeIn > 0 ? Mathf.Clamp01(age / fadeIn) : 1);
+                renderer.color = c;
+                if (fading && fade <= 0) Destroy(gameObject);
             }
         }
     }

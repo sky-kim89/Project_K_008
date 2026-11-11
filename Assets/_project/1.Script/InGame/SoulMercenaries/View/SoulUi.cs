@@ -82,6 +82,19 @@ namespace SoulMercenaries
             text.enableAutoSizing = true;
         }
 
+        // A mercenary's name under or beside its face: one line that shrinks no further than a phone can read (NameMin),
+        // then ends in "…". Its box wants NameHeight.
+        public const float NameSize = 28, NameMin = 24, NameHeight = 38;
+
+        public static TextMeshProUGUI Name(Transform parent, string text, Color color, TextAlignmentOptions align = TextAlignmentOptions.Center, float size = NameSize)
+        {
+            var name = Text(parent, text, size, color, align);
+            name.fontSize = size;
+            FitLine(name, Mathf.Min(size, NameMin));
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            return name;
+        }
+
         public const float TouchSize = 80;
         public static float ReadableSize(float size) => Mathf.Max(28, size * 1.15f);
 
@@ -317,6 +330,20 @@ namespace SoulMercenaries
             mark.gameObject.SetActive(locked > 0);
             mark.anchorMin = new Vector2(1 - Mathf.Clamp01(locked / full), 0);
             mark.anchorMax = Vector2.one;
+            // the barrier in white right after the HP (a big one runs back over the HP rather than off the bar)
+            var shieldMark = back.Find("Shield") as RectTransform;
+            if (shieldMark == null)
+            {
+                var image = Panel("Shield", back, Color.white);
+                Round(image, 3f);
+                image.raycastTarget = false;
+                shieldMark = image.rectTransform;
+                shieldMark.offsetMin = shieldMark.offsetMax = Vector2.zero;
+            }
+            float shield = Mathf.Clamp01(unit.Shield / full), from = Mathf.Min(Mathf.Clamp01(unit.Hp / full), 1 - shield);
+            shieldMark.gameObject.SetActive(shield > 0);
+            shieldMark.anchorMin = new Vector2(from, 0);
+            shieldMark.anchorMax = new Vector2(from + shield, 1);
         }
 
         // Icon + bar + number in one row (HP / stamina / MP).

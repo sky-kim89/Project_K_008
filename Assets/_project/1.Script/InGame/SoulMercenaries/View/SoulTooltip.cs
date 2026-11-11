@@ -12,11 +12,12 @@ namespace SoulMercenaries
     // on mouse hover and on tap (mobile). Any later click or tap closes it.
     public sealed class SoulTooltip : MonoBehaviour
     {
-        const float Width = 720, Padding = 20, HeaderHeight = 84, Gap = 12, CornerIcon = 28;
+        const float Width = 820, Padding = 22, HeaderHeight = 96, Gap = 12, CornerIcon = 34, LineIcon = 44, LineText = 28; // (28 → 32 on screen, SoulUi.ReadableSize)
 
         static SoulTooltip instance;
         RectTransform panel, rows, canvasRect, header;
         readonly List<(RectTransform row, TextMeshProUGUI text, float left)> entries = new List<(RectTransform, TextMeshProUGUI, float)>();
+        readonly List<(int index, TextMeshProUGUI note)> notes = new List<(int, TextMeshProUGUI)>();
         Image icon, cornerIcon;
         TextMeshProUGUI title, price, times;
         int openedFrame, hideFrame = -1;
@@ -70,16 +71,16 @@ namespace SoulMercenaries
             group.interactable = false;
             frame.pivot = new Vector2(0, 1);
             frame.anchorMin = frame.anchorMax = new Vector2(0, 1);
-            var header = instance.header = SoulUi.Row(frame, 56, 12);
+            var header = instance.header = SoulUi.Row(frame, 64, 12);
             SoulUi.Place(header, new Vector2(0, 1), Vector2.one, new Vector2(Padding, -HeaderHeight + 8), new Vector2(-Padding, -Padding));
-            instance.icon = SoulUi.Icon(header, null, 48);
-            instance.title = SoulUi.Text(header, "", 30, Color.white);
+            instance.icon = SoulUi.Icon(header, null, 56);
+            instance.title = SoulUi.Text(header, "", 32, Color.white);
             instance.title.fontStyle = FontStyles.Bold;
             SoulUi.FitLine(instance.title, 22);
             SoulUi.Layout(instance.title.gameObject, -1, -1, 1);
             // opposite the title: what using it takes, each line against the right edge
-            instance.price = CornerLine(frame, 28, 0, Color.white);
-            instance.times = CornerLine(frame, 28, 28, SoulUi.SubText);
+            instance.price = CornerLine(frame, 32, 0, Color.white);
+            instance.times = CornerLine(frame, 32, 32, SoulUi.SubText);
             instance.cornerIcon = SoulUi.Icon(frame, null, CornerIcon);
             instance.rows = SoulUi.Rect("Rows", frame);
             SoulUi.Place(instance.rows, Vector2.zero, Vector2.one, new Vector2(Padding, Padding), new Vector2(-Padding, -HeaderHeight));
@@ -90,7 +91,7 @@ namespace SoulMercenaries
         static TextMeshProUGUI CornerLine(Transform frame, float height, float down, Color color)
         {
             var line = SoulUi.Text(frame, "", 20, color, TextAlignmentOptions.MidlineRight);
-            line.fontSize = 24;
+            line.fontSize = 28;
             line.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Place(line.rectTransform, Vector2.one, Vector2.one, new Vector2(-Padding - 500, -Padding - down - height), new Vector2(-Padding, -Padding - down));
             return line;
@@ -115,18 +116,35 @@ namespace SoulMercenaries
                     continue;
                 }
                 var row = SoulUi.Rect("Line", rows);
-                float left = line.Icon != null && !line.Header ? 44 : 0;
+                float left = line.Icon != null && !line.Header ? LineIcon + 10 : 0;
                 if (left > 0)
                 {
-                    var image = SoulUi.Icon(row, line.Icon, 36);
-                    SoulUi.Place(image.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -36), new Vector2(36, 0));
+                    var image = line.Face ? SoulUi.Portrait(row, line.Icon, LineIcon, null, 2.4f, .34f) : SoulUi.Icon(row, line.Icon, LineIcon).rectTransform;
+                    SoulUi.Place(image, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -LineIcon), new Vector2(LineIcon, 0));
                 }
-                var text = SoulUi.Text(row, line.Text, 20, line.Header ? SoulUi.Accent : line.Icon == null ? SoulUi.SubText : Color.white, TextAlignmentOptions.TopLeft);
+                var text = SoulUi.Text(row, line.Text, LineText, line.Header ? SoulUi.Accent : line.Icon == null ? SoulUi.SubText : Color.white, TextAlignmentOptions.TopLeft);
                 if (line.Header) text.fontStyle = FontStyles.Bold;
                 SoulUi.Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(left, 0), Vector2.zero);
+                if (!string.IsNullOrEmpty(line.Right))
+                {
+                    var note = SoulUi.Text(row, line.Right, LineText, Color.white, TextAlignmentOptions.TopRight);
+                    note.fontStyle = FontStyles.Bold;
+                    note.textWrappingMode = TextWrappingModes.NoWrap;
+                    SoulUi.Stretch(note.rectTransform);
+                    notes.Add((entries.Count, note));
+                }
                 entries.Add((row, text, left));
             }
             panel.gameObject.SetActive(true);
+            // right-end notes are measured once the panel is active (TMP has no material before that)
+            foreach (var (index, note) in notes)
+            {
+                float right = note.GetPreferredValues(note.text).x + 16;
+                var entry = entries[index];
+                entry.text.rectTransform.offsetMax = new Vector2(-right, 0);
+                entries[index] = (entry.row, entry.text, entry.left + right);
+            }
+            notes.Clear();
             Corner();
             Fit();
             Place(anchor);
@@ -150,7 +168,7 @@ namespace SoulMercenaries
         {
             float scale = canvasRect.GetComponent<Canvas>().scaleFactor;
             var available = Screen.safeArea.size / scale - Vector2.one * 32;
-            int maxColumns = Mathf.Max(1, Mathf.FloorToInt(available.x / 320));
+            int maxColumns = Mathf.Max(1, Mathf.FloorToInt(available.x / 380));
             for (int columns = 1; columns <= maxColumns; columns++)
             {
                 float width = Mathf.Min(Width * columns, available.x);
@@ -159,7 +177,7 @@ namespace SoulMercenaries
                 int column = 0;
                 foreach (var entry in entries)
                 {
-                    float lineHeight = Mathf.Max(36, entry.text.GetPreferredValues(entry.text.text, columnWidth - entry.left, 0).y);
+                    float lineHeight = Mathf.Max(LineIcon, entry.text.GetPreferredValues(entry.text.text, columnWidth - entry.left, 0).y);
                     if (y > 0 && y + lineHeight > available.y - HeaderHeight - Padding)
                     {
                         column++;

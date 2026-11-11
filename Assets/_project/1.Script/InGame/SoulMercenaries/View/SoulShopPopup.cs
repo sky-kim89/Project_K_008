@@ -5,86 +5,78 @@ using UnityEngine.UI;
 
 namespace SoulMercenaries
 {
-    // ── 상점: 진열대 (구매), 창고 (판매) ───────────────────────────
-    // Goods as tiles with their price in the corner; the selected one is shown in the side panel with the button.
+    // ── 상점: 구매 | 보관품 ───────────────────────────────────────
+    // 구매: goods as tiles with their price in the corner; the selected one is shown in the side panel with the button.
+    // 보관품: the supplies in stock and the kept souls.
+    // Gear is sold in the armoury (무기고 → 일괄 판매); a shop has to stand for that.
 
     public sealed class SoulShopPopup : SoulBuildingPopup
     {
         protected override SoulBuildingKind Kind => SoulBuildingKind.Shop;
-        protected override string[] Tabs => new[] { "구매", "판매" };
-        SoulItem selectedItem;
+        protected override string[] Tabs => new[] { "구매", "보관품" };
         SoulSupply selectedSupply;
 
         protected override void BuildBody(RectTransform body, int tab)
         {
+            if (tab == 1) { Keep(body); return; }
             var (mainArea, sideArea) = SoulKit.Split(body, 520);
-            var main = SoulKit.Scroll(mainArea);
-            var side = SoulKit.Side(sideArea);
-            if (tab == 0) Buy(main, side);
-            else Sell(main, side);
+            Buy(SoulKit.Scroll(mainArea), SoulKit.Side(sideArea));
         }
 
         void Buy(Transform main, Transform side)
         {
-            var stock = Campaign.Stock();
-            if (selectedItem != null && !stock.Contains(selectedItem)) selectedItem = null;
-            if (selectedItem == null && selectedSupply == null ) selectedSupply = Campaign.SupplyStock().Count > 0 ? Campaign.SupplyStock()[0] : null;
+            var stock = Campaign.SupplyStock();
+            if (selectedSupply == null || !stock.Contains(selectedSupply)) selectedSupply = stock.Count > 0 ? stock[0] : null;
 
             SoulKit.Section(main, "소모품", Campaign.Event == SoulVillageEvent.Festival ? SoulUi.Colored("축제 20% 할인", SoulUi.Good) : null);
-            var supplies = SoulKit.Grid(main, new Vector2(92, 92), 10);
-            foreach (var supply in Campaign.SupplyStock())
+            var supplies = SoulKit.FitGrid(main, GoodsWidth, GoodsHeight, 10);
+            foreach (var supply in stock)
             {
                 var def = supply;
-                var tile = SoulKit.Tile(supplies, SoulIconSet.Ui(supply.Icon), 92, SoulUi.PanelBorder, $"{Campaign.SupplyPrice(supply)}", SoulUi.Accent, selectedSupply == supply, false,
-                    () => { selectedSupply = def; selectedItem = null; Refresh(); });
+                var tile = GoodsCard(supplies, SoulIconSet.Ui(supply.Icon), supply.Name, Campaign.SupplyPrice(supply), SoulUi.PanelBorder, selectedSupply == supply,
+                    () => { selectedSupply = def; Refresh(); });
                 SoulTooltip.Attach(tile, SoulIconSet.Ui(def.Icon), def.Name, () => new List<SoulLine> { new SoulLine(null, def.Description), new SoulLine(null, $"보유 {Campaign.Supply(def.Id)}") });
             }
-            SoulKit.Section(main, "장비", Campaign.StorageFull ? SoulUi.Colored("창고 가득", SoulUi.Bad) : null);
-            var gear = SoulKit.Grid(main, new Vector2(92, 92), 10);
-            foreach (var item in Sorted(stock))
-            {
-                var chosen = item;
-                ItemTile(gear, item, 92, selectedItem == item, () => { selectedItem = chosen; selectedSupply = null; Refresh(); }, null, $"{Campaign.ItemPrice(item)}", SoulUi.Accent);
-            }
 
-            if (selectedItem != null)
+            if (selectedSupply == null) return;
+            var chosen = selectedSupply;
+            var picked = SoulKit.Tile(side, SoulIconSet.Ui(chosen.Icon), 88, SoulUi.PanelBorder);
+            SoulKit.Header(side, picked, chosen.Name, $"보유 {Campaign.Supply(chosen.Id)}");
+            SoulKit.Lines(side, new[] { new SoulLine(null, chosen.Description) });
+            int price = Campaign.SupplyPrice(chosen);
+            foreach (int amount in new[] { 1, 5 })
             {
-                ItemDetail(side, selectedItem);
-                int price = Campaign.ItemPrice(selectedItem);
-                var item = selectedItem;
-                SoulKit.Action(side, Campaign.StorageFull ? "창고가 가득 찼습니다" : $"구매 — {price} 금화", new Color(.2f, .5f, .28f), Campaign.Gold >= price && !Campaign.StorageFull,
-                    () => Confirm("buy", BuyQuestion(SoulDescribe.ItemName(item), price), () => { Campaign.Buy(item); selectedItem = null; }), 52, SoulIconSet.Ui("gold"));
-            }
-            else if (selectedSupply != null)
-            {
-                var def = selectedSupply;
-                var tile = SoulKit.Tile(side, SoulIconSet.Ui(def.Icon), 88, SoulUi.PanelBorder);
-                SoulKit.Header(side, tile, def.Name, $"보유 {Campaign.Supply(def.Id)}");
-                SoulKit.Lines(side, new[] { new SoulLine(null, def.Description) });
-                int price = Campaign.SupplyPrice(def);
-                foreach (int amount in new[] { 1, 5 })
-                {
-                    int n = amount;
-                    SoulKit.Action(side, $"{n}개 구매 — {price * n} 금화", new Color(.2f, .5f, .28f), Campaign.Gold >= price * n,
-                        () => Confirm("buy", BuyQuestion($"{def.Name} ×{n}", price * n), () => { for (int i = 0; i < n; i++) Campaign.BuySupply(def); }), 48, SoulIconSet.Ui("gold"));
-                }
+                int n = amount;
+                SoulKit.Action(side, $"{n}개 구매 — {price * n} 금화", new Color(.2f, .5f, .28f), Campaign.Gold >= price * n,
+                    () => Confirm("buy", BuyQuestion($"{chosen.Name} ×{n}", price * n), () => { for (int i = 0; i < n; i++) Campaign.BuySupply(chosen); }), 48, SoulIconSet.Ui("gold"));
             }
         }
 
-        void Sell(Transform main, Transform side)
+        // ── 보관품 ───────────────────────────────────────────────
+
+        void Keep(RectTransform body)
         {
-            if (selectedItem != null && !Campaign.Inventory.Contains(selectedItem)) selectedItem = null;
-            SoulKit.Section(main, "창고", $"{Campaign.Inventory.Count}/{Campaign.StorageCapacity}");
-            var gear = SoulKit.Grid(main, new Vector2(92, 92), 10);
-            foreach (var item in Sorted(Campaign.Inventory))
+            var main = SoulKit.Scroll(body);
+            SoulKit.Section(main, "소모품");
+            var supplies = SoulKit.TileGrid(main, 88, 10);
+            foreach (var supply in SoulSupplies.All)
             {
-                var chosen = item;
-                ItemTile(gear, item, 92, selectedItem == item, () => { selectedItem = chosen; Refresh(); }, null, $"{SoulCampaign.SellPrice(item)}", SoulUi.Good);
+                int count = Campaign.Supply(supply.Id);
+                if (count <= 0) continue;
+                var def = supply;
+                var tile = SoulKit.Tile(supplies, SoulIconSet.Ui(supply.Icon), 92, supply.Rare ? SoulUi.Accent : SoulUi.PanelBorder, $"{count}", null, false, false);
+                SoulTooltip.Attach(tile, SoulIconSet.Ui(def.Icon), def.Name, () => new List<SoulLine> { new SoulLine(null, def.Description), new SoulLine(null, $"보유 {Campaign.Supply(def.Id)}") });
             }
-            if (selectedItem == null) return;
-            ItemDetail(side, selectedItem);
-            var sold = selectedItem;
-            SoulKit.Action(side, $"판매 — {SoulCampaign.SellPrice(sold)} 금화", new Color(.55f, .38f, .1f), true, () => Confirm("sell", $"정말 판매하시겠습니까?\n<size=24>{SoulDescribe.ItemName(sold)} · {SoulCampaign.SellPrice(sold)} 금화</size>", () => { Campaign.Sell(sold); selectedItem = null; }), 52, SoulIconSet.Ui("gold"));
+            if (Campaign.Vault.Count == 0) return;
+            SoulKit.Section(main, "영혼", $"{Campaign.Vault.Count}");
+            var souls = SoulKit.TileGrid(main, 88, 10);
+            foreach (var soul in Campaign.Vault)
+            {
+                var kept = soul;
+                var tile = SoulKit.SoulTile(souls, soul, 92, SoulUi.Soul);
+                SoulKit.GradeTag(tile, soul.Grade);
+                SoulTooltip.Attach(tile, SoulKit.SoulIcon(kept), $"{kept.OriginMonster}의 영혼", () => SoulLinesFor(kept));
+            }
         }
     }
 }

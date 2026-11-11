@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ActionFireSpit
   m_EditorClassIdentifier: 
   SkillName: "\uBD88\uC528 \uBC49\uAE30"
-  Description: "\uBD88\uC528\uB97C \uBC49\uC5B4 \uD0DC\uC6C1\uB2C8\uB2E4."
+  Description: "\uBD88\uC528\uB97C \uBC49\uC5B4 \uC801\uC744 \uD0DC\uC6C1\uB2C8\uB2E4."
   Cooldown: 0
   SoulId: act_fire_spit
   Trigger: 3
@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 11400000, guid: dbe894c09fd0fd34caaca00b5ba2524c, type: 2}
   Animation: 1
+  CastTween:
+    Style: 2
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 1
-  ImpactFx: 1
+  ImpactFx: 22
   Costs: []
   DamageSchool: 0
   DamageKind: 5
@@ -53,6 +58,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: 
   Imbue:
     Kind: 0
     Chance:
@@ -96,6 +102,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0
   Status:
     Kind: 0

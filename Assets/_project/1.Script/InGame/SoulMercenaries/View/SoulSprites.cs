@@ -246,6 +246,20 @@ namespace SoulMercenaries
         public static Sprite Pixel => pixel != null ? pixel : pixel = Make(1, 1, (x, y) => Color.white, new Vector2(.5f, .5f), 1);
         public static Sprite Disc => disc != null ? disc : disc = Make(32, 32, (x, y) => Circle(x, y, 32, 0, 1), new Vector2(.5f, .5f), 32);
         public static Sprite Ring => ring != null ? ring : ring = Make(32, 32, (x, y) => Circle(x, y, 32, 3, 1), new Vector2(.5f, .5f), 32);
+        static readonly System.Collections.Generic.Dictionary<int, Sprite> annuli = new System.Collections.Generic.Dictionary<int, Sprite>();
+        public static Sprite Annulus(float inner)
+        {
+            int key = Mathf.RoundToInt(Mathf.Clamp01(inner) * 1000);
+            if (!annuli.TryGetValue(key, out var sprite))
+            {
+                sprite = Make(128, 128, (x, y) => {
+                    float radius = new Vector2(x - 63.5f, y - 63.5f).magnitude / 63.5f;
+                    return radius <= 1 && radius >= key / 1000f ? Color.white : Color.clear;
+                }, new Vector2(.5f, .5f), 128);
+                annuli[key] = sprite;
+            }
+            return sprite;
+        }
         public static Sprite Diamond => diamond != null ? diamond : diamond = Make(16, 16, (x, y) =>
         {
             float d = Mathf.Abs(x - 7.5f) + Mathf.Abs(y - 7.5f);
@@ -328,7 +342,10 @@ namespace SoulMercenaries
     {
         SoulSkillProjectile tracked;
         Vector3 from, to;
-        float duration, age;
+        float duration, age, trail;
+        bool spell;
+        SoulFxPalette palette;
+        float burst; // how big it bursts where it lands (a spell bolt)
 
         public static void Spawn(Transform parent, Sprite sprite, Vector3 from, Vector3 to, float speed = 14f)
         {
@@ -341,29 +358,65 @@ namespace SoulMercenaries
             renderer.transform.SetPositionAndRotation(from, Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg));
         }
 
+        // A mage's bolt: a glowing orb of its element with a trail behind it, bursting where it lands.
+        public static void Spell(Transform parent, Sprite sprite, Vector3 from, Vector3 to, SoulFxPalette palette, float speed = 13f)
+        {
+            if (sprite == null) return;
+            var fx = Orb(parent, sprite, palette, from, to - from, .8f);
+            fx.from = from; fx.to = to;
+            fx.duration = Mathf.Max(.1f, Vector3.Distance(from, to) / speed);
+        }
+
+        static SoulProjectileFx Orb(Transform parent, Sprite sprite, SoulFxPalette palette, Vector3 at, Vector3 direction, float burst)
+        {
+            var colors = SoulFxArt.Colors(palette);
+            var renderer = SoulSprites.Renderer("SpellBolt", parent, sprite, Color.Lerp(colors[0], Color.white, .35f), 851);
+            renderer.transform.localScale = Vector3.one * 1.3f;
+            var halo = SoulFx.Renderer("Halo", renderer.transform, SoulFxArt.Glow, new Color(colors[1].r, colors[1].g, colors[1].b, .85f), 850, true);
+            halo.transform.localScale = Vector3.one * (.55f / Mathf.Max(.01f, SoulFxArt.Glow.bounds.size.x * 1.3f));
+            var fx = renderer.gameObject.AddComponent<SoulProjectileFx>();
+            fx.spell = true; fx.palette = palette; fx.burst = burst;
+            renderer.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg));
+            return fx;
+        }
+
         void Update()
         {
+            if (spell && (trail -= Time.deltaTime) <= 0)
+            {
+                trail = .025f;
+                var colors = SoulFxArt.Colors(palette);
+                SoulFx.Particles(transform.parent, palette == SoulFxPalette.Ice ? SoulFxArt.Flake : SoulFxArt.Mote, transform.position, 2, .35f, colors[0], colors[2], .3f, 0, .1f);
+            }
             if (tracked != null)
             {
                 transform.position = SoulWorldView.ToWorld(tracked.Position) + Vector3.up * .35f;
-                if (tracked.Finished) Destroy(gameObject);
+                if (tracked.Finished) Land();
                 return;
             }
             age += Time.deltaTime;
             transform.position = Vector3.Lerp(from, to, age / duration);
-            if (age >= duration) Destroy(gameObject);
+            if (age >= duration) Land();
+        }
+
+        void Land()
+        {
+            if (spell && transform.parent != null)
+            {
+                var colors = SoulFxArt.Colors(palette);
+                SoulFx.Anim(transform.parent, SoulFxArt.Blast(palette), transform.position, burst, 24, SoulFx.High, null, true);
+                SoulFx.Anim(transform.parent, new[] { SoulFxArt.Glow }, transform.position, burst * .9f, 8, SoulFx.High, new Color(1, 1, 1, .7f), true, false, 0, .05f);
+                SoulFx.Particles(transform.parent, palette == SoulFxPalette.Ice ? SoulFxArt.Shard : SoulFxArt.Ember, transform.position, 10, 2.8f, colors[0], colors[3], .4f, 1.5f, .1f);
+            }
+            Destroy(gameObject);
         }
 
         public static void Spawn(Transform parent, Sprite sprite, SoulSkillProjectile shot)
         {
             if (sprite == null || shot.Finished) return;
-            var color = shot.Skill.DamageKind == SoulDamageKind.Fire ? new Color(1f, .45f, .12f) : new Color(.5f, .85f, 1f);
-            var renderer = SoulSprites.Renderer("SkillProjectile", parent, sprite, color, 850);
-            var fx = renderer.gameObject.AddComponent<SoulProjectileFx>();
-            fx.tracked = shot;
             var direction = new Vector3(shot.Direction.x, -shot.Direction.y, 0);
-            renderer.transform.SetPositionAndRotation(SoulWorldView.ToWorld(shot.Position) + Vector3.up * .35f,
-                Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg));
+            var fx = Orb(parent, sprite, SoulSkillFx.PaletteOf(shot.Skill), SoulWorldView.ToWorld(shot.Position) + Vector3.up * .35f, direction, 1.2f);
+            fx.tracked = shot;
         }
     }
 
@@ -421,26 +474,104 @@ namespace SoulMercenaries
 
     public sealed class SoulFloatingText : MonoBehaviour
     {
-        const float Life = .9f;
+        const float NumberLife = .9f, WordLife = 1.5f, MarkLife = 1.1f, PopTime = .16f, Outline = .4f;
+        const float NumberSize = 1.15f, WordSize = 1.45f, MarkSize = 9f, MarkLift = .85f;
+        // a ! that came to nothing: it shakes, reddening, then drops
+        const float ShakeTime = .32f, ShakeRate = 11f, ShakeWidth = .16f, ShakeTilt = 14f, DropTime = .5f, DropPull = 14f, DropTilt = 50f;
+        static readonly Color Noticed = new Color(1f, .9f, .15f), Unaware = new Color(1f, .3f, .28f);
+
+        // Zoomed out the camera sees more, the words stay as big on screen (kept by SoulWorldView).
+        public static float Zoom = 1;
+
         TextMeshPro text;
         Color color;
-        float age;
+        SoulUnitView over; // a reaction mark stays over its unit
+        float age, life, pop, failing = -1;
+        Vector3 spot;
 
-        public static void Spawn(Transform parent, Vector3 position, string message, Color color, float size = 4f)
+        public bool Alert => color == Noticed; // a ! (a ? has nothing to lose)
+
+        static SoulFloatingText Make(Transform parent, string message, Color color, float size, float life, float pop)
         {
             var tmp = SoulSprites.WorldText("Float", parent, message, size, color, 900);
-            tmp.transform.position = position + new Vector3(UnityEngine.Random.Range(-.15f, .15f), 0, 0);
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.outlineWidth = Outline;
             var floating = tmp.gameObject.AddComponent<SoulFloatingText>();
             floating.text = tmp;
             floating.color = color;
+            floating.life = life;
+            floating.pop = pop;
+            floating.Scale();
+            return floating;
+        }
+
+        public static void Spawn(Transform parent, Vector3 position, string message, Color color, float size = 4f)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+            bool number = char.IsDigit(message[0]); // a word (a skill's name, 막기 …) has to be read: larger, brighter and it stays longer
+            var floating = number ? Make(parent, message, color, size * NumberSize, NumberLife, 1.2f)
+                : Make(parent, message, Color.Lerp(color, Color.white, .25f), size * WordSize, WordLife, 1.35f);
+            floating.transform.position = position + new Vector3(UnityEngine.Random.Range(-.15f, .15f), 0, 0);
+        }
+
+        // ! it saw the attack coming · ? it did not. Stands above the head, over the words that rise there.
+        public static SoulFloatingText Mark(Transform parent, SoulUnitView unit, bool noticed)
+        {
+            var floating = Make(parent, noticed ? "!" : "?", noticed ? Noticed : Unaware, MarkSize, MarkLife, 1.9f);
+            floating.over = unit;
+            floating.transform.position = unit.HeadPosition + Vector3.up * (MarkLift * Zoom);
+            return floating;
+        }
+
+        void Scale() => transform.localScale = Vector3.one * (Zoom * Mathf.Lerp(pop, 1, Mathf.Clamp01(age / PopTime)));
+
+        // A ? that reads the attack after all turns into ! (and pops again).
+        public void Notice()
+        {
+            text.text = "!";
+            color = Noticed;
+            age = 0;
+        }
+
+        // The blow caught it after all.
+        public void Fail()
+        {
+            failing = 0;
+            spot = transform.position;
+        }
+
+        void Failing()
+        {
+            if (failing < ShakeTime)
+            {
+                if (over != null) spot = over.HeadPosition + Vector3.up * ((MarkLift + over.CastLift) * Zoom);
+                float fading = 1 - failing / ShakeTime, swing = Mathf.Sin(failing * ShakeRate * Mathf.PI * 2) * fading;
+                transform.position = spot + Vector3.right * (swing * ShakeWidth * Zoom);
+                transform.rotation = Quaternion.Euler(0, 0, -swing * ShakeTilt);
+                text.color = Color.Lerp(Noticed, Unaware, 1 - fading);
+                return;
+            }
+            float fall = failing - ShakeTime;
+            transform.position = spot + Vector3.down * (.5f * DropPull * fall * fall * Zoom);
+            transform.rotation = Quaternion.Euler(0, 0, -DropTilt * fall / DropTime);
+            text.color = new Color(Unaware.r, Unaware.g, Unaware.b, Mathf.Clamp01(2 * (1 - fall / DropTime)));
+            if (fall >= DropTime && Application.isPlaying) Destroy(gameObject);
         }
 
         void Update()
         {
             age += Time.deltaTime;
-            transform.position += Vector3.up * (1.1f * Time.deltaTime * (1 - age / Life));
-            text.color = new Color(color.r, color.g, color.b, Mathf.Clamp01(2 * (1 - age / Life)));
-            if (age >= Life) Destroy(gameObject);
+            Scale();
+            if (failing >= 0)
+            {
+                failing += Time.deltaTime;
+                Failing();
+                return;
+            }
+            if (over != null) transform.position = over.HeadPosition + Vector3.up * ((MarkLift + over.CastLift) * Zoom);
+            else transform.position += Vector3.up * (1.1f * Zoom * Time.deltaTime * (1 - age / life));
+            text.color = new Color(color.r, color.g, color.b, Mathf.Clamp01(2.5f * (1 - age / life)));
+            if (age >= life) Destroy(gameObject);
         }
     }
 }

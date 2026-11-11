@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_kairn
+  m_EditorClassIdentifier: 
+  Id: kairn
+  DisplayName: "\uCE74\uC774\uB978"
+  Template: {fileID: 11400000, guid: 5ce10672b5a1acc4ca1f7d9b19bf6775, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uAC08\uB798 \uD654\uC0B4"
+  Concept: "\uD654\uC0B4 \uD558\uB098\uB85C \uC5EC\uB7FF\uC744 \uB9DE\uD799\uB2C8\uB2E4.
+    \uD654\uC0B4\uCD09\uC740 \uC9C1\uC811 \uAE4E\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC5D8\uD504 \uD654\uC0B4 \uC7A5\uC778\uC758 \uB9C9\uB0B4\uC544\uB4E4.
+    \uC544\uBC84\uC9C0\uAC00 \uBC84\uB9B0 \uAC08\uB77C\uC9C4 \uD654\uC0B4\uCD09\uC744
+    \uBAA8\uC544 \uC4F0\uB2E4\uAC00 \uC0C8 \uC0AC\uB0E5\uBC95\uC744 \uB9CC\uB4E4\uC5C8\uB2E4.
+    \uC790\uAE30 \uD654\uC0B4\uC774 \uC544\uB2C8\uBA74 \uC3D8\uC9C0 \uC54A\uB294\uB2E4."
+  Up: 18
+  Down: 17
+  Stats:
+  - Stat: 18
+    Value: 7
+  - Stat: 21
+    Value: 3
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 353fe3d7fe4e8874db83f84924815569, type: 2}
+  - {fileID: 11400000, guid: eaf232a76d6701d4bb7a6e9fed238cc1, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: e2a37f69796c4834c945a57267309332, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair13#E8D8A0
+    Horns: 
+    Armor: ElfTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

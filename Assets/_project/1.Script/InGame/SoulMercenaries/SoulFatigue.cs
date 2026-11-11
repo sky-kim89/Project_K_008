@@ -57,7 +57,7 @@ namespace SoulMercenaries
 
         // Rate for one mercenary: hardier bodies tire slower (2% a point of vitality, at most half); 낙천적 less.
         public static float Gain(SoulMercenary hero, float minutes, bool fighting)
-            => minutes / MinutesPerPoint * (fighting ? CombatScale : 1f) * (1 - Mathf.Min(.5f, hero.Stats.Total(StatType.Vitality) * .02f)) * SoulTemper.FatigueScale(hero) * SoulAptitude.FatigueScale(hero);
+            => minutes / MinutesPerPoint * (fighting ? CombatScale : 1f) * (1 - Mathf.Min(.5f, hero.Stats.Total(StatType.Vitality) * .02f)) * SoulTemper.FatigueScale(hero) * SoulAptitude.FatigueScale(hero) * (1 - hero.GuildFatigue);
 
         public static void Add(SoulMercenary hero, float amount)
         {

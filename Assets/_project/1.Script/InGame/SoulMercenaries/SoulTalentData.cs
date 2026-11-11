@@ -9,10 +9,11 @@ namespace SoulMercenaries
     public enum SoulTalentKind { Weapon, Magic, Body, Race, Job, Special }
 
     // What a modifier changes on a skill. Shares (.2 = +20%) except Range (cells, added).
-    //  Damage — damage, heals, barriers and buffs (the skill's power) · CastSpeed — shorter action / cast time ·
+    //  Damage — the damage it deals · CastSpeed — shorter action / cast time ·
     //  Cooldown / Cost — shorter, cheaper · Range — reach in cells · Area — radius of bursts, fields and spell
-    //  circles · Duration — fields, buffs, enchants, statuses it lays · Knockback · StatusChance — chance of its statuses.
-    public enum SoulSkillStat { Damage, CastSpeed, Cooldown, Cost, Range, Area, Duration, Knockback, StatusChance }
+    //  circles · Duration — fields, buffs, enchants, statuses it lays · Knockback · StatusChance — chance of its statuses ·
+    //  Support — its heals, barriers, revives and buffs (치유·강화 효과).
+    public enum SoulSkillStat { Damage, CastSpeed, Cooldown, Cost, Range, Area, Duration, Knockback, StatusChance, Support }
 
     // Which skills a modifier works on.
     //  Talent — the skills that need the talent carrying it (검술 → 검 스킬) · All — every skill ·
@@ -140,9 +141,10 @@ namespace SoulMercenaries
     // What talents add to one skill: shares (Range in cells), 0 = nothing.
     public struct SoulTalentBoost
     {
-        public float Damage, Speed, Cooldown, Cost, Range, Area, Duration, Knockback, StatusChance;
+        public float Damage, Speed, Cooldown, Cost, Range, Area, Duration, Knockback, StatusChance, Support;
         public static SoulTalentBoost None => default;
         public float DamageScale => Mathf.Max(0, 1 + Damage);
+        public float SupportScale => Mathf.Max(0, 1 + Support);
         public float SpeedScale => Mathf.Max(.2f, 1 + Speed);
         public float CooldownScale => 1 - Mathf.Clamp(Cooldown, -1, .6f);
         public float CostScale => 1 - Mathf.Clamp(Cost, -1, .6f);
@@ -164,6 +166,7 @@ namespace SoulMercenaries
                 case SoulSkillStat.Duration: Duration += value; break;
                 case SoulSkillStat.Knockback: Knockback += value; break;
                 case SoulSkillStat.StatusChance: StatusChance += value; break;
+                case SoulSkillStat.Support: Support += value; break;
             }
         }
     }

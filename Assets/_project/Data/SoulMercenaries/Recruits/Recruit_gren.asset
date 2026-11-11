@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_gren
+  m_EditorClassIdentifier: 
+  Id: gren
+  DisplayName: "\uADF8\uB80C"
+  Template: {fileID: 11400000, guid: b8ba7ddcd9fc4834d8eb7640fb5bf7c6, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Founder: 0
+  Title: 
+  Concept: "\uC9E7\uC740 \uCC3D\uC744 \uC950\uACE0 \uBC29\uC9C4 \uB9E8 \uB4B7\uC904\uC5D0
+    \uC130\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uB4DC\uC6CC\uD504 \uBC29\uC9C4\uC758 \uC2E0\uBCD1. \uB9E8 \uB4B7\uC904\uC5D0\uC11C
+    \uC55E\uC0AC\uB78C \uC5B4\uAE68 \uB108\uBA38\uB85C \uCC3D\uC744 \uCC0C\uB974\uB294
+    \uBC95\uB9CC \uBC30\uC6E0\uB2E4. \uB9E8 \uC55E\uC904\uC5D0 \uC11C \uBCF4\uB294
+    \uAC83\uC774 \uC18C\uC6D0\uC774\uB2E4."
+  Up: 17
+  Down: 18
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 0b4a7b3b7a24b31409ca384767b5b3ad, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair2#8A5A3A
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

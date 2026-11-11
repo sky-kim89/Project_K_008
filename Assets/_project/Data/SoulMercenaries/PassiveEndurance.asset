@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveEndurance
   m_EditorClassIdentifier: 
   SkillName: "\uC9C0\uAD6C\uB825"
-  Description: 
+  Description: "\uC27D\uAC8C \uC9C0\uCE58\uC9C0 \uC54A\uB294 \uB2E8\uB2E8\uD55C \uCCB4\uB825\uC785\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: a8908cc482964444590eb884c7fccc50, type: 3}
   SoulId: endurance
   SoulEvent: 0

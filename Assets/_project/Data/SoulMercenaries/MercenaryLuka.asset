@@ -16,16 +16,26 @@ MonoBehaviour:
   DisplayName: "\uB8E8\uCE74"
   Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
   BaseStats:
-  - Stat: 21
-    Value: 8
-  - Stat: 18
-    Value: 5
-  - Stat: 17
-    Value: 3
   - Stat: 16
-    Value: 1
+    Value: 8
+  - Stat: 17
+    Value: 11
+  - Stat: 18
+    Value: 17
+  - Stat: 19
+    Value: 6
   - Stat: 20
-    Value: 3
+    Value: 10
+  - Stat: 21
+    Value: 20
+  - Stat: 22
+    Value: 4
+  - Stat: 23
+    Value: 4
+  - Stat: 24
+    Value: 4
+  - Stat: 25
+    Value: 6
   StartingEquipment:
   - {fileID: 11400000, guid: 294877caf5de8184fb938c556f5a20bd, type: 2}
   Look:
@@ -49,7 +59,9 @@ MonoBehaviour:
   - Talent: {fileID: 11400000, guid: 1000c691844af80408f297508bd24a2f, type: 2}
     Tier: 1
   - Talent: {fileID: 11400000, guid: b0c91aaedd804e541890be2668b545b6, type: 2}
-    Tier: 3
+    Tier: 1
+  - Talent: {fileID: 11400000, guid: f6a8e5f30179a064dac6620a16e5efe1, type: 2}
+    Tier: 1
   FavoredTalents:
   - {fileID: 11400000, guid: 1000c691844af80408f297508bd24a2f, type: 2}
   - {fileID: 11400000, guid: b0c91aaedd804e541890be2668b545b6, type: 2}

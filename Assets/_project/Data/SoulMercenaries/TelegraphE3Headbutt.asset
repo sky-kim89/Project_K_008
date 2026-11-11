@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Id: E3Headbutt
   SkillName: "\uB3CC\uC9C4 \uBC15\uCE58\uAE30"
+  Action: {fileID: 0}
   Shape: 2
   Anchor: 1
   Size: 5
@@ -21,6 +22,9 @@ MonoBehaviour:
   WindUp: 0.9
   Rest: 4
   TriggerRange: 4.5
+  Worth: 0
+  Favor: 0
+  MaxGap: 0
   DamageSchool: 0
   DamageKind: 1
   Damage:
@@ -31,6 +35,8 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 1
+  KnockDown: 0.3
+  KnockDownTime: 1.4
   Status:
     Kind: 6
     Chance:

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ActionFrostSpit
   m_EditorClassIdentifier: 
   SkillName: "\uC11C\uB9AC \uBC49\uAE30"
-  Description: "\uC11C\uB9AC\uB97C \uBC49\uC5B4 \uC5BC\uB9BD\uB2C8\uB2E4."
+  Description: "\uC11C\uB9AC\uB97C \uBC49\uC5B4 \uC801\uC744 \uC5BC\uB9BD\uB2C8\uB2E4."
   Cooldown: 0
   SoulId: act_frost_spit
   Trigger: 3
@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 11400000, guid: 5ec5338b736d554429fefc80e7e69515, type: 2}
   Animation: 1
+  CastTween:
+    Style: 2
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 1
-  ImpactFx: 1
+  ImpactFx: 22
   Costs: []
   DamageSchool: 0
   DamageKind: 7
@@ -53,6 +58,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: 
   Imbue:
     Kind: 0
     Chance:
@@ -96,6 +102,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0
   Status:
     Kind: 0

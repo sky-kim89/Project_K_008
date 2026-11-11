@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: SkillBastion
   m_EditorClassIdentifier: 
   SkillName: "\uBD88\uAD34\uC758 \uC131\uCC44"
-  Description: "\uBC14\uB860\uC758 \uBE44\uAE30. \uB3D9\uB8CC\uB97C \uC131\uBCBD\uCC98\uB7FC
-    \uB2E8\uB2E8\uD788 \uD558\uACE0, \uADF8\uB4E4\uC774 \uBC1B\uB294 \uD53C\uD574\uC758
-    40%\uB97C \uB300\uC2E0 \uBC1B\uC2B5\uB2C8\uB2E4."
+  Description: "\uBC14\uB860\uC758 \uBE44\uAE30. \uC8FC\uBCC0 \uB3D9\uB8CC\uC758 \uBC29\uC5B4\uB825\uC744 \uB192\uC774\uACE0, \uADF8\uB4E4\uC774 \uBC1B\uB294 \uD53C\uD574\uC758 40%\uB97C \uB300\uC2E0 \uBC1B\uC2B5\uB2C8\uB2E4."
   Cooldown: 30
   SoulId: bastion
   Trigger: 11
@@ -26,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 6
+  CastTween:
+    Style: 10
+    Strength: 1.03
+    Duration: 0
+    Keys: []
   StartFx: 4
-  ImpactFx: 15
+  ImpactFx: 32
   Costs:
   - Resource: 0
     Amount: 12

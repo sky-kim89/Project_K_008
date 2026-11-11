@@ -4,19 +4,18 @@ using UnityEngine;
 namespace SoulMercenaries
 {
     // The library (서고): a skill book found in the dungeon is spent on one mercenary. A skill it does not know yet is
-    // learned (Lv.1); one it knows goes up a level (the library's building level caps it, level 3 is the top); at
-    // level 3 one more book turns it into its stronger form (library level 3). Each mercenary keeps its own levels.
-    // A book not wanted can be sold.
+    // learned (Lv.1); one it knows goes up a level, to the skill's master level (SoulSkillLevels: 1, 3 or 5). The
+    // library's building level caps how far books take it (its top level opens the rest). Each mercenary keeps its
+    // own levels. A book not wanted can be sold.
     public sealed partial class SoulCampaign
     {
         // Skills registered on the old shelf (older saves): moved onto the mercenaries when the save is read.
         public readonly Dictionary<SoulActiveSkillData, int> Library = new Dictionary<SoulActiveSkillData, int>();
         public readonly List<SoulActiveSkillData> Books = new List<SoulActiveSkillData>();
 
-        public const int MaxSkillLevel = 3;
         public int LibraryLevel => Level(SoulBuildingKind.Library);
 
-        public enum BookUse { Learn, LevelUp, Upgrade }
+        public enum BookUse { Learn, LevelUp }
 
         // Skills the mercenary knows by itself (not those an item lends).
         public static List<SoulActiveSkillData> KnownSkills(SoulMercenary hero)
@@ -38,19 +37,11 @@ namespace SoulMercenaries
             if (LibraryLevel <= 0) return "서고를 지어야 합니다";
             if (hero == null || book == null || !Books.Contains(book)) return "없는 책";
             int level = HeroSkillLevel(hero, book);
-            if (level == 0)
-            {
-                if (book.UpgradeTo != null && KnownSkills(hero).Contains(book.UpgradeTo)) return "이미 상위 스킬을 알고 있습니다";
-                return SoulSkillUsePolicy.Blocked(hero, book);
-            }
-            if (level < MaxSkillLevel)
-            {
-                use = BookUse.LevelUp;
-                return level < LibraryLevel ? null : $"서고 Lv.{level + 1} 필요 (지금 Lv.{level})";
-            }
-            use = BookUse.Upgrade;
-            if (book.UpgradeTo == null) return "최대 레벨입니다";
-            return LibraryLevel >= 3 ? null : "상위 스킬로 바꾸려면 서고 Lv.3 필요";
+            if (level == 0) return SoulSkillUsePolicy.Blocked(hero, book);
+            use = BookUse.LevelUp;
+            if (level >= book.MaxLevel) return $"최대 레벨입니다 (Lv.{book.MaxLevel})";
+            int need = Mathf.Min(level + 1, Mathf.Max(1, MaxLevelOf(SoulBuildingKind.Library)));
+            return LibraryLevel >= need ? null : $"서고 Lv.{need} 필요 (지금 Lv.{LibraryLevel})";
         }
 
         // Spends the book on the mercenary (독서가: a chance it is not used up).
@@ -66,19 +57,10 @@ namespace SoulMercenaries
                     hero.SkillLevels[id] = 1;
                     result = $"{hero.Name}: '{book.SkillName}' 습득";
                     break;
-                case BookUse.LevelUp:
+                default:
                     int level = HeroSkillLevel(hero, book) + 1;
                     hero.SkillLevels[id] = level;
                     result = $"{hero.Name}: '{book.SkillName}' Lv.{level}";
-                    break;
-                default:
-                    var better = book.UpgradeTo;
-                    int learned = hero.LearnedActives.IndexOf(book), starting = hero.StartingActives.IndexOf(book);
-                    if (learned >= 0) hero.LearnedActives[learned] = better;
-                    if (starting >= 0) hero.StartingActives[starting] = better;
-                    hero.SkillLevels.Remove(id);
-                    hero.SkillLevels[SoulSkillUsePolicy.Id(better)] = 1;
-                    result = $"{hero.Name}: '{book.SkillName}' → '{better.SkillName}'로 강화!";
                     break;
             }
             bool kept = random.NextDouble() < Mathf.Clamp(hero.Stats.Total(StatType.BookDiscount), 0, .8f);
@@ -123,7 +105,7 @@ namespace SoulMercenaries
                 foreach (var hero in everyone)
                 {
                     if (!KnownSkills(hero).Contains(entry.Key)) continue;
-                    hero.SkillLevels[SoulSkillUsePolicy.Id(entry.Key)] = Mathf.Clamp(entry.Value, 1, MaxSkillLevel);
+                    hero.SkillLevels[SoulSkillUsePolicy.Id(entry.Key)] = Mathf.Clamp(entry.Value, 1, entry.Key.MaxLevel);
                     known = true;
                 }
                 if (!known) Books.Add(entry.Key);

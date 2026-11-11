@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_tir
+  m_EditorClassIdentifier: 
+  Id: tir
+  DisplayName: "\uD2F0\uB974"
+  Template: {fileID: 11400000, guid: 98c16a6a48d8d7444b2dda50cb787d70, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uB300\uC9C0\uC758 \uBAA9\uC18C\uB9AC"
+  Concept: "\uB545\uC18D \uC815\uB839\uACFC \uC774\uC57C\uAE30\uD569\uB2C8\uB2E4.
+    \uC11C\uB450\uB974\uB294 \uBC95\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uCC9C \uB144 \uBB35\uC740 \uB098\uBB34\uBFCC\uB9AC \uC544\uB798\uC5D0\uC11C
+    \uC7A0\uB4E0 \uC815\uB839\uC744 \uAE68\uC6B4 \uC5D8\uD504. \uADF8 \uB4A4\uB85C
+    \uBC1C\uBC11\uC758 \uD759\uC774 \uB298 \uADF8\uB140\uB97C \uB530\uB77C\uB2E4\uB2CC\uB2E4.
+    \uAC78\uC74C\uC774 \uB290\uB9B0 \uB300\uC2E0 \uB118\uC5B4\uC9C0\uB294 \uC77C\uB3C4
+    \uC5C6\uB2E4."
+  Up: 19
+  Down: 18
+  Stats:
+  - Stat: 19
+    Value: 6
+  - Stat: 17
+    Value: 4
+  - Stat: 18
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 44a9948843b23e74198906c9b9c6bc67, type: 2}
+  - {fileID: 11400000, guid: 5f2b149c6d8df4248befb5d7ee8404a1, type: 2}
+  - {fileID: 11400000, guid: 3e7b2149421da0b47990204919aef5ea, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 46450e06c70c4484b96f3436ddefa740, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#7A5A30
+    Horns: 
+    Armor: DruidRobe
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

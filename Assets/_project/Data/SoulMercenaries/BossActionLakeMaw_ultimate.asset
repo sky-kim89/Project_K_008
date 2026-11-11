@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0a4313c35421b249bba4abf3a708fab, type: 3}
+  m_Name: BossActionLakeMaw_ultimate
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: 21688929613e03f4f94a27a17543c232, type: 2}
+  Frames:
+  - {fileID: 174332281, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: 1481455992, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: 151877210, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: -1656523405, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: -751405954, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: -536875771, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: -128704076, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: 553643399, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: -1996837806, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: 1596951487, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: 2122086882, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: -849324135, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: 1108618266, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: -1548497800, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: 1388178052, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  - {fileID: 2057603907, guid: 91f1bdbc33687b9418395a8bb28b52ff, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 4
+  RecoveryFrames: 2
+  ActiveTime: 3.7
+  Recovery: 1
+  PulseInterval: 0.1
+  HitAtEnd: 0
+  HitEachTargetOnce: 1
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.4
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 2.5
+  JumpHeight: 2
+  Kind: 6
+  SuckTime: 0.8
+  FollowLead: 1.2
+  FollowSize: 5
+  FollowWidth: 0
+  FrostInterval: 0.45
+  PullDistance: 2
+  EnrageRestScale: 0.65
+  UltimateWaves: 3
+  WaveRadiusStep: 3
+  WaveInterval: 0.65
+  WavePowerStep: 0.2

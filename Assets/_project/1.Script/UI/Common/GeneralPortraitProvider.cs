@@ -185,34 +185,11 @@ public class GeneralPortraitProvider : MonoBehaviour
             {
                 var req = _queue.Dequeue();
 
-                if (req.Clip != null)
-                {
-                    if (!_frames.TryGetValue(req.Name, out var frames))
-                    {
-                        frames = BuildFrames(req);
-                        if (frames == null) continue;
-                        _frames[req.Name] = frames;
-                    }
-                    req.OnFrames?.Invoke(frames);
-                    continue;
-                }
-
-                // 그 사이 다른 요청이 만들어 놨을 수 있다
-                if (_cache.TryGetValue(req.Name, out var done))
-                {
-                    Touch(req.Name);
-                    req.OnReady?.Invoke(done);
-                    continue;
-                }
-
-                // 화면 밖으로 나간 칸의 요청은 버린다
-                if (req.StillWanted != null && !req.StillWanted()) continue;
-
-                var sprite = Build(req);
-                if (sprite == null) continue;
-
-                Store(req.Name, sprite);
-                req.OnReady?.Invoke(sprite);
+                // ⚠ 한 장이 예외를 내도 펌프는 계속 돈다
+                //   예외가 코루틴 밖으로 나가면 코루틴이 죽고 _running 이 true 로 남아
+                //   그 뒤 모든 초상화 요청이 큐에만 쌓이고 영영 안 나온다.
+                try { Process(req); }
+                catch (Exception e) { Debug.LogWarning($"[GeneralPortraitProvider] '{req.Name}' 합성 실패: {e.Message}"); }
             }
             while (_queue.Count > 0 && watch.Elapsed.TotalMilliseconds < FrameBudgetMs);
 
@@ -222,6 +199,41 @@ public class GeneralPortraitProvider : MonoBehaviour
         }
 
         _running = false;
+    }
+
+    // 꺼지면 코루틴도 멈춘다 — 다음 요청이 펌프를 다시 돌리도록
+    void OnDisable() => _running = false;
+
+    void Process(PortraitJob req)
+    {
+        if (req.Clip != null)
+        {
+            if (!_frames.TryGetValue(req.Name, out var frames))
+            {
+                frames = BuildFrames(req);
+                if (frames == null) return;
+                _frames[req.Name] = frames;
+            }
+            req.OnFrames?.Invoke(frames);
+            return;
+        }
+
+        // 그 사이 다른 요청이 만들어 놨을 수 있다
+        if (_cache.TryGetValue(req.Name, out var done))
+        {
+            Touch(req.Name);
+            req.OnReady?.Invoke(done);
+            return;
+        }
+
+        // 화면 밖으로 나간 칸의 요청은 버린다
+        if (req.StillWanted != null && !req.StillWanted()) return;
+
+        var sprite = Build(req);
+        if (sprite == null) return;
+
+        Store(req.Name, sprite);
+        req.OnReady?.Invoke(sprite);
     }
 
     Sprite Build(PortraitJob req)
@@ -250,19 +262,20 @@ public class GeneralPortraitProvider : MonoBehaviour
         if (!EnsureBuilder()) return false;
         if (data == null) return false;
 
-        _builder.Body    = data.Body;
-        _builder.Head    = data.Head;
-        _builder.Ears    = data.Ears;
-        _builder.Eyes    = data.Eyes;
-        _builder.Hair    = data.Hair;
-        _builder.Armor   = data.Armor;
-        _builder.Helmet  = data.Helmet;
-        _builder.Mask    = data.Mask;
-        _builder.Horns   = data.Horns;
-        _builder.Cape    = data.Cape;
-        _builder.Weapon  = data.Weapon;
-        _builder.Shield  = data.Shield;
-        _builder.Back    = data.Back;
+        // ⚠ 빈 부위는 null 이 아니라 "" 여야 한다 — BuildLayers 가 null 이면 예외를 낸다 (Head.Contains, GetPixels(null))
+        _builder.Body    = data.Body    ?? "";
+        _builder.Head    = data.Head    ?? "";
+        _builder.Ears    = data.Ears    ?? "";
+        _builder.Eyes    = data.Eyes    ?? "";
+        _builder.Hair    = data.Hair    ?? "";
+        _builder.Armor   = data.Armor   ?? "";
+        _builder.Helmet  = data.Helmet  ?? "";
+        _builder.Mask    = data.Mask    ?? "";
+        _builder.Horns   = data.Horns   ?? "";
+        _builder.Cape    = data.Cape    ?? "";
+        _builder.Weapon  = data.Weapon  ?? "";
+        _builder.Shield  = data.Shield  ?? "";
+        _builder.Back    = data.Back    ?? "";
         _builder.Firearm = data.Firearm ?? "";
 
         var layers = _builder.BuildLayers();

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Id: F5Charge
   SkillName: "\uD654\uC5FC \uB3CC\uC9C4"
+  Action: {fileID: 0}
   Shape: 2
   Anchor: 1
   Size: 8
@@ -21,6 +22,9 @@ MonoBehaviour:
   WindUp: 1
   Rest: 1.5
   TriggerRange: 7
+  Worth: 0
+  Favor: 0
+  MaxGap: 0
   DamageSchool: 0
   DamageKind: 5
   Damage:
@@ -31,6 +35,8 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 1.8
+  KnockDown: 0.35
+  KnockDownTime: 1.6
   Status:
     Kind: 0
     Chance:

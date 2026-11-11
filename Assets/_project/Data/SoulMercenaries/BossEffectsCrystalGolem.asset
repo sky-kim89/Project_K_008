@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76665777870947a7a33d7a051da08e29, type: 3}
+  m_Name: BossEffectsCrystalGolem
+  m_EditorClassIdentifier: 
+  Frames:
+  - {fileID: 1324495847, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 1434491547, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 789823403, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -159141890, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -1036069364, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 132187752, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -368918098, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -984144927, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 1486978550, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -556187450, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -128837277, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 1625602399, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -1726817242, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -608943585, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -1076151765, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 149478262, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 1300777444, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -300888106, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 782076605, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 1878938478, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 1938264955, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 110163640, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: 1156629750, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  - {fileID: -2000532722, guid: 217f21bcd10dd4046bfb28ce8fb5f46f, type: 3}
+  Crops:
+  - serializedVersion: 2
+    x: 0.140625
+    y: 0.40234375
+    width: 0.71875
+    height: 0.19140625
+  - serializedVersion: 2
+    x: 0.1328125
+    y: 0.37890625
+    width: 0.73046875
+    height: 0.23828125
+  - serializedVersion: 2
+    x: 0.140625
+    y: 0.3203125
+    width: 0.71875
+    height: 0.359375
+  - serializedVersion: 2
+    x: 0.1484375
+    y: 0.3359375
+    width: 0.703125
+    height: 0.328125
+  - serializedVersion: 2
+    x: 0.30078125
+    y: 0.4140625
+    width: 0.39453125
+    height: 0.16796875
+  - serializedVersion: 2
+    x: 0.2265625
+    y: 0.41796875
+    width: 0.54296875
+    height: 0.1640625
+  - serializedVersion: 2
+    x: 0.265625
+    y: 0.3984375
+    width: 0.46875
+    height: 0.203125
+  - serializedVersion: 2
+    x: 0.2421875
+    y: 0.390625
+    width: 0.515625
+    height: 0.21875
+  - serializedVersion: 2
+    x: 0.20703125
+    y: 0.328125
+    width: 0.58203125
+    height: 0.33984375
+  - serializedVersion: 2
+    x: 0.16796875
+    y: 0.29296875
+    width: 0.6640625
+    height: 0.41015625
+  - serializedVersion: 2
+    x: 0.1484375
+    y: 0.265625
+    width: 0.703125
+    height: 0.46875
+  - serializedVersion: 2
+    x: 0.1875
+    y: 0.30859375
+    width: 0.625
+    height: 0.3828125
+  - serializedVersion: 2
+    x: 0.17578125
+    y: 0.30859375
+    width: 0.6484375
+    height: 0.3828125
+  - serializedVersion: 2
+    x: 0.171875
+    y: 0.203125
+    width: 0.65234375
+    height: 0.58984375
+  - serializedVersion: 2
+    x: 0.15234375
+    y: 0.21484375
+    width: 0.6953125
+    height: 0.5703125
+  - serializedVersion: 2
+    x: 0.14453125
+    y: 0.33203125
+    width: 0.7109375
+    height: 0.3359375
+  - serializedVersion: 2
+    x: 0.19140625
+    y: 0.2109375
+    width: 0.61328125
+    height: 0.578125
+  - serializedVersion: 2
+    x: 0.2109375
+    y: 0.2421875
+    width: 0.578125
+    height: 0.515625
+  - serializedVersion: 2
+    x: 0.2265625
+    y: 0.265625
+    width: 0.54296875
+    height: 0.46875
+  - serializedVersion: 2
+    x: 0.25390625
+    y: 0.33203125
+    width: 0.4921875
+    height: 0.33203125
+  - serializedVersion: 2
+    x: 0.140625
+    y: 0.35546875
+    width: 0.71875
+    height: 0.28515625
+  - serializedVersion: 2
+    x: 0.140625
+    y: 0.3046875
+    width: 0.71875
+    height: 0.390625
+  - serializedVersion: 2
+    x: 0.1328125
+    y: 0.33984375
+    width: 0.734375
+    height: 0.3203125
+  - serializedVersion: 2
+    x: 0.1328125
+    y: 0.39453125
+    width: 0.73046875
+    height: 0.2109375
+  ShatterFps: 20
+  LanceSize: 2.6
+  ShardSize: 1.35

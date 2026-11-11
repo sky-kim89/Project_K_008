@@ -25,6 +25,11 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 10
+    Strength: 1.45
+    Duration: 0.65
+    Keys: []
   StartFx: 3
   ImpactFx: 14
   Costs:
@@ -101,7 +106,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 1
+  KnockDown: 0.35
+  KnockDownTime: 1.8
   Range: 6
+  Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 2.6

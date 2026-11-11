@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveTireless
   m_EditorClassIdentifier: 
   SkillName: "\uD53C\uB85C \uBB34\uC2DC"
-  Description: 
+  Description: "\uC9C0\uCCD0\uB3C4 \uAC78\uC74C\uC774 \uB35C \uB290\uB824\uC9D1\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 37918d734b4518a408eb0f29781d9fd8, type: 3}
   SoulId: tireless
   SoulEvent: 0

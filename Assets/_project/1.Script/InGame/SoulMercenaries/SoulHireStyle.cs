@@ -9,7 +9,9 @@ namespace SoulMercenaries
     // Grades and what a recruit (SoulRecruitData) puts on a freshly made mercenary.
     public static class SoulHireStyles
     {
-        static readonly StatType[] MainStats = { StatType.Strength, StatType.Vitality, StatType.Agility, StatType.Magic, StatType.Will, StatType.Luck };
+        // Every body has a little of each (a robot or a corpse without 재생력 would be the exception, none yet).
+        static readonly StatType[] BodyStats = { StatType.Strength, StatType.Vitality, StatType.Agility, StatType.Magic, StatType.Will, StatType.Luck,
+            StatType.Durability, StatType.AntiMagic, StatType.Regeneration, StatType.Recovery };
 
         public static string RarityName(SoulStyleRarity rarity) => rarity == SoulStyleRarity.Rare ? "전설" : rarity == SoulStyleRarity.Special ? "정예" : "일반";
 
@@ -22,7 +24,10 @@ namespace SoulMercenaries
         // A 전설 brings better gear than the guild's level gives.
         public static int GearBonus(SoulStyleRarity rarity) => rarity == SoulStyleRarity.Rare ? 1 : 0;
 
-        // A freshly made mercenary becomes this person: its difference (+1 `Up`, −1 `Down`), stats and growth, what it
+        // What a recruit's 성향 moves (Up up, Down down).
+        public const float LeanStep = 3;
+
+        // A freshly made mercenary becomes this person: its difference (+LeanStep `Up`, −LeanStep `Down`), stats and growth, what it
         // knows (its talents on top of the job's, a talent its race can never have left out) and its trait.
         public static void Apply(SoulMercenary hero, SoulRecruitData recruit, SoulStatRules rules)
         {
@@ -30,7 +35,7 @@ namespace SoulMercenaries
             {
                 hero.Style = recruit.Id;
                 hero.Recruit = recruit;
-                if (recruit.Up != recruit.Down) { Raise(hero, recruit.Up, 1); Raise(hero, recruit.Down, -1); }
+                if (recruit.Up != recruit.Down) { Raise(hero, recruit.Up, LeanStep); Raise(hero, recruit.Down, -LeanStep); }
                 foreach (var bonus in recruit.Stats) Raise(hero, bonus.Stat, bonus.Value);
                 var growth = new List<SoulStatBonus>(hero.GrowthWeights);
                 foreach (var bonus in recruit.Growth)
@@ -86,7 +91,7 @@ namespace SoulMercenaries
             var weapon = hero.Recruit.Weapon;
             var main = hero.Equipment.Find(item => item.Slot == SoulEquipSlot.MainHand);
             if (weapon != null && main != null && main.Data != weapon && hero.Recruit.Template != null
-                && System.Array.IndexOf(hero.Recruit.Template.StartingEquipment, main.Data) >= 0 && !main.Dropped && main.Enchants.Count == 0)
+                && System.Array.IndexOf(hero.Recruit.Template.StartingEquipment, main.Data) >= 0 && !main.Dropped && main.Rolled.Count == 0)
             { Arm(hero, weapon); added = true; }
             return added;
         }
@@ -100,11 +105,11 @@ namespace SoulMercenaries
             if (weapon.TwoHanded) hero.Equipment.RemoveAll(item => item.Slot == SoulEquipSlot.OffHand);
         }
 
-        // A cut never takes a main stat below 1 (nor any below 0) — and never raises one that was already lower.
+        // A cut never takes a body stat below 1 (nor any below 0) — and never raises one that was already lower.
         static void Raise(SoulMercenary hero, StatType stat, float value)
         {
             hero.BaseStats.TryGetValue(stat, out float now);
-            float floor = System.Array.IndexOf(MainStats, stat) >= 0 ? 1 : 0;
+            float floor = System.Array.IndexOf(BodyStats, stat) >= 0 ? 1 : 0;
             hero.BaseStats[stat] = value >= 0 ? now + value : Mathf.Max(now + value, Mathf.Min(now, floor));
         }
     }

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_morak
+  m_EditorClassIdentifier: 
+  Id: morak
+  DisplayName: "\uBAA8\uB77D"
+  Template: {fileID: 11400000, guid: 1761738f42d4ca940a962b1ced4497e3, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uB179\uC2A8 \uC11C\uC57D"
+  Concept: "\uAE68\uC9C4 \uC11C\uC57D\uC758 \uC800\uC8FC\uB97C \uC9CA\uC5B4\uC9C0\uACE0
+    \uB2E4\uB2D9\uB2C8\uB2E4. \uBC1C\uC774 \uB290\uB9BD\uB2C8\uB2E4."
+  Synopsis: "\uC870\uC0C1\uC774 \uAE68\uB728\uB9B0 \uC11C\uC57D \uB54C\uBB38\uC5D0
+    \uC9D1\uC548 \uB300\uB300\uB85C \uC800\uC8FC\uB97C \uBC1B\uC740 \uB4DC\uC6CC\uD504.
+    \uC800\uC8FC\uB97C \uD480 \uBC29\uBC95\uC744 \uCC3E\uB2E4\uAC00 \uC800\uC8FC\uB97C
+    \uC4F0\uB294 \uBC95\uC744 \uBA3C\uC800 \uC775\uD614\uB2E4. \uAC11\uC637\uC774
+    \uB298 \uB179\uC2AC\uC5B4 \uC788\uB2E4."
+  Up: 17
+  Down: 18
+  Stats:
+  - Stat: 19
+    Value: 4
+  - Stat: 17
+    Value: 4
+  - Stat: 20
+    Value: 2
+  - Stat: 18
+    Value: -2
+  Growth:
+  - Stat: 17
+    Value: 1
+  - Stat: 19
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 2e92e77b027cb984b96c5b6589fde472, type: 2}
+  - {fileID: 11400000, guid: 45110b6c5fbe4a24084abcf4fde7be58, type: 2}
+  - {fileID: 11400000, guid: 5e67fe3b31032b04c9056ea4da26c818, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 35457dc9b61e63744903fad795b06d9e, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair2#6A4A2A
+    Horns: 
+    Armor: HolowKnight
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

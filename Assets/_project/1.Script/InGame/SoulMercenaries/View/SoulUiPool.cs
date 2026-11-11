@@ -18,6 +18,7 @@ namespace SoulMercenaries
         public enum Kind { Rect, Image, Text }
 
         const int Cap = 1500; // per kind: more than this and the extra are destroyed
+        public static readonly Rect NoClip = new Rect(-1e7f, -1e7f, 2e7f, 2e7f); // a clip rect that clips nothing
 
         sealed class Entry { public GameObject Go; public int Frame; }
 
@@ -54,6 +55,10 @@ namespace SoulMercenaries
                 Reset(rect);
                 Fresh(go, kind);
                 go.SetActive(true);
+                // TMP puts a cull check off while its layout is dirty, keeping the clip rect of the scroll list it was in;
+                // an empty text never runs it, so its first real text here could be culled against that old list's rect.
+                // Replace it with a check nothing clips (a list it lands in culls it again with its own rect).
+                if (kind == Kind.Text) go.GetComponent<TextMeshProUGUI>().Cull(NoClip, true);
                 return go;
             }
             var made = new GameObject(name, typeof(RectTransform));

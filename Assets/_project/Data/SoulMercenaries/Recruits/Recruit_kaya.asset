@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_kaya
+  m_EditorClassIdentifier: 
+  Id: kaya
+  DisplayName: "\uCE74\uC57C"
+  Template: {fileID: 11400000, guid: fc2009bc827f5144d824290a6e507a9e, type: 2}
+  Race: {fileID: 11400000, guid: 8adb698eb1918454887fa5719c2fdbb6, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uC124\uC6D0\uC758 \uC5EC\uC6B0"
+  Concept: "\uB208\uBC2D\uC744 \uC18C\uB9AC \uC5C6\uC774 \uB2EC\uB9AC\uBA70 \uC5BC\uC74C\uC744
+    \uB358\uC9D1\uB2C8\uB2E4."
+  Synopsis: "\uC124\uC6D0 \uC5EC\uC6B0 \uBD80\uC871\uC758 \uB9C9\uB0B4. \uB208\uBCF4\uB77C
+    \uC18D\uC5D0\uC11C\uB3C4 \uAE38\uC744 \uC783\uC9C0 \uC54A\uB294\uB2E4. \uC5BC\uC74C
+    \uC1A1\uACF3\uC744 \uB358\uC9C0\uB294 \uC19C\uC528\uB294 \uBD80\uC871\uC5D0\uC11C
+    \uC81C\uC77C\uC774\uB2E4."
+  Up: 18
+  Down: 17
+  Stats:
+  - Stat: 19
+    Value: 5
+  - Stat: 18
+    Value: 5
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 1
+  - Stat: 18
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 710d3d120eecfb048a8b820e99d72169, type: 2}
+  - {fileID: 11400000, guid: 057d429e38e3bb743a10712f5bc0c290, type: 2}
+  - {fileID: 11400000, guid: 8f00eaddc18c800478c2a437a5651c9f, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: b43eda73365896f4687af3183c06b1e4, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair13#F0F0F0
+    Horns: 
+    Armor: DeerCostume
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

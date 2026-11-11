@@ -12,13 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
   m_Name: PassiveSig_finn
   m_EditorClassIdentifier: 
-  SkillName: "\uC9C0\uB3C4 \uADF8\uB9AC\uAE30"
-  Description: "\uC2DC\uC57C\uAC00 \uB113\uC5B4\uC9D1\uB2C8\uB2E4."
+  SkillName: "\uC775\uC219\uD55C \uAE38"
+  Description: "\uCD5C\uB300 \uC2A4\uD0DC\uBBF8\uB098\uAC00 15, \uC2A4\uD0DC\uBBF8\uB098 \uC7AC\uC0DD\uC774 0.5 \uC624\uB985\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: e1d237529e170b0468de5da9797dfdfd, type: 3}
   SoulId: sig_finn
   SoulEvent: 0
   Every: 1
-  AlwaysBonuses: []
+  AlwaysBonuses:
+  - Stat: 30
+    Value: 15
+  - Stat: 36
+    Value: 0.5
   Damage:
     Flat: 0
     Terms: []
@@ -30,7 +34,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Stamina: 0
-  MapTraits: 16
+  MapTraits: 0
   Grade: 1
   RequiredTalent: {fileID: 0}
   TalentTier: 1

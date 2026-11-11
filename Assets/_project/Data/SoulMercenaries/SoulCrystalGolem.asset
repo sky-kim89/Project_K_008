@@ -43,4 +43,4 @@ MonoBehaviour:
   HeightMultiplier: 1.1
   WeightMultiplier: 1.4
   CoreSkill: {fileID: 0}
-  Refined: {fileID: 11400000, guid: 93b3d015b60d6fb48aa9efbe8422a763, type: 2}
+  Refined: {fileID: 0}

@@ -58,7 +58,7 @@ namespace SoulMercenaries
                 Description = "전투 중이 아닐 때만: 10초 동안 주문을 외워 파티 전원이 전리품을 들고 마을로 돌아갑니다. 전투가 시작되면 끊깁니다. 매우 귀합니다" },
             // tools
             new SoulSupply { Id = CampKit, Item = eItem.CampKit, Name = "야영 도구", Icon = "camp", Kind = SoulSupplyKind.Tool, Price = 70, ShopLevel = 1, MaxStack = 3, Priority = 9,
-                Description = "전투 중이 아닐 때: 그 자리에서 야영 (4초 동안 HP·MP·스태미나 회복), 끝까지 쉬면 피로도 −70 · 부상 1 치료" },
+                Description = "전투 중이 아닐 때: 그 자리에서 야영 (12초 동안 HP·MP·스태미나 회복), 끝까지 쉬면 피로도 −70 · 부상 1 치료" },
             // the soul stone: a supply, not a currency — each one carries an unabsorbed soul out of the dungeon
             new SoulSupply { Id = SoulStone, Item = eItem.SoulStone, Name = "영혼석", Icon = "preserve", Kind = SoulSupplyKind.Tool, Price = 60, ShopLevel = 1, MaxStack = 5, Priority = 7,
                 Description = "흡수하지 않은 몬스터 영혼 하나를 담아 던전 밖으로 가져옵니다 (파티원이 흡수하고 남은 영혼에 자동으로 씁니다)" },
@@ -134,13 +134,13 @@ namespace SoulMercenaries
         public const float PotionPerWound = .04f, MaxPotionLead = .2f;
         public static float PotionLead(SoulMercenary hero) => Mathf.Min(MaxPotionLead, PotionPerWound * hero.Wounds);
 
-        public static bool Wants(string id, SoulMercenary hero, bool fighting)
+        public static bool Wants(string id, SoulMercenary hero, bool fighting, float healAt = .3f)
         {
             float hp = hero.Hp / Mathf.Max(1, hero.Stats.Total(StatType.MaxHp));
             switch (id)
             {
-                case "potion_greater": return hp < .25f + PotionLead(hero);
-                case HealPotion: return hp < .3f + PotionLead(hero);
+                case "potion_greater": return hp < healAt - .05f + PotionLead(hero);
+                case HealPotion: return hp < healAt + PotionLead(hero);
                 case "potion_stamina": return fighting && hero.Stamina < hero.Stats.Total(StatType.MaxStamina) * .2f;
                 case "potion_mana": return UsesMana(hero) && hero.Mp < hero.Stats.Total(StatType.MaxMp) * .2f;
                 case "antidote": return hero.Statuses.Exists(s => Array.IndexOf(Toxins, s.Kind) >= 0 && s.Grade >= 2);

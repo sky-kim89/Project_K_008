@@ -25,8 +25,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 9
+    Strength: 0.97
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 11
+  ImpactFx: 31
   Costs:
   - Resource: 1
     Amount: 20
@@ -126,7 +131,7 @@ MonoBehaviour:
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
-  Icon: {fileID: 21300000, guid: b8ccd15d6b9f88240964d054faf4c84e, type: 3}
+  Icon: {fileID: 21300000, guid: a60281448d5244358d4b43aff0316317, type: 3}
   SelfBuffs: []
   Technique: 0
   ExecuteBelow: 0

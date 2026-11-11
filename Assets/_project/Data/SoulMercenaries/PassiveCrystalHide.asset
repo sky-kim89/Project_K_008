@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveCrystalHide
   m_EditorClassIdentifier: 
   SkillName: "\uACB0\uC815 \uAC11\uD53C"
-  Description: 
+  Description: "\uACB0\uC815\uC73C\uB85C \uAD73\uC740 \uAC00\uC8FD \uB355\uBD84\uC5D0 \uC798 \uBC00\uB9AC\uC9C0 \uC54A\uACE0 \uC11D\uD654\uC5D0 \uAC15\uD569\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: b09014e2d5ce77649958271fb9732ca5, type: 3}
   SoulId: crystal_hide
   SoulEvent: 0

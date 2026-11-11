@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveUndying
   m_EditorClassIdentifier: 
   SkillName: "\uBD88\uAD74\uC758 \uBF08"
-  Description: 
+  Description: "\uC4F0\uB7EC\uC9C8 \uC77C\uACA9\uC744 \uD55C \uBC88 \uBC84\uD2F0\uACE0, \uACF5\uD3EC\uC5D0 \uAC15\uD569\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 3d387db16b01af24f900011e45799d6f, type: 3}
   SoulId: undying
   SoulEvent: 0

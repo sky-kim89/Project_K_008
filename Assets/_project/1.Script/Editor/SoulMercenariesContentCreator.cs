@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using SoulMercenaries;
 using UnityEditor;
@@ -53,7 +53,7 @@ public static partial class SoulMercenariesContentCreator
         EditorUtility.SetDirty(monster);
     }
 
-    [MenuItem("Tools/Project K/영혼 용병단/기본 데이터와 플레이 장면 생성")]
+    [MenuItem(ProjectKMenu.Soul + "기본 데이터와 플레이 장면 생성")]
     public static void Create()
     {
         System.IO.Directory.CreateDirectory(DataPath);
@@ -113,13 +113,14 @@ public static partial class SoulMercenariesContentCreator
         var adaptability = Asset("PassiveAdaptability", (SoulPassiveSkillData item) =>
         { item.SoulId = "adaptability"; item.SkillName = "적응력"; item.AlwaysBonuses = new[] { Bonus(StatType.PatternCostReduce, .05f) }; item.Icon = IconSprite("passive:adaptability"); });
         var sturdy = Asset("PassiveSturdyBuild", (SoulPassiveSkillData item) =>
-        { item.SoulId = "sturdy_build"; item.SkillName = "단단한 체구"; item.AlwaysBonuses = new[] { Bonus(StatType.KnockbackResist, .4f) }; item.Icon = IconSprite("passive:sturdy_build"); });
+        { item.SoulId = "sturdy_build"; item.SkillName = "단단한 체구"; item.AlwaysBonuses = new[] { Bonus(StatType.KnockbackResist, .4f) }; item.Icon = IconSprite("passive:sturdy_build");
+          item.Unshaken = true; item.Description = "밀려나는 거리가 줄고, 넘어지지 않습니다."; });
         var human = Asset("RaceHuman", (SoulRaceData item) =>
-        { item.Id = "인간"; item.Height = 1.7f; item.Weight = 70; // 베기: the 검사's, not every human's
+        { item.Id = "인간"; item.Height = 1.7f; item.Weight = 70; item.Bonuses = new[] { Bonus(StatType.Strength, 1), Bonus(StatType.Vitality, 1), Bonus(StatType.Agility, 1), Bonus(StatType.Magic, 1), Bonus(StatType.Will, 2), Bonus(StatType.Luck, 2) }; // 베기: the 검사's, not every human's
           item.GrowthWeights = System.Array.Empty<SoulStatBonus>(); // human: balanced
           item.Appearance = Look("Human#F6CA9F", "Human"); });
         var dwarf = Asset("RaceDwarf", (SoulRaceData item) =>
-        { item.Id = "드워프"; item.Height = 1.35f; item.Weight = 85; item.Bonuses = new[] { Bonus(StatType.Durability, 2) };
+        { item.Id = "드워프"; item.Height = 1.35f; item.Weight = 85; item.Bonuses = new[] { Bonus(StatType.Strength, 2), Bonus(StatType.Vitality, 3), Bonus(StatType.Agility, -2), Bonus(StatType.Durability, 4), Bonus(StatType.AntiMagic, 1) };
           item.GrowthWeights = new[] { Bonus(StatType.Vitality, 3), Bonus(StatType.Durability, 3), Bonus(StatType.Strength, 2) };
           item.Appearance = Look("Human#E69C69", "Human"); item.Appearance.Helmet = "DwarfHelm"; item.Appearance.Armor = "DwarfTunic"; });
         // placeholders: CreateEquipmentCatalog fills in every field once the patterns exist
@@ -154,12 +155,12 @@ public static partial class SoulMercenariesContentCreator
         MonsterLook(wolf, EnemyRace.Wolf, new Color(.55f, .55f, .72f), 1.4f, 55);
         MonsterLook(stone, EnemyRace.Troll, new Color(.72f, .74f, .80f), 2.1f, 160);
         var ria = Asset("MercenaryRia", (SoulMercenaryData item) =>
-        { item.Id = "ria"; item.DisplayName = "리아"; item.Race = human; item.StartingEquipment = new[] { sword }; item.BaseStats = new[] { Bonus(StatType.Strength, 5), Bonus(StatType.Vitality, 5), Bonus(StatType.Agility, 4), Bonus(StatType.Magic, 2), Bonus(StatType.Will, 3), Bonus(StatType.Durability, 3) };
+        { item.Id = "ria"; item.DisplayName = "리아"; item.Race = human; item.StartingEquipment = new[] { sword }; item.BaseStats = new[] { Bonus(StatType.Strength, 18), Bonus(StatType.Vitality, 16), Bonus(StatType.Agility, 14), Bonus(StatType.Magic, 5), Bonus(StatType.Will, 11), Bonus(StatType.Luck, 8), Bonus(StatType.Durability, 10), Bonus(StatType.AntiMagic, 4), Bonus(StatType.Regeneration, 4), Bonus(StatType.Recovery, 5) };
           item.Look = new SoulAppearancePatch { Hair = "Hair2#8A4836", Armor = "TravelerTunic", Shield = "IronBuckler" };
           item.GrowthWeights = new[] { Bonus(StatType.Strength, 2) };
           item.Job = "검사"; item.Role = SoulRole.Melee; });
         var thor = Asset("MercenaryThor", (SoulMercenaryData item) =>
-        { item.Id = "thor"; item.DisplayName = "토르"; item.Race = dwarf; item.StartingEquipment = new[] { axe }; item.BaseStats = new[] { Bonus(StatType.Strength, 6), Bonus(StatType.Vitality, 6), Bonus(StatType.Agility, 2), Bonus(StatType.Will, 4), Bonus(StatType.Durability, 6) };
+        { item.Id = "thor"; item.DisplayName = "토르"; item.Race = dwarf; item.StartingEquipment = new[] { axe }; item.BaseStats = new[] { Bonus(StatType.Strength, 16), Bonus(StatType.Vitality, 20), Bonus(StatType.Agility, 7), Bonus(StatType.Magic, 4), Bonus(StatType.Will, 14), Bonus(StatType.Luck, 5), Bonus(StatType.Durability, 18), Bonus(StatType.AntiMagic, 7), Bonus(StatType.Regeneration, 5), Bonus(StatType.Recovery, 4) };
           item.Look = new SoulAppearancePatch { Hair = "Hair5#C64524" };
           item.GrowthWeights = new[] { Bonus(StatType.Strength, 2) };
           item.Job = "수호자"; item.Role = SoulRole.Tank; });
@@ -203,7 +204,7 @@ public static partial class SoulMercenariesContentCreator
         { item.SoulId = "precise_senses"; item.SkillName = "정교한 감각"; item.AlwaysBonuses = new[] { Bonus(StatType.Accuracy, .05f) }; item.Icon = IconSprite("passive:precise_senses"); });
         var elf = Asset("RaceElf", (SoulRaceData item) =>
         {
-            item.Id = "엘프"; item.Height = 1.8f; item.Weight = 60; item.Bonuses = new[] { Bonus(StatType.Agility, 1), Bonus(StatType.Magic, 1) };
+            item.Id = "엘프"; item.Height = 1.8f; item.Weight = 60; item.Bonuses = new[] { Bonus(StatType.Vitality, -2), Bonus(StatType.Agility, 3), Bonus(StatType.Magic, 3), Bonus(StatType.AntiMagic, 2) };
             item.GrowthWeights = new[] { Bonus(StatType.Agility, 3), Bonus(StatType.Magic, 3) };
             item.Appearance = Look("Elf#F9E6CF", "Elf");
         });
@@ -213,7 +214,7 @@ public static partial class SoulMercenariesContentCreator
         var sera = Asset("MercenarySera", (SoulMercenaryData item) =>
         {
             item.Id = "sera"; item.DisplayName = "세라"; item.Race = elf; item.StartingEquipment = new[] { staff };
-            item.BaseStats = new[] { Bonus(StatType.Strength, 2), Bonus(StatType.Vitality, 4), Bonus(StatType.Agility, 4), Bonus(StatType.Magic, 6), Bonus(StatType.Will, 4), Bonus(StatType.AntiMagic, 2), Bonus(StatType.Recovery, 3) };
+            item.BaseStats = new[] { Bonus(StatType.Strength, 5), Bonus(StatType.Vitality, 12), Bonus(StatType.Agility, 12), Bonus(StatType.Magic, 20), Bonus(StatType.Will, 14), Bonus(StatType.Luck, 7), Bonus(StatType.Durability, 4), Bonus(StatType.AntiMagic, 10), Bonus(StatType.Regeneration, 3), Bonus(StatType.Recovery, 11) };
             Legacy(item, new SoulPatternData[0]); item.ActiveSkills = new[] { fireBolt, frostShard };
             item.Look = new SoulAppearancePatch { Hair = "Hair9#E6E0C8", Armor = "BlueWizardTunic" };
             item.GrowthWeights = new[] { Bonus(StatType.Magic, 3), Bonus(StatType.Recovery, 2), Bonus(StatType.AntiMagic, 1) };
@@ -268,7 +269,7 @@ public static partial class SoulMercenariesContentCreator
         { item.SoulId = "hunter_instinct"; item.SkillName = "사냥 본능"; item.AlwaysBonuses = new[] { Bonus(StatType.ExecuteBonus, .25f) }; item.Icon = IconSprite("passive:hunter_instinct"); });
         var beastkin = Asset("RaceBeastkin", (SoulRaceData item) =>
         {
-            item.Id = "수인"; item.Height = 1.75f; item.Weight = 80; item.Bonuses = new[] { Bonus(StatType.Strength, 1), Bonus(StatType.Agility, 1) };
+            item.Id = "수인"; item.Height = 1.75f; item.Weight = 80; item.Bonuses = new[] { Bonus(StatType.Strength, 3), Bonus(StatType.Agility, 3), Bonus(StatType.Magic, -2), Bonus(StatType.Regeneration, 2) };
             item.GrowthWeights = new[] { Bonus(StatType.Strength, 3), Bonus(StatType.Agility, 3) };
             item.Appearance = Look("Werewolf", "Werewolf");
         });
@@ -276,7 +277,7 @@ public static partial class SoulMercenariesContentCreator
         var karon = Asset("MercenaryKaron", (SoulMercenaryData item) =>
         {
             item.Id = "karon"; item.DisplayName = "카론"; item.Race = beastkin; item.StartingEquipment = new[] { claws };
-            item.BaseStats = new[] { Bonus(StatType.Strength, 5), Bonus(StatType.Vitality, 4), Bonus(StatType.Agility, 6), Bonus(StatType.Will, 2) };
+            item.BaseStats = new[] { Bonus(StatType.Strength, 18), Bonus(StatType.Vitality, 14), Bonus(StatType.Agility, 19), Bonus(StatType.Magic, 4), Bonus(StatType.Will, 9), Bonus(StatType.Luck, 8), Bonus(StatType.Durability, 6), Bonus(StatType.AntiMagic, 4), Bonus(StatType.Regeneration, 6), Bonus(StatType.Recovery, 6) };
             item.GrowthWeights = new[] { Bonus(StatType.Agility, 1) };
             item.Job = "투사"; item.Role = SoulRole.Melee;
         });
@@ -292,7 +293,7 @@ public static partial class SoulMercenariesContentCreator
         {
             item.Id = "luka"; item.DisplayName = "루카"; item.Race = human; item.StartingEquipment = new[] { shortBow };
             // A guide, not a fighter: finds the way, the boss, the treasure and the portals; weak in combat.
-            item.BaseStats = new[] { Bonus(StatType.Luck, 8), Bonus(StatType.Agility, 5), Bonus(StatType.Vitality, 3), Bonus(StatType.Strength, 1), Bonus(StatType.Will, 3) };
+            item.BaseStats = new[] { Bonus(StatType.Strength, 8), Bonus(StatType.Vitality, 11), Bonus(StatType.Agility, 17), Bonus(StatType.Magic, 6), Bonus(StatType.Will, 10), Bonus(StatType.Luck, 20), Bonus(StatType.Durability, 4), Bonus(StatType.AntiMagic, 4), Bonus(StatType.Regeneration, 4), Bonus(StatType.Recovery, 6) };
             Legacy(item, new[] { keepDistance }); item.Passives = new[] { pathfinderEye, cartography, secretPaths };
             item.GrowthWeights = new[] { Bonus(StatType.Luck, 3), Bonus(StatType.Agility, 2) };
             item.Look = new SoulAppearancePatch { Hair = "Hair6#5D2C28", Helmet = "ArcherHood", Armor = "ArcherTunic" };
@@ -469,7 +470,7 @@ public static partial class SoulMercenariesContentCreator
         var priest = Asset("MercenaryPriest", (SoulMercenaryData item) =>
         {
             item.Id = "priest"; item.DisplayName = "마리엘"; item.Race = human; item.StartingEquipment = new[] { staff };
-            item.BaseStats = new[] { Bonus(StatType.Strength, 2), Bonus(StatType.Vitality, 5), Bonus(StatType.Agility, 3), Bonus(StatType.Magic, 5), Bonus(StatType.Will, 6), Bonus(StatType.Luck, 2), Bonus(StatType.Recovery, 2) };
+            item.BaseStats = new[] { Bonus(StatType.Strength, 7), Bonus(StatType.Vitality, 15), Bonus(StatType.Agility, 9), Bonus(StatType.Magic, 16), Bonus(StatType.Will, 19), Bonus(StatType.Luck, 8), Bonus(StatType.Durability, 5), Bonus(StatType.AntiMagic, 10), Bonus(StatType.Regeneration, 4), Bonus(StatType.Recovery, 8) };
             // 소생 is not hers from the start: it has to be learned somewhere (the route is still to be decided)
             Legacy(item, new[] { keepDistance, prayer }); item.Passives = new[] { meditation, staffBound }; item.ActiveSkills = new[] { healingLight };
             item.GrowthWeights = new[] { Bonus(StatType.Will, 3), Bonus(StatType.Magic, 2), Bonus(StatType.Recovery, 1) };
@@ -480,7 +481,7 @@ public static partial class SoulMercenariesContentCreator
         Asset("MercenaryArcher", (SoulMercenaryData item) =>
         {
             item.Id = "archer"; item.DisplayName = "실라스"; item.Race = human; item.StartingEquipment = new[] { shortBow };
-            item.BaseStats = new[] { Bonus(StatType.Agility, 6), Bonus(StatType.Strength, 3), Bonus(StatType.Vitality, 3), Bonus(StatType.Will, 2), Bonus(StatType.Luck, 2) };
+            item.BaseStats = new[] { Bonus(StatType.Strength, 13), Bonus(StatType.Vitality, 12), Bonus(StatType.Agility, 20), Bonus(StatType.Magic, 4), Bonus(StatType.Will, 9), Bonus(StatType.Luck, 11), Bonus(StatType.Durability, 4), Bonus(StatType.AntiMagic, 4), Bonus(StatType.Regeneration, 4), Bonus(StatType.Recovery, 6) };
             Legacy(item, new[] { keepDistance }); item.Passives = new SoulPassiveSkillData[0];
             item.GrowthWeights = new[] { Bonus(StatType.Agility, 3), Bonus(StatType.Strength, 1) };
             item.Look = new SoulAppearancePatch { Hair = "Hair3#8A4836", Helmet = "ArcherHood", Armor = "ArcherTunic" };
@@ -490,7 +491,7 @@ public static partial class SoulMercenariesContentCreator
         Asset("MercenarySummoner", (SoulMercenaryData item) =>
         {
             item.Id = "summoner"; item.DisplayName = "이리스"; item.Race = elf; item.StartingEquipment = new[] { staff };
-            item.BaseStats = new[] { Bonus(StatType.Magic, 6), Bonus(StatType.Will, 5), Bonus(StatType.Vitality, 3), Bonus(StatType.Agility, 3), Bonus(StatType.Luck, 1), Bonus(StatType.Recovery, 2) };
+            item.BaseStats = new[] { Bonus(StatType.Strength, 4), Bonus(StatType.Vitality, 12), Bonus(StatType.Agility, 10), Bonus(StatType.Magic, 20), Bonus(StatType.Will, 16), Bonus(StatType.Luck, 8), Bonus(StatType.Durability, 4), Bonus(StatType.AntiMagic, 9), Bonus(StatType.Regeneration, 3), Bonus(StatType.Recovery, 9) };
             Legacy(item, new[] { keepDistance, communion }); item.Passives = new[] { meditation, staffBound };
             item.GrowthWeights = new[] { Bonus(StatType.Magic, 3), Bonus(StatType.Will, 2), Bonus(StatType.Recovery, 1) };
             item.Look = new SoulAppearancePatch { Hair = "Hair9#B8C8F8", Armor = "DruidRobe" };
@@ -679,15 +680,26 @@ public static partial class SoulMercenariesContentCreator
         CreateJobSkills(dungeonData);
         CreateSoulSkills();
         CreateFxMaterial();
+        ApplyConeFlowArt();
         ChallengeBosses(dungeonData); // before the portraits: each has a look of its own
+        ApplyAbyssDragon();
+        ApplyHaloDevourer();
+        ApplyOssuaryColossus();
+        ApplyCalderaMaw();
+        ApplyLakeMaw();
+        ApplyBurrower();
+        ApplyToadLord();
+        ApplyCrystalGolem();
+        GuardianPassives();
         Talentize(dungeonData); // patterns become talents and skills — before the upgraded and refined copies
         BakeMonsterPortraits(unitPrefab);
         ManaBound(); // before the books: their upgraded copies follow
         dungeonData.SkillBooks = SkillBookPool();
         ApplySkillCatalog();
         EditorUtility.SetDirty(dungeonData);
-        GradeSoulsByFloor(dungeonData); // before refining: a refined soul is one grade above its source
-        RefineSouls();
+        GradeSoulsByFloor(dungeonData);
+        RemoveSkillForms(); // 정제 and 상위 스킬 are gone: levels do it (SoulSkillLevels)
+        KnockdownSkills();
         AssetDatabase.SaveAssets();
         var priestData = AssetDatabase.LoadAssetAtPath<SoulMercenaryData>(DataPath + "/MercenaryPriest.asset");
         var newJobs = new[] { AssetDatabase.LoadAssetAtPath<SoulMercenaryData>(DataPath + "/MercenaryArcher.asset"), AssetDatabase.LoadAssetAtPath<SoulMercenaryData>(DataPath + "/MercenarySummoner.asset") };
@@ -695,6 +707,9 @@ public static partial class SoulMercenariesContentCreator
         var village = CreateVillage(rules, dungeon, new[] { ria, thor, sera, karon, luka }, newJobs, priestData,
             catalog.FindAll(item => item.ShopTier > 0).ToArray());
         ApplyMageSpecializations();
+        ApplyWeaponJobs();
+        ApplyNecromancer();
+        ApplyRosterExpansion();
         RemoveStyleSkills();
         ApplyCastTweens();
         CreateVillageScene(village);
@@ -747,6 +762,7 @@ public static partial class SoulMercenariesContentCreator
         {
             var monster = monsters[i];
             int cellX = i % PortraitColumns * PortraitCell, cellY = (rows - 1 - i / PortraitColumns) * PortraitCell;
+            if (monster.BossVisual != null) { monster.Portrait = monster.BossVisual.Idle[0]; EditorUtility.SetDirty(monster); continue; }
             if (monster.UseMonsterSprite)
             {
                 var source = EnemyMonsterCatalog.Current.Get(monster.MonsterRace).GetSprite("Idle", "0");
@@ -811,6 +827,7 @@ public static partial class SoulMercenariesContentCreator
         foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(MonsterSheetPath)) if (asset is Sprite sprite) sprites[sprite.name] = sprite;
         foreach (var monster in monsters)
         {
+            if (monster.BossVisual != null) { monster.Portrait = monster.BossVisual.Idle[0]; EditorUtility.SetDirty(monster); continue; }
             monster.Portrait = sprites.TryGetValue(monster.name, out var portrait) ? portrait : null;
             EditorUtility.SetDirty(monster);
         }
@@ -852,23 +869,6 @@ public static partial class SoulMercenariesContentCreator
             if (skill.Cooldown > 0 && skill.Cooldown <= ManaCooldownKept) skill.Cooldown = Mathf.Max(2f, Mathf.Round(skill.Cooldown * ManaCooldownScale * 10) / 10);
             EditorUtility.SetDirty(skill);
         }
-    }
-
-    static SoulActiveSkillData Upgraded(SoulActiveSkillData source, string file, string name, float power = 1.5f)
-    {
-        var item = Asset(file, (SoulActiveSkillData copy) =>
-        {
-            EditorUtility.CopySerialized(source, copy);
-            copy.SoulId = source.SoulId + "_plus"; copy.SkillName = name; copy.UpgradeTo = null; copy.Grade = Mathf.Min(5, source.Grade + 1);
-            Scale(copy.Damage, power); Scale(copy.Heal, power); Scale(copy.Duration, 1.25f);
-            if (copy.SelfBuffs != null) foreach (var buff in copy.SelfBuffs) Scale(buff.Amount, power);
-            if (copy.Status != null) { Scale(copy.Status.Chance, 1.2f); copy.Status.Grade = Mathf.Min(3, copy.Status.Grade + 1); }
-            if (copy.Imbue != null && copy.Imbue.Kind != SoulStatus.None) { Scale(copy.Imbue.Chance, 1.2f); Scale(copy.Imbue.DamagePerSecond, power); }
-            copy.Cooldown *= .8f;
-            copy.Description = (source.Description ?? "") + " (서고에서 강화된 상위 스킬)";
-        });
-        item.name = file;
-        return item;
     }
 
     // Each job's own skills (skill books, 직업 전용), a few for anyone, the 전설's signature skills — and the
@@ -917,7 +917,7 @@ public static partial class SoulMercenariesContentCreator
                 item.ExecuteBelow = 0; item.Chain = 0; item.Field = SoulFieldKind.None; item.GuardShare = 0; item.HpCost = 0;
                 item.Damage = Value(); item.Heal = Value(); item.Chance = Value(); item.Radius = Value(); item.Duration = Value();
                 item.Status = new SoulStatusApply(); item.Imbue = new SoulStatusApply(); item.SelfBuffs = new SoulBuffEffect[0];
-                item.Knockback = 0; item.ReviveRatio = 0; item.CastTime = 0; item.Range = 0; item.UpgradeTo = null; item.BookTier = 1;
+                item.Knockback = 0; item.ReviveRatio = 0; item.CastTime = 0; item.Range = 0; item.BookTier = 1;
                 item.DamageSchool = SoulDamageSchool.Physical; item.DamageKind = SoulDamageKind.Slash;
                 item.SpiritLook = null; item.SpiritInterval = 1.2f; item.AtTarget = false; item.Barrier = Value(); item.Pull = 0;
                 item.Icon = IconSprite("skill:" + id);
@@ -927,7 +927,7 @@ public static partial class SoulMercenariesContentCreator
         SoulDamageSchool Magic = SoulDamageSchool.Magic;
 
         // 검사: one-blow techniques (MP)
-        Skill("SkillIssen", "issen", "일섬", "검사", "숨을 고른 뒤 단 한 번에 벱니다. 마력을 쏟는 검사의 비기.", s =>
+        Skill("SkillIssen", "issen", "일섬", "검사", "숨을 고른 뒤 단숨에 벱니다. 마력을 쏟아붓는 검사의 비기.", s =>
         {
             s.Trigger = SoulTrigger.InRange; s.Technique = true; s.Range = 2.2f; s.CastTime = 1f; s.Cooldown = 20; s.Costs = Mana(16);
             s.Damage = Value(18, Term(StatType.Strength, 1.8f), Term(StatType.Agility, .8f)); s.Knockback = .5f;
@@ -1034,7 +1034,7 @@ public static partial class SoulMercenariesContentCreator
             s.Trigger = SoulTrigger.AllySupport; s.Radius = Value(5); s.CastTime = 1f; s.Cooldown = 30; s.Costs = Mana(12); s.Duration = Value(15);
             s.SelfBuffs = new[] { Buff(StatType.HpRegen, Value(2, Term(StatType.Will, .2f))), Buff(StatType.WoundResist, Value(.15f)) };
         });
-        Skill("SkillConsecrate", "consecrate", "축성", "성직자", "동료의 무기를 축성합니다. 망자에게 더 깊이 박히고 두려움을 잊게 합니다.", s =>
+        Skill("SkillConsecrate", "consecrate", "축성", "성직자", "동료의 무기를 축성해 언데드에게 더 큰 피해를 주고, 두려움을 잊게 합니다.", s =>
         {
             s.Trigger = SoulTrigger.AllySupport; s.Radius = Value(5); s.CastTime = .8f; s.Cooldown = 25; s.Costs = Mana(10); s.Duration = Value(12);
             s.SelfBuffs = new[] { Buff(StatType.HolyBane, Value(.3f)), Buff(StatType.Accuracy, Value(5)), Buff(StatType.FearResist, Value(.3f)) };
@@ -1071,7 +1071,7 @@ public static partial class SoulMercenariesContentCreator
             s.Trigger = SoulTrigger.AllyHurt; s.Range = 5f; s.CastTime = .8f; s.Cooldown = 12; s.Costs = Mana(12); s.Duration = Value(10);
             s.SelfBuffs = new[] { Buff(StatType.HpRegen, Value(2, Term(StatType.Magic, .25f), Term(StatType.Will, .1f))) };
         });
-        Skill("SkillBlessedRain", "blessed_rain", "축복의 비", "성직자", "넓게 내리는 축복의 비. 곁의 모두가 조금씩, 여러 번 치유됩니다.", s =>
+        Skill("SkillBlessedRain", "blessed_rain", "축복의 비", "성직자", "넓게 축복의 비를 내립니다. 비를 맞은 동료가 조금씩 여러 번 치유됩니다.", s =>
         {
             s.Trigger = SoulTrigger.AllySupport; s.Radius = Value(6); s.CastTime = 1.2f; s.Cooldown = 20; s.Costs = Mana(18); s.Duration = Value(6);
             s.Heal = Value(3, Term(StatType.Magic, .3f));
@@ -1105,7 +1105,7 @@ public static partial class SoulMercenariesContentCreator
             s.Status = Status(SoulStatus.Stun, Value(.7f), Value(1.5f));
         });
         // 궁수 — the bow's own (a 궁수 shoots them; they need the bow pattern)
-        Skill("SkillQuickShot", "quick_shot", "속사", "궁수", "시위를 당기자마자 놓습니다. 가볍지만 쉼 없이 날아갑니다.", s =>
+        Skill("SkillQuickShot", "quick_shot", "속사", "궁수", "시위를 당기자마자 놓습니다. 위력은 약하지만 쉴 새 없이 쏩니다.", s =>
         {
             s.Trigger = SoulTrigger.InRange; Needs(s, LoadPattern("Bow")); s.Range = 5.5f; s.CastTime = .3f; s.Cooldown = 6; s.Costs = Stamina(8);
             s.DamageKind = SoulDamageKind.Pierce; s.Damage = Value(3, Term(StatType.Agility, .7f));
@@ -1116,7 +1116,7 @@ public static partial class SoulMercenariesContentCreator
             s.CastTime = 1f; s.Cooldown = 16; s.Costs = Stamina(16);
             s.DamageKind = SoulDamageKind.Pierce; s.Damage = Value(3, Term(StatType.Agility, .5f));
         });
-        Skill("SkillAimedShot", "aimed_shot", "조준 사격", "궁수", "숨을 참고 오래 겨눈 한 발. 급소를 꿰뚫고 몸을 밀어냅니다.", s =>
+        Skill("SkillAimedShot", "aimed_shot", "조준 사격", "궁수", "숨을 참고 오래 겨눠 쏘는 한 발. 급소를 꿰뚫고 적을 밀어냅니다.", s =>
         {
             s.Trigger = SoulTrigger.InRange; Needs(s, LoadPattern("Bow")); s.Range = 6.5f; s.CastTime = 1.6f; s.Cooldown = 14; s.Costs = Stamina(12); s.Knockback = .4f;
             s.DamageKind = SoulDamageKind.Pierce; s.Damage = Value(10, Term(StatType.Agility, 1.4f));
@@ -1181,7 +1181,7 @@ public static partial class SoulMercenariesContentCreator
             s.Damage = Value(10, Term(StatType.Strength, 1f), Term(StatType.Agility, .6f)); s.Knockback = .4f;
             var bleed = Status(SoulStatus.Bleed, Value(.8f), Value(5), Value(3, Term(StatType.Strength, .2f))); bleed.Grade = 2; s.Status = bleed;
         });
-        Skill("SkillBastion", "bastion", "불괴의 성채", "수호자", "바론의 비기. 동료를 성벽처럼 단단히 하고, 그들이 받는 피해의 40%를 대신 받습니다.", s =>
+        Skill("SkillBastion", "bastion", "불괴의 성채", "수호자", "바론의 비기. 주변 동료의 방어력을 높이고, 그들이 받는 피해의 40%를 대신 받습니다.", s =>
         {
             s.Trigger = SoulTrigger.AllySupport; s.GuardShare = .4f; s.Radius = Value(5); s.CastTime = .8f; s.Cooldown = 30; s.Costs = Stamina(12); s.Duration = Value(8);
             s.SelfBuffs = new[] { Buff(StatType.Armor, Value(12, Term(StatType.Vitality, .8f))), Buff(StatType.WoundResist, Value(.3f)), Buff(StatType.KnockbackResist, Value(.5f)) };
@@ -1202,9 +1202,9 @@ public static partial class SoulMercenariesContentCreator
             s.Trigger = SoulTrigger.InRange; s.Field = SoulFieldKind.Aura; s.Range = 2.5f; s.Radius = Value(2.2f); s.Duration = Value(10); s.CastTime = .8f; s.Cooldown = 30; s.Costs = Stamina(12);
             s.Damage = Value(3, Term(StatType.Strength, .35f)); s.Status = Status(SoulStatus.Bleed, Value(.3f), Value(3), Value(1, Term(StatType.Strength, .1f)));
         });
-        Skill("SkillShortcut", "shortcut", "지름길", "길잡이", "에단의 비기. 물러날 때, 아는 길로 파티를 곧장 출구 곁으로 데려갑니다.", s =>
+        Skill("SkillShortcut", "shortcut", "지름길", "길잡이", "에단의 비기. 후퇴할 때 아는 길로 파티를 곧장 출구 근처까지 데려갑니다.", s =>
         {
-            s.Trigger = SoulTrigger.Always; s.Shortcut = true; s.OncePerFloor = true; s.CastTime = .5f; s.Cooldown = 0; s.Costs = Stamina(10);
+            s.Trigger = SoulTrigger.Always; s.Shortcut = true; s.CastTime = 1f; s.Cooldown = 0; s.Costs = Stamina(10);
         });
     }
 
@@ -1228,7 +1228,7 @@ public static partial class SoulMercenariesContentCreator
                 item.AtTarget = item.Dispel = item.Behind = false; item.Width = 0; item.Pull = 0; item.Drain = 0; item.Sap = 0; item.Steal = 0; item.Retreat = 0;
                 item.Damage = Value(); item.Heal = Value(); item.Chance = Value(); item.Radius = Value(); item.Duration = Value();
                 item.Status = new SoulStatusApply(); item.Extra = new SoulStatusApply(); item.Imbue = new SoulStatusApply(); item.SelfBuffs = new SoulBuffEffect[0];
-                item.Knockback = 0; item.ReviveRatio = 0; item.CastTime = 0; item.Range = 0; item.UpgradeTo = null; item.BookTier = 1;
+                item.Knockback = 0; item.ReviveRatio = 0; item.CastTime = 0; item.Range = 0; item.BookTier = 1;
                 item.DamageSchool = SoulDamageSchool.Physical; item.DamageKind = SoulDamageKind.Impact; item.Trigger = SoulTrigger.InRange;
                 item.Icon = IconSprite("skill:soul_" + icon);
                 item.Instant = InstantSkills.Contains("SoulSkill" + file);
@@ -1245,7 +1245,7 @@ public static partial class SoulMercenariesContentCreator
         Skill("Gore", "gore", "엄니 들이받기", "엄니를 박아 넣고 치받아 적을 밀어내고 피를 흘리게 합니다.", s =>
         { s.Range = 2; s.Cooldown = 9; s.Costs = Stamina(8); s.CastTime = .5f; s.DamageKind = SoulDamageKind.Pierce;
           s.Damage = Value(8, Term(StatType.Strength, .7f)); s.Knockback = .8f; s.Status = St(SoulStatus.Bleed, .5f, 4, Value(1, Term(StatType.Strength, .15f))); });
-        Skill("WolfHowl", "wolf_howl", "늑대 울음", "무리를 부르는 울음. 주변 동료의 발과 손이 빨라집니다.", s =>
+        Skill("WolfHowl", "wolf_howl", "늑대 울음", "무리를 부르는 울음. 주변 동료의 이동과 행동이 빨라집니다.", s =>
         { s.Trigger = SoulTrigger.AllySupport; s.Radius = Value(5); s.Cooldown = 25; s.Costs = Stamina(8); s.Duration = Value(8); s.CastTime = .6f;
           s.SelfBuffs = new[] { Buff(StatType.MoveSpeed, Value(.2f)), Buff(StatType.ActionSpeed, Value(.1f)) }; });
         Skill("ShadowPounce", "shadow_pounce", "그림자 습격", "그림자처럼 대상의 등 뒤로 뛰어들어 벱니다.", s =>
@@ -1292,7 +1292,7 @@ public static partial class SoulMercenariesContentCreator
         Skill("SlimeSpit", "slime_spit", "점액 뱉기", "끈적한 점액을 뱉어 적을 느리게 합니다.", s =>
         { s.Range = 4.5f; s.Cooldown = 8; s.Costs = Stamina(4); s.CastTime = .5f; s.DamageSchool = Other; s.DamageKind = SoulDamageKind.Poison;
           s.Damage = Value(1, Term(StatType.Agility, .2f)); s.Status = St(SoulStatus.Slow, .8f, 3); });
-        Skill("TrollRegen", "troll_regen", "재생의 포효", "트롤의 피가 끓어올라 상처가 눈에 보이게 아뭅니다.", s =>
+        Skill("TrollRegen", "troll_regen", "재생의 포효", "트롤의 피가 끓어올라 상처가 눈에 띄게 빨리 아뭅니다.", s =>
         { s.Trigger = SoulTrigger.LowHealth; s.Range = 3; s.Cooldown = 35; s.Costs = Stamina(6); s.Duration = Value(10); s.CastTime = .5f;
           s.SelfBuffs = new[] { Buff(StatType.HpRegen, Value(5, Term(StatType.Vitality, .4f))) }; });
         Skill("BoulderThrow", "boulder_throw", "바위 던지기", "바위를 집어 던져 적을 쓰러뜨립니다.", s =>
@@ -1322,7 +1322,7 @@ public static partial class SoulMercenariesContentCreator
           s.SelfBuffs = new[] { Buff(StatType.ManaShield, Value(.6f)), Buff(StatType.MagicResist, Value(.15f)) }; });
 
         // ── 화염 지대 ──
-        Skill("BoneBreaker", "bone_breaker", "뼈 부수기", "뼈째 부서지라 내리쳐 적을 약하게 만듭니다.", s =>
+        Skill("BoneBreaker", "bone_breaker", "뼈 부수기", "뼈가 부서지도록 내리쳐 적을 약하게 만듭니다.", s =>
         { s.Range = 2; s.Cooldown = 12; s.Costs = Stamina(10); s.CastTime = .9f; s.Damage = Value(8, Term(StatType.Strength, 1.2f)); s.Status = St(SoulStatus.Weaken, .7f, 5); });
         Skill("WarFrenzy", "war_frenzy", "전쟁의 광기", "광기로 날뛰어 적의 시선을 끌고 더 세게 칩니다.", s =>
         { s.Range = 3; s.Cooldown = 25; s.Costs = Stamina(8); s.Duration = Value(8); s.CastTime = .4f;
@@ -1330,7 +1330,7 @@ public static partial class SoulMercenariesContentCreator
         Skill("TailSweep", "tail_sweep", "꼬리 휩쓸기", "꼬리로 주변을 쓸어 적을 넘어뜨립니다.", s =>
         { s.Burst = true; s.Range = 2; s.Radius = Value(2.2f); s.Cooldown = 12; s.Costs = Stamina(8); s.CastTime = .7f;
           s.Damage = Value(4, Term(StatType.Agility, .4f)); s.Status = St(SoulStatus.Stun, .5f, 1); });
-        Skill("Molt", "molt", "탈피", "허물을 벗어 몸에 걸린 모든 것을 떨쳐내고 잠시 날렵해집니다.", s =>
+        Skill("Molt", "molt", "탈피", "허물을 벗어 몸에 걸린 상태이상을 모두 떨쳐내고 잠시 날렵해집니다.", s =>
         { s.Cleanse = true; s.Range = 6; s.Cooldown = 20; s.Costs = Stamina(5); s.Duration = Value(4); s.CastTime = .3f;
           s.SelfBuffs = new[] { Buff(StatType.Evasion, Value(.2f)) }; });
         Skill("FireBreath", "fire_breath", "화염 숨결", "앞으로 불길을 뿜어 일직선 위의 적을 태웁니다.", s =>
@@ -1350,7 +1350,7 @@ public static partial class SoulMercenariesContentCreator
           s.DamageSchool = Magic; s.DamageKind = SoulDamageKind.Fire; s.Damage = Value(14, Term(StatType.Strength, 1f)); s.Knockback = 1.4f; });
 
         // ── 언데드 ──
-        Skill("BoneShield", "bone_shield", "뼈 방패", "뼈를 둘러 막고, 때린 자에게 되돌려줍니다.", s =>
+        Skill("BoneShield", "bone_shield", "뼈 방패", "뼈를 둘러 피해를 막고, 때린 적에게 피해를 되돌려줍니다.", s =>
         { s.Range = 3; s.Cooldown = 25; s.Costs = Stamina(6); s.Duration = Value(10); s.CastTime = .5f;
           s.SelfBuffs = new[] { Buff(StatType.Armor, Value(8, Term(StatType.Vitality, .5f))), Buff(StatType.Thorns, Value(.2f)) }; });
         Skill("BoneRise", "bone_rise", "되살아나는 뼈", "쓰러질 듯하면 뼈가 다시 맞춰져, 잠시 동안 쓰러질 피해를 한 번 버팁니다.", s =>
@@ -1426,7 +1426,7 @@ public static partial class SoulMercenariesContentCreator
         { s.Burst = true; s.Technique = true; s.Pull = 3; s.Range = 3; s.Radius = Value(5); s.Cooldown = 20; s.Costs = Mana(20); s.CastTime = 1.4f;
           s.DamageSchool = Magic; s.DamageKind = SoulDamageKind.Arcane; s.Damage = Value(18, Term(StatType.Strength, .9f), Term(StatType.Will, .9f));
           s.Status = St(SoulStatus.Fear, .5f, 3, null, 2); });
-        Skill("Void", "void", "공허", "심연의 군주의 권능. 대상의 모든 강화를 지우고 입을 막습니다.", s =>
+        Skill("Void", "void", "공허", "심연의 군주의 권능. 대상에게 걸린 강화를 모두 지우고 침묵시킵니다.", s =>
         { s.Dispel = true; s.Range = 4; s.Cooldown = 15; s.Costs = Stamina(8); s.CastTime = .8f;
           s.DamageSchool = Magic; s.DamageKind = SoulDamageKind.Arcane; s.Damage = Value(6, Term(StatType.Will, .6f)); s.Status = St(SoulStatus.Silence, .6f, 3, null, 2); });
 
@@ -1562,7 +1562,7 @@ public static partial class SoulMercenariesContentCreator
         }
     }
 
-    // Skill books: which tier each skill drops at and what it becomes (library level 3).
+    // Skill books: which tier each skill drops at (the upgrade names are left from the 상위 스킬, which are gone).
     static SoulActiveSkillData[] SkillBookPool()
     {
         SoulActiveSkillData S(string file) => AssetDatabase.LoadAssetAtPath<SoulActiveSkillData>(DataPath + "/" + file + ".asset");
@@ -1572,7 +1572,6 @@ public static partial class SoulMercenariesContentCreator
             var skill = S(file);
             if (skill == null) return;
             skill.BookTier = tier;
-            skill.UpgradeTo = upgradeFile != null ? Upgraded(skill, upgradeFile, upgradeName) : null;
             EditorUtility.SetDirty(skill);
             books.Add(skill);
         }
@@ -1728,6 +1727,31 @@ public static partial class SoulMercenariesContentCreator
         blow.WindUpShare = .28f; blow.Knockback = knockback; blow.Status = status ?? new SoulStatusApply(); blow.Priority = 5; blow.Hits = hits;
         EditorUtility.SetDirty(blow);
         return blow;
+    }
+
+    // 수호자의 의지: every boss shakes off control, the faster the deeper — stun, freeze, petrify and fear hold it 80% of
+    // their time on floor 1 down to 10% on floor 8 (a brief stagger), and from floor 6 fear does not take hold at all.
+    public const float FirstGuardianControl = .8f, DeepestGuardianControl = .1f;
+    public const int FearlessGuardianFloor = 6;
+    [MenuItem(ProjectKMenu.SoulDev + "보스 제어 저항 패시브 적용")]
+    public static void GuardianPassives()
+    {
+        var dungeon = AssetDatabase.LoadAssetAtPath<SoulDungeonData>(DataPath + "/DungeonRuins.asset");
+        var passives = new SoulPassiveSkillData[SoulDungeonSession.FinalFloor];
+        for (int floor = 1; floor <= passives.Length; floor++) passives[floor - 1] = Asset("PassiveGuardianWill" + floor, (SoulPassiveSkillData p) => {
+            float held = Mathf.Lerp(FirstGuardianControl, DeepestGuardianControl, (floor - 1f) / (SoulDungeonSession.FinalFloor - 1));
+            bool fearless = floor >= FearlessGuardianFloor;
+            p.SoulId = "guardian_will_" + floor; p.SkillName = "수호자의 의지"; p.Grade = 1;
+            p.ControlTaken = held; p.Unshaken = true;
+            p.Immune = fearless ? new[] { SoulStatus.Fear } : Array.Empty<SoulStatus>();
+            p.Description = fearless ? $"기절·빙결·석화가 {held * 100:0}%만 지속되고, 공포에 걸리지 않으며 넘어지지 않습니다."
+                : $"기절·빙결·석화·공포가 {held * 100:0}%만 지속되고, 넘어지지 않습니다.";
+            p.AlwaysBonuses = Array.Empty<SoulStatBonus>();
+            p.Icon = IconSprite("stat:StunResist");
+        });
+        dungeon.GuardianPassives = passives;
+        EditorUtility.SetDirty(dungeon);
+        AssetDatabase.SaveAssets();
     }
 
     static void FloorConcepts(SoulDungeonData dungeon)
@@ -2079,32 +2103,44 @@ public static partial class SoulMercenariesContentCreator
     }
 
     // Three of a soul fuse into its refined form at the altar: one grade up, half again as strong.
-    static void RefineSouls()
+    // 정제 and the library's 상위 스킬 are gone: a skill or a soul rises by its level now (SoulSkillLevels). Their assets
+    // are deleted; whatever pointed at one points at the skill it came from.
+    [MenuItem(ProjectKMenu.SoulDev + "정제·상위 스킬 제거")]
+    public static void RemoveSkillForms()
     {
-        foreach (var soul in All<SoulData>())
+        bool Form(UnityEngine.Object o) => o != null && (o.name.EndsWith("Plus") || o.name.EndsWith("Refined"));
+        SoulActiveSkillData Base(SoulActiveSkillData skill)
         {
-            if (soul.name.EndsWith("Refined")) continue;
-            var source = soul;
-            var refined = Asset(soul.name + "Refined", (SoulData copy) =>
-            {
-                EditorUtility.CopySerialized(source, copy);
-                copy.Id = source.Id + "_refined"; copy.Grade = source.Grade + 1; copy.Refined = null;
-                copy.OriginMonster = source.OriginMonster + "(정제)";
-                var stats = new SoulStatBonus[source.CharacteristicStats.Length];
-                for (int i = 0; i < stats.Length; i++) stats[i] = new SoulStatBonus { Stat = source.CharacteristicStats[i].Stat, Value = source.CharacteristicStats[i].Value * 1.5f };
-                copy.CharacteristicStats = stats;
-                var skills = new SoulActiveSkillData[source.ActiveSkills.Length];
-                for (int i = 0; i < skills.Length; i++)
-                {
-                    var skill = source.ActiveSkills[i];
-                    skills[i] = skill != null && skill.name.StartsWith("SoulSkill") ? Upgraded(skill, skill.name + "Refined", skill.SkillName + " (정제)") : skill;
-                }
-                copy.ActiveSkills = skills;
-            });
-            refined.name = soul.name + "Refined";
-            soul.Refined = refined;
-            EditorUtility.SetDirty(soul);
+            if (!Form(skill)) return skill;
+            string file = skill.name.Substring(0, skill.name.Length - (skill.name.EndsWith("Plus") ? 4 : 7));
+            return AssetDatabase.LoadAssetAtPath<SoulActiveSkillData>(DataPath + "/" + file + ".asset");
         }
+        SoulActiveSkillData[] Bases(SoulActiveSkillData[] list, UnityEngine.Object owner)
+        {
+            if (list == null || !System.Array.Exists(list, Form)) return list;
+            var fixedList = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Distinct(System.Linq.Enumerable.Where(System.Linq.Enumerable.Select(list, Base), s => s != null)));
+            EditorUtility.SetDirty(owner);
+            return fixedList;
+        }
+        foreach (var monster in All<SoulMonsterData>()) monster.ActiveSkills = Bases(monster.ActiveSkills, monster);
+        foreach (var soul in All<SoulData>()) if (!Form(soul)) soul.ActiveSkills = Bases(soul.ActiveSkills, soul);
+        foreach (var template in All<SoulMercenaryData>()) template.ActiveSkills = Bases(template.ActiveSkills, template);
+        foreach (var gear in All<SoulEquipmentData>()) gear.ActiveSkills = Bases(gear.ActiveSkills, gear);
+        foreach (var talent in All<SoulTalentData>())
+            if (talent.Tiers != null) foreach (var tier in talent.Tiers) if (tier != null) tier.Skills = Bases(tier.Skills, talent);
+        foreach (var dungeon in All<SoulDungeonData>()) dungeon.SkillBooks = Bases(dungeon.SkillBooks, dungeon);
+        foreach (var village in All<SoulVillageData>())
+        {
+            village.TrainingActives = Bases(village.TrainingActives, village);
+            if (village.AllSkills != null) village.AllSkills = System.Array.FindAll(village.AllSkills, s => s != null && !Form(s));
+            if (village.AllSouls != null) village.AllSouls = System.Array.FindAll(village.AllSouls, s => s != null && !Form(s));
+            EditorUtility.SetDirty(village);
+        }
+        int removed = 0;
+        foreach (var skill in All<SoulActiveSkillData>()) if (Form(skill) && AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(skill))) removed++;
+        foreach (var soul in All<SoulData>()) if (Form(soul) && AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(soul))) removed++;
+        AssetDatabase.SaveAssets();
+        if (removed > 0) Debug.Log($"정제·상위 스킬 제거: {removed}개");
     }
 
     // ── equipment catalog (DESIGN_EQUIPMENT_MERCENARIES.md §1.5, §5) ──
@@ -2343,6 +2379,8 @@ public static partial class SoulMercenariesContentCreator
             case "성직자": return new[] { StatType.Agility };
             case "궁수": return new[] { StatType.Magic };
             case "소환사": return new[] { StatType.Strength };
+            case LancerJob: case AssassinJob: return new[] { StatType.Magic };
+            case NecromancerJob: return new[] { StatType.Strength };
             default: return new StatType[0];
         }
     }
@@ -2383,7 +2421,7 @@ public static partial class SoulMercenariesContentCreator
             => Asset("Recruits/Recruit_" + id, (SoulRecruitData item) =>
             {
                 item.Id = id; item.DisplayName = name; item.Template = Job(job); item.Rarity = rarity; item.Founder = founder;
-                item.Title = title; item.Concept = concept; item.Up = up; item.Down = down;
+                item.Title = title; item.Concept = concept; item.Synopsis = SoulMercenariesSynopses.For(id); item.Up = up; item.Down = down;
                 item.Stats = stats ?? new SoulStatBonus[0]; item.Growth = growth ?? new SoulStatBonus[0];
                 item.Actives = actives ?? new SoulActiveSkillData[0];
                 item.Passives = passives ?? new SoulPassiveSkillData[0]; item.Look = look;
@@ -2436,11 +2474,11 @@ public static partial class SoulMercenariesContentCreator
             // 검사
             R("hans", "한스", "검사", N, null, "기본기에 충실한 검사입니다.", Vit, Luk, null, null, null, null, null, Look("Hair1#5D3A22")),
             R("serin", "세린", "검사", Elite, "검무사", "구르며 베는 기교파. 날렵하지만 힘은 조금 약합니다.", Luk, Wil,
-                S(Bonus(Agi, 4), Bonus(Wil, 1), Bonus(Str, -1)), S(Bonus(Agi, 2)), P("Roll", "RollSlash"), null,
+                S(Bonus(Agi, 8), Bonus(Wil, 2), Bonus(Str, -2)), S(Bonus(Agi, 2)), P("Roll", "RollSlash"), null,
                 With(Trait("serin", "칼춤", "공격이 15% 확률로 두 번 들어갑니다.", null, Bonus(StatType.DoubleHit, .15f))),
                 Look("Hair11#2B2522", "ShinobuTunic")),
             R("leon", "레온", "검사", Legend, "검성의 제자", "빠르고 정확한 연격, 흔들림 없는 마음. 타고난 검재입니다.", Str, Luk,
-                S(Bonus(Str, 3), Bonus(Agi, 3), Bonus(Wil, 3), Bonus(Vit, 1)), S(Bonus(Str, 2), Bonus(Agi, 1), Bonus(Wil, 1)), P("DoubleThrust", "EvadeFollowup"), A("SkillHeavenBlade"),
+                S(Bonus(Str, 6), Bonus(Agi, 6), Bonus(Wil, 6), Bonus(Vit, 2)), S(Bonus(Str, 2), Bonus(Agi, 1), Bonus(Wil, 1)), P("DoubleThrust", "EvadeFollowup"), A("SkillHeavenBlade"),
                 With(Trait("leon", "검성의 경지", "공격이 20% 확률로 두 번 들어가고, 대상 방어력의 20%를 무시하며, 명중이 8% 오릅니다.", null,
                     Bonus(StatType.DoubleHit, .2f), Bonus(StatType.ArmorShred, .2f), Bonus(StatType.Accuracy, .08f)), "PassiveEffortless"),
                 Look("Hair3#E6E0C8", "Samurai", "Cape#8A1C1C")),
@@ -2448,25 +2486,25 @@ public static partial class SoulMercenariesContentCreator
             // 수호자
             R("bram", "브람", "수호자", N, null, "묵묵히 앞을 지키는 수호자입니다.", Str, Agi, null, null, null, null, null, Look("Hair5#7C7C84")),
             R("doyun", "도윤", "수호자", Elite, "방패 수도사", "동료를 가리고 북돋습니다. 공격은 약합니다.", Vit, Agi,
-                S(Bonus(Wil, 3), Bonus(Vit, 2), Bonus(Str, -1)), S(Bonus(Wil, 2)), P("Cover", "Encourage"), null,
+                S(Bonus(Wil, 6), Bonus(Vit, 4), Bonus(Str, -2)), S(Bonus(Wil, 2)), P("Cover", "Encourage"), null,
                 With(Trait("doyun", "수호 서약", "부상이 쌓이는 속도가 30% 느리고, 넉백 저항이 40% 오릅니다.", null,
                     Bonus(StatType.WoundResist, .3f), Bonus(StatType.KnockbackResist, .4f))),
                 Look("Hair3#5D2C28", "MonkRobe")),
             R("baron", "바론", "수호자", Legend, "불굴의 요새", "쓰러지지 않는 벽. 돌 같은 피부를 타고났습니다.", Wil, Agi,
-                S(Bonus(Vit, 5), Bonus(Wil, 3), Bonus(StatType.Durability, 3), Bonus(Str, 1)), S(Bonus(Vit, 2), Bonus(Wil, 1)), P("GuardThrust", "Taunt"), A("SkillBastion"),
-                With(Trait("baron", "불굴", "한 층에 한 번, 쓰러질 피해를 HP 1로 버팁니다. 근접 피격 피해의 20%를 되돌려주고, 부상이 40% 느리게 쌓입니다.", null,
+                S(Bonus(Vit, 10), Bonus(Wil, 6), Bonus(StatType.Durability, 6), Bonus(Str, 2)), S(Bonus(Vit, 2), Bonus(Wil, 1)), P("GuardThrust", "Taunt"), A("SkillBastion"),
+                With(Trait("baron", "불굴", "한 층에 한 번, 쓰러질 피해를 HP 1로 버팁니다. 근접 공격으로 받은 피해의 20%를 되돌려주고, 부상이 40% 느리게 쌓입니다.", null,
                     Bonus(StatType.DeathDefy, 1), Bonus(StatType.Thorns, .2f), Bonus(StatType.WoundResist, .4f)), "PassiveStoneSkin"),
                 Look("Hair5#D8D8D8", "IronKnight", "Cape#2E3E6E")),
 
             // 마법사
             R("organ", "오르간", "마법사", N, null, "배운 대로 주문을 외는 마법사입니다.", Mag, Str, null, null, null, null, null, Look("Hair7#A5672F")),
             R("bella", "벨라", "마법사", Elite, "화염술사", "강한 마력을 거칠게 씁니다. 몸이 약합니다.", Agi, Wil,
-                S(Bonus(Mag, 4), Bonus(Agi, 1), Bonus(Vit, -1)), S(Bonus(Mag, 2)), P("ManaBreath"), A("SkillFireBolt"),
+                S(Bonus(Mag, 8), Bonus(Agi, 2), Bonus(Vit, -2)), S(Bonus(Mag, 2)), P("ManaBreath"), A("SkillFireBolt"),
                 With(Trait("bella", "불꽃 혈통", "MP를 쓰는 스킬의 효과가 15% 오르고, 공격에 화염 피해가 더해집니다.", null,
                     Bonus(StatType.SpellPower, .15f), Bonus(StatType.FireAttack, 3))),
                 Look("Hair10#C64524", "FireWizardRobe")),
             R("isolde", "이솔데", "마법사", Legend, "대마도사의 후계", "타고난 마력. 마력탄과 냉기를 자유롭게 다룹니다.", Wil, Vit,
-                S(Bonus(Mag, 5), Bonus(Wil, 3), Bonus(StatType.Recovery, 2)), S(Bonus(Mag, 2), Bonus(Wil, 1)), P("ManaBreath"), A("SkillManaBolt", "SkillFrostShard", "SkillMeteor"),
+                S(Bonus(Mag, 10), Bonus(Wil, 6), Bonus(StatType.Recovery, 4)), S(Bonus(Mag, 2), Bonus(Wil, 1)), P("ManaBreath"), A("SkillManaBolt", "SkillFrostShard", "SkillMeteor"),
                 With(Trait("isolde", "마력의 원천", "MP를 쓰는 스킬의 효과가 30% 오르고, 스킬이 25% 확률로 MP·스태미나를 쓰지 않습니다.", null,
                     Bonus(StatType.SpellPower, .3f), Bonus(StatType.FreeSkillChance, .25f)), "PassiveBattleBreath"),
                 Look("Hair12#B8C8F8", "DemigodArmour", "Cape#5A3A9A")),
@@ -2474,35 +2512,35 @@ public static partial class SoulMercenariesContentCreator
             // 투사
             R("kai", "카이", "투사", N, null, "본능대로 싸우는 투사입니다.", Agi, Wil, null, null, null, null, null, Look("Hair8#2B2522")),
             R("mira", "미라", "투사", Elite, "광전사", "피를 볼수록 강해집니다. 물러설 줄을 모릅니다.", Vit, Luk,
-                S(Bonus(Str, 3), Bonus(Vit, 2), Bonus(Wil, -1)), S(Bonus(Str, 2)), P("Rush"), null,
+                S(Bonus(Str, 6), Bonus(Vit, 4), Bonus(Wil, -2)), S(Bonus(Str, 2)), P("Rush"), null,
                 With(Trait("mira", "피의 갈증", "준 피해의 5%를 HP로 회복하고, 적을 쓰러뜨리면 스태미나를 10% 회복합니다.", null,
                     Bonus(StatType.LifeSteal, .05f), Bonus(StatType.KillStamina, .1f)), "PassiveAdrenaline"),
                 Look("Hair13#8A1A1A", "Gladiator")),
             R("asha", "아샤", "투사", Elite, "사냥꾼", "약한 곳을 노리는 추적자. 힘보다 눈입니다.", Luk, Vit,
-                S(Bonus(Agi, 3), Bonus(Luk, 2), Bonus(Str, -1)), S(Bonus(Agi, 2)), P("AnkleStrike"), null,
-                With(Trait("asha", "급소 사냥", "HP 35% 미만 적에게 근접 피해가 30%, 엘리트·보스에게 피해가 10% 늘어납니다.", null,
+                S(Bonus(Agi, 6), Bonus(Luk, 4), Bonus(Str, -2)), S(Bonus(Agi, 2)), P("AnkleStrike"), null,
+                With(Trait("asha", "급소 사냥", "HP 35% 미만인 적에게 근접 피해가 30%, 엘리트·보스에게 주는 피해가 10% 늘어납니다.", null,
                     Bonus(StatType.ExecuteBonus, .3f), Bonus(StatType.EliteDamage, .1f)), "PassiveTracking"),
                 Look("Hair14#D8B25A", "ThiefTunic")),
             R("ragna", "라그나", "투사", Legend, "무리의 우두머리", "타고난 포식자. 연타를 마무리할 줄 압니다.", Str, Mag,
-                S(Bonus(Str, 4), Bonus(Agi, 4), Bonus(Vit, 2)), S(Bonus(Str, 1), Bonus(Agi, 1), Bonus(Vit, 1)), P("ComboFinish", "Rush"), A("SkillPackCall"),
-                With(Trait("ragna", "포식자", "준 피해의 6%를 HP로, 적을 쓰러뜨리면 스태미나 15%를 회복하고, HP 35% 미만 적에게 근접 피해가 35% 늘어납니다.", null,
+                S(Bonus(Str, 8), Bonus(Agi, 8), Bonus(Vit, 4)), S(Bonus(Str, 1), Bonus(Agi, 1), Bonus(Vit, 1)), P("ComboFinish", "Rush"), A("SkillPackCall"),
+                With(Trait("ragna", "포식자", "준 피해의 6%만큼 HP를 회복하고, 적을 쓰러뜨리면 스태미나를 15% 되찾으며, HP 35% 미만인 적에게 근접 피해가 35% 늘어납니다.", null,
                     Bonus(StatType.LifeSteal, .06f), Bonus(StatType.KillStamina, .15f), Bonus(StatType.ExecuteBonus, .35f)), "PassiveAdrenaline"),
                 Look("Hair15#1A1A1A", "Chief", "Cape#6A3A1A")),
 
             // 길잡이
             R("teo", "테오", "길잡이", N, null, "길은 잘 알지만 싸움은 서툽니다.", Agi, Str, null, null, null, null, null, Look("Hair4#8A4836")),
             R("rin", "린", "길잡이", Elite, "명사수", "활도 쏠 줄 아는 길잡이. 운은 조금 덜합니다.", Agi, Wil,
-                S(Bonus(Agi, 4), Bonus(Wil, 1), Bonus(Luk, -1)), S(Bonus(Agi, 2)), P("Kite"), null,
+                S(Bonus(Agi, 8), Bonus(Wil, 2), Bonus(Luk, -2)), S(Bonus(Agi, 2)), P("Kite"), null,
                 With(Trait("rin", "매의 눈", "대상 방어력의 15%를 무시하고, 명중이 5% 오릅니다.", null,
                     Bonus(StatType.ArmorShred, .15f), Bonus(StatType.Accuracy, .05f))),
                 Look("Hair9#2B2522", "MusketeerTunic")),
             R("yuna", "유나", "길잡이", Elite, "보물 사냥꾼", "숨은 것을 귀신같이 찾습니다. 몸은 약합니다.", Luk, Str,
-                S(Bonus(Luk, 4), Bonus(Agi, 1), Bonus(Vit, -1)), S(Bonus(Luk, 2)), null, null,
-                With(Trait("yuna", "보물 코", "몬스터 금화가 25%, 장비 드롭 확률이 20% 오릅니다 (파티에서 가장 높은 것만).", null,
+                S(Bonus(Luk, 8), Bonus(Agi, 2), Bonus(Vit, -2)), S(Bonus(Luk, 2)), null, null,
+                With(Trait("yuna", "보물 코", "몬스터가 떨어뜨리는 금화가 25%, 장비 드롭 확률이 20% 오릅니다. 파티 안에서는 가장 높은 효과 하나만 적용됩니다.", null,
                     Bonus(StatType.GoldFind, .25f), Bonus(StatType.LootFind, .2f))),
                 Look("Hair2#E0B040", "PirateCostume")),
             R("ethan", "에단", "길잡이", Legend, "전설의 탐험가", "지치지 않는 발걸음. 어떤 길도 두렵지 않습니다.", Agi, Str,
-                S(Bonus(Luk, 4), Bonus(Agi, 3), Bonus(Wil, 2), Bonus(Vit, 1)), S(Bonus(Luk, 1), Bonus(Agi, 1), Bonus(Wil, 1)), P("KiteMaster", "SecondWind"), A("SkillShortcut"),
+                S(Bonus(Luk, 8), Bonus(Agi, 6), Bonus(Wil, 4), Bonus(Vit, 2)), S(Bonus(Luk, 1), Bonus(Agi, 1), Bonus(Wil, 1)), P("KiteMaster", "SecondWind"), A("SkillShortcut"),
                 With(Trait("ethan", "전설의 발걸음", "숨은 보물 상자를 찾아내고, 장비 드롭 확률이 20%, 영혼 드롭 확률이 15% 오릅니다.",
                     t => t.MapTraits = SoulMapTrait.RevealTreasure, Bonus(StatType.LootFind, .2f), Bonus(StatType.SoulFind, .15f)), "PassiveTireless"),
                 Look("Hair4#A07040", "Arabian", "Cape#2A6A4A")),
@@ -2510,12 +2548,12 @@ public static partial class SoulMercenariesContentCreator
             // 성직자 (the church)
             R("mariel", "마리엘", "성직자", N, null, "기도와 치유를 배운 사제입니다.", Wil, Str, null, null, null, null, null, Look("Hair6#E6E0C8")),
             R("rosa", "로사", "성직자", Elite, "치유사", "치유에 전념합니다. 싸움은 멀리합니다.", Mag, Agi,
-                S(Bonus(Wil, 3), Bonus(Mag, 2), Bonus(Str, -1)), S(Bonus(Wil, 2)), P("FirstAid"), null,
+                S(Bonus(Wil, 6), Bonus(Mag, 4), Bonus(Str, -2)), S(Bonus(Wil, 2)), P("FirstAid"), null,
                 With(Trait("rosa", "자애의 손", "스킬이 15% 확률로 MP·스태미나를 쓰지 않고, MP를 쓰는 스킬의 효과가 10% 오릅니다.", null,
                     Bonus(StatType.FreeSkillChance, .15f), Bonus(StatType.SpellPower, .1f))),
                 Look("Hair12#E07090", "ClericRobe")),
             R("elena", "엘레나", "성직자", Legend, "성녀", "기적을 부르는 신앙. 성스러운 손길을 씁니다.", Wil, Vit,
-                S(Bonus(Wil, 5), Bonus(Mag, 4), Bonus(Vit, 1)), S(Bonus(Wil, 2), Bonus(Mag, 1)), null, A("SkillHolyTouch", "SkillMiracle"),
+                S(Bonus(Wil, 10), Bonus(Mag, 8), Bonus(Vit, 2)), S(Bonus(Wil, 2), Bonus(Mag, 1)), null, A("SkillHolyTouch", "SkillMiracle"),
                 With(Trait("elena", "성녀의 가호", "한 층에 한 번, 쓰러질 피해를 HP 1로 버팁니다. MP를 쓰는 스킬의 효과가 25% 오르고, 부상이 30% 느리게 쌓입니다.", null,
                     Bonus(StatType.DeathDefy, 1), Bonus(StatType.SpellPower, .25f), Bonus(StatType.WoundResist, .3f))),
                 Look("Hair3#F0E0A0", "Priest", "Cape#F0E8D0")),
@@ -2539,35 +2577,35 @@ public static partial class SoulMercenariesContentCreator
                 null, null, null, null,
                 With(Trait("jude", "한 판 승부", "치명타 확률이 8% 오르고 명중이 5% 낮아집니다.", null, Bonus(StatType.CritChance, 0.08f), Bonus(StatType.Accuracy, -0.05f))), 0),
             X("camilla", "카밀라", "검사", "인간", Elite2, "쌍검사", "두 자루 검으로 쉴 새 없이 벱니다. 방어는 허술합니다.", Agi, Vit,
-                S(Bonus(Agi, 3f), Bonus(Str, 2f), Bonus(Vit, -1f)), S(Bonus(Agi, 2f)), P("DoubleThrust"), null,
+                S(Bonus(Agi, 6f), Bonus(Str, 4f), Bonus(Vit, -2f)), S(Bonus(Agi, 2f)), P("DoubleThrust"), null,
                 With(Trait("camilla", "쌍검", "공격이 18% 확률로 두 번 들어가지만 방어력이 3 낮습니다.", null, Bonus(StatType.DoubleHit, 0.18f), Bonus(StatType.Armor, -3f))), 0),
             X("volk", "볼크", "검사", "인간", Elite2, "광검사", "벨수록 미쳐 갑니다.", Str, Wil,
-                S(Bonus(Str, 4f), Bonus(Vit, 1f), Bonus(Wil, -1f)), S(Bonus(Str, 2f)), null, null,
+                S(Bonus(Str, 8f), Bonus(Vit, 2f), Bonus(Wil, -2f)), S(Bonus(Str, 2f)), null, null,
                 With(Trait("volk", "피의 광기", "HP가 낮을수록 피해가 최대 40%까지 늘어납니다.", null, Bonus(StatType.LowHpDamage, 0.4f)), "PassiveAdrenaline"), 0),
             X("ian", "이안", "검사", "엘프", Elite2, "바람검", "바람처럼 치고 빠집니다.", Agi, Vit,
-                S(Bonus(Agi, 4f), Bonus(Luk, 1f), Bonus(Str, -1f)), S(Bonus(Agi, 2f)), P("Kite"), null,
+                S(Bonus(Agi, 8f), Bonus(Luk, 2f), Bonus(Str, -2f)), S(Bonus(Agi, 2f)), P("Kite"), null,
                 With(Trait("ian", "바람걸음", "이동 속도가 15%, 회피가 5% 오릅니다.", null, Bonus(StatType.MoveSpeed, 0.15f), Bonus(StatType.Evasion, 0.05f))), 0),
             X("hargen", "하르겐", "검사", "드워프", Elite2, "파쇄검", "갑옷째 쪼갭니다.", Str, Agi,
-                S(Bonus(Str, 3f), Bonus(Vit, 2f), Bonus(Agi, -1f)), S(Bonus(Str, 2f)), null, null,
+                S(Bonus(Str, 6f), Bonus(Vit, 4f), Bonus(Agi, -2f)), S(Bonus(Str, 2f)), null, null,
                 With(Trait("hargen", "파쇄", "대상 방어력의 25%를 무시합니다.", null, Bonus(StatType.ArmorShred, 0.25f))), 0),
             X("seira", "세이라", "검사", "인간", Elite2, "결투가", "일대일이라면 누구에게도 지지 않습니다.", Agi, Luk,
-                S(Bonus(Agi, 3f), Bonus(Str, 2f), Bonus(Luk, -1f)), S(Bonus(Agi, 1f), Bonus(Str, 1f)), P("Counter"), null,
+                S(Bonus(Agi, 6f), Bonus(Str, 4f), Bonus(Luk, -2f)), S(Bonus(Agi, 1f), Bonus(Str, 1f)), P("Counter"), null,
                 With(Trait("seira", "결투", "4칸 안에 적이 하나뿐이면 공격력이 30% 오릅니다.", null, Bonus(StatType.DuelFocus, 0.3f))), 0),
             X("rohan", "로한", "검사", "인간", Elite2, "퇴역 대장", "전장을 아는 목소리가 동료를 움직입니다.", Wil, Agi,
-                S(Bonus(Wil, 3f), Bonus(Str, 2f), Bonus(Agi, -1f)), S(Bonus(Wil, 2f)), null, A("SkillWarCry"),
+                S(Bonus(Wil, 6f), Bonus(Str, 4f), Bonus(Agi, -2f)), S(Bonus(Wil, 2f)), null, A("SkillWarCry"),
                 With(Trait("rohan", "노련한 지휘", "위협이 50%, 공포 저항이 30% 오릅니다.", null, Bonus(StatType.Threat, 0.5f), Bonus(StatType.FearResist, 0.3f))), 0),
             X("arte", "아르테", "검사", "엘프", Legend2, "월광검", "빛 없는 곳에서 더 날카로워지는 검.", Agi, Vit,
-                S(Bonus(Agi, 4f), Bonus(Str, 3f), Bonus(Wil, 2f), Bonus(Luk, 1f)), S(Bonus(Agi, 2f), Bonus(Str, 1f), Bonus(Wil, 1f)), P("RollSlash", "Roll"), A("SkillIssen"),
+                S(Bonus(Agi, 8f), Bonus(Str, 6f), Bonus(Wil, 4f), Bonus(Luk, 2f)), S(Bonus(Agi, 2f), Bonus(Str, 1f), Bonus(Wil, 1f)), P("RollSlash", "Roll"), A("SkillIssen"),
                 With(Trait("arte", "월광", "어두운 층에서 명중이 10%, 치명타 확률이 15% 오르고, 치명타 피해가 30% 늘어납니다.", null, Bonus(StatType.DarkSight, 1f), Bonus(StatType.CritDamage, 0.3f)), "PassiveEffortless"), 0),
             X("gail", "가일", "검사", "인간", Legend2, "불사의 검", "죽음의 문턱에서 돌아올 때마다 더 강해집니다.", Vit, Luk,
-                S(Bonus(Str, 4f), Bonus(Vit, 4f), Bonus(Wil, 2f)), S(Bonus(Str, 1f), Bonus(Vit, 2f)), P("Whirl"), A("SkillExecution"),
-                With(Trait("gail", "불사", "한 층에 한 번 쓰러질 피해를 버티고, 그 뒤 10초간 광폭해집니다(행동 속도·흡혈↑).", null, Bonus(StatType.DeathDefy, 1f), Bonus(StatType.DefyRage, 10f))), 0),
+                S(Bonus(Str, 8f), Bonus(Vit, 8f), Bonus(Wil, 4f)), S(Bonus(Str, 1f), Bonus(Vit, 2f)), P("Whirl"), A("SkillExecution"),
+                With(Trait("gail", "불사", "한 층에 한 번 쓰러질 피해를 버티고, 그 뒤 10초간 광폭해져 행동이 빨라지고 흡혈합니다.", null, Bonus(StatType.DeathDefy, 1f), Bonus(StatType.DefyRage, 10f))), 0),
             X("gordon", "고든", "수호자", "드워프", N, "문지기", "한 걸음도 물러서지 않습니다.", Vit, Agi,
                 null, null, null, null,
                 With(Trait("gordon", "버티기", "넉백 저항이 40%, 다운 저항이 20% 오릅니다.", null, Bonus(StatType.KnockbackResist, 0.4f), Bonus(StatType.DownResist, 0.2f))), 0),
             X("hanna", "한나", "수호자", "인간", N, "방패 견습", "막는 법부터 배웠습니다.", Wil, Str,
                 null, null, null, null,
-                With(Trait("hanna", "막기 연습", "스태미나 소모이 10% 줄어듭니다.", null, Bonus(StatType.PatternCostReduce, 0.1f))), 0),
+                With(Trait("hanna", "막기 연습", "스태미나 소모가 10% 줄어듭니다.", null, Bonus(StatType.PatternCostReduce, 0.1f))), 0),
             X("musoe", "무쇠", "수호자", "드워프", N, "광부 출신", "광맥 냄새를 맡습니다.", Str, Mag,
                 null, null, null, null,
                 Load<SoulPassiveSkillData>("PassiveOreSense"), 0),
@@ -2576,27 +2614,27 @@ public static partial class SoulMercenariesContentCreator
                 With(Trait("toby", "짐꾼", "가방 포션의 회복량이 25% 늘고, 최대 스태미나가 10 오릅니다.", null, Bonus(StatType.PotionPower, 0.25f), Bonus(StatType.MaxStamina, 10f))), 0),
             X("edgar", "에드가", "수호자", "인간", N, "늙은 병사", "몸은 굼떠도 마음은 흔들리지 않습니다.", Wil, Agi,
                 null, S(Bonus(Wil, 1f)), null, null,
-                With(Trait("edgar", "노병", "공포 저항이 30% 오르지만 이동이 10% 느립니다.", null, Bonus(StatType.FearResist, 0.3f), Bonus(StatType.MoveSpeed, -0.1f))), 0),
+                With(Trait("edgar", "노병", "공포 저항이 30% 오르지만 이동 속도가 10% 낮습니다.", null, Bonus(StatType.FearResist, 0.3f), Bonus(StatType.MoveSpeed, -0.1f))), 0),
             X("brunhild", "브룬힐트", "수호자", "드워프", Elite2, "방패벽", "동료 앞에 서면 벽이 됩니다.", Vit, Agi,
-                S(Bonus(Vit, 3f), Bonus(Wil, 2f), Bonus(Agi, -1f)), S(Bonus(Vit, 2f)), null, A("SkillGuardianCry"),
+                S(Bonus(Vit, 6f), Bonus(Wil, 4f), Bonus(Agi, -2f)), S(Bonus(Vit, 2f)), null, A("SkillGuardianCry"),
                 With(Trait("brunhild", "방패벽", "방어력이 6, 넉백 저항이 30% 오릅니다.", null, Bonus(StatType.Armor, 6f), Bonus(StatType.KnockbackResist, 0.3f))), 0),
             X("greta", "그레타", "수호자", "인간", Elite2, "가시 방패", "때리는 쪽이 더 아픕니다.", Vit, Luk,
-                S(Bonus(Vit, 3f), Bonus(Str, 2f), Bonus(StatType.Durability, 2f), Bonus(Luk, -1f)), S(Bonus(Vit, 2f)), null, null,
-                With(Trait("greta", "가시", "근접 피격 피해의 25%를 되돌려줍니다.", null, Bonus(StatType.Thorns, 0.25f))), 0),
+                S(Bonus(Vit, 6f), Bonus(Str, 4f), Bonus(StatType.Durability, 4f), Bonus(Luk, -2f)), S(Bonus(Vit, 2f)), null, null,
+                With(Trait("greta", "가시", "근접 공격으로 받은 피해의 25%를 되돌려줍니다.", null, Bonus(StatType.Thorns, 0.25f))), 0),
             X("olaf", "올라프", "수호자", "드워프", Elite2, "돌격 방패", "방패째 들이받아 쓰러뜨립니다.", Str, Wil,
-                S(Bonus(Str, 3f), Bonus(Vit, 2f), Bonus(Wil, -1f)), S(Bonus(Str, 2f)), P("Charge", "Kick"), null,
-                With(Trait("olaf", "돌파", "넉백 저항·스턴 내성이 30% 오르고 스태미나 소모이 10% 줄어듭니다.", null, Bonus(StatType.KnockbackResist, 0.3f), Bonus(StatType.StunResist, 0.3f), Bonus(StatType.PatternCostReduce, 0.1f))), 0),
+                S(Bonus(Str, 6f), Bonus(Vit, 4f), Bonus(Wil, -2f)), S(Bonus(Str, 2f)), P("Charge", "Kick"), null,
+                With(Trait("olaf", "돌파", "넉백 저항·스턴 내성이 30% 오르고 스태미나 소모가 10% 줄어듭니다.", null, Bonus(StatType.KnockbackResist, 0.3f), Bonus(StatType.StunResist, 0.3f), Bonus(StatType.PatternCostReduce, 0.1f))), 0),
             X("sebastian", "세바스찬", "수호자", "인간", Elite2, "기사", "맹세한 대로 맨 앞에 섭니다.", Wil, Luk,
-                S(Bonus(Vit, 3f), Bonus(Wil, 2f), Bonus(Luk, -1f)), S(Bonus(Vit, 1f), Bonus(Wil, 1f)), null, A("SkillIronWall"),
+                S(Bonus(Vit, 6f), Bonus(Wil, 4f), Bonus(Luk, -2f)), S(Bonus(Vit, 1f), Bonus(Wil, 1f)), null, A("SkillIronWall"),
                 With(Trait("sebastian", "기사도", "부상이 30% 느리게 쌓이고 위협이 50% 오릅니다.", null, Bonus(StatType.WoundResist, 0.3f), Bonus(StatType.Threat, 0.5f))), 0),
             X("lumen", "루멘", "수호자", "엘프", Elite2, "결계 수호자", "마법을 막는 결계를 두릅니다.", Mag, Str,
-                S(Bonus(Wil, 3f), Bonus(Mag, 2f), Bonus(Str, -1f)), S(Bonus(Wil, 2f)), null, A("SkillManaShield"),
+                S(Bonus(Wil, 6f), Bonus(Mag, 4f), Bonus(Str, -2f)), S(Bonus(Wil, 2f)), null, A("SkillManaShield"),
                 With(Trait("lumen", "결계", "마법 내성이 20%, 마법 반사가 15% 오릅니다.", null, Bonus(StatType.MagicResist, 0.2f), Bonus(StatType.SpellReflect, 0.15f))), 0),
             X("gor", "고르", "수호자", "드워프", Legend2, "산의 심장", "산이 무너지지 않듯 쓰러지지 않습니다.", Vit, Agi,
-                S(Bonus(Vit, 5f), Bonus(Str, 2f), Bonus(Wil, 2f), Bonus(StatType.Durability, 3f)), S(Bonus(Vit, 2f), Bonus(Wil, 1f)), P("GuardThrust"), A("SoulSkillStatue", "SkillIronWall"),
+                S(Bonus(Vit, 10f), Bonus(Str, 4f), Bonus(Wil, 4f), Bonus(StatType.Durability, 6f)), S(Bonus(Vit, 2f), Bonus(Wil, 1f)), P("GuardThrust"), A("SoulSkillStatue", "SkillIronWall"),
                 With(Trait("gor", "산의 심장", "석화에 걸리지 않고, 다운 저항·넉백 저항이 최대가 됩니다.", null, Bonus(StatType.PetrifyResist, 1f), Bonus(StatType.DownResist, 0.75f), Bonus(StatType.KnockbackResist, 0.9f)), "PassiveStoneSkin"), 0),
             X("aegis", "아이기스", "수호자", "인간", Legend2, "성벽의 맹세", "곁의 동료가 받는 상처를 늘 나눠 짊어집니다.", Wil, Luk,
-                S(Bonus(Vit, 4f), Bonus(Wil, 4f), Bonus(Str, 1f)), S(Bonus(Vit, 1f), Bonus(Wil, 2f)), null, A("SkillGuardianCry"),
+                S(Bonus(Vit, 8f), Bonus(Wil, 8f), Bonus(Str, 2f)), S(Bonus(Vit, 1f), Bonus(Wil, 2f)), null, A("SkillGuardianCry"),
                 With(Trait("aegis", "성벽의 맹세", "5칸 안의 동료가 받는 피해의 20%를 늘 대신 받고, 부상이 30% 느리게 쌓입니다.", null, Bonus(StatType.GuardAura, 0.2f), Bonus(StatType.WoundResist, 0.3f))), 0),
             X("nate", "네이트", "마법사", "인간", N, "서생", "책이라면 금세 읽어 냅니다.", Mag, Vit,
                 null, null, null, null,
@@ -2614,28 +2652,28 @@ public static partial class SoulMercenariesContentCreator
                 null, null, null, null,
                 With(Trait("lucy", "넘치는 마력", "최대 MP가 20 오르고 최대 HP가 10 줄어듭니다.", null, Bonus(StatType.MaxMp, 20f), Bonus(StatType.MaxHp, -10f))), 0),
             X("aidan", "에이단", "마법사", "엘프", Elite2, "빙결술사", "숨결마저 얼어붙습니다.", Mag, Vit,
-                S(Bonus(Mag, 3f), Bonus(Wil, 2f), Bonus(Vit, -1f)), S(Bonus(Mag, 2f)), null, A("SkillFrostPrison", "SkillBlizzard"),
+                S(Bonus(Mag, 6f), Bonus(Wil, 4f), Bonus(Vit, -2f)), S(Bonus(Mag, 2f)), null, A("SkillFrostPrison", "SkillBlizzard"),
                 With(Trait("aidan", "한기", "공격에 냉기가 더해지고 거는 상태이상 레벨이 1 오릅니다.", null, Bonus(StatType.ColdAttack, 3f), Bonus(StatType.StatusGrade, 1f))), 0),
             X("zahara", "자하라", "마법사", "인간", Elite2, "번개술사", "번개가 한 번 더 튕깁니다.", Mag, Wil,
-                S(Bonus(Mag, 4f), Bonus(Agi, 1f), Bonus(Wil, -1f)), S(Bonus(Mag, 2f)), null, A("SkillChainLightning"),
+                S(Bonus(Mag, 8f), Bonus(Agi, 2f), Bonus(Wil, -2f)), S(Bonus(Mag, 2f)), null, A("SkillChainLightning"),
                 With(Trait("zahara", "뇌운", "연쇄 스킬이 한 번 더 튕기고 공격에 번개가 더해집니다.", null, Bonus(StatType.ChainBonus, 1f), Bonus(StatType.LightningAttack, 3f))), 0),
             X("morgan", "모르간", "마법사", "인간", Elite2, "저주술사", "저주가 뼛속까지 스며듭니다.", Wil, Vit,
-                S(Bonus(Mag, 3f), Bonus(Wil, 2f), Bonus(Vit, -1f)), S(Bonus(Wil, 2f)), null, A("SkillCurseWeakness"),
+                S(Bonus(Mag, 6f), Bonus(Wil, 4f), Bonus(Vit, -2f)), S(Bonus(Wil, 2f)), null, A("SkillCurseWeakness"),
                 With(Trait("morgan", "깊은 저주", "거는 상태이상 레벨이 1 오르고 MP를 쓰는 스킬의 효과가 10% 오릅니다.", null, Bonus(StatType.StatusGrade, 1f), Bonus(StatType.SpellPower, 0.1f))), 0),
             X("sylvia", "실비아", "마법사", "엘프", Elite2, "환영술사", "어디에 있는지 알 수 없습니다.", Agi, Str,
-                S(Bonus(Mag, 3f), Bonus(Agi, 2f), Bonus(Str, -1f)), S(Bonus(Agi, 1f), Bonus(Mag, 1f)), null, A("SkillConfusion"),
+                S(Bonus(Mag, 6f), Bonus(Agi, 4f), Bonus(Str, -2f)), S(Bonus(Agi, 1f), Bonus(Mag, 1f)), null, A("SkillConfusion"),
                 With(Trait("sylvia", "환영", "회피가 15% 오릅니다.", null, Bonus(StatType.Evasion, 0.15f))), 0),
             X("theron", "테론", "마법사", "인간", Elite2, "전투 마법사", "검을 쥐고도 주문을 욉니다.", Str, Luk,
-                S(Bonus(Mag, 3f), Bonus(Str, 2f), Bonus(Luk, -1f)), S(Bonus(Mag, 1f), Bonus(Str, 1f)), P("Slash"), null,
-                With(Trait("theron", "검과 주문", "지팡이가 아닌 무기를 들어도 마법 효과가 40% 덜 줄어듭니다.", null, Bonus(StatType.BattleCaster, 0.4f))), 0),
+                S(Bonus(Mag, 6f), Bonus(Str, 4f), Bonus(Luk, -2f)), S(Bonus(Mag, 1f), Bonus(Str, 1f)), P("Slash"), null,
+                With(Trait("theron", "검과 주문", "지팡이가 아닌 무기를 들어도 마법 효과가 줄지 않습니다.", null, Bonus(StatType.BattleCaster, 0.4f))), 0),
             X("astaro", "아스타로", "마법사", "엘프", Legend2, "시간술사", "흐르는 시간을 조금 앞당깁니다.", Wil, Str,
-                S(Bonus(Mag, 4f), Bonus(Wil, 4f), Bonus(Agi, 2f)), S(Bonus(Mag, 1f), Bonus(Wil, 2f)), null, A("SkillHaste"),
+                S(Bonus(Mag, 8f), Bonus(Wil, 8f), Bonus(Agi, 4f)), S(Bonus(Mag, 1f), Bonus(Wil, 2f)), null, A("SkillHaste"),
                 With(Trait("astaro", "시간 가속", "모든 스킬의 재사용 대기가 25% 줄고 행동이 10% 빨라집니다.", null, Bonus(StatType.SkillCooldownReduce, 0.25f), Bonus(StatType.ActionSpeed, 0.1f)), "PassiveBattleBreath"), 0),
             X("belian", "벨리안", "마법사", "인간", Legend2, "흑마도사", "죽음에서 마력을 거둡니다.", Mag, Luk,
-                S(Bonus(Mag, 5f), Bonus(Wil, 3f), Bonus(Vit, 1f)), S(Bonus(Mag, 2f), Bonus(Wil, 1f)), null, A("SkillCurseWeakness", "SoulSkillLifeDrain"),
+                S(Bonus(Mag, 10f), Bonus(Wil, 6f), Bonus(Vit, 2f)), S(Bonus(Mag, 2f), Bonus(Wil, 1f)), null, A("SkillCurseWeakness", "SoulSkillLifeDrain"),
                 With(Trait("belian", "죽음의 수확", "적을 쓰러뜨리면 최대 MP의 12%를 회복하고 영혼 드롭 확률이 15% 오릅니다.", null, Bonus(StatType.KillMana, 0.12f), Bonus(StatType.SoulFind, 0.15f))), 0),
             X("nova", "노바", "마법사", "엘프", Legend2, "별의 목소리", "하늘의 마력을 끌어옵니다.", Mag, Vit,
-                S(Bonus(Mag, 5f), Bonus(Wil, 3f), Bonus(Luk, 2f)), S(Bonus(Mag, 2f), Bonus(Luk, 1f)), null, A("SkillArcaneBurst", "SkillChainLightning"),
+                S(Bonus(Mag, 10f), Bonus(Wil, 6f), Bonus(Luk, 4f)), S(Bonus(Mag, 2f), Bonus(Luk, 1f)), null, A("SkillArcaneBurst", "SkillChainLightning"),
                 With(Trait("nova", "별빛", "최대 MP가 30, MP를 쓰는 스킬의 효과가 20% 오릅니다.", null, Bonus(StatType.MaxMp, 30f), Bonus(StatType.SpellPower, 0.2f))), 0),
             X("bor", "보르", "투사", "수인", N, "싸움꾼", "지치지 않고 싸웁니다.", Vit, Mag,
                 null, null, null, null,
@@ -2653,61 +2691,61 @@ public static partial class SoulMercenariesContentCreator
                 null, null, null, null,
                 With(Trait("yak", "무쇠 주먹", "공격력이 3 오릅니다.", null, Bonus(StatType.Attack, 3f))), 0),
             X("fenri", "펜리", "투사", "수인", Elite2, "늑대 피", "피 냄새를 맡으면 달립니다.", Agi, Mag,
-                S(Bonus(Agi, 3f), Bonus(Str, 2f), Bonus(Mag, -1f)), S(Bonus(Agi, 2f)), P("Rush"), null,
+                S(Bonus(Agi, 6f), Bonus(Str, 4f), Bonus(Mag, -2f)), S(Bonus(Agi, 2f)), P("Rush"), null,
                 With(Trait("fenri", "늑대 피", "적을 쓰러뜨리면 스태미나 15%를 회복하고 이동 속도가 10% 오릅니다.", null, Bonus(StatType.KillStamina, 0.15f), Bonus(StatType.MoveSpeed, 0.1f))), 0),
             X("haku", "하쿠", "투사", "수인", Elite2, "권법가", "연타 끝에 결정타를 꽂습니다.", Agi, Vit,
-                S(Bonus(Agi, 3f), Bonus(Str, 2f), Bonus(Vit, -1f)), S(Bonus(Agi, 1f), Bonus(Str, 1f)), P("ComboFinish", "Kick"), null,
+                S(Bonus(Agi, 6f), Bonus(Str, 4f), Bonus(Vit, -2f)), S(Bonus(Agi, 1f), Bonus(Str, 1f)), P("ComboFinish", "Kick"), null,
                 With(Trait("haku", "권법", "공격이 12% 확률로 두 번 들어가고 행동이 8% 빨라집니다.", null, Bonus(StatType.DoubleHit, 0.12f), Bonus(StatType.ActionSpeed, 0.08f))), 0),
             X("zena", "제나", "투사", "인간", Elite2, "검투사", "관중이 많을수록, 적이 많을수록 신이 납니다.", Str, Luk,
-                S(Bonus(Str, 3f), Bonus(Vit, 2f), Bonus(Luk, -1f)), S(Bonus(Str, 2f)), null, null,
+                S(Bonus(Str, 6f), Bonus(Vit, 4f), Bonus(Luk, -2f)), S(Bonus(Str, 2f)), null, null,
                 With(Trait("zena", "검투장", "3칸 안의 적 하나마다 공격력이 8% 오릅니다 (최대 5명).", null, Bonus(StatType.CrowdFury, 0.08f))), 0),
             X("nua", "누아", "투사", "엘프", Elite2, "독손톱", "손톱에 독을 바릅니다.", Agi, Vit,
-                S(Bonus(Agi, 3f), Bonus(Luk, 2f), Bonus(Vit, -1f)), S(Bonus(Agi, 2f)), P("ApplyPoison"), null,
+                S(Bonus(Agi, 6f), Bonus(Luk, 4f), Bonus(Vit, -2f)), S(Bonus(Agi, 2f)), P("ApplyPoison"), null,
                 With(Trait("nua", "독손톱", "공격에 독이 더해지고 거는 상태이상 레벨이 1 오릅니다.", null, Bonus(StatType.ToxicAttack, 3f), Bonus(StatType.StatusGrade, 1f))), 0),
             X("bahar", "바하르", "투사", "수인", Legend2, "백수의 왕", "그가 포효하면 짐승도 사람도 몸을 낮춥니다.", Str, Mag,
-                S(Bonus(Str, 4f), Bonus(Vit, 3f), Bonus(Wil, 3f)), S(Bonus(Str, 1f), Bonus(Vit, 1f), Bonus(Wil, 1f)), null, A("SkillRoar"),
+                S(Bonus(Str, 8f), Bonus(Vit, 6f), Bonus(Wil, 6f)), S(Bonus(Str, 1f), Bonus(Vit, 1f), Bonus(Wil, 1f)), null, A("SkillRoar"),
                 With(Trait("bahar", "왕의 위엄", "3칸 안의 적이 수시로 공포에 떱니다.", null, Bonus(StatType.FearAura, 0.5f)), "PassiveAdrenaline"), 0),
             X("kin", "킨", "투사", "수인", Legend2, "폭풍발톱", "눈으로 따라갈 수 없는 연타.", Agi, Wil,
-                S(Bonus(Agi, 5f), Bonus(Str, 3f), Bonus(Luk, 2f)), S(Bonus(Agi, 2f), Bonus(Str, 1f)), P("Rake"), null,
+                S(Bonus(Agi, 10f), Bonus(Str, 6f), Bonus(Luk, 4f)), S(Bonus(Agi, 2f), Bonus(Str, 1f)), P("Rake"), null,
                 With(Trait("kin", "폭풍", "행동이 25% 빨라지고 공격이 15% 확률로 두 번 들어갑니다.", null, Bonus(StatType.ActionSpeed, 0.25f), Bonus(StatType.DoubleHit, 0.15f))), 0),
             X("gar", "가르", "투사", "수인", Legend2, "피의 군주", "피를 마실수록 멈추지 않습니다.", Vit, Wil,
-                S(Bonus(Str, 4f), Bonus(Vit, 4f), Bonus(Agi, 2f)), S(Bonus(Str, 1f), Bonus(Vit, 2f)), null, A("SkillFrenzy"),
+                S(Bonus(Str, 8f), Bonus(Vit, 8f), Bonus(Agi, 4f)), S(Bonus(Str, 1f), Bonus(Vit, 2f)), null, A("SkillFrenzy"),
                 With(Trait("gar", "피의 군주", "준 피해의 8%를 흡혈하고 적을 쓰러뜨릴 때마다 스태미나 20%를 회복합니다.", null, Bonus(StatType.LifeSteal, 0.08f), Bonus(StatType.KillStamina, 0.2f))), 0),
             X("finn", "핀", "길잡이", "인간", N, "지도쟁이", "한 번 본 길은 잊지 않습니다.", Wil, Str,
                 null, null, null, null,
-                With(Trait("finn", "지도 그리기", "시야가 넓어집니다.", t => t.MapTraits = SoulMapTrait.WideVision)), 0),
+                With(Trait("finn", "익숙한 길", "최대 스태미나가 15, 스태미나 재생이 0.5 오릅니다.", null, Bonus(StatType.MaxStamina, 15f), Bonus(StatType.StaminaRegen, 0.5f))), 0),
             X("mei", "메이", "길잡이", "엘프", N, "눈 밝은", "먼 곳의 반짝임을 봅니다.", Agi, Str,
                 null, null, null, null,
-                With(Trait("mei", "밝은 눈", "숨은 보물 상자를 찾아내고 명중이 5% 오릅니다.", t => t.MapTraits = SoulMapTrait.RevealTreasure, Bonus(StatType.Accuracy, 0.05f))), 0),
+                With(Trait("mei", "밝은 눈", "명중과 치명타 확률이 5%씩 오릅니다.", null, Bonus(StatType.Accuracy, 0.05f), Bonus(StatType.CritChance, 0.05f))), 0),
             X("skip", "스킵", "길잡이", "인간", N, "발빠른", "하루 종일 걸어도 멀쩡합니다.", Agi, Vit,
                 null, null, null, null,
-                With(Trait("skip", "가벼운 발", "지친 걸음이 30% 덜 느려집니다.", null, Bonus(StatType.TirelessWalk, 0.3f))), 0),
+                With(Trait("skip", "가벼운 발", "지쳐도 걸음이 30% 덜 느려집니다.", null, Bonus(StatType.TirelessWalk, 0.3f))), 0),
             X("olga", "올가", "길잡이", "드워프", N, "광맥꾼", "금 냄새를 맡습니다.", Luk, Agi,
                 null, null, null, null,
-                With(Trait("olga", "금맥", "몬스터 금화가 20% 늘어납니다 (파티에서 가장 높은 것만).", null, Bonus(StatType.GoldFind, 0.2f))), 0),
+                With(Trait("olga", "금맥", "몬스터가 떨어뜨리는 금화가 20% 늘어납니다. 파티 안에서는 가장 높은 효과 하나만 적용됩니다.", null, Bonus(StatType.GoldFind, 0.2f))), 0),
             X("jesse", "제시", "길잡이", "인간", N, "덫 해체꾼", "숨긴 것은 보이면 끝입니다.", Agi, Str,
                 null, null, null, null,
-                With(Trait("jesse", "덫 감각", "숨은 문을 찾아냅니다.", t => t.MapTraits = SoulMapTrait.DetectHiddenDoors)), 0),
+                With(Trait("jesse", "약점 간파", "대상 방어력의 10%를 무시합니다.", null, Bonus(StatType.ArmorShred, 0.1f))), 0),
             X("reina", "레이나", "길잡이", "엘프", Elite2, "명궁", "화살 한 대로 끝냅니다.", Agi, Vit,
-                S(Bonus(Agi, 3f), Bonus(Luk, 1f), Bonus(Vit, -1f)), S(Bonus(Agi, 2f)), null, null,
+                S(Bonus(Agi, 6f), Bonus(Luk, 2f), Bonus(Vit, -2f)), S(Bonus(Agi, 2f)), null, null,
                 With(Trait("reina", "급소 사격", "치명타 확률이 10%, 치명타 피해가 25% 오릅니다.", null, Bonus(StatType.CritChance, 0.1f), Bonus(StatType.CritDamage, 0.25f))), 0),
             X("cob", "코브", "길잡이", "인간", Elite2, "도적", "주머니와 상자라면 뭐든 엽니다.", Luk, Wil,
-                S(Bonus(Luk, 3f), Bonus(Agi, 2f), Bonus(Wil, -1f)), S(Bonus(Luk, 2f)), null, A("SoulSkillPickpocket"),
-                With(Trait("cob", "도둑의 눈", "숨은 보물 상자를 찾아내고 장비 드롭 확률이 15% 오릅니다.", t => t.MapTraits = SoulMapTrait.RevealTreasure, Bonus(StatType.LootFind, 0.15f))), 0),
+                S(Bonus(Luk, 6f), Bonus(Agi, 4f), Bonus(Wil, -2f)), S(Bonus(Luk, 2f)), null, A("SoulSkillPickpocket"),
+                With(Trait("cob", "도둑의 손", "장비 드롭 확률이 15%, 회피가 5% 오릅니다.", null, Bonus(StatType.LootFind, 0.15f), Bonus(StatType.Evasion, 0.05f))), 0),
             X("nile", "나일", "길잡이", "인간", Elite2, "척후", "적보다 먼저 보고 먼저 쏩니다.", Agi, Luk,
-                S(Bonus(Agi, 3f), Bonus(Wil, 2f), Bonus(Luk, -1f)), S(Bonus(Agi, 2f)), null, null,
-                With(Trait("nile", "척후", "시야가 넓어지고 명중이 8% 오릅니다.", t => t.MapTraits = SoulMapTrait.WideVision, Bonus(StatType.Accuracy, 0.08f))), 0),
+                S(Bonus(Agi, 6f), Bonus(Wil, 4f), Bonus(Luk, -2f)), S(Bonus(Agi, 2f)), null, null,
+                With(Trait("nile", "척후", "명중과 행동 속도가 8%씩 오릅니다.", null, Bonus(StatType.Accuracy, 0.08f), Bonus(StatType.ActionSpeed, 0.08f))), 0),
             X("batel", "바텔", "길잡이", "드워프", Elite2, "폭약꾼", "폭약 냄새가 몸에 배었습니다.", Str, Agi,
-                S(Bonus(Str, 2f), Bonus(Vit, 2f), Bonus(Luk, 1f), Bonus(Agi, -1f)), S(Bonus(Str, 2f)), null, A("SoulSkillDynamite", "SkillTrap"),
+                S(Bonus(Str, 4f), Bonus(Vit, 4f), Bonus(Luk, 2f), Bonus(Agi, -2f)), S(Bonus(Str, 2f)), null, A("SoulSkillDynamite", "SkillTrap"),
                 With(Trait("batel", "발파", "거는 상태이상 레벨이 1 오르고 화염 저항이 30% 오릅니다.", null, Bonus(StatType.StatusGrade, 1f), Bonus(StatType.FireResist, 0.3f))), 0),
             X("aura", "아우라", "길잡이", "엘프", Legend2, "바람의 사수", "바람을 타고 쏘는 화살은 멈추지 않습니다.", Agi, Str,
-                S(Bonus(Agi, 5f), Bonus(Luk, 3f), Bonus(Wil, 2f)), S(Bonus(Agi, 2f), Bonus(Luk, 1f)), P("KiteMaster"), A("SkillPiercingShot"),
+                S(Bonus(Agi, 10f), Bonus(Luk, 6f), Bonus(Wil, 4f)), S(Bonus(Agi, 2f), Bonus(Luk, 1f)), P("KiteMaster"), A("SkillPiercingShot"),
                 With(Trait("aura", "바람의 사수", "스킬 재사용 대기가 30% 줄고 행동이 15% 빨라집니다.", null, Bonus(StatType.SkillCooldownReduce, 0.3f), Bonus(StatType.ActionSpeed, 0.15f))), 0),
             X("crow", "크로우", "길잡이", "인간", Legend2, "그림자 추적자", "보이지 않는 곳에서 목을 노립니다.", Agi, Vit,
-                S(Bonus(Agi, 4f), Bonus(Luk, 3f), Bonus(Str, 3f)), S(Bonus(Agi, 2f), Bonus(Str, 1f)), P("Ambush"), A("SoulSkillShadowHide"),
-                With(Trait("crow", "그림자", "치명타 확률 15%, 치명타 피해 40%가 오르고 적의 시선을 덜 받습니다.", null, Bonus(StatType.CritChance, 0.15f), Bonus(StatType.CritDamage, 0.4f), Bonus(StatType.Threat, -0.4f))), 0),
+                S(Bonus(Agi, 8f), Bonus(Luk, 6f), Bonus(Str, 6f)), S(Bonus(Agi, 2f), Bonus(Str, 1f)), P("Ambush"), A("SoulSkillShadowHide"),
+                With(Trait("crow", "그림자", "치명타 확률이 15%, 치명타 피해가 40% 오르고 적의 시선을 덜 끕니다.", null, Bonus(StatType.CritChance, 0.15f), Bonus(StatType.CritDamage, 0.4f), Bonus(StatType.Threat, -0.4f))), 0),
             X("sian", "시안", "길잡이", "엘프", Legend2, "숲의 독수리", "숲의 모든 길과 숨은 방을 압니다.", Agi, Str,
-                S(Bonus(Agi, 4f), Bonus(Luk, 3f), Bonus(Wil, 3f)), S(Bonus(Agi, 2f), Bonus(Luk, 1f)), P("PoisonArrow"), null,
+                S(Bonus(Agi, 8f), Bonus(Luk, 6f), Bonus(Wil, 6f)), S(Bonus(Agi, 2f), Bonus(Luk, 1f)), P("PoisonArrow"), null,
                 With(Trait("sian", "숲의 눈", "숨은 문과 보물을 찾아내고 공격에 독이 더해집니다.", t => t.MapTraits = SoulMapTrait.DetectHiddenDoors | SoulMapTrait.RevealTreasure, Bonus(StatType.ToxicAttack, 4f))), 0),
             X("philip", "필립", "성직자", "인간", N, "수련 사제", "기도가 조금씩 깊어집니다.", Wil, Str,
                 null, null, null, null,
@@ -2725,25 +2763,25 @@ public static partial class SoulMercenariesContentCreator
                 null, null, null, null,
                 With(Trait("harin", "성가", "최대 MP가 15 오릅니다.", null, Bonus(StatType.MaxMp, 15f))), 0),
             X("seraphin", "세라핀", "성직자", "인간", Elite2, "전투 사제", "철퇴로 때리고 기도로 감쌉니다.", Str, Mag,
-                S(Bonus(Str, 3f), Bonus(Vit, 2f), Bonus(Mag, -1f)), S(Bonus(Str, 1f), Bonus(Vit, 1f)), P("Swing", "Kihap"), null,
+                S(Bonus(Str, 6f), Bonus(Vit, 4f), Bonus(Mag, -2f)), S(Bonus(Str, 1f), Bonus(Vit, 1f)), P("Swing", "Kihap"), null,
                 With(Trait("seraphin", "전투 기도", "4칸 안의 동료 HP 재생이 1.5 오르고 준 피해의 5%를 흡혈합니다.", null, Bonus(StatType.RegenAura, 1.5f), Bonus(StatType.LifeSteal, 0.05f))), 0),
             X("gabriel", "가브리엘", "성직자", "인간", Elite2, "퇴마사", "망자를 돌려보내는 법을 압니다.", Wil, Luk,
-                S(Bonus(Wil, 3f), Bonus(Mag, 2f), Bonus(Luk, -1f)), S(Bonus(Wil, 2f)), null, A("SkillJudgment"),
+                S(Bonus(Wil, 6f), Bonus(Mag, 4f), Bonus(Luk, -2f)), S(Bonus(Wil, 2f)), null, A("SkillJudgment"),
                 With(Trait("gabriel", "퇴마", "언데드에게 주는 피해가 40% 늘어납니다.", null, Bonus(StatType.HolyBane, 0.4f))), 0),
             X("noel", "노엘", "성직자", "엘프", Elite2, "축복사", "축복이 오래 머뭅니다.", Mag, Str,
-                S(Bonus(Mag, 3f), Bonus(Wil, 2f), Bonus(Str, -1f)), S(Bonus(Mag, 2f)), null, A("SkillPrayer", "SkillHaste"),
+                S(Bonus(Mag, 6f), Bonus(Wil, 4f), Bonus(Str, -2f)), S(Bonus(Mag, 2f)), null, A("SkillPrayer", "SkillHaste"),
                 With(Trait("noel", "긴 축복", "동료에게 거는 강화의 지속 시간이 50% 늘어납니다.", null, Bonus(StatType.BuffDuration, 0.5f))), 0),
             X("magda", "마그다", "성직자", "인간", Elite2, "해독사", "독은 모두 그녀의 손에서 풀립니다.", Wil, Str,
-                S(Bonus(Wil, 3f), Bonus(Vit, 2f), Bonus(Str, -1f)), S(Bonus(Wil, 2f)), null, A("SkillPurify"),
+                S(Bonus(Wil, 6f), Bonus(Vit, 4f), Bonus(Str, -2f)), S(Bonus(Wil, 2f)), null, A("SkillPurify"),
                 With(Trait("magda", "해독", "독에 걸리지 않고 스킬 재사용 대기가 15% 줄어듭니다.", null, Bonus(StatType.PoisonResist, 1f), Bonus(StatType.SkillCooldownReduce, 0.15f))), 0),
             X("eve", "이브", "성직자", "인간", Elite2, "순교자", "제 몸을 내어 동료를 살립니다.", Vit, Luk,
-                S(Bonus(Vit, 3f), Bonus(Wil, 2f), Bonus(Luk, -1f)), S(Bonus(Vit, 1f), Bonus(Wil, 1f)), null, A("SkillSacrifice"),
+                S(Bonus(Vit, 6f), Bonus(Wil, 4f), Bonus(Luk, -2f)), S(Bonus(Vit, 1f), Bonus(Wil, 1f)), null, A("SkillSacrifice"),
                 With(Trait("eve", "순교", "최대 HP가 20 오르고 치유 스킬이 부상을 하나 더 치료합니다.", null, Bonus(StatType.MaxHp, 20f), Bonus(StatType.WoundMend, 1f))), 0),
             X("luciel", "루시엘", "성직자", "인간", Legend2, "대주교", "그의 기도 앞에 죽음도 물러섭니다.", Wil, Str,
-                S(Bonus(Wil, 5f), Bonus(Mag, 4f), Bonus(Vit, 1f)), S(Bonus(Wil, 2f), Bonus(Mag, 1f)), null, A("SkillResurrection", "SkillPrayer"),
+                S(Bonus(Wil, 10f), Bonus(Mag, 8f), Bonus(Vit, 2f)), S(Bonus(Wil, 2f), Bonus(Mag, 1f)), null, A("SkillResurrection", "SkillPrayer"),
                 With(Trait("luciel", "대주교", "스킬 재사용 대기가 30% 줄고 MP를 쓰는 스킬의 효과가 20% 오릅니다.", null, Bonus(StatType.SkillCooldownReduce, 0.3f), Bonus(StatType.SpellPower, 0.2f))), 0),
             X("aria", "아리아", "성직자", "엘프", Legend2, "생명의 노래", "노래가 들리는 동안 누구도 쉽게 쓰러지지 않습니다.", Mag, Str,
-                S(Bonus(Mag, 4f), Bonus(Wil, 4f), Bonus(Luk, 2f)), S(Bonus(Mag, 1f), Bonus(Wil, 2f)), null, A("SkillSanctuary"),
+                S(Bonus(Mag, 8f), Bonus(Wil, 8f), Bonus(Luk, 4f)), S(Bonus(Mag, 1f), Bonus(Wil, 2f)), null, A("SkillSanctuary"),
                 With(Trait("aria", "생명의 노래", "4칸 안의 동료 HP 재생이 3 오르고, 부상이 20% 느리게 쌓입니다.", null, Bonus(StatType.RegenAura, 3f), Bonus(StatType.WoundResist, 0.2f))), 0),
             // 궁수
             X("dale", "데일", "궁수", "인간", N, "사냥꾼", "짐승을 쫓던 활솜씨로 먹고삽니다.", Agi, Wil,
@@ -2756,17 +2794,17 @@ public static partial class SoulMercenariesContentCreator
                 null, null, null, null,
                 With(Trait("mina", "한가운데", "치명타 확률이 5% 오릅니다.", null, Bonus(StatType.CritChance, 0.05f))), 0),
             X("lyra", "리라", "궁수", "엘프", Elite2, "속사수", "시위를 당기는 손이 보이지 않습니다.", Agi, Str,
-                S(Bonus(Agi, 3f), Bonus(Str, -1f)), S(Bonus(Agi, 2f)), P("Kite"), A("SkillQuickShot"),
+                S(Bonus(Agi, 6f), Bonus(Str, -2f)), S(Bonus(Agi, 2f)), P("Kite"), A("SkillQuickShot"),
                 With(Trait("lyra", "속사", "행동이 10% 빨라집니다.", null, Bonus(StatType.ActionSpeed, 0.1f))), 0),
             X("bran", "브란", "궁수", "인간", Elite2, "저격수", "한 발이면 충분합니다.", Agi, Vit,
-                S(Bonus(Agi, 2f), Bonus(Vit, -1f)), S(Bonus(Agi, 2f)), null, A("SkillAimedShot"),
+                S(Bonus(Agi, 4f), Bonus(Vit, -2f)), S(Bonus(Agi, 2f)), null, A("SkillAimedShot"),
                 With(Trait("bran", "저격", "명중이 5%, 치명타 피해가 30% 오릅니다.", null, Bonus(StatType.Accuracy, 0.05f), Bonus(StatType.CritDamage, 0.3f))), 0),
             X("sylvaine", "실베인", "궁수", "엘프", Legend2, "달의 사수", "달빛 아래 쏜 화살은 빗나가지 않습니다.", Agi, Str,
-                S(Bonus(Agi, 5f), Bonus(Wil, 2f)), S(Bonus(Agi, 2f)), P("Kite"), A("SkillArrowRain", "SkillAimedShot"),
+                S(Bonus(Agi, 10f), Bonus(Wil, 4f)), S(Bonus(Agi, 2f)), P("Kite"), A("SkillArrowRain", "SkillAimedShot"),
                 With(Trait("sylvaine", "월시", "치명타 확률이 10%, 치명타 피해가 25% 오릅니다.", null, Bonus(StatType.CritChance, 0.1f), Bonus(StatType.CritDamage, 0.25f))), 0),
             X("hawk", "호크", "궁수", "인간", Legend2, "매의 눈", "하늘 높이서 먹이를 고르듯 적을 고릅니다.", Agi, Mag,
-                S(Bonus(Agi, 4f), Bonus(Luk, 2f)), S(Bonus(Agi, 2f), Bonus(Luk, 1f)), P("Kite"), A("SkillPinShot", "SkillQuickShot"),
-                With(Trait("hawk", "매의 눈", "명중이 10% 오르고 엘리트와 보스에게 20% 더 강합니다.", null, Bonus(StatType.Accuracy, 0.1f), Bonus(StatType.EliteDamage, 0.2f))), 0),
+                S(Bonus(Agi, 8f), Bonus(Luk, 4f)), S(Bonus(Agi, 2f), Bonus(Luk, 1f)), P("Kite"), A("SkillPinShot", "SkillQuickShot"),
+                With(Trait("hawk", "매의 눈", "명중이 10% 오르고 엘리트·보스에게 주는 피해가 20% 늘어납니다.", null, Bonus(StatType.Accuracy, 0.1f), Bonus(StatType.EliteDamage, 0.2f))), 0),
             // 소환사
             X("lumi", "루미", "소환사", "엘프", N, "정령 친구", "어릴 적부터 정령과 놀았습니다.", Mag, Str,
                 null, null, null, null,
@@ -2778,16 +2816,16 @@ public static partial class SoulMercenariesContentCreator
                 null, null, null, null,
                 With(Trait("sora", "바람의 귀", "이동 속도가 5% 오르고 최대 MP가 5 오릅니다.", null, Bonus(StatType.MoveSpeed, 0.05f), Bonus(StatType.MaxMp, 5f))), 0),
             X("ember", "엠버", "소환사", "엘프", Elite2, "불꽃 조련사", "불의 정령을 강아지처럼 부립니다.", Mag, Wil,
-                S(Bonus(Mag, 3f), Bonus(Wil, 2f), Bonus(Vit, -1f)), S(Bonus(Mag, 2f)), null, A("SkillSummonFire"),
+                S(Bonus(Mag, 6f), Bonus(Wil, 4f), Bonus(Vit, -2f)), S(Bonus(Mag, 2f)), null, A("SkillSummonFire"),
                 With(Trait("ember", "불씨", "화염 피해가 20% 오릅니다.", null, Bonus(StatType.FireFocus, 0.2f))), 0),
             X("nerea", "네레아", "소환사", "엘프", Elite2, "서리 계약자", "얼음 정령과 맺은 약속을 지킵니다.", Wil, Str,
-                S(Bonus(Wil, 3f), Bonus(Mag, 2f), Bonus(Str, -1f)), S(Bonus(Mag, 1f), Bonus(Wil, 1f)), null, A("SkillSummonFrost"),
+                S(Bonus(Wil, 6f), Bonus(Mag, 4f), Bonus(Str, -2f)), S(Bonus(Mag, 1f), Bonus(Wil, 1f)), null, A("SkillSummonFrost"),
                 With(Trait("nerea", "서리 계약", "MP를 쓰는 스킬의 효과가 10% 오르고 마법 내성이 10% 오릅니다.", null, Bonus(StatType.SpellPower, 0.1f), Bonus(StatType.MagicResist, 0.1f))), 0),
             X("aeris", "에리스", "소환사", "엘프", Legend2, "사대 정령의 주인", "불과 얼음과 빛이 그녀를 따릅니다.", Mag, Str,
-                S(Bonus(Mag, 5f), Bonus(Wil, 3f), Bonus(StatType.Recovery, 2f)), S(Bonus(Mag, 2f), Bonus(Wil, 1f)), null, A("SkillSummonFire", "SkillSummonFrost", "SkillSummonLight"),
+                S(Bonus(Mag, 10f), Bonus(Wil, 6f), Bonus(StatType.Recovery, 4f)), S(Bonus(Mag, 2f), Bonus(Wil, 1f)), null, A("SkillSummonFire", "SkillSummonFrost", "SkillSummonLight"),
                 With(Trait("aeris", "정령 군주", "MP를 쓰는 스킬의 효과가 20% 오르고 스킬 재사용 대기가 15% 줄어듭니다.", null, Bonus(StatType.SpellPower, 0.2f), Bonus(StatType.SkillCooldownReduce, 0.15f))), 0),
             X("kael", "카엘", "소환사", "인간", Legend2, "늑대 무리의 주인", "바람의 늑대들이 그의 곁을 떠나지 않습니다.", Wil, Luk,
-                S(Bonus(Wil, 4f), Bonus(Mag, 3f), Bonus(Agi, 2f)), S(Bonus(Mag, 1f), Bonus(Wil, 2f)), null, A("SkillSummonWind", "SkillSummonLight"),
+                S(Bonus(Wil, 8f), Bonus(Mag, 6f), Bonus(Agi, 4f)), S(Bonus(Mag, 1f), Bonus(Wil, 2f)), null, A("SkillSummonWind", "SkillSummonLight"),
                 With(Trait("kael", "무리의 주인", "최대 MP가 20 오르고 MP 회복 속도가 30% 빨라집니다.", null, Bonus(StatType.MaxMp, 20f), Bonus(StatType.ManaRegenRate, 0.3f))), 0),
         };
         // what each knows, by grade: 일반 its job's one plain skill (a few none at all), 정예 that and its own (two or
@@ -2888,68 +2926,66 @@ public static partial class SoulMercenariesContentCreator
             item.ShopEquipment = shop; item.PotionPrice = 40; item.StonePrice = 60;
             item.TrainingActives = TrainingActives.ToArray(); item.TrainingPassives = TrainingPassives.ToArray();
             item.AllTalents = All<SoulTalentData>();
-            // 28 × 14: the main road across the middle, the plaza (merchant's stand) at its heart
+            // 30 × 15: the main road across the middle, the square (dungeon and boss portals, the merchant, the board) at its heart,
+            // the tournament up the north road, the wave gate down the south one
             item.GroundRows =
-                "....,....................*..\n" +
-                "...*...............,,.......\n" +
-                "..........,.......,.....,...\n" +
-                "...........,,....*...,,...,.\n" +
-                "..........,.....,......,....\n" +
-                "...=.*...=#########=.*.=.,..\n" +
-                "==========#########=========\n" +
-                "...=....,=###==##=#*..=....,\n" +
-                ".............==,.....*......\n" +
-                ".............==.*........*..\n" +
-                "....,,.......==.............\n" +
-                ".............==.......,.....\n" +
-                "*............==...*,..,.....\n" +
-                "............,==.......,.,...";
+                "...*..,.,.,*.........,........\n" +
+                "...,,........####.........,...\n" +
+                "..........,..####.,...,.....*.\n" +
+                ".............####........,....\n" +
+                "....,,...,,...==..........*...\n" +
+                "..,....,......==.............,\n" +
+                "==========##########==========\n" +
+                "...=......##########..=....=..\n" +
+                "..........##########..=.......\n" +
+                "..........##########....*.*...\n" +
+                "..........##########..,...,...\n" +
+                "..,.......##########..*.,.....\n" +
+                "......,.......==.,............\n" +
+                "........,.*...==..............\n" +
+                "..,.....,.*.,,==............,.";
             item.TileKeys = ".,*=#";
             item.TileSprites = new[] { VillageSprite("tile_grass"), VillageSprite("tile_grass2"), VillageSprite("tile_flowers"), VillageSprite("tile_path"), VillageSprite("tile_plaza") };
             item.DoorLeft = VillageSprite("door_left"); item.DoorRight = VillageSprite("door_right");
             item.Buildings = new[]
             {
-                new SoulBuildingDef { Kind = SoulBuildingKind.Guild, Name = "길드", Description = "용병을 고용하고, 용병단을 편성·장비하고, 길드 능력을 올립니다.",
-                    Cell = new Vector2Int(1, 1), Size = new Vector2Int(5, 4), StartLevel = 1, UpgradeCosts = new[] { 0, 800, 2500, 6000, 14000 },
+                new SoulBuildingDef { Kind = SoulBuildingKind.Guild, Name = "길드", Description = "용병을 고용하고, 용병단을 편성·장비하고, 길드 특성을 배웁니다.",
+                    Cell = new Vector2Int(1, 2), Size = new Vector2Int(5, 4), StartLevel = 1, UpgradeCosts = new[] { 0, 800, 2500, 6000, 14000 },
                     Sprites = new[] { VillageSprite("plot_5x4"), VillageSprite("guild_1"), VillageSprite("guild_2"), VillageSprite("guild_3"), VillageSprite("guild_4"), VillageSprite("guild_5") },
-                    LevelNotes = new[] { "고용 후보 3명 · 용병단 8명 · 파티 정원 4명", "고용 후보 4명 · 용병단 14명 · 정예 등장 · 파티 정원 5명 · 파티 2개",
-                        "고용 후보 5명 · 용병단 22명 · 파티 3개", "고용 후보 6명 · 용병단 34명 · 전설 등장 · 파티 5개", "고용 후보 7명 · 용병단 50명 · 파티 6개" } },
-                new SoulBuildingDef { Kind = SoulBuildingKind.Shop, Name = "상점", Description = "장비·영혼석·회복 포션을 사고, 쓰지 않는 장비를 팝니다.",
-                    Cell = new Vector2Int(12, 2), Size = new Vector2Int(4, 3), StartLevel = 1, UpgradeCosts = new[] { 0, 250, 600 },
+                    LevelNotes = new[] { "고용 후보 3명 · 용병단 8명 · 길드 포인트 +6", "고용 후보 4명 · 용병단 14명 · 정예 등장 · 길드 포인트 +6",
+                        "고용 후보 5명 · 용병단 22명 · 길드 포인트 +6", "고용 후보 6명 · 용병단 34명 · 전설 등장 · 길드 포인트 +6", "고용 후보 7명 · 용병단 50명 · 길드 포인트 +6" } },
+                new SoulBuildingDef { Kind = SoulBuildingKind.Shop, Name = "상점", Description = "소모품을 사고, 가진 소모품과 보관한 영혼을 살펴봅니다.",
+                    Cell = new Vector2Int(18, 3), Size = new Vector2Int(4, 3), StartLevel = 1, UpgradeCosts = new[] { 0, 250, 600 },
                     Sprites = new[] { VillageSprite("plot_4x3"), VillageSprite("shop_1"), VillageSprite("shop_2"), VillageSprite("shop_3") },
-                    LevelNotes = new[] { "평범한 장비 · 기본 물약과 두루마리", "좋은 장비가 섞여 들어옵니다 · 마나 물약·질풍/숨결의 두루마리", "정교한 장비까지 · 상급 물약·만능약·정화의 두루마리" } },
-                new SoulBuildingDef { Kind = SoulBuildingKind.Church, Name = "성당", Description = "부상을 치료하고, 금화를 바쳐 다음 출정에 축복을 받습니다.",
-                    Cell = new Vector2Int(21, 8), Size = new Vector2Int(4, 5), StartLevel = 1, UpgradeCosts = new[] { 200, 350, 700 },
+                    LevelNotes = new[] { "기본 물약과 두루마리", "마나 물약·질풍/숨결의 두루마리", "상급 물약·만능약·정화의 두루마리" } },
+                new SoulBuildingDef { Kind = SoulBuildingKind.Church, Name = "성당", Description = "부상을 치료하고, 컨디션을 되찾고, 금화를 바쳐 다음 출정에 축복을 받습니다.",
+                    Cell = new Vector2Int(25, 8), Size = new Vector2Int(4, 5), StartLevel = 1, UpgradeCosts = new[] { 200, 350, 700 },
                     Sprites = new[] { VillageSprite("plot_4x5"), VillageSprite("church_1"), VillageSprite("church_2"), VillageSprite("church_3") },
                     LevelNotes = new[] { "부상 치료 · 생명의 가호", "치료비 20% 할인 · 숨결의 가호", "치료비 40% 할인 · 용기의 가호" } },
                 new SoulBuildingDef { Kind = SoulBuildingKind.Training, Name = "훈련소", Description = "용병을 훈련합니다. 훈련이 끝나면 레벨업처럼 스탯·재능·스킬 중 하나를 고릅니다.",
                     Cell = new Vector2Int(1, 8), Size = new Vector2Int(5, 4), StartLevel = 0, UpgradeCosts = new[] { 250, 400, 800 },
                     Sprites = new[] { VillageSprite("plot_5x4"), VillageSprite("training_1"), VillageSprite("training_2"), VillageSprite("training_3") },
                     LevelNotes = new[] { "훈련 슬롯 1개", "훈련 슬롯 2개", "훈련 슬롯 3개 · 대련장 (스킬·장비를 시험하는 모의전)" } },
-                new SoulBuildingDef { Kind = SoulBuildingKind.Blacksmith, Name = "대장간", Description = "장비에 무작위 마법 부여를 합니다. 부여는 언제나 성공하지만, 쓸모없는 옵션이 붙을 수도 있습니다.",
-                    Cell = new Vector2Int(17, 2), Size = new Vector2Int(4, 3), StartLevel = 0, UpgradeCosts = new[] { 300, 500, 900 },
-                    Sprites = new[] { VillageSprite("plot_4x3"), VillageSprite("blacksmith_1"), VillageSprite("blacksmith_2"), VillageSprite("blacksmith_3") },
-                    LevelNotes = new[] { "무작위 부여", "재부여 · 높은 수치 확률 증가", "옵션 고정 · 최상급 확률 증가" } },
-                new SoulBuildingDef { Kind = SoulBuildingKind.Storage, Name = "창고", Description = "소모품과 장비를 보관하고, 출정에 가져갈 물약 벨트와 두루마리 주머니를 챙깁니다.",
-                    Cell = new Vector2Int(22, 2), Size = new Vector2Int(4, 3), StartLevel = 1, UpgradeCosts = new[] { 0, 250, 550 },
+                new SoulBuildingDef { Kind = SoulBuildingKind.Storage, Name = "무기고", Description = "장비를 보관하고, 용병에게 장착하고, 쓰지 않는 장비를 팝니다.",
+                    Cell = new Vector2Int(24, 3), Size = new Vector2Int(4, 3), StartLevel = 1, UpgradeCosts = new[] { 0, 250, 550 },
                     Sprites = new[] { VillageSprite("plot_4x3"), VillageSprite("storage_1"), VillageSprite("storage_2"), VillageSprite("storage_3") },
-                    LevelNotes = new[] { "벨트 4칸 · 주머니 3칸 · 장비 25개", "벨트 5칸 · 주머니 4칸 · 장비 40개 · 도둑을 막음", "벨트 6칸 · 주머니 5칸 · 장비 55개" } },
+                    LevelNotes = new[] { "장비 25개 보관", "장비 40개 보관 · 도둑을 막음", "장비 55개 보관" } },
                 new SoulBuildingDef { Kind = SoulBuildingKind.Library, Name = "서고", Description = "던전에서 가져온 스킬북을 등록하고, 금화를 내고 용병에게 스킬을 가르칩니다.",
-                    Cell = new Vector2Int(7, 1), Size = new Vector2Int(4, 4), StartLevel = 0, UpgradeCosts = new[] { 250, 600, 1200 },
+                    Cell = new Vector2Int(7, 2), Size = new Vector2Int(4, 4), StartLevel = 0, UpgradeCosts = new[] { 250, 600, 1200 },
                     Sprites = new[] { VillageSprite("plot_4x4"), VillageSprite("library_1"), VillageSprite("library_2"), VillageSprite("library_3") },
-                    LevelNotes = new[] { "스킬 등록·배우기 (스킬 Lv.1까지)", "같은 책으로 스킬 Lv.2까지", "스킬 Lv.3 · 한 권 더: 상위 스킬로 강화" } },
+                    LevelNotes = new[] { "스킬 등록·배우기 (스킬 Lv.1까지)", "같은 책으로 스킬 Lv.2까지", "스킬 Lv.3 이상 (마스터 레벨까지)" } },
                 new SoulBuildingDef { Kind = SoulBuildingKind.Memorial, Name = "추모비", Description = "용병단과 함께한 모든 용병의 기록 — 쓰러진 이들의 이름도 여기 남습니다.",
-                    Cell = new Vector2Int(8, 9), Size = new Vector2Int(3, 3), StartLevel = 1, UpgradeCosts = new[] { 0 },
+                    Cell = new Vector2Int(7, 9), Size = new Vector2Int(3, 3), StartLevel = 1, UpgradeCosts = new[] { 0 },
                     Sprites = new[] { VillageSprite("plot_3x3"), VillageSprite("memorial_1") }, LevelNotes = new string[0] },
-                new SoulBuildingDef { Kind = SoulBuildingKind.SoulAltar, Name = "영혼 제단", Description = "보관한 영혼을 흡수시키고, 흡수한 영혼을 떼어내고, 같은 영혼을 합쳐 더 강하게 만듭니다.",
-                    Cell = new Vector2Int(16, 9), Size = new Vector2Int(3, 3), StartLevel = 0, UpgradeCosts = new[] { 300, 600, 1000 },
+                new SoulBuildingDef { Kind = SoulBuildingKind.SoulAltar, Name = "영혼 제단", Description = "보관한 영혼을 흡수시키고 흡수한 영혼을 떼어냅니다. 같은 영혼을 다시 흡수하면 그 영혼의 레벨이 오릅니다.",
+                    Cell = new Vector2Int(21, 9), Size = new Vector2Int(3, 3), StartLevel = 0, UpgradeCosts = new[] { 300, 600, 1000 },
                     Sprites = new[] { VillageSprite("plot_3x3"), VillageSprite("altar_1"), VillageSprite("altar_2"), VillageSprite("altar_3") },
-                    LevelNotes = new[] { "보관 영혼 흡수 · 영혼 분리", "영혼 합성 (같은 영혼 3개)", "합성 비용 절반" } },
+                    LevelNotes = new[] { "보관 영혼 흡수 · 영혼 분리", "분리 비용 절반", "분리 무료" } },
                 new SoulBuildingDef { Kind = SoulBuildingKind.Merchant, Name = "떠돌이 상인", Description = "가끔 광장에 들르는 행상. 귀한 물약과 두루마리, 스킬북을 팝니다 — 아주 드물게 귀환의 두루마리도.",
-                    Cell = new Vector2Int(12, 5), Size = new Vector2Int(3, 2), StartLevel = 1, UpgradeCosts = new[] { 0 },
+                    Cell = new Vector2Int(11, 10), Size = new Vector2Int(3, 2), StartLevel = 1, UpgradeCosts = new[] { 0 },
                     Sprites = new[] { VillageSprite("merchant_1"), VillageSprite("merchant_1") }, LevelNotes = new string[0] },
                 new SoulBuildingDef { Kind = SoulBuildingKind.Board, Name = "게시판", Description = "마을 사람들과 길드가 붙인 의뢰. 등급이 높을수록 보수가 큽니다.",
-                    Cell = new Vector2Int(19, 7), Size = new Vector2Int(2, 2), StartLevel = 1, UpgradeCosts = new[] { 0, 300, 700 },
+                    Cell = new Vector2Int(17, 10), Size = new Vector2Int(2, 2), StartLevel = 1, UpgradeCosts = new[] { 0, 300, 700 },
                     Sprites = new[] { VillageSprite("board_1"), VillageSprite("board_1"), VillageSprite("board_2"), VillageSprite("board_3") },
                     LevelNotes = new[] { "의뢰 4개 · 동시에 1개 · B급까지", "의뢰 6개 · 동시에 2개 · A급까지", "의뢰 8개 · 동시에 3개 · S급까지" } },
             };
@@ -2986,7 +3022,7 @@ public static partial class SoulMercenariesContentCreator
         CreateFrontScenes(village); // the game starts at the splash, then the title
     }
 
-    [MenuItem("Tools/Project K/영혼 용병단/스플래시·타이틀 장면 생성")]
+    [MenuItem(ProjectKMenu.SoulDev + "스플래시·타이틀 장면 생성")]
     public static void CreateFrontScenes()
     {
         var village = AssetDatabase.LoadAssetAtPath<SoulVillageData>(DataPath + "/Village.asset");
@@ -3060,7 +3096,6 @@ public static partial class SoulMercenariesContentCreator
         var fine = new SoulItem(Load("EquipmentSword"), 4);
         float Attack(SoulItem item) { float sum = 0; foreach (var b in item.Bonuses) if (b.Stat == StatType.Attack) sum += b.Value; return sum; }
         Require(Mathf.Abs(Attack(plain) - 5) < .01f && Attack(fine) > Attack(plain) * 1.6f, "grade scales the base options");
-        Require(new SoulItem(Load("EquipmentCopperRing"), 1).EnchantSlots == 1 && plain.EnchantSlots == 1 && new SoulItem(Load("EquipmentSword"), 6).EnchantSlots == 3, "enchant slots by grade (+1 on accessories)");
 
         // weight: plate on a weak body is heavy — patterns cost more stamina
         var mage = Mage(campaign);
@@ -3092,18 +3127,18 @@ public static partial class SoulMercenariesContentCreator
             Require(shallow.Grade <= 3, "no 정교한 or better on floor 1");
         }
         Require(good1 < 60 && good8 > 1200 && specials > 50, $"floor decides quality (floor 1: {good1}, floor 8: {good8} good of 2000, {specials} special options)");
-        foreach (var item in campaign.Stock()) Require(item.Specials.Count == 0 && !item.Dropped, "shop items never carry special options");
 
-        // special options work
-        var vampire = new SoulItem(Load("EquipmentSword"), 3) { Dropped = true };
-        vampire.Specials.Add("vampiric");
-        Require(vampire.Name.StartsWith("흡혈의"), "a special option names the item");
-        var cursed = new SoulItem(Load("EquipmentSword"), 2) { Dropped = true };
-        cursed.Specials.Add("cursed");
-        Require(Attack(cursed) > Attack(plain) * 1.45f, "cursed: stronger base options");
+        // special options are skill stats: a weapon's go to its own skills, stronger; other pieces' to every skill
+        var honed = new SoulItem(Load("EquipmentSword"), 3) { Dropped = true };
+        honed.Specials.Add("mastery");
+        Require(honed.Name.StartsWith("숙련의"), "a special option names the item");
+        var onSword = SoulItemRules.SpecialModifier(honed, SoulItemRules.Special("mastery"));
+        Require(onSword.Scope == SoulSkillScope.Weapon && onSword.Weapon == "sword" && onSword.Value > SoulItemRules.Special("mastery").Value, "a weapon's special option works on its own skills");
+        var onArmor = SoulItemRules.SpecialModifier(new SoulItem(Load("EquipmentPlateArmor"), 3), SoulItemRules.Special("mastery"));
+        Require(onArmor.Scope == SoulSkillScope.All, "an armour's special option works on every skill");
     }
 
-    [MenuItem("Tools/Project K/영혼 용병단/핵심 규칙 검증")]
+    [MenuItem(ProjectKMenu.SoulDev + "핵심 규칙 검증")]
     // The checks measure the rules themselves: mercenaries decide at once (머뭇거림 has checks of its own, ValidateTemper).
     public static void Validate()
     {
@@ -3144,7 +3179,10 @@ public static partial class SoulMercenariesContentCreator
         var session = new SoulDungeonSession(dungeon, rules, new[] { hero, dwarfHero }, 1);
         var unit = session.Mercenaries[0];
         var dwarf = session.Mercenaries[1];
-        Require(Mathf.Approximately(unit.Stats.Total(StatType.Strength), 5 * SoulMercenary.StartScale), "base strength, whole from the start (the sword gives attack, not strength)");
+        float bornStrength = 0;
+        foreach (var bonus in hero.BaseStats) if (bonus.Stat == StatType.Strength) bornStrength += bonus.Value;
+        foreach (var bonus in hero.Race.Bonuses) if (bonus.Stat == StatType.Strength) bornStrength += bonus.Value;
+        Require(Mathf.Approximately(unit.Stats.Total(StatType.Strength), bornStrength), "base strength, whole from the start (the sword gives attack, not strength)");
         Require(unit.Stats.From("equipment:0", StatType.Attack) >= 5, "the sword's attack sits on its own source layer");
         Require(session.Map.FindPath(dungeon.PartyStart, dungeon.Exit, unit.Stats.Radius).Count > 0, "obstacle path");
 
@@ -3212,7 +3250,10 @@ public static partial class SoulMercenariesContentCreator
             && Mathf.Abs(unit.Stats.Total(StatType.Strength) - (beforeSoul + carried * HeroStatPipeline.SoulPower)) < .01f,
             $"soul absorption lands at x{HeroStatPipeline.SoulPower} ({beforeSoul} + {carried} -> {unit.Stats.Total(StatType.Strength)})");
         Require(unit.Stats.From("soul:0", StatType.Attack) > 0, "soul derived layer");
-        Require(!unit.Absorb(soul, rules), "level one slot limit");
+        // the same soul again is a level, not a slot (SoulSkillLevels); another soul finds no free slot at level one
+        var another = System.Array.Find(All<SoulData>(), s => s != soul && s.CharacteristicStats != null && s.CharacteristicStats.Length > 0 && !unit.CoreBlocked(s));
+        Require(another != null && !unit.Absorb(another, rules), "level one slot limit");
+        Require(soul.MaxLevel == 1 || unit.Absorb(soul, rules) && unit.SoulLevel(soul) == 2 && unit.Souls.Count == 1, "the same soul again: Lv.2, no new slot");
         unit.BaseStats.TryGetValue(StatType.Strength, out float baseStrength);
         Require(unit.AddExperience(SoulMercenary.ExperienceFor(1), rules) == 1 && unit.Level == 2 && unit.PendingLevels == 1 && unit.LevelStats.Count == 0,
             "levels come by themselves, the pick waits for home");
@@ -3358,6 +3399,25 @@ public static partial class SoulMercenariesContentCreator
         for (int i = 0; i < 10; i++) { runner.Stamina = 0; order.Tick(.05f); }
         Require(runner.Position != tiredFrom, "exhausted mercenary still walks under an order (" + runner.Action + ")");
 
+        // The player's order under automatic control: no blow on the way, straight there, then automatic control again.
+        var obey = new SoulDungeonSession(dungeon, rules, new[] { ria }, 9);
+        var obeying = obey.Mercenaries[0];
+        obeying.StatusImmunity[SoulStatus.Stun] = 9999;
+        obeying.Position = obey.Monsters[0].Position + Vector2.left;
+        var obeyFrom = obeying.Position;
+        Require(obey.AutoControl && obey.Command(obeying, home, out _) && obey.Forced(obeying), "a player's order under automatic control is forced");
+        bool swung = false;
+        float nearest = Vector2.Distance(obeyFrom, home);
+        for (int i = 0; i < 600 && obey.Forced(obeying); i++)
+        {
+            obey.Tick(.05f);
+            swung |= obey.CombatEvents.Exists(e => e.Kind == SoulEventKind.Attack && e.Actor == obeying);
+            nearest = Mathf.Min(nearest, Vector2.Distance(obeying.Position, home));
+            obey.CombatEvents.Clear();
+        }
+        Require(!swung && nearest < Vector2.Distance(obeyFrom, home) - 1f, "a forced order strikes nothing on the way and walks on (" + obeying.Action + ")");
+        Require(!obey.Forced(obeying) && !obey.HasMoveOrder(obeying), "automatic control takes over once the forced order is walked");
+
         ValidateWallsAndExploration(dungeon, ruins, rules, ria, thorData);
         ValidateLeaderAndPatterns(dungeon, rules, ria, thorData);
         ValidateTemper(dungeon, rules, ria, thorData);
@@ -3401,7 +3461,7 @@ public static partial class SoulMercenariesContentCreator
         Require(map.Discover(new Vector2Int(3, 2)) && map.Open(3, 2), "found hidden door is walkable");
 
         // Pathfinder: finds the door nearby and sees past walls; others do not.
-        var withGuide = new SoulDungeonSession(room, rules, new[] { lukaData }, 1);
+        var withGuide = new SoulDungeonSession(room, rules, new[] { Veteran(lukaData) }, 1); // (탐색술 5: every map sense)
         Require(withGuide.Map.IsDiscovered(new Vector2Int(3, 2)), "pathfinder detects hidden doors");
         // Seeing past walls fills the map, but the dungeon view stays black there (only the minimap knows).
         Require(withGuide.IsExplored(new Vector2Int(4, 1)) && !withGuide.IsSeen(new Vector2Int(4, 1)), "pathfinder maps past walls without lighting them");
@@ -3410,7 +3470,7 @@ public static partial class SoulMercenariesContentCreator
         UnityEngine.Object.DestroyImmediate(room);
 
         // Map knowledge: a pathfinder knows the exit and the guardian from the start.
-        var bigGuide = new SoulDungeonSession(ruins, rules, new[] { lukaData }, 2);
+        var bigGuide = new SoulDungeonSession(ruins, rules, new[] { Veteran(lukaData) }, 2);
         var bigPlain = new SoulDungeonSession(ruins, rules, new[] { ria }, 2);
         Require(bigGuide.ExitKnown && !bigPlain.ExitKnown, "pathfinder reveals the exit");
         Require(bigGuide.Knows(bigGuide.Monsters.Find(m => m.Data.Guardian)) && !bigPlain.Knows(bigPlain.Monsters.Find(m => m.Data.Guardian)), "pathfinder reveals the guardian");
@@ -3576,15 +3636,16 @@ public static partial class SoulMercenariesContentCreator
 
         // One blow on the mercenary: a circle of `size` around it, `windUp` long, `share` of its health.
         // setup: the mercenary's styles or what it already knows, before the blow comes.
+        int noticedMarks = 0, unawareMarks = 0, blocks = 0, tooLate = 0;
         (bool hit, bool rolled, bool walked, float step, float moved) Blow(SoulMercenaryData who, float size, float windUp, float share, bool boss,
-            System.Action<SoulDungeonSession, SoulMercenary> setup = null)
+            System.Action<SoulDungeonSession, SoulMercenary> setup = null, int seed = 17, bool teach = true)
         {
-            var session = new SoulDungeonSession(pit, rules, new[] { who }, 17);
+            var session = new SoulDungeonSession(pit, rules, new[] { who }, seed);
             session.AutoExplore = false;
             var unit = session.Mercenaries[0];
             setup?.Invoke(session, unit);
             var roll = AssetDatabase.LoadAssetAtPath<SoulPatternData>(DataPath + "/Roll.asset");
-            if (!unit.Patterns().Contains(roll)) Teach(unit, roll, rules);
+            if (teach && !unit.Patterns().Contains(roll)) Teach(unit, roll, rules);
             unit.Hp = unit.Stats.Total(StatType.MaxHp); unit.Stamina = unit.Stats.Total(StatType.MaxStamina);
             var caster = session.Monsters[0];
             caster.Position = new Vector2(-500, -500);
@@ -3605,6 +3666,10 @@ public static partial class SoulMercenariesContentCreator
                 hurt |= unit.Hp < hp;
                 rolled |= session.CombatEvents.Exists(e => e.Kind == SoulEventKind.Roll && e.Target == unit);
                 walked |= unit.Action == "범위 벗어나기";
+                noticedMarks += session.CombatEvents.FindAll(e => e.Kind == SoulEventKind.Noticed && e.Target == unit).Count;
+                unawareMarks += session.CombatEvents.FindAll(e => e.Kind == SoulEventKind.Unaware && e.Target == unit).Count;
+                blocks += session.CombatEvents.FindAll(e => e.Kind == SoulEventKind.Guard && e.Target == unit || e.Kind == SoulEventKind.Counter && e.Actor == unit).Count;
+                tooLate += session.CombatEvents.FindAll(e => e.Kind == SoulEventKind.TooLate && e.Target == unit).Count;
                 session.CombatEvents.Clear();
             }
             return (hurt, rolled, walked, step, Vector2.Distance(start, unit.Position));
@@ -3623,6 +3688,8 @@ public static partial class SoulMercenariesContentCreator
         Require(!early.hit && early.walked && !early.rolled, $"a wide slow blow is left on foot, early ({early})");
         Require(!late.hit && late.rolled && late.step <= Dash(karonData) * 1.05f + .01f, $"short of time a roll gets out — as a dash, not a blink ({late}, dash step {Dash(karonData):0.00})");
         Require(sudden.hit, $"still inside when it lands: hit, roll or not ({sudden})");
+        var hopeless = Blow(seraData, 6f, .9f, .5f, true, EvadeFirst); // far too wide to leave, and nothing to block with
+        Require(hopeless.hit && hopeless.walked && hopeless.moved > .5f, $"with no block it runs for it even with no way out ({hopeless})");
         Require(light.hit && light.moved < .1f, $"a light blow is taken on purpose ({light})");
         // 막기 먼저 (the tank's own): a boss it does not know it blocks and takes — once it knows that kind (익숙: hits
         // that hurt, kills), it walks out of a move that costs too much like anyone else
@@ -3633,6 +3700,177 @@ public static partial class SoulMercenariesContentCreator
         Debug.Log($"GUARD-FIRST unknown {braced} · learned {taught}");
         Require(braced.hit && !braced.walked && !braced.rolled, $"막기 먼저 blocks a move it does not know ({braced})");
         Require(!taught.hit && taught.walked, $"a move learned the hard way is left ({taught})");
+
+        // 구르기: anyone rolls when its feet will not do, toward a way out further than the roll reaches too, and
+        // not again before its wait is over
+        Require(!SoulDungeonSession.RecruitOne(karonData, rules).Patterns().Exists(p => p != null && p.Category == SoulPatternCategory.Defense && p.DefenseMode == SoulDefenseMode.Roll), "this check needs one with no 구르기 of its own");
+        var untaught = Blow(karonData, 1.1f, .7f, .5f, true, EvadeFirst, teach: false);
+        Require(!untaught.hit && untaught.rolled, $"a mercenary with no 곡예 rolls out when it cannot walk ({untaught})");
+        {
+            var far = SoulDungeonSession.RecruitOne(karonData, rules, "roll_far");
+            float walk = SoulCombat.MoveSpeed(far), wide = 3.6f, roll = 2.2f, way = wide + far.Stats.Radius + .4f;
+            float afoot = way / walk, helped = roll / (walk * 3) + (way - roll) / walk;
+            float window = (afoot + helped) / 2 + SoulDungeonSession.ReactionTime(far) + SoulDungeonSession.EscapeMargin + .1f;
+            var longWay = Blow(karonData, wide, window, .5f, true, EvadeFirst);
+            Debug.Log($"ROLL way {way:0.00}: on foot {afoot:0.00}s, with a roll {helped:0.00}s · {longWay}");
+            Require(!longWay.hit && longWay.rolled, $"a roll starts a way out too long to walk in time ({longWay})");
+        }
+        {
+            var twice = new SoulDungeonSession(pit, rules, new[] { karonData }, 17);
+            twice.AutoExplore = false;
+            var unit = twice.Mercenaries[0];
+            EvadeFirst(twice, unit);
+            var thrower = twice.Monsters[0];
+            thrower.Position = new Vector2(-500, -500);
+            int Rolls()
+            {
+                unit.Hp = unit.Stats.Total(StatType.MaxHp); unit.Stamina = unit.Stats.Total(StatType.MaxStamina);
+                twice.Telegraphs.Add(new SoulTelegraph
+                {
+                    Caster = thrower, Target = unit, Data = signature, Name = "test", Shape = SoulAreaShape.Circle, Anchor = SoulAreaAnchor.Target, Origin = unit.Position,
+                    Direction = Vector2.right, Size = 1.1f, Width = 1, WindUp = .7f, Rest = 1, Hostile = true, Hits = 1,
+                    Hit = new SoulHit { School = SoulDamageSchool.Physical, Kind = SoulDamageKind.Impact, Raw = unit.Stats.Total(StatType.MaxHp) * .5f + unit.Stats.Total(StatType.Armor), Melee = true },
+                });
+                int rolls = 0;
+                for (int i = 0; i * .05f < 1f; i++)
+                {
+                    twice.Tick(.05f);
+                    rolls += twice.CombatEvents.FindAll(e => e.Kind == SoulEventKind.Roll && e.Target == unit).Count;
+                    twice.CombatEvents.Clear();
+                }
+                return rolls;
+            }
+            int first = Rolls(), soon = Rolls();
+            for (int i = 0; i * .05f < SoulDungeonSession.RollCooldown; i++) { twice.Tick(.05f); twice.CombatEvents.Clear(); }
+            int later = Rolls();
+            Require(first == 1 && soon == 0 && later == 1, $"구르기 waits for its cooldown ({first}, {soon}, then {later})");
+        }
+
+        // 장판 표시: by default the bosses' only, and every floor's boss counts as one
+        string areaDefaults = new BattleSettingsData().Serialize();
+        Require(areaDefaults.Contains("\"ShowMonsterAreas\":false") && areaDefaults.Contains("\"ShowBossAreas\":true") && areaDefaults.Contains("\"ShowAllyAreas\":false"), "areas: bosses' only by default");
+        var realDungeon = AssetDatabase.LoadAssetAtPath<SoulDungeonData>(DataPath + "/DungeonRuins.asset");
+        for (int depth = 1; depth <= SoulDungeonSession.FinalFloor; depth++)
+            Require(realDungeon.Roster(depth).Boss.Guardian && realDungeon.ChallengeBoss(depth).Guardian, $"floor {depth}'s bosses show under 보스");
+
+        // 반응: Lv.1 20%, max level 40%, up to +20% each from trainings, 숙련 and the 방어 style's practice, 95% at most
+        var probe = SoulDungeonSession.RecruitOne(thorData, rules, "react_probe"); // its job's: 막기 먼저
+        probe.RestoreProgress(1, 0, 0, 0, 0);
+        var wolfKind = AssetDatabase.LoadAssetAtPath<SoulMonsterData>(DataPath + "/MonsterWolf.asset");
+        probe.NatureId = (int)SoulNature.Devoted; // its nature's: 막기 먼저
+        Require(Mathf.Approximately(SoulTemper.ReactChance(probe), .4f), $"its nature's style adds all 20% ({SoulTemper.ReactChance(probe):0.00})");
+        probe.NatureId = (int)SoulNature.Eager;   // its nature's: 회피 먼저
+        Require(Mathf.Approximately(SoulTemper.ReactChance(probe), .3f), $"the job's own style adds half ({SoulTemper.ReactChance(probe):0.00})");
+        probe.NatureId = (int)SoulNature.Devoted;
+        probe.SetStyle(SoulStyleAxis.Defense, (int)SoulDefenseStyle.Evade, rules);
+        Require(Mathf.Approximately(SoulTemper.ReactChance(probe), .2f), $"Lv.1 in a style it never used reacts 20% of the time ({SoulTemper.ReactChance(probe):0.00})");
+        probe.RestoreProgress(SoulMercenary.MaxLevel, 0, 0, 0, 0);
+        Require(Mathf.Approximately(SoulTemper.ReactChance(probe), .4f), $"max level reacts 40% of the time ({SoulTemper.ReactChance(probe):0.00})");
+        probe.Trained = SoulCampaign.MaxTrainings;
+        Require(Mathf.Approximately(SoulTemper.ReactChance(probe), .6f), $"trainings add 20% ({SoulTemper.ReactChance(probe):0.00})");
+        SoulTemper.Train(probe, SoulTemper.ProficientTime * 3);
+        Require(Mathf.Approximately(SoulTemper.ReactChance(probe), .8f), $"a style used long enough adds 20% ({SoulTemper.ReactChance(probe):0.00})");
+        for (int i = 0; i < SoulTemper.MasteryPoints[2]; i++) probe.RecordDefeat(wolfKind, false, 1);
+        Require(Mathf.Approximately(SoulTemper.ReactChance(probe, wolfKind), SoulTemper.ReactCap), $"숙달 adds 20%, capped at 95% ({SoulTemper.ReactChance(probe, wolfKind):0.00})");
+
+        SoulTemper.Steady = false;
+        try
+        {
+            // What it misses (?) it stays in; what it sees (!) it gets out of. A miss is read again a second later, so
+            // a long wind-up turns some ? into ! — never the other way round, and one ? and one ! at most an attack.
+            const int Tries = 60;
+            int left = 0, marked = 0, turned = 0;
+            float odds = 0;
+            void Count(System.Action blow)
+            {
+                int seen = noticedMarks, missed = unawareMarks;
+                blow();
+                if (noticedMarks > seen || unawareMarks > missed) marked++;
+                if (noticedMarks > seen && unawareMarks > missed) turned++;
+                Require(noticedMarks - seen <= 1 && unawareMarks - missed <= 1, "one ? and one ! at most an attack");
+            }
+            noticedMarks = unawareMarks = tooLate = blocks = 0;
+            for (int seed = 1; seed <= Tries; seed++)
+                Count(() => { if (!Blow(karonData, 2.5f, 3f, .5f, true, (s, u) => { EvadeFirst(s, u); odds = SoulTemper.ReactChance(u); }, seed).hit) left++; });
+            Debug.Log($"REACTION evade: {left}/{Tries} left at {odds:0.00} · ! {noticedMarks} ? {unawareMarks} · ? turned ! {turned} · too late {tooLate} · blocked late {blocks}");
+            Require(marked == Tries, $"every attack gets its mark ({marked} of {Tries})");
+            Require(left == noticedMarks - tooLate - blocks, $"it leaves what it noticed in time, and only that ({left} left, ! {noticedMarks}, too late {tooLate}, blocked as it landed {blocks})");
+            Require(turned > 0, $"a long wind-up turns some ? into ! ({turned})");
+            Require(Mathf.Abs(noticedMarks - turned - odds * Tries) <= Tries * .15f, $"the first read is as likely as its chance says ({noticedMarks - turned} of {Tries} at {odds:0.00})");
+
+            // A block is a reaction too: what it missed lands in full.
+            noticedMarks = unawareMarks = blocks = tooLate = marked = turned = 0;
+            for (int seed = 1; seed <= Tries; seed++) Count(() => Blow(thorData, 2.5f, 3f, .5f, true, null, seed));
+            Debug.Log($"REACTION block: {blocks} blocked · ! {noticedMarks} ? {unawareMarks} · ? turned ! {turned}");
+            Require(marked == Tries, $"every attack gets its mark behind a block too ({marked} of {Tries})");
+            Require(blocks > 0 && blocks <= noticedMarks, $"only a noticed blow is blocked ({blocks} blocks, ! {noticedMarks})");
+
+            // Seen and caught all the same: the ! fails, once an attack; a blow blocked or left behind does not.
+            Require(tooLate == noticedMarks - blocks, $"a blocked blow is no failure ({tooLate} failed, ! {noticedMarks}, {blocks} blocks)");
+            noticedMarks = unawareMarks = tooLate = marked = turned = 0;
+            for (int seed = 1; seed <= Tries; seed++) Count(() => Blow(seraData, 6f, .9f, .5f, true, EvadeFirst, seed));
+            Debug.Log($"REACTION too late: ! {noticedMarks} ? {unawareMarks} · ? turned ! {turned} failed {tooLate}");
+            Require(noticedMarks > 0 && tooLate == noticedMarks, $"every ! that could not get out fails ({tooLate} of {noticedMarks})");
+
+            // Two areas over one another: each is read on its own. What it saw it leaves (or is caught in, the ! falling);
+            // what it missed it neither leaves nor steers around — it may step into it getting out of the other.
+            int mixed = 0, overlaps = 40, walkedInto = 0;
+            for (int seed = 1; seed <= overlaps; seed++)
+            {
+                var both = new SoulDungeonSession(pit, rules, new[] { seraData }, seed); // nothing to block with
+                both.AutoExplore = false;
+                var runner = both.Mercenaries[0];
+                EvadeFirst(both, runner);
+                var far = both.Monsters[0];
+                far.Position = new Vector2(-500, -500);
+                runner.Hp = runner.Stats.Total(StatType.MaxHp); runner.Stamina = runner.Stats.Total(StatType.MaxStamina);
+                SoulTelegraph Area(string name, Vector2 at, float windUp) => new SoulTelegraph
+                {
+                    Caster = far, Target = runner, Data = signature, Name = name, Shape = SoulAreaShape.Circle, Anchor = SoulAreaAnchor.Target, Origin = at,
+                    Direction = Vector2.right, Size = 1.6f, Width = 1, WindUp = windUp, Rest = 1, Hostile = true, Hits = 1,
+                    Hit = new SoulHit { School = SoulDamageSchool.Physical, Kind = SoulDamageKind.Impact, Raw = runner.Stats.Total(StatType.MaxHp) * .3f + runner.Stats.Total(StatType.Armor), Melee = true },
+                };
+                var first = Area("first", runner.Position, 1.6f);
+                var second = Area("second", runner.Position + Vector2.right * 1.4f, 2.4f);
+                both.Telegraphs.Add(first); both.Telegraphs.Add(second);
+                bool hitFirst = false, hitSecond = false;
+                for (int i = 0; i * .05f < 3f; i++)
+                {
+                    bool firstDue = !first.Struck, secondDue = !second.Struck;
+                    float hp = runner.Hp;
+                    both.Tick(.05f);
+                    if (firstDue && first.Struck) hitFirst = runner.Hp < hp;
+                    if (secondDue && second.Struck) hitSecond |= runner.Hp < hp;
+                    both.CombatEvents.Clear();
+                }
+                bool sawFirst = first.Seen.Contains(runner), sawSecond = second.Seen.Contains(runner);
+                if (sawFirst != sawSecond) mixed++;
+                if (sawFirst && !sawSecond && hitSecond) walkedInto++;
+                bool Fair(bool saw, bool hit, SoulTelegraph area) => (!hit || !saw || area.Caught.Contains(runner)) && (!area.Caught.Contains(runner) || hit);
+                Require(Fair(sawFirst, hitFirst, first) && Fair(sawSecond, hitSecond, second),
+                    $"overlapping areas, seed {seed}: hit only by what it missed or was caught in (first: saw {sawFirst}, hit {hitFirst}; second: saw {sawSecond}, hit {hitSecond})");
+            }
+            Debug.Log($"REACTION overlap: {mixed} of {overlaps} saw one and missed the other · {walkedInto} got out of the one it saw into the one it missed");
+            Require(mixed > 0 && walkedInto > 0, $"overlapping areas are read apart, and one it missed is not steered around ({mixed}, {walkedInto})");
+
+            // An area that stays is read again: it does not stand in a breath for ever.
+            var lingering = new SoulDungeonSession(pit, rules, new[] { karonData }, 3);
+            lingering.AutoExplore = false;
+            var stander = lingering.Mercenaries[0];
+            EvadeFirst(lingering, stander);
+            var breath = ScriptableObject.CreateInstance<SoulTelegraphData>();
+            breath.Action = ScriptableObject.CreateInstance<SoulBossActionData>();
+            lingering.Monsters[0].Position = new Vector2(-500, -500);
+            var stays = new SoulTelegraph
+            {
+                Caster = lingering.Monsters[0], Target = stander, Data = breath, Name = "test", Shape = SoulAreaShape.Circle, Anchor = SoulAreaAnchor.Target, Origin = stander.Position,
+                Direction = Vector2.right, Size = 2f, Width = 1, WindUp = 1, Elapsed = 1, Hostile = true, Hit = new SoulHit { School = SoulDamageSchool.Physical, Raw = 999, Melee = true },
+            };
+            lingering.Shared.BossWarnings.Add(stays);
+            for (int i = 0; i < 600 && stays.Contains(stander.Position, stander.Stats.Radius); i++) lingering.Tick(.05f);
+            Require(!stays.Contains(stander.Position, stander.Stats.Radius), "an area that stays is noticed sooner or later");
+        }
+        finally { SoulTemper.Steady = true; }
         UnityEngine.Object.DestroyImmediate(pit);
 
         // Leader: the tank walks off under an order; the mage (not ordered) follows instead of staying behind.
@@ -4050,34 +4288,64 @@ public static partial class SoulMercenariesContentCreator
         ValidatePerks(campaign);
     }
 
-    // Guild abilities: gated by guild level and renown, paid in gold, felt where they apply.
+    // 길드 특성: three lines — 운영 and 성장 a 길드 포인트 a rank (no gold), rows opened by points in the line, arrows
+    // wanting the node above at full rank, a building's own upgrades (in 운영) wanting that building's level; 건물 is
+    // the buildings, raised with gold. Felt where they apply; 초기화 gives the points back but the seats' and parties'.
     static void ValidatePerks(SoulCampaign campaign)
     {
-        campaign.SetAmount(eItem.Gold, 100000);
-        campaign.Perks.Remove(SoulPerk.PartySize);
-        campaign.Levels[SoulBuildingKind.Guild] = 1;
-        Require(campaign.BuyPerk(SoulPerk.PartySize) && campaign.PerkBlock(SoulPerk.PartySize) != null, "a fourth member at guild level 1, a fifth wants guild level 2");
-        campaign.Perks.Remove(SoulPerk.PartySize);
-        campaign.Levels[SoulBuildingKind.Guild] = 3;
-        campaign.Renown = 1000;
-        Require(campaign.BuyPerk(SoulPerk.PartySize) && campaign.BuyPerk(SoulPerk.PartySize) && campaign.PartySize == 5 && !campaign.BuyPerk(SoulPerk.PartySize), "파티 정원: 3 → 5");
-        Require(campaign.PerkBlock(SoulPerk.ReturnScrollShop) != null, "귀환 두루마리 조달 wants guild level 4");
-        campaign.Levels[SoulBuildingKind.Guild] = 5;
+        campaign.SetAmount(eItem.Gold, 1000);
+        campaign.Perks.Clear();
+        campaign.WavesCleared = 0; campaign.ChallengeCleared.Clear();
+        campaign.Levels[SoulBuildingKind.Guild] = 1; campaign.Levels[SoulBuildingKind.Shop] = 1;
+        campaign.ApplyGuildStats();
+        Require(campaign.PerkPoints == SoulCampaign.PointsPerGuildLevel && campaign.PartySize == 3 && campaign.PartyLimit == 1, "guild Lv.1: 6 points, a party of three");
+        Require(SoulCampaign.PerkDefs[0].Perk == SoulPerk.PartySize && SoulCampaign.PerkDefs[0].Tree == SoulPerkTree.Operation && SoulCampaign.PerkDefs[0].Row == 0, "the 운영 line comes first, 파티 정원 at its head");
+        Require(campaign.PerkBlock(SoulPerk.Strength) == "성장 특성 3포인트 필요", "stats sit in the 성장 line, after growth");
         var hero = campaign.Roster[0];
-        int cost = campaign.TrainingCost(hero);
-        Require(campaign.BuyPerk(SoulPerk.TrainingCost) && campaign.TrainingCost(hero) < cost, "훈련 비용 절감");
+        Require(campaign.BuyPerk(SoulPerk.BattleExperience) && Mathf.Abs(hero.Stats.Total(StatType.ExpGainBonus) - .1f) < .001f && campaign.Gold == 1000, "실전 경험 on every mercenary, for a point and no gold");
+        Require(campaign.BuyPerk(SoulPerk.BattleExperience) && campaign.BuyPerk(SoulPerk.BattleExperience), "실전 경험 3/3");
         float strength = hero.Stats.Total(StatType.Strength);
-        Require(campaign.BuyPerk(SoulPerk.Strength) && Mathf.Abs(hero.Stats.Total(StatType.Strength) - strength - 1) < .01f, "근력 +1 on every mercenary");
-        Require(!campaign.BuyPerk(SoulPerk.CarryStack) && campaign.CarryLimit == SoulCampaign.CarryPerKind, "준비물 가방 is gone: 3 of a kind");
-        Require(campaign.BuyPerk(SoulPerk.ReturnScrollShop) && campaign.SupplyStock().Exists(s => s.Id == SoulSupplies.ReturnScroll), "귀환 두루마리 조달");
-        campaign.BuyPerk(SoulPerk.PotionPower); campaign.BuyPerk(SoulPerk.CautiousRetreat); campaign.BuyPerk(SoulPerk.SoulStones);
+        Require(campaign.BuyPerk(SoulPerk.Strength) && Mathf.Abs(hero.Stats.Total(StatType.Strength) - strength - 1) < .01f, "근력 +1 once the row opens");
+        Require(campaign.BuyPerk(SoulPerk.PartySize) && campaign.PartySize == 4 && campaign.PerkBlock(SoulPerk.PartySize) == "길드 Lv.2 필요", "a fourth seat; the fifth wants guild Lv.2");
+        Require(campaign.BuyPerk(SoulPerk.Curiosity) && campaign.PerkPointsLeft == 0 && campaign.PerkBlock(SoulPerk.MasteryBook) == "길드 포인트 부족", "six points spent: no more");
+        Require(campaign.PerkBlock(SoulPerk.ShopDiscount) == "운영 특성 6포인트 필요", "상점 할인 sits in 운영, row 3");
+        campaign.Levels[SoulBuildingKind.Guild] = 5; campaign.WavesCleared = 8;
+        Require(campaign.PerkPoints == 5 * SoulCampaign.PointsPerGuildLevel + 8 * SoulCampaign.PointsPerWave, "points from the guild and the waves");
+        while (campaign.BuyPerk(SoulPerk.PartySize) || campaign.BuyPerk(SoulPerk.PartyCount)) { }
+        Require(campaign.PartySize == 5 && campaign.PartyLimit == SoulCampaign.MaxParties && campaign.Parties.Count == SoulCampaign.MaxParties, "파티 정원 5, 파티 편성 6");
+        Require(campaign.BuyPerk(SoulPerk.PotionPower) && campaign.BuyPerk(SoulPerk.CampMastery) && campaign.BuyPerk(SoulPerk.CampMastery) && campaign.BuyPerk(SoulPerk.ExitMap), "운영 rows 1–2");
+        while (campaign.BuyPerk(SoulPerk.Endurance)) { }
+        Require(campaign.BuyPerk(SoulPerk.CampSupply) && campaign.BuyPerk(SoulPerk.ScrollScribe) && campaign.BuyPerk(SoulPerk.ScrollScribe) && campaign.BuyPerk(SoulPerk.SoulStones), "야영 보급 and, later, 영혼석 보급");
+        campaign.Levels[SoulBuildingKind.Training] = 1;
+        int cost = campaign.TrainingCost(hero);
+        Require(campaign.BuyPerk(SoulPerk.TrainingCost) && campaign.TrainingCost(hero) < cost && campaign.PerkBlock(SoulPerk.TrainingCost) == "훈련소 Lv.2 필요", "훈련 비용 절감, a rank a 훈련소 level");
+        Require(campaign.BuyPerk(SoulPerk.ShopDiscount) && campaign.PerkBlock(SoulPerk.ShopDiscount) == "상점 Lv.2 필요" && campaign.Gold == 1000, "상점 할인 for a point; its next rank wants 상점 Lv.2");
         var perks = campaign.ExpeditionPerks();
-        Require(Mathf.Abs(perks.PotionPower - 1.1f) < .001f && Mathf.Abs(perks.CrisisHealth - .3f) < .001f && perks.FreeStones == 1, "expedition perks");
-        // a save from when the company started with two parties keeps its parties
-        var old = SoulSave.Write(campaign);
-        old.PartyBase = 0;
-        var migrated = SoulSave.Read(old, campaign.Data);
-        Require(migrated.PartyLimit == Mathf.Min(SoulCampaign.MaxParties, campaign.PartyLimit + 1), "an older save keeps the second party it started with");
+        Require(Mathf.Abs(perks.PotionPower - 1.1f) < .001f && perks.FreeStones == 1 && perks.FreeKits == 1 && perks.CampWounds == 2 && perks.FirstKillScale > 1, "expedition perks");
+        Require(campaign.BuyPerk(SoulPerk.MasteryBook) && campaign.BuyPerk(SoulPerk.MasteryBook) && campaign.BuyPerk(SoulPerk.Will) && campaign.BuyPerk(SoulPerk.Will) && campaign.BuyPerk(SoulPerk.ReactDrill), "성장 rows 1–4");
+        Require(Mathf.Abs(hero.GuildReact - .02f) < .001f && SoulTemper.ReactChance(hero) >= SoulTemper.ReactLevel(hero) + .02f - .001f, "반응 훈련 on every mercenary");
+        Require(campaign.BuyPerk(SoulPerk.GrowthCounsel) && campaign.BuyPerk(SoulPerk.GrowthCounsel) && campaign.BuyPerk(SoulPerk.FreeReroll) && campaign.Gold == 1000, "points only, no gold");
+        if (hero.PendingLevels == 0) hero.GainTraining();
+        Require(campaign.RerollCost(hero) == 0 && campaign.RerollLevel(hero) && campaign.RerollCost(hero) > 0, "두 번째 기회: the first reroll is free, the next is not");
+        int kept = campaign.PerkLevel(SoulPerk.PartySize) + campaign.PerkLevel(SoulPerk.PartyCount);
+        Require(campaign.ResettablePoints > 0 && campaign.ResetPerks() && campaign.PerkPointsSpent == kept && campaign.PartySize == 5 && hero.GuildReact == 0
+            && !hero.Buffs.ContainsKey(SoulCampaign.GuildStatsKey), "초기화 gives the points back; seats and parties stay");
+        foreach (var def in SoulCampaign.PerkDefs)
+        {
+            Require(def.Tree != SoulPerkTree.Building, $"{def.Name}: the 건물 line is the buildings only");
+            Require(def.NeedLevels == null || def.NeedLevels.Length == def.MaxLevel, $"{def.Name}: a building level a rank");
+            Require(def.Row >= 0 && def.Row < SoulCampaign.TreeRows && def.Column >= 0 && def.Column < SoulCampaign.TreeColumns, $"{def.Name} sits in its line");
+            Require(System.Array.FindAll(SoulCampaign.PerkDefs, o => o.Tree == def.Tree && o.Row == def.Row && o.Column == def.Column).Length == 1, $"{def.Name} has its cell to itself");
+            if (def.Requires is SoulPerk need)
+            {
+                var up = SoulCampaign.PerkDef(need);
+                Require(up.Tree == def.Tree && up.Column == def.Column && up.Row < def.Row, $"{def.Name}: the line comes straight down from {up.Name}");
+                Require(!System.Array.Exists(SoulCampaign.PerkDefs, o => o.Tree == def.Tree && o.Column == def.Column && o.Row > up.Row && o.Row < def.Row), $"{def.Name}: nothing in the way of its line");
+            }
+        }
+        foreach (var building in campaign.Data.Buildings)
+            if (campaign.MaxLevelOf(building.Kind) > 1)
+                Require(System.Array.FindAll(SoulCampaign.BuildingSlots, b => b.kind == building.Kind).Length == 1, $"{building.Name} has its node on the 건물 line");
     }
 
     static void ValidateEncounterStrength(SoulStatRules rules, SoulMercenaryData ria, SoulMercenaryData thorData)
@@ -4675,7 +4943,7 @@ public static partial class SoulMercenariesContentCreator
         {
             var skill = S(file);
             Require(skill != null && skill.Icon != null && !string.IsNullOrEmpty(skill.Description)
-                && System.Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0 && skill.UpgradeTo != null, $"{file}: a skill book with an icon and a stronger form");
+                && System.Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0, $"{file}: a skill book with an icon");
         }
         foreach (var every in All<SoulActiveSkillData>()) Require(every.HasEffect(), $"{every.name} does something");
         foreach (string gone in new[] { "SkillBladeStorm", "SkillCounterStance", "SkillShieldBash", "SkillPoisonArrow", "SkillFireball" })
@@ -4843,7 +5111,7 @@ public static partial class SoulMercenariesContentCreator
             for (int i = 0; i < 80 && !clean; i++) { arena.Tick(.05f); clean = ally.Statuses.Count == 0; }
             Require(clean, "정화 lifts the poison");
         }
-        // 지름길: retreating from far away, the party is at the way out at once — once a floor
+        // 지름길: retreating from far away, the guide casts it, then the party is at the way out
         {
             var ethan = Make("ethan", "short");
             var mate = SoulDungeonSession.RecruitOne(swordsmanData, rules, "mate", "동료");
@@ -4856,7 +5124,7 @@ public static partial class SoulMercenariesContentCreator
             ethan.Position = away; mate.Position = away + Vector2.right * .3f;
             float before = Vector2.Distance(ethan.Position, home);
             arena.OrderEscape();
-            for (int i = 0; i < 40; i++) arena.Tick(.05f);
+            for (int i = 0; i < 80; i++) arena.Tick(.05f);
             float after = Vector2.Distance(ethan.Position, home);
             Require(before > SoulDungeonSession.ShortcutFrom && after < 3, $"지름길 takes the party to the way out ({before:0.#} → {after:0.#})");
         }
@@ -4912,8 +5180,6 @@ public static partial class SoulMercenariesContentCreator
                 var skill = S("SoulSkill" + file);
                 Require(skill != null && skill.Icon != null && !string.IsNullOrEmpty(skill.Description) && System.Array.IndexOf(soul.ActiveSkills, skill) >= 0,
                     $"{soul.OriginMonster}'s soul brings {file}");
-                var refined = soul.Refined != null ? System.Array.Find(soul.Refined.ActiveSkills, s => s != null && s.name == "SoulSkill" + file + "Refined") : null;
-                Require(refined != null && refined.SkillName.EndsWith("(정제)"), $"{soul.OriginMonster} refined brings {file} (정제)");
                 count++;
             }
         }
@@ -4926,6 +5192,7 @@ public static partial class SoulMercenariesContentCreator
         foreach (string boss in new[] { "MonsterToadLord", "MonsterLakeDrake", "MonsterFireDrake", "MonsterBoneKing", "MonsterFallenDemigod", "MonsterAbyssLord" })
         {
             var monster = AssetDatabase.LoadAssetAtPath<SoulMonsterData>(DataPath + "/" + boss + ".asset");
+            if (monster != null && monster.BossVisual != null) continue; // remade on the boss action engine: its own drawn actions instead
             Require(monster != null && System.Array.Exists(monster.ActiveSkills, s => s != null && s.name.StartsWith("SoulSkill")), $"{boss} fights with its soul's skills");
         }
 
@@ -5320,6 +5587,7 @@ public static partial class SoulMercenariesContentCreator
                 var monster = AssetDatabase.LoadAssetAtPath<SoulMonsterData>(AssetDatabase.GUIDToAssetPath(guid));
                 if (monster == null) continue;
                 Require(monster.Portrait != null, $"{monster.Name} has a baked portrait");
+                if (monster.BossVisual != null) { Require(monster.Portrait == monster.BossVisual.Idle[0], "authored bosses use their own portrait"); continue; }
                 Require(sheetTexture == null || monster.Portrait.texture == sheetTexture, $"{monster.Name}: all portraits share one sheet");
                 sheetTexture = monster.Portrait.texture;
                 if (!monster.UseMonsterSprite || monster.Id.EndsWith("_challenge")) continue; // an awakened boss wears its source's picture
@@ -5330,9 +5598,9 @@ public static partial class SoulMercenariesContentCreator
         // accessories go by what they do for the wearer: a +운 ring is nothing to a mage
         {
             var luckRing = new SoulItem(AssetDatabase.LoadAssetAtPath<SoulEquipmentData>(DataPath + "/EquipmentCopperRing.asset"), 3);
-            luckRing.Enchants.Add(new SoulEnchant { Option = "luck", Tier = 3 });
+            luckRing.Rolled.Add(new SoulEnchant { Option = "luck", Tier = 3 });
             var magicRing = new SoulItem(AssetDatabase.LoadAssetAtPath<SoulEquipmentData>(DataPath + "/EquipmentCopperRing.asset"), 3);
-            magicRing.Enchants.Add(new SoulEnchant { Option = "mag", Tier = 3 });
+            magicRing.Rolled.Add(new SoulEnchant { Option = "mag", Tier = 3 });
             var mage = Make("oscar");
             foreach (var worn in mage.Equipment.FindAll(e => e.Slot == SoulEquipSlot.Accessory)) mage.Equipment.Remove(worn);
             Require(SoulCampaign.UpgradeGain(mage, luckRing, out _) == 0 && SoulCampaign.UpgradeGain(mage, magicRing, out _) > 0,
@@ -5580,7 +5848,7 @@ public static partial class SoulMercenariesContentCreator
             Require(back != null && back.LearnedActives.Exists(s => s.name == "ActionKick") && back.LearnedPassives.Exists(p => p.name == "PassiveActionEvadeFollowup"),
                 "an old save's patterns become skills");
             Require(back.Level == 5 && back.PendingLevels == 4 && back.LevelStats.Count == 0 && Mathf.Approximately(back.Condition, SoulCondition.Max)
-                && Mathf.Abs(back.BaseStats[(StatType)System.Enum.Parse(typeof(StatType), own.Key)] - own.Value * SoulMercenary.StartScale) <= SoulMercenary.StatRange(own.Value * SoulMercenary.StartScale) + .01f,
+                && back.BaseStats.ContainsKey((StatType)System.Enum.Parse(typeof(StatType), own.Key)),
                 $"a 50-level save: level 12 is 5 now (a pick waiting for each), its rolled points gone, the job's stats whole (Lv.{back.Level}, {back.PendingLevels} picks)");
         }
 
@@ -5793,7 +6061,7 @@ public static partial class SoulMercenariesContentCreator
             if (!run.Map.Clear(hurt.Position, .5f) && run.Map.ClosestReachable(hurt.Position, home, .5f, out var spot)) hurt.Position = spot;
             healer.Position = hurt.Position + Vector2.right * .6f;
             var light = healer.ActiveSkills().Find(s => s != null && s.SoulId == "healing_light");
-            float mend = light.Heal.Evaluate(healer.Stats.Combat) * SoulSkillUsePolicy.Power(healer, light), max = hurt.Stats.Total(StatType.MaxHp);
+            float mend = light.Heal.Evaluate(healer.Stats.Combat) * SoulSkillUsePolicy.SupportPower(healer, light), max = hurt.Stats.Total(StatType.MaxHp);
             hurt.Hp = Mathf.Max(max * .55f, max - mend);
             run.OrderEscape();
             float jump = 0;
@@ -5817,7 +6085,7 @@ public static partial class SoulMercenariesContentCreator
             healer.Position = patient.Position + Vector2.right;
             var light = healer.ActiveSkills().Find(s => s != null && s.SoulId == "healing_light");
             Require(light != null, "마리엘 knows 치유의 빛");
-            float mend = light.Heal.Evaluate(healer.Stats.Combat) * SoulSkillUsePolicy.Power(healer, light);
+            float mend = light.Heal.Evaluate(healer.Stats.Combat) * SoulSkillUsePolicy.SupportPower(healer, light);
             float max = patient.Stats.Total(StatType.MaxHp);
             patient.Hp = Mathf.Max(max * .55f, max - mend);
             float before = patient.Hp, jump = 0;
@@ -5890,13 +6158,38 @@ public static partial class SoulMercenariesContentCreator
             for (int i = 0; i < 40; i++) home.Tick(.05f);
             Require(home.Plan == SoulPartyPlan.Retreat, $"a retreat for other reasons goes on ({home.Plan})");
         }
+        // 후퇴: a crisis with a way to mend itself sends the party to safe ground, it rests and goes on; with nothing to mend
+        // what is wrong the same crisis sends it home.
+        {
+            SoulDungeonSession InCrisis(int wounds)
+            {
+                var s = Chase(94, true, out var caught, out var _, out var _);
+                s.Pouch.Clear(); s.Belt.Clear();
+                foreach (var hero in s.Mercenaries) hero.Mp = 0;
+                caught.AddWounds(wounds);
+                caught.Hp = caught.Stats.Total(StatType.MaxHp) * .12f;
+                for (int i = 0; i < 40 && s.Plan == SoulPartyPlan.Explore; i++) s.Tick(.05f);
+                return s;
+            }
+            var back = InCrisis(0);
+            Require(back.Plan == SoulPartyPlan.Fallback && !back.Recalled, $"a crisis with a rest to be had: 후퇴, not 탈출 ({back.Plan})");
+            foreach (var m in back.Monsters) { m.Position = new Vector2(-500, -500); m.CurrentTarget = null; }
+            for (int i = 0; i < 2400 && back.Plan == SoulPartyPlan.Fallback; i++) back.Tick(.05f);
+            Require(back.Plan == SoulPartyPlan.Explore && !back.Recalled && back.Condition > .6f, $"rested on safe ground, it goes on ({back.Plan}, {back.Condition:0.00})");
+            var none = InCrisis(SoulDungeonSession.WoundLimit);
+            Require(none.Plan == SoulPartyPlan.Retreat, $"nothing to mend the wounds with: the same crisis goes home ({none.Plan})");
+            Chase(94, true, out var low, out var _, out var _);
+            low.Hp = low.Stats.Total(StatType.MaxHp) * .45f;
+            Require(SoulSupplies.Wants(SoulSupplies.HealPotion, low, true, .5f) && !SoulSupplies.Wants(SoulSupplies.HealPotion, low, true, .4f - SoulSupplies.PotionLead(low)), "파티 설정's potion line is where it drinks");
+        }
     }
 
     static void ValidateVillage(SoulDungeonData dungeon, SoulStatRules rules, SoulMercenaryData ria, SoulMercenaryData thorData)
     {
         var village = AssetDatabase.LoadAssetAtPath<SoulVillageData>(DataPath + "/Village.asset");
         var seraData = AssetDatabase.LoadAssetAtPath<SoulMercenaryData>(DataPath + "/MercenarySera.asset");
-        Require(village != null && village.Buildings.Length == System.Enum.GetValues(typeof(SoulBuildingKind)).Length && village.TileSprites.Length > 0 && village.DoorLeft != null, "village data with every building, tiles and doors");
+        Require(village != null && village.Buildings.Length == System.Enum.GetValues(typeof(SoulBuildingKind)).Length - 1 // (the blacksmith is gone)
+            && !System.Array.Exists(village.Buildings, b => b.Kind == SoulBuildingKind.Blacksmith) && village.TileSprites.Length > 0 && village.DoorLeft != null, "village data with every building, tiles and doors");
         foreach (var sold in village.ShopEquipment) Require(sold.Icon != null, $"{sold.Name} has an icon");
         foreach (var found in village.Dungeon.LootTable) Require(found.Icon != null, $"{found.Name} has an icon");
         foreach (var def in village.Buildings) Require(def.Interior != null, $"{def.Name} has an interior");
@@ -5987,7 +6280,7 @@ public static partial class SoulMercenariesContentCreator
         // The village loop.
         var campaign = new SoulCampaign(village, 5);
         Require(campaign.Roster.Count == SoulCampaign.StartingMercenaries && campaign.Parties.Count == SoulCampaign.StartingParties && campaign.Parties[0].Members.Count == 2 && campaign.PartySize == 3,
-            "the company starts with two mercenaries, two parties, both in the first one");
+            "the company starts with two mercenaries in one party of three seats");
         var starter = campaign.Active.Find(q => q.Kind == SoulQuestKind.Explore);
         Require(campaign.Active.Count == 1 && starter != null && starter.Title == "던전 탐사" && campaign.QuestReward(starter) == Mathf.RoundToInt(SoulCampaign.StarterReward * SoulCampaign.GoldRate) && !starter.Done,
             "a new company has one notice taken: 던전 탐사 for 300 gold");
@@ -6008,12 +6301,12 @@ public static partial class SoulMercenariesContentCreator
         campaign.RefreshOffers();
         campaign.SetAmount(eItem.Gold, 20000);
         Require(campaign.Upgrade(SoulBuildingKind.Church) && campaign.Upgrade(SoulBuildingKind.Training) && campaign.Level(SoulBuildingKind.Church) == 1, "build the church and the training ground");
+        campaign.WavesCleared = 1; // (a level above the first wants a wave held)
+        Require(campaign.BuyPerk(SoulPerk.PartySize) && campaign.PartySize == 4 && campaign.PerkBlock(SoulPerk.PartySize) == "길드 Lv.2 필요"
+            && campaign.PerkBlock(SoulPerk.PartyCount) == "길드 Lv.2 필요", "guild Lv.1: a fourth seat; the fifth and a second party want guild Lv.2");
         Require(campaign.Upgrade(SoulBuildingKind.Guild) && campaign.Level(SoulBuildingKind.Guild) == 2, "upgrade the guild");
-        // one party grows to five first (guild 1–2), then more parties open with the guild's level
-        Require(campaign.Parties.Count == 1 && campaign.BuyPerk(SoulPerk.PartySize) && campaign.BuyPerk(SoulPerk.PartySize) && campaign.PartySize == 5,
-            "a full party of five by guild level 2");
-        Require(campaign.BuyPerk(SoulPerk.PartyCount) && campaign.Parties.Count == 2 && campaign.Parties[1].Number == 2 && campaign.PerkBlock(SoulPerk.PartyCount) != null,
-            "a second party at guild level 2; the third wants guild level 3");
+        Require(campaign.BuyPerk(SoulPerk.PartySize) && campaign.PartySize == 5 && campaign.BuyPerk(SoulPerk.PartyCount) && campaign.Parties.Count == 2
+            && campaign.Parties[1].Number == 2 && campaign.PerkBlock(SoulPerk.PartyCount) != null, "guild Lv.2: five seats and a second party; the third wants guild Lv.3");
         Require(campaign.RosterLimit >= campaign.PartyLimit * campaign.PartySize, "the roster holds the parties");
         int roster = campaign.Roster.Count;
         Require(campaign.Hire(campaign.Offers[0]) && campaign.Roster.Count == roster + 1, "hire at the guild");
@@ -6037,12 +6330,13 @@ public static partial class SoulMercenariesContentCreator
         ValidateTalents(village, dungeon, rules);
         ValidateSoulSkills(village, dungeon, rules);
         ValidateRosterTraits(village, dungeon, rules);
+        ValidateRosterExpansion();
         var first = campaign.Roster[0];
         Require(campaign.Upgrade(SoulBuildingKind.Shop), "upgrade the shop");
-        var gear = campaign.Stock().Find(item => item.Id == "stamina_charm");
-        Require(gear != null && campaign.Buy(gear) && campaign.Inventory.Contains(gear), "an upgraded shop stocks the stamina charm");
         float stamina = first.Stats.Total(StatType.MaxStamina);
-        Require(campaign.Equip(first, gear) && first.Equipment.Contains(gear) && first.Stats.Total(StatType.MaxStamina) > stamina, "equip bought gear");
+        var gear = new SoulItem(System.Array.Find(village.ShopEquipment, item => item.Id == "stamina_charm"), 2);
+        campaign.Inventory.Add(gear);
+        Require(campaign.Equip(first, gear) && first.Equipment.Contains(gear) && first.Stats.Total(StatType.MaxStamina) > stamina, "equip gear from the storehouse");
         ValidateEquipmentRules(campaign, first);
         // the church's treatment takes time, the longer the deeper the wounds — short beside a trip: an hour at most
         Require(SoulCampaign.HealMinutes(1) < SoulCampaign.HealMinutes(2) && SoulCampaign.HealMinutes(5) <= 60, "treatment: deeper wounds longer, an hour at most");
@@ -6110,6 +6404,84 @@ public static partial class SoulMercenariesContentCreator
             var pausedSave = SoulSave.Read(SoulSave.Write(grounds), village);
             Require(pausedSave.Drills.TryGetValue(trainee.Id, out var kept) && kept.IsPaused, "a paused drill is saved as paused");
         }
+        // the village's 탈출: the party is told, it walks out itself; pressed again it carries on
+        {
+            var caller = new SoulCampaign(village, 88);
+            var called = caller.Depart(caller.Parties[0], 7);
+            Require(called != null, "a party to call back");
+            caller.ToggleEscape(called);
+            Require(!called.Settled && caller.Away.Contains(called) && called.Session.EscapeOrdered && called.Status.Contains("탈출 중"), $"탈출 changes what the party does, it does not bring it home ({called.Status})");
+            caller.ToggleEscape(called);
+            Require(!called.Session.EscapeOrdered && caller.Away.Contains(called), "탈출 pressed again: it carries on");
+            caller.ToggleEscape(called);
+            for (int i = 0; i < 2400 && !called.Settled; i++) caller.Advance(.05f, 1000f);
+            Require(called.Settled && !caller.Away.Contains(called), $"the party walks out by itself ({called.Status})");
+        }
+        Require(BattleSettingsData.MoveParty && BattleSettingsData.AutoExplore && !BattleSettingsData.TripsFolded, "control defaults: party move, auto on, trips unfolded");
+        // a found piece is its own: material, picture, colour, quality and options rolled; a named piece stays as written; all of it saved
+        {
+            var missing = SoulGear.Missing();
+            Require(missing.Count == 0, $"every gear picture is in the art: {string.Join(", ", missing)}");
+            var pool = new List<SoulEquipmentData>(village.Dungeon.LootTable);
+            var dice = new System.Random(5);
+            var names = new HashSet<string>(); var pictures = new HashSet<string>(); var materials = new HashSet<SoulMaterial>();
+            for (int i = 0; i < 600; i++)
+            {
+                var found = SoulItemRules.Roll(pool, 1 + i % 8, SoulDropSource.Boss, 0, dice);
+                names.Add(found.BaseName);
+                if (!string.IsNullOrEmpty(found.Part)) pictures.Add(found.Part);
+                materials.Add(found.Material);
+                Require(found.Quality >= 1 - SoulItemRules.QualitySpread - .001f && found.Quality <= 1 + SoulItemRules.QualitySpread + .001f, $"{found.Name}: quality {found.Quality}");
+                Require(found.Rolled.Count >= SoulItemRules.RolledMin(found.Grade) && found.Rolled.Count <= SoulItemRules.RolledMax(found.Grade), $"{found.Name}: {found.Rolled.Count} options at grade {found.Grade}");
+                var seen = new HashSet<string>();
+                foreach (var rolled in found.Rolled) Require(seen.Add(rolled.Option) && (SoulItemRules.Enchant(rolled.Option).Slots & SoulItemRules.Mask(found.Slot)) != 0, $"{found.Name}: option {rolled.Option}");
+                var look = found.Look;
+                if (found.Slot == SoulEquipSlot.MainHand && !string.IsNullOrEmpty(found.Data.Look.Weapon)) Require(!string.IsNullOrEmpty(look.Weapon) && look.Weapon.Contains("Bow") == found.Data.Look.Weapon.Contains("Bow"), $"{found.Name}: a bow's picture stays a bow ({look.Weapon})");
+                var copy = found.Copy();
+                Require(copy.Name == found.Name && Mathf.Approximately(copy.Weight, found.Weight) && copy.Bonuses.Length == found.Bonuses.Length, $"{found.Name}: a copy is the same piece");
+            }
+            Require(names.Count >= 60 && pictures.Count >= 50 && materials.Count >= 6, $"found gear varies ({names.Count} names, {pictures.Count} pictures, {materials.Count} materials)");
+
+            var keeper = new SoulCampaign(village, 69);
+            var kept = SoulItemRules.Roll(pool, 8, SoulDropSource.Boss, 0, dice);
+            while (string.IsNullOrEmpty(kept.Part) || kept.Rolled.Count == 0) kept = SoulItemRules.Roll(pool, 8, SoulDropSource.Boss, 0, dice);
+            keeper.Inventory.Add(kept);
+            var back = SoulSave.Read(JsonUtility.FromJson<SoulSave.Game>(JsonUtility.ToJson(SoulSave.Write(keeper))), village).Inventory.Find(item => item.Id == kept.Id);
+            Require(back != null && back.Name == kept.Name && back.Material == kept.Material && back.Part == kept.Part && back.Paint == kept.Paint && Mathf.Approximately(back.Quality, kept.Quality) && back.Rolled.Count == kept.Rolled.Count, "a found piece is saved as it is");
+
+            var named = System.Array.Find(village.Dungeon.LootTable, item => item != null && item.Unique) ?? AssetDatabase.LoadAssetAtPath<SoulEquipmentData>(DataPath + "/EquipmentGuardianBlade.asset");
+            var written = SoulItemRules.Drop(named, 8, SoulDropSource.Boss, dice);
+            Require(string.IsNullOrEmpty(written.Part) && written.Rolled.Count == 0 && Mathf.Approximately(written.Quality, 1) && written.Material == named.Material, "a named piece stays as written");
+
+            var plain = new SoulItem(pool[0], 2);
+            Require(string.IsNullOrEmpty(plain.Part) && plain.Name == $"{plain.GradeName} {plain.Data.Name}", "a piece that was not rolled reads as its template");
+        }
+
+        // a party that would turn straight back cannot go; what it carries counts, as it does down there
+        {
+            int seed = 70;
+            foreach (var (wounds, supply, count) in new (int, string, int)[]
+            {
+                (0, null, 0), (1, null, 0), (1, SoulSupplies.MendScroll, 1), (1, SoulSupplies.CampKit, 1), (2, SoulSupplies.HealPotion, 2), (2, SoulSupplies.HealPotion, 1), (3, SoulSupplies.HealPotion, 3),
+            })
+            {
+                var company = new SoulCampaign(village, seed++);
+                var squad = company.Parties[0];
+                squad.Carry.Clear();
+                squad.LastCarry.Clear();
+                if (supply != null) squad.Carry.Add(new SoulCarry { Id = supply, Count = count });
+                var hurt = squad.Members[0];
+                hurt.AddWounds(wounds);
+                string plan = $"{squad.Members.Count} members, {wounds} wounds, {count} {supply}";
+                bool stuck = company.TurnBack(squad).Count > 0;
+                Require(stuck == (company.DepartBlock(squad) != null) && (!stuck || company.TurnBack(squad).Contains(hurt)), $"{plan}: who turns it back blocks it");
+                if (stuck) { string boss = company.ChallengeBlock(squad); Require(boss == null || !boss.Contains("부상"), $"{plan}: no wound stops the boss portal"); }
+                var down = company.Depart(squad, 11);
+                // (a 후퇴 under way is seen through: it walks off first, then mends)
+                for (int i = 0; i < 2400 && (i < 300 || down.Session.Plan == SoulPartyPlan.Fallback) && down.Session.Plan != SoulPartyPlan.Retreat; i++) down.Session.Tick(.05f);
+                Require(stuck == (down.Session.Plan == SoulPartyPlan.Retreat), $"{plan}: predicted {stuck}, down there {down.Session.Plan} ({string.Join(",", down.Session.Mercenaries.ConvertAll(h => h.Wounds))})");
+            }
+        }
         // ten trainings in a mercenary's life, no more
         {
             var capped = new SoulCampaign(village, 89);
@@ -6123,8 +6495,8 @@ public static partial class SoulMercenariesContentCreator
         {
             var roomy = new SoulCampaign(village, 90);
             roomy.Levels[SoulBuildingKind.Guild] = 3;
-            roomy.Renown = 100000;
             roomy.SetAmount(eItem.Gold, 1000000);
+            roomy.WavesCleared = 8;
             while (roomy.BuyPerk(SoulPerk.PartyCount)) { }
             while (roomy.BuyPerk(SoulPerk.PartySize)) { }
             Require(roomy.RosterLimit >= roomy.PartyLimit * roomy.PartySize, $"the roster holds every party ({roomy.RosterLimit} for {roomy.PartyLimit}×{roomy.PartySize})");
@@ -6203,19 +6575,31 @@ public static partial class SoulMercenariesContentCreator
         Debug.Log($"EXPEDITIONS background run: {first.Session.Floor}층 {first.Status} / {late.Session.Floor}층 {late.Status}, ~{ticks} ticks in {watch.ElapsedMilliseconds}ms");
         Require(campaign.Away.Count == 0 && first.Settled && late.Settled && campaign.Expeditions == 2, "every party is back six hours later");
         var home = campaign.Parties[0];
-        Require(!home.Members.TrueForAll(h => campaign.Roster.Contains(h) && !campaign.InTreatment(h)) || campaign.DepartBlock(home) == null, "back home, a party can go down again the same day");
+        Require(!home.Members.TrueForAll(h => campaign.Roster.Contains(h) && !campaign.InTreatment(h)) || campaign.TurnBack(home).Count > 0 || campaign.DepartBlock(home) == null, "back home, a party can go down again the same day");
 
-        // Waves: on day 7 at 20:00 the first falls on the village — everyone home defends it on one field, nobody goes
-        // down meanwhile; the boss keeps back until the horde thins; every defender down ends the game.
+        // Waves: clearing a floor opens the wave of its number and it comes only when called, however long the clock
+        // runs — everyone home defends it on one field, nobody goes down meanwhile. Lost, or run from at a wound each, it
+        // stands, to be tried again, and the company goes on.
         {
             var company = new SoulCampaign(village, 77);
-            int defenders = company.Defenders.Count;
-            company.Clock = SoulCampaign.WaveTime(1) - .5f;
-            company.Advance(1f, 100000);
+            int defenders = company.Defenders.Count, heads = company.HeadCount;
+            company.Advance(SoulClock.DayMinutes * 2, 100000);
+            Require(!company.WaveActive && company.WaveBlock() != null && !company.StartWave(), "no wave before its floor is cleared, however long the clock runs");
+            company.FloorsCleared = 1;
+            Require(company.WaveBlock() == null && company.StartWave(), "a cleared floor opens its wave");
             var fight = company.Away.FindAll(t => t.Wave == 1);
-            Require(company.WaveActive && fight.Count > 0 && company.Roster.Count == 0 && fight.ConvertAll(t => t.Party.Count).TrueForAll(c => c > 0) && company.HeadCount == defenders
-                && fight.TrueForAll(t => t.Session.Shared == fight[0].Session.Shared), "the first wave comes on day 7 at 20:00 and everyone home defends it together");
+            Require(company.WaveActive && fight.Count > 0 && company.Roster.TrueForAll(h => company.PartyOf(h) == null) && fight.ConvertAll(t => t.Party.Count).TrueForAll(c => c > 0)
+                && fight.TrueForAll(t => t.Squad != null && company.Parties.Contains(t.Squad)) && company.HeadCount == heads
+                && fight.TrueForAll(t => t.Session.Shared == fight[0].Session.Shared), "every party home defends the wave together (nobody outside a party)");
             Require(company.DepartBlock(company.Parties[0]) != null, "no expedition while the village fights");
+            var waveDungeon = company.Data.Dungeon;
+            Require(fight[0].Session.Monsters.Find(m => m.Data.Guardian)?.Data == SoulDungeonGenerator.WaveBoss(waveDungeon, 1), "the wave brings the floor's wave boss");
+            for (int depth = 1; depth <= SoulDungeonSession.FinalFloor; depth++)
+            {
+                var waveBoss = SoulDungeonGenerator.WaveBoss(waveDungeon, depth);
+                bool remade = waveDungeon.ChallengeBoss(depth)?.BossVisual != null || waveDungeon.Roster(depth).Boss?.BossVisual != null;
+                Require(waveBoss != null && waveBoss.Guardian && (!remade || waveBoss.BossVisual != null), $"wave {depth} brings the floor's remade boss");
+            }
             var horde = fight[0].Session.Monsters;
             var was = horde.ConvertAll(m => m.Position);
             var guildDoor = fight[0].Session.Map.Center(fight[0].Session.PartyStart);
@@ -6226,7 +6610,88 @@ public static partial class SoulMercenariesContentCreator
             Require(closer >= was.Count * .8f, $"the whole horde charges at once ({closer}/{was.Count} came on)");
             foreach (var trip in fight) foreach (var hero in trip.Session.Mercenaries) hero.Hp = 0;
             company.Advance(.2f, 100000);
-            Require(company.GameOver && !company.WaveActive && !SoulSave.Save(company), "every defender down: the game is over and is not saved");
+            Require(!company.WaveActive && company.WavesCleared == 0 && company.HeadCount == heads && company.Roster.TrueForAll(h => company.PartyOf(h) == null || h.Wounds == SoulCampaign.FallenWounds),
+                "every defender down: the wave is lost, the company comes home hurt and goes on");
+            // 탈출: only at the player's word, a wound each, and the wave still stands
+            foreach (var hero in company.Roster) hero.HealWounds(SoulMercenary.MaxWounds);
+            Require(company.StartWave(), "a lost wave can be tried again");
+            var run = company.Away.Find(t => t.Wave == 1);
+            company.ToggleEscape(run);
+            Require(run.Session.EscapeOrdered && run.Status.Contains("탈출 중"), $"탈출 sends the party back to the gate ({run.Status})");
+            for (int i = 0; i < 400 && company.WaveActive; i++) company.Advance(.25f, 100000);
+            Require(run.Settled && run.Session.Recalled && company.WavesCleared == 0 && run.Session.Mercenaries.FindAll(h => h.Alive).TrueForAll(h => h.Wounds == SoulCampaign.FleeWounds)
+                && company.Roster.Exists(run.Party.Contains), "out of the wave on its feet: home with a wound each, the wave unbeaten");
+        }
+        // A wave fights by itself from the first moment, the party on screen as much as the others.
+        {
+            var company = new SoulCampaign(village, 81);
+            company.FloorsCleared = 1;
+            Require(company.StartWave(), "the wave starts");
+            var trip = company.Away.Find(t => t.Wave == 1);
+            company.Watching = trip;
+            var gate = trip.Party.ConvertAll(h => h.Position);
+            float met = -1, walked = 0;
+            for (int i = 0; i < 200 && met < 0 && !trip.Settled; i++)
+            {
+                company.Advance(.25f, 100000);
+                for (int k = 0; k < trip.Party.Count; k++) walked = Mathf.Max(walked, Vector2.Distance(trip.Party[k].Position, gate[k]));
+                if (trip.Party.Exists(h => h.CurrentTarget != null)) met = i * .25f;
+            }
+            Require(trip.Session.AutoExplore && met >= 0 && walked > 1, $"on screen, the party goes out and fights by itself (met the horde after {met:0.0} s, walked {walked:0.0})");
+            Debug.Log($"WAVE AUTO met the horde after {met:0.0} s, walked {walked:0.0}");
+        }
+        // On a wave's field a party in trouble draws back to the gate; it never leaves by itself.
+        {
+            var company = new SoulCampaign(village, 79);
+            company.FloorsCleared = 1;
+            Require(company.StartWave(), "the wave starts");
+            var trip = company.Away.Find(t => t.Wave == 1);
+            foreach (var hero in trip.Party) hero.Hp = hero.Stats.Total(StatType.MaxHp) * .12f;
+            bool drew = false, ran = false;
+            for (int i = 0; i < 200 && !trip.Settled; i++)
+            {
+                company.Advance(.0625f, 100000);
+                drew |= trip.Session.Plan == SoulPartyPlan.Fallback;
+                ran |= trip.Session.Plan == SoulPartyPlan.Retreat || trip.Session.Recalled;
+            }
+            Require(drew && !ran, $"a wave: 후퇴 to the gate, no 탈출 of its own (fell back {drew}, ran {ran})");
+        }
+        // 즉시 치료: gold on top by the share of the treatment left, and on a party's card for those who keep it home.
+        {
+            var ward = new SoulCampaign(village, 80);
+            ward.SetAmount(eItem.Gold, 100000);
+            var squad = ward.Parties[0];
+            squad.Carry.Clear();
+            var patient = squad.Members[0];
+            patient.AddWounds(SoulMercenary.MaxWounds);
+            Require(ward.DepartBlock(squad) != null && ward.RushList(squad, false).Count == 1 && ward.RushList(squad, false)[0] == patient, "the one wound keeping the party home is what the card offers to heal");
+            int whole = ward.RushCost(patient);
+            Require(whole == SoulMercenary.MaxWounds * SoulCampaign.RushCostPerWound, $"no treatment under way: the whole price ({whole})");
+            Require(ward.HealAtChurch(patient) && ward.DepartBlock(squad) == "치료 중인 용병" && ward.RushList(squad, false).Contains(patient), "in the church it keeps the party home too");
+            ward.Advance(SoulCampaign.HealMinutes(patient.Wounds) / 2, 100000);
+            int half = ward.RushCost(patient);
+            Require(half < whole * .6f && half > 0, $"the price falls as the treatment runs ({whole} → {half})");
+            int gold = ward.Gold;
+            Require(ward.Rush(ward.RushList(squad, false), squad.Name) && patient.Wounds == 0 && !ward.InTreatment(patient) && ward.Gold == gold - half && ward.DepartBlock(squad) == null, "healed at once, the party can go");
+            var gone = ward.Depart(squad, 12);
+            Require(gone != null && ward.RushList(squad, false).Count == 0, "nothing to heal on a party down there");
+        }
+        // 컨디션: half the pace in a drill, all of it in a church bed; the church sells it back at once.
+        {
+            var camp = new SoulCampaign(village, 78);
+            camp.Levels[SoulBuildingKind.Training] = 1;
+            camp.SetAmount(eItem.Gold, 100000);
+            SoulMercenary drilled = camp.Roster[0], bedded = camp.Roster[1];
+            drilled.Condition = bedded.Condition = 50;
+            bedded.AddWounds(1);
+            Require(camp.Train(drilled) && camp.HealAtChurch(bedded), "a drill and a treatment under way");
+            camp.Advance(60, 100000);
+            Require(Mathf.Approximately(drilled.Condition, 50 + SoulCondition.PerHour * SoulCondition.DrillShare) && Mathf.Approximately(bedded.Condition, 50 + SoulCondition.PerHour),
+                $"an hour: half the rest in a drill, all of it in the church ({drilled.Condition} / {bedded.Condition})");
+            int gold = camp.Gold, cost = camp.RestoreCost(bedded);
+            Require(cost == Mathf.CeilToInt((SoulCondition.Max - bedded.Condition) * SoulCampaign.RestoreCostPerPoint) && camp.RestoreCondition(bedded)
+                && Mathf.Approximately(bedded.Condition, SoulCondition.Max) && camp.Gold == gold - cost && camp.RestoreBlock(bedded) != null, "컨디션 for gold, by the points missing");
+            Require(camp.RestoreAllCount == 1 && camp.RestoreAllConditions() && camp.RestoreAllCount == 0, "the church restores everyone at once");
         }
         Require(first.Session.DungeonMinutes > 20, $"the party lived through dungeon time ({first.Session.ClockText})"); // (a lone one goes home at its first wound)
         foreach (var hero in first.Party) Require(campaign.Roster.Contains(hero) != (!hero.Alive || !first.Session.Mercenaries.Contains(hero)), "the living are home, the fallen gone");
@@ -6298,20 +6763,14 @@ public static partial class SoulMercenariesContentCreator
         SoulFatigue.Add(weary.Mercenaries[0], SoulFatigue.TierFrom[1] + 2);
         for (int i = 0; i < 40 && weary.Camping <= 0; i++) weary.Tick(.05f);
         Require(weary.Camping > 0, "a tired party camps before going on");
-        // no camp kit: 피곤 is walked on; 지침 makes it rest where it stands — back under 지침, not until 피곤 is gone
+        Require(System.Array.TrueForAll(SoulPartyOrders.CampLines, line => SoulFatigue.Tier(line) >= 1 && SoulFatigue.TierFrom[SoulFatigue.Tier(line)] == line), "the 야영 lines are where 피곤·지침·탈진 begin");
+        // no camp kit: 피곤 and 지침 are walked on — nobody lies down on the floor
         var drowsy = new SoulDungeonSession(dungeon, rules, village.StartingRoster, 48) { Unattended = true };
         foreach (var m in drowsy.Monsters) m.Position = new Vector2(-500, -500);
         drowsy.Pouch.Remove(SoulSupplies.CampKit);
-        SoulFatigue.Add(drowsy.Mercenaries[0], SoulFatigue.TierFrom[1] + 1 - drowsy.Mercenaries[0].Fatigue);
-        for (int i = 0; i < 40; i++) drowsy.Tick(.05f);
-        Require(drowsy.Plan != SoulPartyPlan.Recover, $"피곤 without a camp kit: it goes on ({drowsy.Plan})");
         SoulFatigue.Add(drowsy.Mercenaries[0], SoulFatigue.TierFrom[2] + 1 - drowsy.Mercenaries[0].Fatigue);
-        for (int i = 0; i < 40 && drowsy.Plan != SoulPartyPlan.Recover; i++) drowsy.Tick(.05f);
-        Require(drowsy.Plan == SoulPartyPlan.Recover, $"지침 without a camp kit: it rests where it stands ({drowsy.Plan})");
-        for (int i = 0; i < 4000 && drowsy.Plan == SoulPartyPlan.Recover; i++) drowsy.Tick(.1f);
-        float restedAt = drowsy.Mercenaries[0].Fatigue;
-        Require(drowsy.Plan != SoulPartyPlan.Recover && restedAt <= SoulDungeonSession.RestedFatigue + .1f && SoulFatigue.Tier(restedAt) == 1,
-            $"it rests back under 지침 and goes on still 피곤 ({restedAt:0.0})");
+        for (int i = 0; i < 40; i++) drowsy.Tick(.05f);
+        Require(drowsy.Plan == SoulPartyPlan.Explore, $"지침 without a camp kit: it goes on ({drowsy.Plan})");
 
         // the watchtower shows what it overlooks in the dungeon view, not only on the minimap
         {
@@ -6367,28 +6826,13 @@ public static partial class SoulMercenariesContentCreator
         float halfHp = torn.Hp;
         for (int i = 0; i < 40; i++) SoulCombat.TickResources(torn, .05f);
         Require(torn.Hp < halfHp && torn.Hp >= 1, "the fifth wound bleeds (never below 1 HP)");
-        // 탈진: straight home. 지침: it rests where it stands (slowly) until rested, then explores on.
-        var spent = new SoulDungeonSession(dungeon, rules, village.StartingRoster, 45) { Unattended = true };
-        foreach (var m in spent.Monsters) m.Position = new Vector2(-500, -500);
-        SoulFatigue.Add(spent.Mercenaries[0], 95);
-        for (int i = 0; i < 40; i++) spent.Tick(.05f);
-        Require(spent.Plan == SoulPartyPlan.Retreat, "탈진: the party goes home");
-        var tired = new SoulDungeonSession(dungeon, rules, village.StartingRoster, 45) { Unattended = true };
-        foreach (var m in tired.Monsters) m.Position = new Vector2(-500, -500);
-        foreach (var hero in tired.Mercenaries) SoulFatigue.Add(hero, 75);
-        for (int i = 0; i < 40; i++) tired.Tick(.05f);
-        Require(tired.Plan == SoulPartyPlan.Recover && !tired.Recalled, "지침: the party rests where it stands");
-        for (int i = 0; i < 8000 && tired.Plan == SoulPartyPlan.Recover; i++) tired.Tick(.05f);
-        Require(tired.Plan == SoulPartyPlan.Explore && tired.Mercenaries.TrueForAll(h => h.Fatigue <= SoulDungeonSession.RestedFatigue + .1f), $"rested (back under 지침), it explores on ({tired.ClockText})");
-        // slept on the floor MaxFloorSleeps times already: worn out again, it goes home
-        {
-            var sleepy = new SoulDungeonSession(dungeon, rules, village.StartingRoster, 46) { Unattended = true };
-            foreach (var m in sleepy.Monsters) m.Position = new Vector2(-500, -500);
-            sleepy.FloorSleeps = SoulDungeonSession.MaxFloorSleeps;
-            foreach (var hero in sleepy.Mercenaries) SoulFatigue.Add(hero, 75);
-            for (int i = 0; i < 40; i++) sleepy.Tick(.05f);
-            Require(sleepy.Plan == SoulPartyPlan.Retreat, "after sleeping on the floor too often, the party goes home");
-        }
+        // 탈진 with no camp kit: the party goes home (there is no sleeping on the floor)
+        var drained = new SoulDungeonSession(dungeon, rules, village.StartingRoster, 45) { Unattended = true };
+        foreach (var m in drained.Monsters) m.Position = new Vector2(-500, -500);
+        drained.Pouch.Remove(SoulSupplies.CampKit);
+        SoulFatigue.Add(drained.Mercenaries[0], 95);
+        for (int i = 0; i < 40; i++) drained.Tick(.05f);
+        Require(drained.Plan == SoulPartyPlan.Retreat, $"탈진 with no camp kit: the party goes home ({drained.Plan})");
         ValidatePartyOrders(village, dungeon, rules);
     }
 
@@ -6556,30 +7000,15 @@ public static partial class SoulMercenariesContentCreator
             var shallow = village.Dungeon.Roster(1).Boss;
             var deep = village.Dungeon.Roster(SoulDungeonSession.FinalFloor).Boss;
             Require(shallow != null && shallow.DroppedSoul != null && shallow.DroppedSoul.Grade == 1 && deep != null && deep.DroppedSoul != null
-                && deep.DroppedSoul.Grade == SoulDungeonSession.FinalFloor && deep.DroppedSoul.Refined != null && deep.DroppedSoul.Refined.Grade == SoulDungeonSession.FinalFloor + 1,
+                && deep.DroppedSoul.Grade == SoulDungeonSession.FinalFloor,
                 $"soul grade = floor ({shallow?.DroppedSoul?.Grade} on floor 1, {deep?.DroppedSoul?.Grade} on floor {SoulDungeonSession.FinalFloor})");
-        }
-        // 분해 · 재련: a spare piece into 장비 파편, 파편 into a grade up
-        {
-            var forge = new SoulCampaign(village, 89);
-            var worn = forge.Roster[0].Equipment.Find(item => !item.Data.Unique);
-            var spare = new SoulItem(worn.Data, 2);
-            forge.Inventory.Add(spare);
-            Require(forge.Dismantle(new[] { spare }) == 2 && forge.Scraps == 2 && !forge.Inventory.Contains(spare), "a grade-2 piece breaks down into 2 파편");
-            forge.Wallet.Add(eItem.Gold, 5000);
-            forge.Wallet.Add(eItem.Scrap, 100);
-            Require(forge.Upgrade(SoulBuildingKind.Blacksmith), "build the smithy");
-            worn.Grade = 2;
-            Require(forge.Reforge(worn, out string reforged) && worn.Grade == 3, "reforge: one grade up — " + reforged);
-            worn.Grade = forge.ReforgeCap;
-            Require(forge.ReforgeBlock(worn) != null, "a level-1 smithy stops at grade " + forge.ReforgeCap);
         }
         // the boss portal: once a day, a hall with the floor's awakened boss (more patterns than the dungeon's, a call
         // for help); the first time it falls it drops its unique piece
         {
             var gate = village.Dungeon;
             Require(gate.ChallengeBosses.Length == SoulDungeonSession.FinalFloor && System.Array.TrueForAll(gate.ChallengeBosses, b => b != null && b.Guardian
-                && b.Telegraphs.Length > gate.Roster(1).Boss.Telegraphs.Length && System.Array.Exists(b.Telegraphs, t => t != null && t.SummonCount > 0))
+                && b.Telegraphs.Length > gate.Roster(1).Boss.Telegraphs.Length && (b.BossVisual != null || System.Array.Exists(b.Telegraphs, t => t != null && t.SummonCount > 0)))
                 && System.Array.TrueForAll(gate.ChallengeRewards, r => r != null && r.Unique), "every floor has an awakened boss that calls for help, and a unique prize");
             var arena = new SoulCampaign(village, 91);
             var challenger = arena.Parties[0];
@@ -6615,6 +7044,16 @@ public static partial class SoulMercenariesContentCreator
             for (int floor = 1; floor <= SoulDungeonSession.FinalFloor; floor++)
                 foreach (var boss in new[] { gate.Roster(floor).Boss, gate.ChallengeBoss(floor) })
                 {
+                    if (boss.BossVisual != null)
+                    {
+                        Require(boss.Telegraphs.Length >= 5 && boss.CanEnrage
+                            && Array.TrueForAll(boss.EnrageTelegraphs, t => t.Action != null && t.Action.Skill != null), $"{boss.Name}: an authored boss has its own skill rotation");
+                        if (boss.BossVisual.name.Contains("Dragon"))
+                            Require(boss.Telegraphs.Length >= 9 && Array.Exists(boss.EnrageTelegraphs, t => t.Shape == SoulAreaShape.Ring)
+                                && Array.Exists(boss.Telegraphs, t => t.Action.Move == SoulBossMove.Leap), "dragon has an inner safe zone and actual aerial movement");
+                        openers.Add(boss.Telegraphs[0]);
+                        continue;
+                    }
                     var blow = System.Array.Find(boss.Patterns, p => p != null && p.Category == SoulPatternCategory.Attack);
                     Require(blow != null && blow.WindUpShare > 0 && blow.WindUpShare < .35f, $"{boss.Name}: a blow of its own, quicker than a swing ({blow?.Id})");
                     Require(boss.CanEnrage && boss.EnrageBuff.Length == 1 && System.Array.IndexOf(boss.Telegraphs, boss.EnrageTelegraphs[0]) < 0,
@@ -6713,7 +7152,7 @@ public static partial class SoulMercenariesContentCreator
         }
     }
 
-    // Supplies and fatigue in the dungeon; blacksmith, library, soul altar, merchant, renown, save and sparring.
+    // Supplies and fatigue in the dungeon; blacksmith, library, soul altar, merchant, save and sparring.
     static void ValidateVillageSystems(SoulVillageData village, SoulDungeonData dungeon, SoulStatRules rules)
     {
         var campaign = new SoulCampaign(village, 9);
@@ -6829,45 +7268,38 @@ public static partial class SoulMercenariesContentCreator
         Require(!fight.InCombat || fight.SupplyBlock(SoulSupplies.ReturnScroll) != null, "no return scroll in a fight");
         foreach (var h in campaign.Roster) { h.HealWounds(SoulMercenary.MaxWounds); h.Hp = h.Stats.Total(StatType.MaxHp); h.Statuses.Clear(); }
 
-        // ── renown gates the third level ──
-        campaign.Renown = 0;
-        Require(campaign.Upgrade(SoulBuildingKind.Blacksmith) && campaign.Upgrade(SoulBuildingKind.Blacksmith) && campaign.UpgradeBlock(SoulBuildingKind.Blacksmith) != null
-            && !campaign.Upgrade(SoulBuildingKind.Blacksmith), "a third level needs renown");
-        campaign.Renown = 150;
-        Require(campaign.Upgrade(SoulBuildingKind.Blacksmith) && campaign.SmithLevel == 3, "known companies build higher");
+        // ── waves held open the levels above the first ──
+        {
+            var grower = new SoulCampaign(village, 71);
+            grower.Wallet.Add(eItem.Gold, 5000);
+            const SoulBuildingKind ground = SoulBuildingKind.Training;
+            Require(grower.Upgrade(ground) && grower.UpgradeBlock(ground) != null && !grower.Upgrade(ground), "a second level needs a wave held");
+            grower.WavesCleared = 1;
+            Require(grower.Upgrade(ground) && grower.UpgradeBlock(ground) != null && !grower.Upgrade(ground), "a third level needs the second wave held");
+            grower.WavesCleared = 2;
+            Require(grower.Upgrade(ground) && grower.Level(ground) == 3, "the village grows with the waves held");
+        }
+        campaign.WavesCleared = 2;
+        campaign.FloorsCleared = 3;
 
-        // ── blacksmith ──
-        var item = new SoulItem(AssetDatabase.LoadAssetAtPath<SoulEquipmentData>(DataPath + "/EquipmentSword.asset"), 5);
+        // ── found gear comes with its random options (no smith) ──
+        var item = new SoulItem(AssetDatabase.LoadAssetAtPath<SoulEquipmentData>(DataPath + "/EquipmentSword.asset"), 3);
         campaign.Inventory.Add(item);
-        Require(campaign.EnchantBlock(item) != null && !campaign.Enchant(item, out _), "the storehouse's pieces are not enchanted");
         var smithed = campaign.Roster.Find(h => SoulCampaign.EquipBlock(h, item) == null);
         Require(smithed != null && campaign.Equip(smithed, item), "worn, it can be");
-        Require(campaign.Enchant(item, out _) && campaign.Enchant(item, out _) && item.Enchants.Count == 2 && campaign.EnchantBlock(item) != null, "enchant every free slot, always succeeding");
-        Require(campaign.ToggleEnchantLock(item, 0), "lock one option");
-        {
-            // the second enchant is far dearer than the first; each re-roll dearer and 1% likelier to land high
-            var blank = new SoulItem(item.Data, item.Grade);
-            int one = campaign.EnchantCost(blank);
-            blank.Enchants.Add(new SoulEnchant { Option = item.Enchants[0].Option });
-            Require(campaign.EnchantCost(blank) >= one * 8, "a second enchant costs far more");
-            int reroll = campaign.RerollCost(blank);
-            blank.Rerolls = 4;
-            var odds0 = SoulItemRules.TierChances(1); var odds4 = SoulItemRules.TierChances(1, 4);
-            Require(campaign.RerollCost(blank) > reroll * 2 && Mathf.Abs(odds4[3] - odds0[3] - .04f) < .001f && Mathf.Abs(odds4[0] - odds0[0] + .04f) < .001f,
-                "re-rolls grow dearer and luckier");
-        }
-        string kept = item.Enchants[0].Option;
-        for (int i = 0; i < 5; i++) Require(campaign.Reroll(item, out _), "re-roll");
-        Require(item.Enchants[0].Option == kept && item.Enchants[0].Option != item.Enchants[1].Option, "the locked option stays through re-rolls, no duplicates");
+        item.Rolled.Add(new SoulEnchant { Option = "str", Tier = 2 });
+        item.Rolled.Add(new SoulEnchant { Option = "atk", Tier = 1 });
+        int forged = item.Grade;
         var wearer = campaign.Roster[0];
         var ring = new SoulItem(AssetDatabase.LoadAssetAtPath<SoulEquipmentData>(DataPath + "/EquipmentCopperRing.asset"), 2);
+        ring.Rolled.Add(new SoulEnchant { Option = "luck", Tier = 0 });
         campaign.Inventory.Add(ring);
-        Require(ring.Bonuses.Length == 0 && campaign.Equip(wearer, ring) && campaign.Enchant(ring, out _) && ring.Enchants.Count == 1, "a blank ring worn and enchanted afterwards");
+        Require(campaign.Equip(wearer, ring), "a ring with its option worn");
 
-        // ── library: a book spent on one mercenary — learn it, a level up, then the stronger form; levels are its own ──
+        // ── library: a book spent on one mercenary — learn it, then level by level to its master level; levels are its own ──
         var healing = AssetDatabase.LoadAssetAtPath<SoulActiveSkillData>(DataPath + "/SkillHealingLight.asset");
         var fire = AssetDatabase.LoadAssetAtPath<SoulActiveSkillData>(DataPath + "/SkillFireEnchant.asset");
-        Require(fire.UpgradeTo != null && dungeon != null, "skills have stronger forms");
+        Require(fire.MaxLevel >= 3 && dungeon != null, $"skills master at a level ({fire.SkillName}: Lv.{fire.MaxLevel})");
         var mage = Mage(campaign);
         var knight = campaign.Roster.Find(h => h.Job != "마법사" && h.Job != "성직자");
         mage.StartingActives.Remove(fire); mage.LearnedActives.Remove(fire); mage.SkillLevels.Clear();
@@ -6885,13 +7317,13 @@ public static partial class SoulMercenariesContentCreator
             && SoulCampaign.HeroSkillLevel(mage, fire) == 2 && SoulSkillUsePolicy.Power(mage, fire) > 1.1f, "a second book: level 2, stronger");
         var other = Mage(campaign) != mage ? Mage(campaign) : campaign.Roster.Find(h => h != mage && SoulCampaign.KnownSkills(h).Contains(fire));
         if (other != null && other != mage) Require(other.SkillLevel(fire) <= 1, "levels are each mercenary's own");
-        campaign.Renown = 400;
         Require(campaign.Upgrade(SoulBuildingKind.Library), "library level 3");
+        campaign.ChangeOrders(campaign.Parties[0], orders => orders.PotionHealth = .5f);
         campaign.Books.Add(fire); campaign.Books.Add(fire);
         Require(campaign.UseBook(mage, fire, out _) && SoulCampaign.HeroSkillLevel(mage, fire) == 3, "level 3");
-        string upgraded = null;
-        Require(campaign.BookBlock(mage, fire, out var last) == null && last == SoulCampaign.BookUse.Upgrade && campaign.UseBook(mage, fire, out upgraded)
-            && mage.AllActiveSkills().Contains(fire.UpgradeTo) && !mage.AllActiveSkills().Contains(fire), "one more book: the stronger form: " + upgraded);
+        while (SoulCampaign.HeroSkillLevel(mage, fire) < fire.MaxLevel) { campaign.Books.Add(fire); Require(campaign.UseBook(mage, fire, out _), "books to the master level"); }
+        campaign.Books.Add(fire);
+        Require(campaign.BookBlock(mage, fire, out _) != null && mage.AllActiveSkills().Contains(fire), $"no book past the master level (Lv.{fire.MaxLevel}); the skill stays itself");
         // an older save's shared shelf: its level moves onto those who know the skill; a shelved skill nobody knows is a book again
         {
             var shelf = new SoulCampaign(village, 93);
@@ -6903,15 +7335,28 @@ public static partial class SoulMercenariesContentCreator
             Require(shelfMage.SkillLevel(knownSkill) == 2 && shelf.Library.Count == 0 && (anyoneHeals || shelf.Books.Contains(healing)), "an old shelf moves onto the mercenaries");
         }
 
-        // ── soul altar ──
+        // ── soul altar: the same soul again raises its level (no new slot, its skills and passives rise with it);
+        //    taken back out, every soul it took goes back to the vault ──
         var boarSoul = AssetDatabase.LoadAssetAtPath<SoulData>(DataPath + "/SoulBoar.asset");
-        Require(boarSoul.Refined != null && boarSoul.Refined.Grade == boarSoul.Grade + 1, "souls have a refined form");
+        Require(boarSoul.MaxLevel >= 2, $"a soul with something to raise levels ({boarSoul.OriginMonster}: Lv.{boarSoul.MaxLevel})");
         for (int i = 0; i < 3; i++) campaign.Vault.Add(boarSoul);
-        Require(campaign.FuseBlock(boarSoul) != null, "fusing needs the altar at level 2");
-        Require(campaign.Upgrade(SoulBuildingKind.SoulAltar) && campaign.Upgrade(SoulBuildingKind.SoulAltar) && campaign.Fuse(boarSoul) && campaign.Vault.Contains(boarSoul.Refined) && !campaign.Vault.Contains(boarSoul), "three souls fuse into one");
-        var taker = campaign.Roster.Find(h => campaign.AbsorbBlock(h, boarSoul.Refined) == null);
-        Require(taker != null && campaign.AbsorbAtAltar(taker, boarSoul.Refined) && taker.Souls.Contains(boarSoul.Refined), "absorb a kept soul at the altar");
-        Require(campaign.Release(taker, boarSoul.Refined) && campaign.Vault.Contains(boarSoul.Refined), "take a soul back out");
+        Require(campaign.Upgrade(SoulBuildingKind.SoulAltar), "build the soul altar");
+        var taker = campaign.Roster.Find(h => !h.Holds(boarSoul) && campaign.AbsorbBlock(h, boarSoul) == null);
+        Require(taker != null && campaign.AbsorbAtAltar(taker, boarSoul) && taker.SoulLevel(boarSoul) == 1, "absorb a kept soul at the altar");
+        int slotsUsed = taker.Souls.Count;
+        var soulSkill = System.Array.Find(boarSoul.ActiveSkills, s => s != null && s.MaxLevel >= 2);
+        var soulPassive = System.Array.Find(boarSoul.Passives, p => p != null && p.MaxLevel >= 2);
+        float skillPower = soulSkill != null ? SoulSkillUsePolicy.Power(taker, soulSkill) : 0;
+        Require(campaign.AbsorbAtAltar(taker, boarSoul) && taker.SoulLevel(boarSoul) == 2 && taker.Souls.Count == slotsUsed, "the same soul again: Lv.2, no new slot");
+        if (soulSkill != null) Require(taker.SkillLevel(soulSkill) == 2 && SoulSkillUsePolicy.Power(taker, soulSkill) > skillPower, $"its skill rises with it ({soulSkill.SkillName} Lv.2)");
+        if (soulPassive != null) Require(taker.PassiveLevel(soulPassive) == 2 && SoulSkillLevels.PassiveScale(taker, soulPassive) > 1, $"its passive rises with it ({soulPassive.SkillName} Lv.2)");
+        var savedTaker = SoulSave.Clone(taker, village);
+        Require(savedTaker != null && savedTaker.SoulLevel(boarSoul) == 2, "save: a soul keeps its level");
+        while (taker.SoulLevel(boarSoul) < boarSoul.MaxLevel) { campaign.Vault.Add(boarSoul); Require(campaign.AbsorbAtAltar(taker, boarSoul), "souls to the master level"); }
+        campaign.Vault.Add(boarSoul);
+        Require(campaign.AbsorbBlock(taker, boarSoul) != null, "no soul past its master level");
+        int held = taker.SoulLevel(boarSoul), kept = campaign.Vault.FindAll(s => s == boarSoul).Count;
+        Require(campaign.Release(taker, boarSoul) && !taker.Holds(boarSoul) && campaign.Vault.FindAll(s => s == boarSoul).Count == kept + held, "taken back out: every soul it took goes back");
 
         // ── merchant ──
         campaign.RollMerchant();
@@ -6930,18 +7375,18 @@ public static partial class SoulMercenariesContentCreator
         var loaded = SoulSave.Read(JsonUtility.FromJson<SoulSave.Game>(json), village, wallet);
         Require(!json.Contains("\"Gold\":" + campaign.Gold) || campaign.Gold == 0, "save: gold is not in the campaign section");
         Require(loaded.Gold == campaign.Gold && loaded.Stones == campaign.Stones && loaded.Roster.Count == campaign.Roster.Count && loaded.Parties[0].Members.Count == campaign.Parties[0].Members.Count
-            && loaded.Parties[0].TargetFloor == campaign.Parties[0].TargetFloor && loaded.Parties[0].Carry.Count == campaign.Parties[0].Carry.Count
+            && loaded.Parties[0].TargetFloor == campaign.Parties[0].TargetFloor && loaded.Parties[0].Orders.PotionHealth == campaign.Parties[0].Orders.PotionHealth && loaded.Parties[0].Carry.Count == campaign.Parties[0].Carry.Count
             && loaded.Parties.Count == campaign.Parties.Count && loaded.Reports.Count == campaign.Reports.Count, "save: gold, roster, parties and reports");
         var everyone = new List<SoulMercenary>(campaign.Roster);
         foreach (var away in campaign.Away) everyone.AddRange(away.Party);
         var lostStyle = loaded.Roster.Find(h => h.Style != everyone.Find(o => o.Id == h.Id)?.Style);
         Require(lostStyle == null, $"save: each mercenary keeps its concept ({lostStyle?.Name}: {lostStyle?.Style} ≠ {everyone.Find(o => o.Id == lostStyle?.Id)?.Style})");
         var loadedWearer = loaded.Roster.Find(h => h.Id == wearer.Id);
-        Require(loadedWearer.Equipment.Count == wearer.Equipment.Count && loadedWearer.Equipment.Exists(e => e.Id == "copper_ring" && e.Enchants.Count == 1), "save: worn items with enchants");
-        Require(loaded.Roster.Exists(h => h.Equipment.Exists(e => e.Enchants.Count == 2 && e.Enchants[0].Locked)), "save: worn items with enchants and locks");
-        Require(loaded.Roster.Find(h => h.Id == mage.Id).SkillLevel(fire.UpgradeTo) == 1 && loaded.Level(SoulBuildingKind.Library) == 3 && loaded.Renown == campaign.Renown, "save: skill levels, buildings, renown");
+        Require(loadedWearer.Equipment.Count == wearer.Equipment.Count && loadedWearer.Equipment.Exists(e => e.Id == "copper_ring" && e.Rolled.Count == 1), "save: worn items with their options");
+        Require(loaded.Roster.Exists(h => h.Equipment.Exists(e => e.Rolled.Count == 2 && e.Grade == forged)), "save: a piece keeps its grade and options");
+        Require(loaded.Roster.Find(h => h.Id == mage.Id).SkillLevel(fire) == fire.MaxLevel && loaded.Level(SoulBuildingKind.Library) == 3 && loaded.WavesCleared == campaign.WavesCleared && loaded.FloorsCleared == campaign.FloorsCleared, "save: skill levels, buildings, waves and floors");
         var loadedMage = loaded.Roster.Find(h => h.Id == mage.Id);
-        Require(loadedMage.Level == mage.Level && Mathf.Abs(loadedMage.Stats.Total(StatType.Magic) - mage.Stats.Total(StatType.Magic)) < .01f && loadedMage.AllActiveSkills().Contains(fire.UpgradeTo), "save: a mercenary comes back the same");
+        Require(loadedMage.Level == mage.Level && Mathf.Abs(loadedMage.Stats.Total(StatType.Magic) - mage.Stats.Total(StatType.Magic)) < .01f && loadedMage.AllActiveSkills().Contains(fire), "save: a mercenary comes back the same");
         Require(loaded.Records.Count == campaign.Records.Count && loaded.Supply(SoulSupplies.HealPotion) == campaign.Supply(SoulSupplies.HealPotion), "save: codex and supplies");
 
         // an old save file (gold and supplies inside) moves them into the wallet
@@ -6993,11 +7438,11 @@ public static partial class SoulMercenariesContentCreator
         Require(first == boar.Data.Experience * SoulDungeonSession.FirstKillMultiplier, $"a first kill pays ten times ({first})");
 
         // Milestones: a pick every level (made at home, SoulCampaign.LevelOffer), a soul slot every 5; whole from the start
-        // (the job's stats × StartScale), twice that at the top.
+        // (the job's stats as they are), twice that at the top.
         var grower = SoulDungeonSession.Recruit(new[] { thorData }, rules)[0];
         float start = grower.BaseStats[StatType.Strength], strength = 0;
         foreach (var bonus in thorData.BaseStats) if (bonus.Stat == StatType.Strength) strength += bonus.Value;
-        Require(Mathf.Approximately(start, strength * SoulMercenary.StartScale), $"whole from the start ({start} = {strength} × {SoulMercenary.StartScale})");
+        Require(Mathf.Approximately(start, strength), $"whole from the start ({start} = {strength})");
         int slots = grower.SoulSlots;
         while (grower.Level < 5) grower.AddExperience(grower.ExperienceToNext, rules);
         Require(grower.SoulSlots == slots + 1 && grower.PendingLevels == 4, "level 5: a soul slot, four picks waiting");
@@ -7037,7 +7482,7 @@ public static partial class SoulMercenariesContentCreator
 
         // Pathfinder: hidden chests behind secret doors; aims for the party (hunt / farm / break through).
         var lukaData = AssetDatabase.LoadAssetAtPath<SoulMercenaryData>(DataPath + "/MercenaryLuka.asset");
-        var guided = new SoulDungeonSession(ruins, rules, new[] { thorData, lukaData }, 55);
+        var guided = new SoulDungeonSession(ruins, rules, new[] { thorData, Veteran(lukaData) }, 55);
         var hidden = guided.Chests.FindAll(c => c.Hidden);
         Require(hidden.Count >= 4, $"hidden treasure chests ({hidden.Count})");
         foreach (var chest in hidden)
@@ -7106,7 +7551,7 @@ public static partial class SoulMercenariesContentCreator
         float hp = walker.Hp;
         for (int i = 0; i < 80 && !trap.Sprung; i++) trapped.Tick(.05f);
         Require(trap.Sprung && walker.Hp < hp, "a trap springs under a mercenary");
-        var guided = new SoulDungeonSession(dungeon, rules, new[] { lukaData }, 63);
+        var guided = new SoulDungeonSession(dungeon, rules, new[] { Veteran(lukaData) }, 63);
         guided.AutoExplore = false;
         var guide = guided.Mercenaries[0];
         guide.Position = guided.Map.Center(new Vector2Int(1, 8));

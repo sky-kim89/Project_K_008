@@ -9,7 +9,9 @@ namespace SoulMercenaries
         public string Text;
         public bool Header; // a small section title inside a tooltip ("구성", "효과")
         public string Price, Times; // Times set: a tooltip shows these at the header's right end (the icon beside Price) instead of the line
-        public SoulLine(Sprite icon, string text) { Icon = icon; Text = text; Header = false; Price = Times = null; }
+        public string Right; // a short note against the line's right edge (a gear comparison: ▲3)
+        public bool Face; // Icon is a mercenary portrait (SoulPortraits): framed on the face like SoulUi.Portrait
+        public SoulLine(Sprite icon, string text) { Icon = icon; Text = text; Header = false; Price = Times = Right = null; Face = false; }
         public static SoulLine Title(string text) => new SoulLine(null, text) { Header = true };
     }
 
@@ -60,6 +62,14 @@ namespace SoulMercenaries
             return harm && !help;
         }
 
+        // Effects that last until something else ends them (피로, kept as float.MaxValue) show no time.
+        public static bool Lasting(SoulTimedBuff buff) => buff.Remaining > 1e6f;
+
+        public static string BuffName(SoulTimedBuff buff) => buff.Id == SoulFatigue.BuffId ? "피로" : IsDebuff(buff) ? "약화" : "버프";
+
+        // " (12.3초)", or nothing for a lasting effect.
+        public static string BuffTime(SoulTimedBuff buff) => Lasting(buff) ? "" : $" ({buff.Remaining:0.0}초)";
+
         public static Sprite BuffIcon(SoulTimedBuff buff) => IsDebuff(buff) ? SoulIconSet.Status(SoulStatus.Weaken) : SoulIconSet.Ui("buff");
 
         // More of it is worse (마법 효과 -40%, 저주, 무게 부하).
@@ -70,6 +80,9 @@ namespace SoulMercenaries
             if (IsCut(id) && value > 0) return Signed(id, value);
             return IsRatio(id) ? $"{value * 100:0.#}%" : id == StatType.BodyWeight ? $"{value:0.#}kg" : $"{value:0.##}";
         }
+
+        // A piece's stat as a list shows it: one decimal at most (grade, material and quality leave long tails).
+        public static string Tidy(StatType id, float value) => Signed(id, IsRatio(id) ? value : Mathf.Round(value * 10) / 10);
 
         public static string Signed(StatType id, float value)
         {
@@ -184,6 +197,7 @@ namespace SoulMercenaries
                 return id;
             }
             if (key.StartsWith("timed:")) return "버프 " + key.Substring(6);
+            if (key == "buff:" + SoulCampaign.GuildStatsKey) return "길드 특성";
             if (key.StartsWith("buff:")) return "버프 " + key.Substring(5);
             if (key == "nature") return "성향 · " + SoulTemper.Name(hero.Nature);
             return key;
@@ -232,6 +246,9 @@ namespace SoulMercenaries
             {
                 case SoulStyleAxis.Defense: return SoulIconSet.Stat((SoulDefenseStyle)value == SoulDefenseStyle.Guard ? StatType.Armor : StatType.Evasion);
                 case SoulStyleAxis.Attack: return (SoulAttackStyle)value == SoulAttackStyle.Skill ? SoulIconSet.Ui("skill") : (SoulAttackStyle)value == SoulAttackStyle.Basic ? SoulIconSet.Stat(StatType.Attack) : SoulIconSet.Ui("trigger");
+                case SoulStyleAxis.Entry:
+                    return (SoulEntryStyle)value == SoulEntryStyle.Rush ? SoulIconSet.Stat(StatType.MoveSpeed)
+                        : (SoulEntryStyle)value == SoulEntryStyle.Probe ? SoulIconSet.Ui("trigger") : SoulIconSet.Ui("follow");
                 case SoulStyleAxis.Engage:
                     switch ((SoulEngageStyle)value)
                     {
@@ -289,6 +306,19 @@ namespace SoulMercenaries
                     }
                     pause = "다시 들어갈 때마다 머뭇거림";
                     break;
+                case SoulStyleAxis.Entry:
+                    switch ((SoulEntryStyle)value)
+                    {
+                        case SoulEntryStyle.Rush:
+                            does = $"{SoulDungeonSession.RushReach:0}칸 밖에서 이동 스킬(돌진·도약)로 파고듦 · 없으면 대시 (재사용 {SoulDungeonSession.RushCooldown:0}초)\n이동 스킬은 진입할 때를 위해 아낌"; break;
+                        case SoulEntryStyle.Probe:
+                            does = "적의 사거리 끝에서 멈춰 들어가는 척을 반복\n적이 헛손질하거나 등을 보이면 파고듦 · 다시 들어갈 땐 짧게"; break;
+                        default: does = "그대로 걸어 들어감"; break;
+                    }
+                    if ((SoulEntryStyle)value == SoulEntryStyle.Probe)
+                        does += $"\n{SoulUi.Colored("버릇: " + SoulTemper.Habit(hero).Text, SoulKit.NatureColor)}";
+                    pause = "들어가기 전마다 머뭇거림";
+                    break;
                 default:
                     switch ((SoulStance)value)
                     {
@@ -303,6 +333,7 @@ namespace SoulMercenaries
                     break;
             }
             lines.Add(new SoulLine(null, does));
+            if (axis == SoulStyleAxis.Defense) lines.Add(new SoulLine(null, $"반응 +{SoulTemper.ReactStyle(hero, value) * 100:0}%"));
             float practice = SoulTemper.Practice(hero, axis, value), hesitation = SoulTemper.Hesitation(hero, axis, value), slip = SoulTemper.SlipChance(hero, axis, value);
             if (practice >= 1)
             {
@@ -319,6 +350,19 @@ namespace SoulMercenaries
             if (axis == SoulStyleAxis.Defense && (SoulDefenseStyle)value == SoulDefenseStyle.Guard && !SoulTemper.CanGuard(hero))
                 lines.Add(new SoulLine(SoulIconSet.Ui("lock"), SoulUi.Colored("막기 기술 없음", SoulUi.Bad)));
             return lines;
+        }
+
+        // The stat tooltip's short 구성: sources folded into a handful of groups.
+        static string SourceGroup(string key)
+        {
+            if (key == "mercenary:base" || key == "mercenary:aptitude" || key.StartsWith("race:") || key == "nature") return "기본";
+            if (key == "mercenary:growth" || key == "mercenary:level") return "레벨";
+            if (key == "mercenary:training") return "훈련";
+            if (key.StartsWith("equipment:")) return "장비";
+            if (key.StartsWith("soul:")) return "영혼";
+            if (key == "buff:" + SoulCampaign.GuildStatsKey) return "길드";
+            if (key.StartsWith("passive:")) return "패시브";
+            return "기타";
         }
 
         static Sprite SourceIcon(string key)
@@ -340,16 +384,21 @@ namespace SoulMercenaries
             float total = hero.Stats.Total(stat);
             var lines = new List<SoulLine> { new SoulLine(null, UpperDescription(stat)) };
 
-            lines.Add(SoulLine.Title($"{name} 구성"));
-            bool first = true;
+            // where it comes from, folded into a few groups on one line: 기본 10 · 레벨 +18 · 장비 +1 · 영혼 +12.5
+            var groups = new List<(string Name, float Amount)>();
             foreach (string key in hero.Stats.Upper.GetKeys())
             {
                 float amount = hero.Stats.Upper.GetLayer(key, stat);
                 if (amount == 0) continue;
-                lines.Add(new SoulLine(SourceIcon(key), $"{SourceName(hero, key)}  {SoulUi.Colored(first ? $"{amount:0.#}" : $"{amount:+0.#;-0.#}", Color.white)}"));
-                first = false;
+                string group = SourceGroup(key);
+                int at = groups.FindIndex(g => g.Name == group);
+                if (at < 0) groups.Add((group, amount));
+                else groups[at] = (group, groups[at].Amount + amount);
             }
-            lines.Add(new SoulLine(null, $"합계  {SoulUi.Colored($"{total:0.#}", SoulUi.Accent)}"));
+            var parts = new List<string>();
+            for (int i = 0; i < groups.Count; i++)
+                parts.Add($"{groups[i].Name} {SoulUi.Colored(i == 0 ? $"{groups[i].Amount:0.#}" : $"{groups[i].Amount:+0.#;-0.#}", Color.white)}");
+            if (parts.Count > 0) lines.Add(new SoulLine(null, Small(string.Join(" · ", parts))));
 
             lines.Add(SoulLine.Title($"{name} {total:0.#}로 오르는 상세 스탯"));
             int effects = 0;
@@ -461,8 +510,8 @@ namespace SoulMercenaries
                     if (bonus.Stat == stat)
                         lines.Add(buff.Id == SoulCombat.StatusBuffId
                             ? new SoulLine(SoulIconSet.Ui("buff"), $"상태이상  {SoulUi.Colored(Signed(stat, bonus.Value), SoulUi.Bad)}")
-                            : IsDebuff(buff) ? new SoulLine(BuffIcon(buff), $"약화  {SoulUi.Colored(Signed(stat, bonus.Value), SoulUi.Bad)} ({buff.Remaining:0.0}초)")
-                            : new SoulLine(SoulIconSet.Ui("buff"), $"버프  {SoulUi.Colored(Signed(stat, bonus.Value), SoulUi.Good)} ({buff.Remaining:0.0}초)"));
+                            : IsDebuff(buff) ? new SoulLine(BuffIcon(buff), $"{BuffName(buff)}  {SoulUi.Colored(Signed(stat, bonus.Value), SoulUi.Bad)}{BuffTime(buff)}")
+                            : new SoulLine(SoulIconSet.Ui("buff"), $"버프  {SoulUi.Colored(Signed(stat, bonus.Value), SoulUi.Good)}{BuffTime(buff)}"));
             if ((stat == StatType.ActionSpeed || stat == StatType.MoveSpeed) && unit.Has(SoulStatus.Chill))
                 lines.Add(new SoulLine(SoulIconSet.Status(SoulStatus.Chill), $"냉기  ×{SoulCombat.ChillSlow:0.##}"));
             if (stat == StatType.ActionSpeed) lines.Add(new SoulLine(null, "0.5 ~ 2 사이로 제한됩니다."));
@@ -504,8 +553,18 @@ namespace SoulMercenaries
             if (value.Flat != 0 || value.Terms.Length == 0) parts.Add($"{value.Flat:0.##}");
             foreach (var term in value.Terms)
                 parts.Add(SoulUi.Colored($"{StatName(rules, term.Stat)}×{term.Factor * 100:0.#}%", StatColor(rules, term.Stat)));
-            string result = SoulUi.Colored($"{value.Evaluate(stats):0.#}{suffix}", Color.white);
+            string result = Big($"{value.Evaluate(stats):0.#}{suffix}");
             return value.Terms.Length == 0 ? result : result + Small($"  ({string.Join(" + ", parts)})");
+        }
+
+        // What a value is made of: "2 + 공격력×80%" (stat names in their colours).
+        public static string FormulaParts(SoulValue value, SoulStatRules rules)
+        {
+            var parts = new List<string>();
+            if (value.Flat != 0 || value.Terms.Length == 0) parts.Add($"{value.Flat:0.##}");
+            foreach (var term in value.Terms)
+                parts.Add(SoulUi.Colored($"{StatName(rules, term.Stat)}×{term.Factor * 100:0.#}%", StatColor(rules, term.Stat)));
+            return string.Join(" + ", parts);
         }
 
         // A 0–1 chance and how it is made: "37%  (25% + 마력×1%)".
@@ -519,34 +578,10 @@ namespace SoulMercenaries
             return value.Terms.Length == 0 ? result : result + Small($"  ({string.Join(" + ", parts)})");
         }
 
-        public static string Small(string text) => $"<size=24><color=#{SoulUi.Hex(SoulUi.SubText)}>{text}</color></size>";
+        public static string Small(string text) => $"<size=26><color=#{SoulUi.Hex(SoulUi.SubText)}>{text}</color></size>";
 
-        static string SkillTriggerText(SoulCombatant unit, SoulActiveSkillData skill)
-        {
-            float range = SoulSkillUsePolicy.Range(unit, skill);
-            if (skill.Shortcut) return $"후퇴·탈출 중 나가는 곳이 {SoulDungeonSession.ShortcutFrom:0}칸보다 멀면 사용합니다 (층마다 한 번).";
-            if (skill.Cleanse && skill.Trigger == SoulTrigger.AllyHurt) return $"{range:0.#}칸 안에 상태이상에 걸린 아군이 있으면 가장 많이 걸린 아군에게 사용합니다.";
-            if (skill.Cleanse) return "상태이상에 걸리면 사용합니다.";
-            switch (skill.Trigger)
-            {
-                case SoulTrigger.Always: return "상시 적용됩니다.";
-                case SoulTrigger.BattleStart: return "전투가 시작되면 사용합니다.";
-                case SoulTrigger.Encounter: return "적을 처음 발견하면 사용합니다.";
-                case SoulTrigger.InRange: return $"대상이 {range:0.#}칸 안에 있으면 사용합니다.";
-                case SoulTrigger.LowHealth: return "HP가 35% 이하로 떨어지면 사용합니다.";
-                case SoulTrigger.OnHit: return "공격을 받으면 사용합니다.";
-                case SoulTrigger.OnAttack: return "공격할 때 사용합니다.";
-                case SoulTrigger.OnAttackLanded: return "공격이 명중하면 사용합니다.";
-                case SoulTrigger.OnKill: return "적을 처치하면 사용합니다.";
-                case SoulTrigger.AllyHurt: return skill.HealsWounds
-                    ? $"{range:0.#}칸 안에 치유량만큼 HP가 빠졌거나 부상을 입은 아군이 있으면 가장 다친 아군에게 사용합니다."
-                    : $"{range:0.#}칸 안에 치유량만큼 HP가 빠진 아군이 있으면 가장 다친 아군에게 사용합니다.";
-                case SoulTrigger.AllySupport: return "전투 중, 주변 아군 중 이 효과가 없는 사람이 있으면 사용합니다 (자신 포함, 주변 아군 모두에게).";
-                case SoulTrigger.AllyFallen: return $"{range:0.#}칸 안에 쓰러진 아군이 있으면 되살립니다.";
-                default:
-                    return $"공격 마법: 사거리 {range:0.#}칸 안의 적에게 {SoulSkillUsePolicy.ActionTime(skill):0.#}초 동안 시전합니다. 쓸 수 있는 것 중 범위 안 적 모두에게 가장 큰 피해를 주는 마법을 고릅니다. 시전 뒤 MP가 {SoulDungeonSession.ManaReserve * 100:0}% 넘게 남을 때, 또는 적 2명 이상이 범위에 있거나 엘리트·보스이거나 마무리 일격일 때만 씁니다.";
-            }
-        }
+        // The number a line is about (damage, healing), bold and a size up.
+        public static string Big(string text) => $"<b><size=120%>{text}</size></b>";
 
         // What using it takes: its price (the first resource shown as the line's icon), 동작 (how long it keeps the user
         // busy before the next action, wind-up included) and 재사용 (until it can be used again). One line on a card;
@@ -574,8 +609,14 @@ namespace SoulMercenaries
                 skill.Cooldown * (1 - Mathf.Clamp(unit.Stats.Total(StatType.SkillCooldownReduce), 0, .6f)) * boost.CooldownScale);
         }
 
-        public static string SkillTitle(SoulCombatant unit, SoulActiveSkillData skill) => $"{skill.SkillName}  <size=24>Lv.{SoulSkillUsePolicy.Level(unit, skill)} · {skill.GradeName}</size>";
+        public static string SkillTitle(SoulCombatant unit, SoulActiveSkillData skill) => $"{skill.SkillName}  <size=24>Lv.{SoulSkillUsePolicy.Level(unit, skill)} · {skill.GradeName} · {SkillKind(skill)}</size>";
+
+        // What a skill counts as for gear options: 일반 공격 (연마의), 마법 (비전의, MP spells) or 스킬.
+        public static string SkillKind(SoulActiveSkillData skill) => skill.Basic ? "일반 공격" : SoulSkillUsePolicy.Magical(skill) ? "마법" : "스킬";
         public static string PassiveTitle(SoulPassiveSkillData passive) => $"{passive.SkillName}  <size=24>{passive.GradeName}</size>";
+        // With its owner's level of it (a soul passive rises with the soul).
+        public static string PassiveTitle(SoulCombatant unit, SoulPassiveSkillData passive)
+            => unit == null ? PassiveTitle(passive) : $"{passive.SkillName}  <size=24>Lv.{unit.PassiveLevel(passive)} · {passive.GradeName}</size>";
         public static string PatternTitle(SoulPatternData pattern) => $"{pattern.Id}  <size=24>{Category(pattern.Category)}</size>";
 
         // A skill's number as it lands — the formula times the skill's power (its level, spell power for a spell,
@@ -583,13 +624,14 @@ namespace SoulMercenaries
         // that stat, shown signed (a share as %).
         static string SkillValue(SoulCombatant unit, SoulActiveSkillData skill, SoulValue value, SoulStatRules rules, UnitStat stats, StatType? stat = null)
         {
-            float power = SoulSkillUsePolicy.Power(unit, skill);
+            bool support = value != skill.Damage; // heals, barriers, buffs: 치유·강화 효과
+            float power = support ? SoulSkillUsePolicy.SupportPower(unit, skill) : SoulSkillUsePolicy.Power(unit, skill);
             float amount = value.Evaluate(stats) * power;
             bool ratio = stat.HasValue && IsRatio(stat.Value);
-            string shown = stat.HasValue ? SoulUi.Colored(Signed(stat.Value, amount), SoulUi.Good) : SoulUi.Colored($"{amount:0.#}", Color.white);
+            string shown = stat.HasValue ? SoulUi.Colored(Signed(stat.Value, amount), SoulUi.Good) : Big($"{amount:0.#}");
             var tail = new List<string>();
             if (value.Terms.Length > 0) tail.Add($"({Terms(value, rules, ratio)})");
-            if (Mathf.Abs(power - 1) >= .005f) tail.Add($"× {power * 100:0}% {PowerReasons(unit, skill, rules)}");
+            if (Mathf.Abs(power - 1) >= .005f) tail.Add($"× {power * 100:0}% {PowerReasons(unit, skill, rules, support)}");
             return tail.Count == 0 ? shown : shown + Small("  " + string.Join(" ", tail));
         }
 
@@ -613,11 +655,13 @@ namespace SoulMercenaries
             return string.Join(" + ", parts);
         }
 
-        static string PowerReasons(SoulCombatant unit, SoulActiveSkillData skill, SoulStatRules rules)
+        static string PowerReasons(SoulCombatant unit, SoulActiveSkillData skill, SoulStatRules rules, bool support)
         {
             var why = new List<string>();
             int level = SoulSkillUsePolicy.Level(unit, skill);
             if (level > 1) why.Add($"Lv.{level}");
+            var boost = unit.Boost(skill);
+            if (Mathf.Abs((support ? boost.Support : boost.Damage)) >= .005f) why.Add("재능");
             if (SoulSkillUsePolicy.Magical(skill)) why.Add(SoulUi.Colored("마법 위력", StatColor(rules, StatType.Magic)));
             if ((skill.DamageKind == SoulDamageKind.Fire || skill.DamageKind == SoulDamageKind.Burn) && unit.Stats.Total(StatType.FireFocus) > 0) why.Add("화염 집중");
             return string.Join("·", why);
@@ -639,82 +683,79 @@ namespace SoulMercenaries
             Add(skill.Barrier);
             if (skill.SelfBuffs != null) foreach (var buff in skill.SelfBuffs) Add(buff.Amount);
             Add(skill.Duration);
+            if (skill.Motion != null) // an action skill (베기, 독화살 …): its action's numbers (공격력 most of the time)
+            {
+                Add(skill.Motion.Damage);
+                Add(skill.Motion.Heal);
+                if (skill.Motion.Buffs != null) foreach (var buff in skill.Motion.Buffs) Add(buff.Amount);
+            }
             if (list.Count > 3) list.RemoveRange(3, list.Count - 3);
             return list;
         }
 
-        // Every line a player needs to understand an active skill: its price (title), what it does, when.
+        // The one number a skill is about, as it lands for this unit: "피해 10.2", "회복 12", "보호막 30" (null: none).
+        public static string SkillAmount(SoulCombatant unit, SoulActiveSkillData skill)
+        {
+            var stats = unit.Stats.Combat;
+            var motion = skill.Motion;
+            if (motion == null && skill.Basic && unit is SoulMercenary wielder) motion = wielder.Equipped(SoulEquipSlot.MainHand)?.BasicAttack;
+            if (motion != null)
+            {
+                float scale = skill.Motion == null ? SoulDungeonSession.BasicAttackScale : unit.Boost(motion).DamageScale;
+                if (Has(motion.Damage)) return $"피해 {motion.Damage.Evaluate(stats) * scale:0.#}";
+                if (motion.Heals && motion.HealRatio <= 0) return $"회복 {motion.Heal.Evaluate(stats):0.#}";
+                return null;
+            }
+            float power = SoulSkillUsePolicy.Power(unit, skill), support = SoulSkillUsePolicy.SupportPower(unit, skill);
+            if (Has(skill.Damage)) return $"피해 {skill.Damage.Evaluate(stats) * power:0.#}";
+            if (Has(skill.Heal)) return $"회복 {skill.Heal.Evaluate(stats) * support:0.#}";
+            if (Has(skill.Barrier)) return $"보호막 {skill.Barrier.Evaluate(stats) * support:0.#}";
+            return null;
+        }
+
+        // Every line a player needs to understand an active skill: its price (title), what it is (the description with
+        // its shape in a few words), what it does. No 발동 conditions, no wind-ups or widths: those are the AI's business.
         public static List<SoulLine> SkillLines(SoulCombatant unit, SoulActiveSkillData skill, SoulStatRules rules)
         {
             var stats = unit.Stats.Combat;
             var lines = new List<SoulLine>();
-            if (!string.IsNullOrEmpty(skill.Description)) lines.Add(new SoulLine(null, skill.Description));
-            lines.AddRange(SkillInfoLines(unit, skill));
             // an action skill (베기, 기도 …): what the action does — an untrained swing is the weapon's own, weaker
             var motion = skill.Motion;
             if (motion == null && skill.Basic && unit is SoulMercenary wielder) motion = wielder.Equipped(SoulEquipSlot.MainHand)?.BasicAttack;
+            string shape = motion != null ? PatternShape(motion) : SkillShape(unit, skill, stats);
+            string about = (skill.Description ?? "") + (shape != null ? $"  {SoulUi.Colored($"[{shape}]", SoulUi.Accent)}" : "");
+            if (about.Trim().Length > 0) lines.Add(new SoulLine(null, about.Trim()));
+            lines.AddRange(SkillInfoLines(unit, skill));
             if (motion != null && unit is SoulMercenary doer)
             {
                 if (skill.Motion == null) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"위력 ×{SoulDungeonSession.BasicAttackScale:0.##}"));
-                lines.AddRange(SoulMercenaryPopup.PatternTooltip(doer, motion, rules));
+                lines.AddRange(SoulMercenaryPopup.PatternTooltip(doer, motion, rules, false));
+                AddBoostLine(lines, unit, skill);
                 return lines;
             }
 
             lines.Add(SkillUse(unit, skill));
             lines.Add(SoulLine.Title("효과"));
-            if (skill.LeapToTarget)
-            {
-                bool heavy = unit.Stats.Weight >= skill.WeightThreshold;
-                lines.Add(new SoulLine(SoulIconSet.Ui("leap"), "대상 바로 옆으로 도약합니다."));
-                lines.Add(new SoulLine(SoulIconSet.Stat(StatType.BodyWeight),
-                    $"몸무게 {skill.WeightThreshold:0}kg 이상이면 착지 충격파 — 현재 {unit.Stats.Weight:0.#}kg " + (heavy ? SoulUi.Colored("발동", SoulUi.Good) : SoulUi.Colored("부족", SoulUi.Bad))));
-                if (Has(skill.Damage))
-                    lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"반경 {Mathf.Max(.5f, skill.Radius.Evaluate(stats)):0.#}칸 안 모든 적에게 {School(skill.DamageSchool)}·{Kind(skill.DamageKind)} 피해 {SkillValue(unit, skill, skill.Damage, rules, stats)}"));
-            }
-            else if (skill.Line)
-            {
-                lines.Add(new SoulLine(SoulIconSet.Ui("range"), $"대상을 꿰뚫고 {SoulSkillUsePolicy.Range(unit, skill):0.#}칸까지 일직선 위 모든 적"));
-                if (Has(skill.Damage)) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"{School(skill.DamageSchool)}·{Kind(skill.DamageKind)} 피해 {SkillValue(unit, skill, skill.Damage, rules, stats)}"));
-            }
-            else if (skill.Chain > 0)
-            {
-                lines.Add(new SoulLine(SoulIconSet.Ui("range"), $"대상에게 맞은 뒤 {SoulDungeonSession.ChainReach:0.#}칸 안 다른 적에게 {skill.Chain}번 튕깁니다 (튕길 때마다 {(1 - SoulDungeonSession.ChainFalloff) * 100:0}% 약해짐)"));
-                if (Has(skill.Damage)) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"{School(skill.DamageSchool)}·{Kind(skill.DamageKind)} 피해 {SkillValue(unit, skill, skill.Damage, rules, stats)}"));
-            }
-            else if (skill.Field != SoulFieldKind.None)
-            {
-                float radius = Mathf.Max(.5f, skill.Radius.Evaluate(stats));
-                string heal = skill.Heal != null && Has(skill.Heal) && !Has(skill.Damage) ? "가장 다친 아군을 회복" : "가장 가까운 적을 공격";
-                string what = skill.Field == SoulFieldKind.Hazard && skill.Line ? $"앞으로 {SoulSkillUsePolicy.Range(unit, skill):0.#}칸 일직선으로 장판 — 1초마다 밟은 모든 적"
-                    : skill.Field == SoulFieldKind.Spirit ? $"곁에 정령 소환 (최대 {SoulDungeonSession.SpiritCap}마리) — {skill.SpiritInterval:0.#}초마다 {radius:0.#}칸 안 {heal}"
-                    : skill.Field == SoulFieldKind.Trap ? $"발밑에 반경 {radius:0.#}칸 덫 — 적이 밟으면 터져 범위 안 모든 적"
-                    : skill.Field == SoulFieldKind.Sanctuary ? $"발밑에 반경 {radius:0.#}칸 성역 — 안에 있는 아군을 1초마다 회복"
-                    : skill.Field == SoulFieldKind.Hazard ? $"{(skill.AtTarget ? "대상 지점" : "발밑")}에 반경 {radius:0.#}칸 장판 — 1초마다 안에 있는 모든 적"
-                    : $"자신 주변 반경 {radius:0.#}칸 — 1초마다 범위 안 모든 적";
-                lines.Add(new SoulLine(SoulIconSet.Ui("range"), what + $" ({Formula(skill.Duration, rules, stats, "초")} 유지)"));
-                if (Has(skill.Damage)) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"{School(skill.DamageSchool)}·{Kind(skill.DamageKind)} 피해 {SkillValue(unit, skill, skill.Damage, rules, stats)}"));
-            }
-            else if (skill.Burst)
-            {
-                float radius = Mathf.Max(.5f, skill.Radius.Evaluate(stats));
-                lines.Add(new SoulLine(SoulIconSet.Ui("range"), $"{(skill.AtTarget ? "대상 지점" : "자신 주변")} 반경 {radius:0.#}칸 안 모든 적" + (Has(skill.Damage) ? "" : "에게 걸림")));
-                if (Has(skill.Damage))
-                    lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"{School(skill.DamageSchool)}·{Kind(skill.DamageKind)} 피해 {SkillValue(unit, skill, skill.Damage, rules, stats)}"));
-            }
-            else if (Has(skill.Damage) && skill.Trigger == SoulTrigger.Cast)
-            {
-                lines.Add(new SoulLine(SoulIconSet.Ui("range"), $"대상 지점 반경 {SoulSkillUsePolicy.SpellRadius(unit, skill):0.#}칸 원 · 예고 뒤 범위 안 모든 적"));
-                lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"{School(skill.DamageSchool)}·{Kind(skill.DamageKind)} 피해 {SkillValue(unit, skill, skill.Damage, rules, stats)}"));
-            }
-            else if (Has(skill.Damage))
-                lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"대상에게 {School(skill.DamageSchool)}·{Kind(skill.DamageKind)} 피해 {SkillValue(unit, skill, skill.Damage, rules, stats)}"));
-            else if (skill.Trigger == SoulTrigger.Cast && skill.Status != null && skill.Status.Kind != SoulStatus.None)
-                lines.Add(new SoulLine(SoulIconSet.Ui("range"), $"대상 지점 반경 {SoulSkillUsePolicy.SpellRadius(unit, skill):0.#}칸 원 · 예고 뒤 범위 안 모든 적에게 걸림"));
+            if (skill.LeapToTarget && unit.Stats.Weight < skill.WeightThreshold)
+                lines.Add(new SoulLine(SoulIconSet.Stat(StatType.BodyWeight), SoulUi.Colored($"몸무게 {skill.WeightThreshold:0}kg부터 충격파 (현재 {unit.Stats.Weight:0.#}kg)", SoulUi.Bad)));
+            if (skill.Chain > 0)
+                lines.Add(new SoulLine(SoulIconSet.Ui("range"), $"{skill.Chain}번 튕김 · 튕길 때마다 {(1 - SoulDungeonSession.ChainFalloff) * 100:0}% 약해짐"));
+            if (Has(skill.Damage))
+                lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"{School(skill.DamageSchool)}·{Kind(skill.DamageKind)} 피해 {SkillValue(unit, skill, skill.Damage, rules, stats)}"
+                    + (skill.Field != SoulFieldKind.None && skill.Field != SoulFieldKind.Trap && skill.Field != SoulFieldKind.Spirit ? Small(" (1초마다)") : "")));
             if (skill.Knockback > 0) lines.Add(new SoulLine(SoulIconSet.Ui("knockback"), $"넉백 {skill.Knockback:0.#}칸"));
+            if (skill.KnockDown > 0) lines.Add(new SoulLine(SoulIconSet.Ui("knockback"),
+                $"넘어뜨림 {skill.KnockDown * 100:0}% · {(skill.KnockDownTime > 0 ? skill.KnockDownTime : SoulCombat.DefaultKnockDownTime):0.#}초"));
             if (skill.Trigger == SoulTrigger.AllySupport && skill.Imbue != null && skill.Imbue.Kind != SoulStatus.None)
             {
                 lines.Add(new SoulLine(SoulIconSet.Ui("buff"), $"주변 아군의 공격에 {Formula(skill.Duration, rules, stats, "초")} 동안 속성 부여"));
                 lines.Add(StatusLine(skill.Imbue, stats));
+            }
+            if (skill.Minions != null && skill.Minions.Length > 0)
+            {
+                var names = new List<string>();
+                foreach (var raised in skill.Minions) if (raised != null) names.Add(raised.DisplayName);
+                lines.Add(new SoulLine(SoulIconSet.Ui("party"), $"{string.Join(" · ", names)} 소환 · {Formula(skill.Duration, rules, stats, "초")} 동안 곁에서 싸웁니다"));
             }
             if (skill.ReviveRatio > 0) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.MaxHp), $"{(skill.Mass ? "쓰러진 아군 모두를" : "쓰러진 아군을")} 최대 HP {skill.ReviveRatio * 100:0}%로 되살립니다"));
             if (skill.OncePerFloor) lines.Add(new SoulLine(SoulIconSet.Ui("cooldown"), "한 층에 한 번만 쓸 수 있습니다"));
@@ -748,28 +789,64 @@ namespace SoulMercenaries
                 lines.Add(new SoulLine(SoulIconSet.Ui("buff"), "지속 " + (Has(skill.Duration) ? BuffDuration(unit, skill, rules, stats) : "0초")));
             }
 
-            lines.Add(SoulLine.Title("발동"));
-            lines.Add(new SoulLine(SoulIconSet.Ui("trigger"), SkillTriggerText(unit, skill)));
             string block = SoulSkillUsePolicy.Blocked(unit, skill);
             if (block != null) lines.Add(new SoulLine(SoulIconSet.Ui("lock"), SoulUi.Colored(block, SoulUi.Bad)));
-            if (skill.Technique) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.MaxMp), "MP를 쓰는 물리 스킬 (주문력·무기 영향 없음)"));
-            if (skill.ExecuteBelow > 0) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.ExecuteBonus), $"HP {skill.ExecuteBelow * 100:0}% 이하인 적에게만 씁니다"));
+            AddBoostLine(lines, unit, skill);
             return lines;
         }
 
-        // 필요 재능 · 사용 무기, and what its talents add to it.
+        // What its talents add to it, at the very bottom of the tooltip.
+        static void AddBoostLine(List<SoulLine> lines, SoulCombatant unit, SoulActiveSkillData skill)
+        {
+            string boost = BoostText(unit.Boost(skill));
+            if (boost != null) lines.Add(new SoulLine(SoulIconSet.Ui("level"), "재능 " + SoulUi.Colored(boost, SoulUi.Good)));
+        }
+
+        // A skill's shape in a few words, for the end of its description: "직선 5칸", "대상 지점 반경 1.3칸", "덫 반경 2칸 · 8초".
+        static string SkillShape(SoulCombatant unit, SoulActiveSkillData skill, UnitStat stats)
+        {
+            float range = SoulSkillUsePolicy.Range(unit, skill), radius = Mathf.Max(.5f, skill.Radius.Evaluate(stats));
+            string reach = range > 2.5f ? $" · 사거리 {range:0.#}칸" : "";
+            string lasts = Has(skill.Duration) ? $" · {skill.Duration.Evaluate(stats):0.#}초" : "";
+            if (skill.Shortcut) return null;
+            if (skill.LeapToTarget) return $"도약 · 착지 반경 {radius:0.#}칸";
+            if (skill.Field == SoulFieldKind.Spirit) return $"정령 소환 · 최대 {SoulDungeonSession.SpiritCap}마리" + lasts;
+            if (skill.Field == SoulFieldKind.Trap) return $"덫 반경 {radius:0.#}칸" + lasts;
+            if (skill.Field == SoulFieldKind.Sanctuary) return $"성역 반경 {radius:0.#}칸" + lasts;
+            if (skill.Field == SoulFieldKind.Hazard) return (skill.Line ? $"장판 직선 {range:0.#}칸" : $"장판 반경 {radius:0.#}칸") + lasts;
+            if (skill.Field != SoulFieldKind.None) return $"주변 반경 {radius:0.#}칸" + lasts;
+            if (skill.Line) return $"관통 직선 {range:0.#}칸";
+            if (skill.Chain > 0) return $"연쇄 {skill.Chain}회" + reach;
+            if (skill.Burst) return (skill.AtTarget ? "대상 지점" : "주변") + $" 반경 {radius:0.#}칸";
+            if (skill.ProjectileSpeed > 0) return "투사체" + reach;
+            if (skill.Trigger == SoulTrigger.Cast && (Has(skill.Damage) || (skill.Status != null && skill.Status.Kind != SoulStatus.None)))
+                return $"원 반경 {SoulSkillUsePolicy.SpellRadius(unit, skill):0.#}칸" + reach;
+            if (skill.Trigger == SoulTrigger.AllySupport) return "주변 아군" + (Has(skill.Radius) ? $" 반경 {radius:0.#}칸" : "");
+            if (skill.Trigger == SoulTrigger.AllyHurt || skill.Trigger == SoulTrigger.AllyFallen) return "아군 1명" + reach;
+            if (Has(skill.Damage)) return range > 2.5f ? $"단일 대상{reach}" : "근접 단일 대상";
+            return null;
+        }
+
+        // An action's shape in a few words: "부채꼴 1.4칸", "직선 5칸", "주변 반경 2칸 · 3연타".
+        public static string PatternShape(SoulPatternData pattern)
+        {
+            if (pattern.Category != SoulPatternCategory.Attack) return null;
+            pattern.Area(out var shape, out var anchor, out float size, out float width);
+            string area = shape == SoulAreaShape.Circle ? (anchor == SoulAreaAnchor.Self ? "주변" : "대상 지점") + $" 반경 {size:0.#}칸"
+                : shape == SoulAreaShape.Cone ? $"부채꼴 {size:0.#}칸" : $"직선 {size:0.#}칸";
+            return area + (pattern.Hits > 1 ? $" · {pattern.Hits}연타" : "");
+        }
+
+        // 필요 재능 · 사용 무기 (what its talents add goes at the tooltip's bottom: AddBoostLine).
         public static List<SoulLine> SkillInfoLines(SoulCombatant unit, SoulActiveSkillData skill)
         {
             var hero = unit as SoulMercenary;
             var lines = new List<SoulLine>();
-            if (skill.ProjectileSpeed > 0) lines.Add(new SoulLine(SoulIconSet.Ui("skill"), "직선 투사체 · 처음 닿은 적 1명에게 명중 · 벽에 차단"));
             if (skill.RequiredTalent != null)
                 lines.Add(new SoulLine(TalentIcon(skill.RequiredTalent), $"필요 재능 {skill.RequiredTalent.Name}" + (skill.TalentTier > 1 ? $" Lv.{skill.TalentTier}" : "")
                     + (hero == null ? "" : hero.TalentTier(skill.RequiredTalent) >= skill.TalentTier ? "  " + SoulUi.Colored("보유", SoulUi.Good) : "  " + SoulUi.Colored("없음", SoulUi.Bad))));
             if (skill.Weapons != null && skill.Weapons.Length > 0)
                 lines.Add(new SoulLine(SoulIconSet.Ui("equipment"), "사용 무기 " + SoulItemRules.WeaponNames(skill.Weapons)));
-            string boost = BoostText(unit.Boost(skill));
-            if (boost != null) lines.Add(new SoulLine(SoulIconSet.Ui("level"), "재능 " + SoulUi.Colored(boost, SoulUi.Good)));
             return lines;
         }
 
@@ -780,7 +857,7 @@ namespace SoulMercenaries
             void Part(SoulSkillStat stat, float value) { if (Mathf.Abs(value) > .001f) parts.Add(ModifierValue(stat, value)); }
             Part(SoulSkillStat.Damage, boost.Damage); Part(SoulSkillStat.CastSpeed, boost.Speed); Part(SoulSkillStat.Cooldown, boost.Cooldown);
             Part(SoulSkillStat.Cost, boost.Cost); Part(SoulSkillStat.Range, boost.Range); Part(SoulSkillStat.Area, boost.Area);
-            Part(SoulSkillStat.Duration, boost.Duration); Part(SoulSkillStat.Knockback, boost.Knockback); Part(SoulSkillStat.StatusChance, boost.StatusChance);
+            Part(SoulSkillStat.Duration, boost.Duration); Part(SoulSkillStat.Knockback, boost.Knockback); Part(SoulSkillStat.StatusChance, boost.StatusChance); Part(SoulSkillStat.Support, boost.Support);
             return parts.Count == 0 ? null : string.Join(" · ", parts);
         }
 
@@ -797,8 +874,41 @@ namespace SoulMercenaries
                 case SoulSkillStat.Duration: return $"지속 시간 {Percent(value)}";
                 case SoulSkillStat.Knockback: return $"넉백 {Percent(value)}";
                 case SoulSkillStat.StatusChance: return $"상태이상 확률 {Percent(value)}";
+                case SoulSkillStat.Support: return $"치유·강화 효과 {Percent(value)}";
             }
             return "";
+        }
+
+        // A skill stat's icon (talent modifiers, special options).
+        public static Sprite SkillStatIcon(SoulSkillStat stat)
+        {
+            switch (stat)
+            {
+                case SoulSkillStat.Damage: return SoulIconSet.Stat(StatType.Attack);
+                case SoulSkillStat.CastSpeed: return SoulIconSet.Stat(StatType.ActionSpeed);
+                case SoulSkillStat.Cooldown: return SoulIconSet.Ui("cooldown");
+                case SoulSkillStat.Cost: return SoulIconSet.Stat(StatType.PatternCostReduce);
+                case SoulSkillStat.Range: return SoulIconSet.Ui("range");
+                case SoulSkillStat.Area: return SoulIconSet.Ui("expand");
+                case SoulSkillStat.Duration: return SoulIconSet.Stat(StatType.BuffDuration);
+                case SoulSkillStat.Knockback: return SoulIconSet.Ui("knockback");
+                case SoulSkillStat.StatusChance: return SoulIconSet.Stat(StatType.StatusGrade);
+                case SoulSkillStat.Support: return SoulIconSet.Stat(StatType.RegenAura);
+            }
+            return SoulIconSet.Ui("skill");
+        }
+
+        public static Sprite EnchantIcon(SoulEnchant enchant)
+        {
+            var option = SoulItemRules.Enchant(enchant.Option);
+            return option != null ? SoulIconSet.Stat(option.Stat) : null;
+        }
+
+        // A special option on its piece: icon and "숙련의 — 검 스킬 피해 +18%".
+        public static (Sprite icon, string text) SpecialLine(SoulItem item, SoulSpecialOption special)
+        {
+            var modifier = SoulItemRules.SpecialModifier(item, special);
+            return (SkillStatIcon(modifier.Stat), $"{SoulUi.Colored(special.Prefix, SoulItemRules.SpecialColor)} — {ModifierScope(null, modifier)} {SoulUi.Colored(ModifierValue(modifier.Stat, modifier.Value), SoulUi.Good)}");
         }
 
         static string Percent(float value) => $"{(value >= 0 ? "+" : "−")}{Mathf.Abs(value) * 100:0}%";
@@ -878,22 +988,38 @@ namespace SoulMercenaries
             }
             var lines = new List<SoulLine>();
             foreach (var stat in bonuses)
+            {
+                if (stat == StatType.StaffBound)
+                {
+                    // 지팡이의 마력: nothing to say while a staff is in hand; otherwise a warning, not a bonus
+                    if (hero != null && SoulSkillUsePolicy.Focus(hero) >= 1) continue;
+                    lines.Add(new SoulLine(SoulIconSet.Ui("lock"), SoulUi.Colored($"{(hero != null ? "지팡이 아님" : "지팡이 외 무기")}: 마법 위력 −{bonusSum[stat] * 100:0}%", SoulUi.Bad)));
+                    continue;
+                }
                 lines.Add(new SoulLine(SoulIconSet.Stat(stat), $"{StatName(rules, stat)} {SoulUi.Colored(Signed(stat, bonusSum[stat]), IsPenalty(stat) == bonusSum[stat] > 0 ? SoulUi.Bad : SoulUi.Good)}"));
+            }
             foreach (var modifier in modifiers)
-                lines.Add(new SoulLine(SoulIconSet.Ui("skill"), $"{ModifierScope(talent, modifier)} {SoulUi.Colored(ModifierValue(modifier.Stat, modifierSum[Key(modifier)]), SoulUi.Good)}"));
+                lines.Add(new SoulLine(SkillStatIcon(modifier.Stat), $"{ModifierScope(talent, modifier)} {SoulUi.Colored(ModifierValue(modifier.Stat, modifierSum[Key(modifier)]), SoulUi.Good)}"));
             foreach (var skill in skills) lines.Add(new SoulLine(skill.Icon != null ? skill.Icon : SoulIconSet.Ui("skill"), $"스킬 {skill.SkillName}"));
             foreach (var motion in motions) lines.Add(new SoulLine(PatternIcon(motion), motion.Id));
             foreach (var effect in effects)
-                lines.Add(new SoulLine(effect.Icon != null ? effect.Icon : SoulIconSet.Ui("passive"), $"{effect.SkillName}  " + Small(PassiveSummary(hero, effect, rules))));
+                lines.Add(new SoulLine(effect.Icon != null ? effect.Icon : SoulIconSet.Ui("passive"), Mastery(talent, effect)
+                    ? SoulUi.Colored($"마스터 · {effect.SkillName}", SoulUi.Accent) + "  " + Small(effect.Description)
+                    : $"{effect.SkillName}  " + Small(PassiveSummary(hero, effect, rules))));
             return lines;
         }
+
+        // A talent's mastery (마스터 효과): a passive on its top tier, said by its description.
+        public static bool Mastery(SoulTalentData talent, SoulPassiveSkillData effect)
+            => talent.Tiered && effect != null && !string.IsNullOrEmpty(effect.Description) && talent.Tiers[talent.MaxTier - 1] != null
+               && System.Array.IndexOf(talent.Tiers[talent.MaxTier - 1].Effects ?? new SoulPassiveSkillData[0], effect) >= 0;
 
         public static SoulLine StatusLine(SoulStatusApply status, UnitStat stats)
         {
             int grade = status.GradeFor(stats);
             string text = $"{SoulCombat.StatusName(status.Kind)} Lv.{grade} · 확률 {status.Chance.Evaluate(stats) * 100:0}% · {status.Duration.Evaluate(stats):0.#}초";
             if (Has(status.DamagePerSecond)) text += $" · 초당 피해 {status.DamagePerSecond.Evaluate(stats):0.#}";
-            return new SoulLine(SoulIconSet.Status(status.Kind), text + Small($"  {StatusEffect(status.Kind, grade)} · 대상의 {ResistStat(status.Kind)}이 높으면 확률·시간·레벨이 줄어듦"));
+            return new SoulLine(SoulIconSet.Status(status.Kind), text + Small($"  {StatusEffect(status.Kind, grade)}"));
         }
 
         public static Sprite PatternIcon(SoulPatternData pattern) => pattern.Icon != null ? pattern.Icon : SoulIconSet.Category(pattern.Category);
@@ -964,6 +1090,7 @@ namespace SoulMercenaries
             if (Has(skill.Damage)) parts.Add($"{Kind(skill.DamageKind)} 피해 {skill.Damage.Evaluate(stats):0.#}" + (skill.LeapToTarget || skill.Burst || skill.Trigger == SoulTrigger.Cast ? " (범위)" : ""));
             if (skill.Status != null && skill.Status.Kind != SoulStatus.None) parts.Add($"{SoulCombat.StatusName(skill.Status.Kind)} {skill.Status.Chance.Evaluate(stats) * 100:0}%");
             if (skill.Knockback > 0) parts.Add("넉백");
+            if (skill.KnockDown > 0) parts.Add($"넘어뜨림 {skill.KnockDown * 100:0}%");
             if (Has(skill.Heal)) parts.Add($"HP 회복 {skill.Heal.Evaluate(stats):0.#}");
             foreach (var buff in skill.SelfBuffs) parts.Add($"{SoulStatRules.CombatName(buff.Stat)} {Signed(buff.Stat, buff.Amount.Evaluate(stats))}");
             if (skill.SelfBuffs.Length > 0 && Has(skill.Duration)) parts.Add($"{skill.Duration.Evaluate(stats):0.#}초");
@@ -1009,15 +1136,18 @@ namespace SoulMercenaries
             string block = hero?.SkillBlock(passive);
             if (block != null && hero.OwnedPassives().Contains(passive)) lines.Add(new SoulLine(SoulIconSet.Ui("lock"), SoulUi.Colored(block, SoulUi.Bad)));
             lines.Add(SoulLine.Title("효과"));
+            float scale = hero != null ? SoulSkillLevels.PassiveScale(hero, passive) : 1;
+            int level = hero != null ? hero.PassiveLevel(passive) : 1;
+            if (level > 1) lines.Add(new SoulLine(SoulIconSet.Ui("level"), $"Lv.{level}: 효과 +{(scale - 1) * 100:0}%" + Small($"  (최대 Lv.{passive.MaxLevel})")));
             if (passive.Motions != null)
                 foreach (var motion in passive.Motions)
                     if (motion != null && hero != null)
                         foreach (var line in SoulMercenaryPopup.PatternTooltip(hero, motion, rules)) if (!line.Header) lines.Add(line);
             foreach (var bonus in passive.AlwaysBonuses)
-                lines.Add(new SoulLine(SoulIconSet.Stat(bonus.Stat), $"{StatName(rules, bonus.Stat)} {SoulUi.Colored(Signed(bonus.Stat, bonus.Value), IsPenalty(bonus.Stat) == bonus.Value > 0 ? SoulUi.Bad : SoulUi.Good)}"));
+                lines.Add(new SoulLine(SoulIconSet.Stat(bonus.Stat), $"{StatName(rules, bonus.Stat)} {SoulUi.Colored(Signed(bonus.Stat, bonus.Value * scale), IsPenalty(bonus.Stat) == bonus.Value > 0 ? SoulUi.Bad : SoulUi.Good)}"));
             if (Has(passive.Damage)) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.Attack), $"대상에게 추가 피해 {Formula(passive.Damage, rules, stats)}" + Small("  (방어·내성 무시)")));
             if (Has(passive.Heal)) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.MaxHp), $"자신의 HP 회복 {Formula(passive.Heal, rules, stats)}"));
-            if (passive.Stamina > 0) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.MaxStamina), $"스태미나 {passive.Stamina:0.#} 회복"));
+            if (passive.Stamina > 0) lines.Add(new SoulLine(SoulIconSet.Stat(StatType.MaxStamina), $"스태미나 {passive.Stamina * scale:0.#} 회복"));
             if (passive.MapTraits != SoulMapTrait.None) lines.Add(new SoulLine(SoulIconSet.Ui("map"), "탐색: " + MapTraitText(passive.MapTraits)));
             lines.Add(SoulLine.Title("발동"));
             lines.Add(new SoulLine(SoulIconSet.Ui("trigger"), PassiveTriggerText(passive)));
@@ -1029,34 +1159,126 @@ namespace SoulMercenaries
             var stats = hero.Stats.Combat;
             var parts = new List<string>();
             if (passive.SoulEvent != SoulTrigger.Always) parts.Add(Trigger(passive.SoulEvent) + (passive.Every > 1 ? $" {passive.Every}회마다" : ""));
-            foreach (var bonus in passive.AlwaysBonuses) parts.Add($"{StatName(rules, bonus.Stat)} {Signed(bonus.Stat, bonus.Value)}");
-            if (Has(passive.Damage)) parts.Add($"추가 피해 {passive.Damage.Evaluate(stats):0.#}");
-            if (Has(passive.Heal)) parts.Add($"HP 회복 {passive.Heal.Evaluate(stats):0.#}");
-            if (passive.Stamina > 0) parts.Add($"스태미나 +{passive.Stamina:0.#}");
+            float scale = SoulSkillLevels.PassiveScale(hero, passive);
+            foreach (var bonus in passive.AlwaysBonuses) parts.Add($"{StatName(rules, bonus.Stat)} {Signed(bonus.Stat, bonus.Value * scale)}");
+            if (Has(passive.Damage)) parts.Add($"추가 피해 {passive.Damage.Evaluate(stats) * scale:0.#}");
+            if (Has(passive.Heal)) parts.Add($"HP 회복 {passive.Heal.Evaluate(stats) * scale:0.#}");
+            if (passive.Stamina > 0) parts.Add($"스태미나 +{passive.Stamina * scale:0.#}");
             if (passive.MapTraits != SoulMapTrait.None) parts.Add(MapTraitText(passive.MapTraits));
             return string.Join(" · ", parts);
         }
 
-        public static Sprite ItemIcon(SoulItem item) => item != null && item.Data.Icon != null ? item.Data.Icon : SoulIconSet.Ui("equipment");
+        public static Sprite ItemIcon(SoulItem item)
+        {
+            if (item == null) return SoulIconSet.Ui("equipment");
+            return SoulGear.Icon(item) ?? (item.Data.Icon != null ? item.Data.Icon : SoulIconSet.Ui("equipment"));
+        }
 
         // An item's name in its grade colour (special options make it purple-tinted by their prefix).
         public static string ItemName(SoulItem item)
         {
-            string name = item.Data.Unique ? item.Data.Name : item.GradeName + " " + item.Data.Name;
+            string name = item.Data.Unique ? item.Data.Name : item.GradeName + " " + item.BaseName;
             string prefix = "";
             foreach (string id in item.Specials) { var special = SoulItemRules.Special(id); if (special != null) prefix += special.Prefix + " "; }
             return (prefix.Length > 0 ? SoulUi.Colored(prefix, SoulItemRules.SpecialColor) : "") + SoulUi.Colored(name, item.GradeColor);
         }
 
-        // One line for lists: slot · kind · weight · the base options · enchant slots · special options.
+        // The storehouse tooltip: the piece's own numbers, one line a stat, and against each line's right end how it
+        // compares with what it replaces (▲/▼ by how the number moves, green when that is better). Stats only the worn
+        // piece has follow, dimmed, then the piece's abilities and the ones the swap takes away.
+        public static List<SoulLine> GearCompareLines(SoulItem item, List<SoulItem> lost, SoulStatRules rules, string block = null)
+        {
+            var material = SoulItemRules.Material(item.Material);
+            var lines = new List<SoulLine>
+            {
+                new SoulLine(null, $"{SoulUi.Colored(item.GradeName, item.GradeColor)} · {SoulItemRules.SlotName(item.Slot)} {item.Data.Kind}{(item.TwoHanded ? " (양손)" : "")}"
+                    + (material.Material != SoulMaterial.None ? $" · {material.Name}" : "")),
+            };
+            if (block != null) { lines.Add(new SoulLine(SoulIconSet.Ui("lock"), SoulUi.Colored(block, SoulUi.Bad))); lost = new List<SoulItem>(); }
+            foreach (var old in lost) lines.Add(new SoulLine(ItemIcon(old), Small("착용 중  ") + ItemName(old)));
+            bool compare = lost.Count > 0;
+
+            // totals a stat, in the order the piece lists them (base options, material, random, special)
+            var own = new Dictionary<StatType, float>();
+            var order = new List<StatType>();
+            foreach (var bonus in item.Bonuses)
+            {
+                if (!own.ContainsKey(bonus.Stat)) { own[bonus.Stat] = 0; order.Add(bonus.Stat); }
+                own[bonus.Stat] += bonus.Value;
+            }
+            var worn = new Dictionary<StatType, float>();
+            var wornOrder = new List<StatType>();
+            foreach (var old in lost)
+                foreach (var bonus in old.Bonuses)
+                {
+                    if (!worn.ContainsKey(bonus.Stat)) { worn[bonus.Stat] = 0; wornOrder.Add(bonus.Stat); }
+                    worn[bonus.Stat] += bonus.Value;
+                }
+
+            string quality = item.Data.Unique || item.Data.Bonuses.Length == 0 ? ""
+                : item.Quality > 1.001f ? "  " + SoulUi.Colored($"품질 +{(item.Quality - 1) * 100:0}%", SoulUi.Good)
+                : item.Quality < .999f ? "  " + SoulUi.Colored($"품질 −{(1 - item.Quality) * 100:0}%", SoulUi.Bad) : "";
+            lines.Add(SoulLine.Title("능력치" + quality));
+            foreach (var stat in order)
+            {
+                float value = own[stat];
+                bool bad = IsPenalty(stat) == value > 0;
+                lines.Add(new SoulLine(SoulIconSet.Stat(stat), $"{StatName(rules, stat)}  {SoulUi.Colored(Tidy(stat, value), bad ? SoulUi.Bad : SoulUi.Good)}")
+                    { Right = compare ? Delta(stat, value - (worn.TryGetValue(stat, out float had) ? had : 0)) : null });
+            }
+            foreach (var stat in wornOrder)
+                if (!own.ContainsKey(stat) && Mathf.Abs(worn[stat]) >= .005f)
+                    lines.Add(new SoulLine(SoulIconSet.Stat(stat), Small($"{StatName(rules, stat)}  없음")) { Right = Delta(stat, -worn[stat]) });
+            float lostWeight = 0;
+            foreach (var old in lost) lostWeight += old.Weight;
+            float weightChange = item.Weight - lostWeight;
+            lines.Add(new SoulLine(SoulIconSet.Stat(StatType.BodyWeight), $"무게  {item.Weight:0.#}kg")
+                { Right = compare && Mathf.Abs(weightChange) >= .05f ? SoulUi.Colored($"{(weightChange > 0 ? "▲" : "▼")} {Mathf.Abs(weightChange):0.#}kg", weightChange > 0 ? SoulUi.Bad : SoulUi.Good) : null });
+
+            // abilities: the piece's own, then what the swap takes away
+            var gained = Abilities(item);
+            var gone = new List<(Sprite icon, string text)>();
+            foreach (var old in lost) foreach (var entry in Abilities(old)) if (!gained.Exists(g => g.text == entry.text)) gone.Add(entry);
+            if (item.BasicAttack != null || gained.Count > 0)
+            {
+                lines.Add(SoulLine.Title("장비 능력"));
+                if (item.BasicAttack != null) lines.Add(new SoulLine(PatternIcon(item.BasicAttack), $"{item.BasicAttack.Id}  " + Small($"재능 없이 위력 ×{SoulDungeonSession.BasicAttackScale:0.##}")));
+                foreach (var entry in gained) lines.Add(new SoulLine(entry.icon, entry.text));
+            }
+            if (gone.Count > 0)
+            {
+                lines.Add(SoulLine.Title(SoulUi.Colored("교체하면 사라지는 능력", SoulUi.Bad)));
+                foreach (var entry in gone) lines.Add(new SoulLine(entry.icon, Small(entry.text)));
+            }
+            lines.Add(new SoulLine(null, Small($"판매 {SoulCampaign.SellPrice(item)}")));
+            return lines;
+        }
+
+        // "▲ 3" / "▼ 2.5%": which way the number moves, green when that is better; nothing when it stays.
+        static string Delta(StatType stat, float change)
+        {
+            if (Mathf.Abs(change) < .005f) return null;
+            bool better = IsPenalty(stat) != change > 0;
+            string amount = Tidy(stat, Mathf.Abs(change)).TrimStart('+', '-');
+            return SoulUi.Colored($"{(change > 0 ? "▲" : "▼")} {amount}", better ? SoulUi.Good : SoulUi.Bad);
+        }
+
+        static List<(Sprite icon, string text)> Abilities(SoulItem item)
+        {
+            var list = new List<(Sprite, string)>();
+            foreach (string id in item.Specials) { var special = SoulItemRules.Special(id); if (special != null) list.Add(SpecialLine(item, special)); }
+            foreach (var grant in item.Data.Talents ?? System.Array.Empty<SoulTalentGrant>()) if (grant.Talent != null) list.Add((TalentIcon(grant.Talent), $"재능 {grant.Talent.Name} Lv.{grant.Tier}"));
+            foreach (var skill in item.ActiveSkills) if (skill != null && !skill.Basic) list.Add((skill.Icon != null ? skill.Icon : SoulIconSet.Ui("skill"), $"액티브 {skill.SkillName}"));
+            foreach (var passive in item.Passives) if (passive != null) list.Add((passive.Icon != null ? passive.Icon : SoulIconSet.Ui("passive"), $"패시브 {passive.SkillName}"));
+            return list;
+        }
+
+        // One line for lists: slot · kind · weight · the base options · random options · special options.
         public static string ItemSummary(SoulItem item, SoulStatRules rules)
         {
             var parts = new List<string> { SoulItemRules.SlotName(item.Slot) + (string.IsNullOrEmpty(item.Data.Kind) ? "" : " " + item.Data.Kind) + (item.TwoHanded ? "(양손)" : ""), $"{item.Weight:0.#}kg" };
-            var material = SoulItemRules.Material(item.Data.Material);
-            float scale = item.Data.Unique ? 1 : SoulItemRules.GradeScale(item.Grade) * material.Base;
-            foreach (string id in item.Specials) { var special = SoulItemRules.Special(id); if (special != null) scale *= special.BaseScale; }
-            foreach (var bonus in item.Data.Bonuses) parts.Add($"{StatName(rules, bonus.Stat)} {Signed(bonus.Stat, bonus.Value * scale)}");
-            if (item.EnchantSlots > 0) parts.Add($"부여 {item.Enchants.Count}/{item.EnchantSlots}");
+            foreach (var bonus in item.Data.Bonuses) parts.Add($"{StatName(rules, bonus.Stat)} {Tidy(bonus.Stat, bonus.Value * item.BaseScale)}");
+            foreach (var enchant in item.Rolled) parts.Add(SoulItemRules.EnchantText(enchant));
             foreach (string id in item.Specials) { var special = SoulItemRules.Special(id); if (special != null) parts.Add(SoulUi.Colored("특수 " + special.Prefix, SoulItemRules.SpecialColor)); }
             return string.Join(" · ", parts);
         }
@@ -1064,35 +1286,32 @@ namespace SoulMercenaries
         public static List<SoulLine> EquipmentLines(SoulItem item, SoulStatRules rules, SoulMercenary wearer = null)
         {
             var lines = new List<SoulLine>();
-            var material = SoulItemRules.Material(item.Data.Material);
-            lines.Add(new SoulLine(SoulIconSet.Ui("equipment"), $"{SoulUi.Colored(item.GradeName, item.GradeColor)} · {SoulItemRules.SlotName(item.Slot)} {item.Data.Kind}{(item.TwoHanded ? " (양손)" : "")}"
+            var material = SoulItemRules.Material(item.Material);
+            lines.Add(new SoulLine(null, $"{SoulUi.Colored(item.GradeName, item.GradeColor)} · {SoulItemRules.SlotName(item.Slot)} {item.Data.Kind}{(item.TwoHanded ? " (양손)" : "")}"
                 + (material.Material != SoulMaterial.None ? $" · {material.Name}" : "") + $" · {item.Weight:0.#}kg"));
-            if (!string.IsNullOrEmpty(item.WeaponTag)) lines.Add(new SoulLine(null, Small($"무기 종류: {item.WeaponTag} (이 종류의 스킬을 쓸 수 있습니다)")));
-            float scale = item.Data.Unique ? 1 : SoulItemRules.GradeScale(item.Grade) * material.Base;
-            foreach (string id in item.Specials) { var special = SoulItemRules.Special(id); if (special != null) scale *= special.BaseScale; }
             if (item.Data.Bonuses.Length > 0)
             {
-                lines.Add(SoulLine.Title(item.Data.Unique ? "고유 옵션" : $"기본 옵션 (등급 ×{SoulItemRules.GradeScale(item.Grade):0.##}{(material.Base != 1 ? $", {material.Name} ×{material.Base:0.##}" : "")})"));
+                string quality = item.Quality > 1.001f ? "  " + SoulUi.Colored($"품질 +{(item.Quality - 1) * 100:0}%", SoulUi.Good)
+                    : item.Quality < .999f ? "  " + SoulUi.Colored($"품질 −{(1 - item.Quality) * 100:0}%", SoulUi.Bad) : "";
+                lines.Add(SoulLine.Title((item.Data.Unique ? "고유 옵션" : "기본 옵션") + quality));
                 foreach (var bonus in item.Data.Bonuses)
-                    lines.Add(new SoulLine(SoulIconSet.Stat(bonus.Stat), $"{StatName(rules, bonus.Stat)} {SoulUi.Colored(Signed(bonus.Stat, bonus.Value * scale), SoulUi.Good)}"));
+                    lines.Add(new SoulLine(SoulIconSet.Stat(bonus.Stat), $"{StatName(rules, bonus.Stat)} {SoulUi.Colored(Tidy(bonus.Stat, bonus.Value * item.BaseScale), SoulUi.Good)}"));
+            }
+            if (item.Rolled.Count > 0)
+            {
+                lines.Add(SoulLine.Title("옵션"));
+                foreach (var enchant in item.Rolled) lines.Add(new SoulLine(EnchantIcon(enchant), $"{SoulItemRules.EnchantText(enchant)}  {Small(SoulItemRules.TierNames[enchant.Tier])}"));
             }
             if (material.Traits.Length > 0)
                 foreach (var bonus in material.Traits)
                     lines.Add(new SoulLine(SoulIconSet.Stat(bonus.Stat), $"{material.Name}: {StatName(rules, bonus.Stat)} {SoulUi.Colored(Signed(bonus.Stat, bonus.Value), SoulUi.Good)}"));
-            if (item.EnchantSlots > 0)
-            {
-                lines.Add(SoulLine.Title($"마법 부여 {item.Enchants.Count}/{item.EnchantSlots}"));
-                foreach (var enchant in item.Enchants)
-                    lines.Add(new SoulLine(SoulIconSet.Ui("skill"), $"{SoulItemRules.EnchantText(enchant)}  {Small(SoulItemRules.TierNames[enchant.Tier] + (enchant.Locked ? " · 고정" : ""))}"));
-                for (int i = item.Enchants.Count; i < item.EnchantSlots; i++) lines.Add(new SoulLine(null, Small("빈 칸 — 대장간에서 부여할 수 있습니다")));
-            }
             if (item.Specials.Count > 0)
             {
                 lines.Add(SoulLine.Title("특수 옵션 (던전 드롭)"));
                 foreach (string id in item.Specials)
                 {
                     var special = SoulItemRules.Special(id);
-                    if (special != null) lines.Add(new SoulLine(SoulIconSet.Ui("passive"), $"{SoulUi.Colored(special.Prefix, SoulItemRules.SpecialColor)} — {special.Description}"));
+                    if (special != null) { var (icon, text) = SpecialLine(item, special); lines.Add(new SoulLine(icon, text)); }
                 }
             }
             if (wearer != null)
@@ -1104,7 +1323,7 @@ namespace SoulMercenaries
             var talents = item.Data.Talents ?? System.Array.Empty<SoulTalentGrant>();
             if (item.BasicAttack != null || talents.Length > 0 || item.ActiveSkills.Length > 0 || item.Passives.Length > 0)
             {
-                lines.Add(SoulLine.Title("부여"));
+                lines.Add(SoulLine.Title("장비 능력"));
                 if (item.BasicAttack != null) lines.Add(new SoulLine(PatternIcon(item.BasicAttack), $"{item.BasicAttack.Id}  " + Small($"재능 없이 위력 ×{SoulDungeonSession.BasicAttackScale:0.##}")));
                 foreach (var grant in talents) if (grant.Talent != null) lines.Add(new SoulLine(TalentIcon(grant.Talent), $"재능 {grant.Talent.Name} Lv.{grant.Tier}"));
                 foreach (var skill in item.ActiveSkills) if (skill != null && !skill.Basic) lines.Add(new SoulLine(skill.Icon != null ? skill.Icon : SoulIconSet.Ui("skill"), $"액티브 {skill.SkillName}"));

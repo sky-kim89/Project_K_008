@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d58a8369b544c3dae0cf08cd4df5ba2, type: 3}
+  m_Name: BossActionToadLord_leap
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: 9c6b3dc0ed474874bbabc3828ba6f131, type: 2}
+  Frames:
+  - {fileID: 1046194446, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: -1321951065, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: -234565851, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: -1797700166, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: 419530531, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: -118455357, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: 844996613, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: -1300941575, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: -1102791102, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: 136615797, guid: 8a7a05a978e5ea74bb59c75a5109cdbf, type: 3}
+  - {fileID: 1555828692, guid: 87efef7a466477b46bb810df1d79df49, type: 3}
+  - {fileID: 599618479, guid: 87efef7a466477b46bb810df1d79df49, type: 3}
+  - {fileID: 903330247, guid: 87efef7a466477b46bb810df1d79df49, type: 3}
+  - {fileID: 254932170, guid: 87efef7a466477b46bb810df1d79df49, type: 3}
+  - {fileID: -1644740441, guid: 87efef7a466477b46bb810df1d79df49, type: 3}
+  - {fileID: 851832268, guid: 87efef7a466477b46bb810df1d79df49, type: 3}
+  - {fileID: -1410716228, guid: 87efef7a466477b46bb810df1d79df49, type: 3}
+  - {fileID: 129954212, guid: 87efef7a466477b46bb810df1d79df49, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 6
+  RecoveryFrames: 8
+  ActiveTime: 0.45
+  Recovery: 0.9
+  PulseInterval: 0
+  HitAtEnd: 1
+  HitEachTargetOnce: 0
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.4
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 2
+  Travel: 6
+  JumpHeight: 3.2
+  Kind: 1
+  PoolSkill: {fileID: 11400000, guid: ca033e664de23b047b176b907e958336, type: 2}
+  SpitSkill: {fileID: 0}
+  TongueTime: 0.3
+  SpitFlight: 0.65
+  BloomLead: 1.3
+  BloomInterval: 0.45
+  TongueRetract: 0.14
+  OpenStart: 4
+  OpenEnd: 7
+  LeapApex: 0.45
+  TongueWidth: 0.65
+  BloomRadius: 2.2
+  BloomSpread: 6.8
+  PoolLimit: 2
+  EnrageRestScale: 0.7

@@ -1,0 +1,546 @@
+fileFormatVersion: 2
+guid: d779da1066f348249aa0950ba1ab9ff2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8795609047644063397
+    second: Throw_0
+  - first:
+      213: 7492983433289852117
+    second: Throw_1
+  - first:
+      213: 7843280089465463556
+    second: Throw_2
+  - first:
+      213: 31697141877311202
+    second: Throw_3
+  - first:
+      213: -205275061941965465
+    second: Throw_4
+  - first:
+      213: 3903646205809465057
+    second: Throw_5
+  - first:
+      213: -5485801112466267367
+    second: Throw_6
+  - first:
+      213: 175933418611345882
+    second: Throw_7
+  - first:
+      213: 752198062945339939
+    second: Throw_8
+  - first:
+      213: -8631591283161332549
+    second: Throw_9
+  - first:
+      213: 1870947189283824574
+    second: Throw_10
+  - first:
+      213: 7223721361601377952
+    second: Throw_11
+  - first:
+      213: -6564188659809646214
+    second: Throw_12
+  - first:
+      213: 8402943696027021747
+    second: Throw_13
+  - first:
+      213: -5845879520263586823
+    second: Throw_14
+  - first:
+      213: -1333251130906470430
+    second: Throw_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hurl_a_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 552
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.49233773, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb400b750dbf72b41b4bbfe3a327b162
+      internalID: -259141884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hurl_a_1
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 552
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5013882, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5174047051e43654ca37c482f920dd31
+      internalID: -1955784281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hurl_a_2
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 552
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.4852945, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85c38c06675715c4081cc9c477476ac1
+      internalID: 1793183433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hurl_a_3
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 552
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5011719, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a40d59afe0ca3840b9ca768a3282c4f
+      internalID: 1457060781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hurl_b_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 368
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.4676262, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb325a0817673354cb50675f8243fef8
+      internalID: 1288152362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hurl_b_1
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 368
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5339363, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe570dc3cc1e5674db46d8ad63608c60
+      internalID: -1352718032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hurl_b_2
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 368
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.49351564, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a5bb50bf1981304eba34d1652ceebd1
+      internalID: -2099371262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hurl_b_3
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 368
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.52432096, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2cd75d4df8529147b90d6023849445b
+      internalID: -1072954374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toll_a_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 184
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.49233773, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c8419fcce61a0e4f93a1d6c43276f3d
+      internalID: -428168986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toll_a_1
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 184
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.4984315, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73ba2c77027112c4f93b55bd626ecb03
+      internalID: 503608982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toll_a_2
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 184
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5201262, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03bbcfa761989614e86d479c9ed074a9
+      internalID: -1479021111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toll_a_3
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 184
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.51660454, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a410c5ff33bc5c54f9ffb75e58837655
+      internalID: -617162177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toll_b_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.46745795, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eae012723d32df84eb6be62985f408db
+      internalID: -1662538069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toll_b_1
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 0
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5188402, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ebf4992dd3d4814b9c5f95deac944c1
+      internalID: 1920926427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toll_b_2
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 0
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5455108, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfec64af5beca724e80cb451bf1f2b0a
+      internalID: -817689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toll_b_3
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 0
+        width: 208
+        height: 184
+      alignment: 9
+      pivot: {x: 0.5298017, y: 0.054347824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dad2931569c1eb4c8c9d813d06e8cd6
+      internalID: 2009340412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d1ff0ae12f03e064f9a8015d6dbec528
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hurl_a_0: -259141884
+      hurl_a_1: -1955784281
+      hurl_a_2: 1793183433
+      hurl_a_3: 1457060781
+      hurl_b_0: 1288152362
+      hurl_b_1: -1352718032
+      hurl_b_2: -2099371262
+      hurl_b_3: -1072954374
+      toll_a_0: -428168986
+      toll_a_1: 503608982
+      toll_a_2: -1479021111
+      toll_a_3: -617162177
+      toll_b_0: -1662538069
+      toll_b_1: 1920926427
+      toll_b_2: -817689
+      toll_b_3: 2009340412
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

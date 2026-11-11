@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59b1f292f7696a24cba561eb9f2a4c79, type: 3}
+  m_Name: BossVisualOssuary
+  m_EditorClassIdentifier: 
+  Idle:
+  - {fileID: -1275901269, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: -1058443885, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 740067406, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: -1604752809, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  Ready:
+  - {fileID: -707803933, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: -433256017, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 434120185, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: -1730293699, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  Run:
+  - {fileID: 1780275774, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 989649644, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: -1189839836, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 1099001551, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 957432301, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: -397899294, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: -1281924144, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 1632143888, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  Attack:
+  - {fileID: 1045004618, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 1251980203, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 341806975, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 119615547, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  Death:
+  - {fileID: -1625431769, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: -1086536216, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: -1445851364, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  - {fileID: 523281313, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  WorldWidth: 8.5
+  Fps: 9
+  Effects: {fileID: 11400000, guid: d60721d0326e8ae43a8cb37c708c22a4, type: 2}
+  CollisionRadius: 0.9775
+  RepositionDistance: 3.5
+  RepositionSpeed: 4.5
+  WalkPushRadius: 0
+  WalkPushDistance: 0
+  WalkStagger: 0
+  Mouth: {x: 2.38, y: 3.995}
+  Mouths: []
+  Sockets: []

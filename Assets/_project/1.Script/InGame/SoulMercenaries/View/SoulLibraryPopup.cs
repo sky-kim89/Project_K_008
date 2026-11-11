@@ -27,7 +27,7 @@ namespace SoulMercenaries
             var main = SoulKit.Scroll(mainArea);
 
             SoulKit.Section(main, "용병", $"{Campaign.Roster.Count}");
-            var cards = SoulKit.Grid(main, new Vector2(200, 256), 12);
+            var cards = SoulKit.FitGrid(main, 200, 256, 12);
             foreach (var hero in Campaign.Roster)
             {
                 var one = hero;
@@ -48,7 +48,7 @@ namespace SoulMercenaries
             {
                 var known = skill;
                 int level = SoulCampaign.HeroSkillLevel(reader, skill);
-                var tile = SoulKit.Tile(grid, Icon(skill), 84, Color.clear, $"Lv{level}", level >= SoulCampaign.MaxSkillLevel ? SoulUi.Accent : Color.white, false, false,
+                var tile = SoulKit.Tile(grid, Icon(skill), 84, Color.clear, $"Lv{level}", level >= known.MaxLevel ? SoulUi.Accent : Color.white, false, false,
                     () => { book = Campaign.Books.Contains(known) ? known : book; Refresh(); }, pad: 4);
                 SoulTooltip.Attach(tile, Icon(known), SoulDescribe.SkillTitle(reader, known), () => SoulDescribe.SkillLines(reader, known, Campaign.Rules));
             }
@@ -61,7 +61,7 @@ namespace SoulMercenaries
                 var one = b;
                 int count = Campaign.Books.FindAll(x => x == b).Count;
                 string block = Campaign.BookBlock(reader, b, out var use);
-                string badge = block != null ? null : use == SoulCampaign.BookUse.Learn ? "배움" : use == SoulCampaign.BookUse.LevelUp ? "Lv+1" : "강화";
+                string badge = block != null ? null : use == SoulCampaign.BookUse.Learn ? "배움" : "Lv+1";
                 var tile = SoulKit.Tile(shelf, Icon(b), 84, Parchment, badge ?? (count > 1 ? $"×{count}" : null), block == null ? SoulUi.Good : Color.white, book == b, block != null,
                     () => { book = one; Refresh(); }, pad: 4);
                 SoulTooltip.Attach(tile, Icon(one), $"스킬북 '{one.SkillName}'" + (count > 1 ? $"  <size=24>×{count}</size>" : ""), () =>
@@ -98,9 +98,7 @@ namespace SoulMercenaries
         string UseText(SoulActiveSkillData skill, SoulCampaign.BookUse use)
         {
             int level = SoulCampaign.HeroSkillLevel(reader, skill);
-            return use == SoulCampaign.BookUse.Learn ? $"'{skill.SkillName}' 배우기"
-                : use == SoulCampaign.BookUse.LevelUp ? $"'{skill.SkillName}' Lv.{level} → {level + 1}"
-                : $"'{skill.SkillName}' → '{skill.UpgradeTo?.SkillName}' 강화";
+            return use == SoulCampaign.BookUse.Learn ? $"'{skill.SkillName}' 배우기" : $"'{skill.SkillName}' Lv.{level} → {level + 1}";
         }
     }
 }

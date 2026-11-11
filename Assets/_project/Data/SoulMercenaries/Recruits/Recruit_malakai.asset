@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_malakai
+  m_EditorClassIdentifier: 
+  Id: malakai
+  DisplayName: "\uB9D0\uB77C\uCE74\uC774"
+  Template: {fileID: 11400000, guid: 863cdbde69c195a41b92f1743dd088f5, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uC8FD\uC74C\uC758 \uAD70\uC8FC"
+  Concept: "\uB9DD\uC790\uC758 \uAD70\uC138\uB97C \uBD80\uB9AC\uB358 \uC0AC\uB839\uC220\uC0AC.
+    \uADF8\uAC00 \uC9C0\uB098\uAC04 \uC790\uB9AC\uC5D4 \uD1B5\uACE1\uB9CC \uB0A8\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uD55C\uB54C \uC655\uAD6D \uD558\uB098\uB97C \uB9DD\uC790\uB85C \uCC44\uC6E0\uB2E4\uB294
+    \uC18C\uBB38\uC758 \uC0AC\uB839\uC220\uC0AC. \uC18C\uBB38\uC758 \uC808\uBC18\uC740
+    \uC0AC\uC2E4\uC774\uB2E4. \uB358\uC804 \uAE4A\uC740 \uACF3\uC758 \uC601\uD63C\uB4E4\uC774
+    \uADF8\uB97C \uBD80\uB978\uB2E4\uACE0 \uD55C\uB2E4."
+  Up: 19
+  Down: 18
+  Stats:
+  - Stat: 19
+    Value: 10
+  - Stat: 20
+    Value: 6
+  - Stat: 17
+    Value: 2
+  Growth:
+  - Stat: 19
+    Value: 2
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: fce49ef64fd2c8f448ee62077da46f6f, type: 2}
+  - {fileID: 11400000, guid: 9368043b9449df74d8271e88bdf6c4cc, type: 2}
+  - {fileID: 11400000, guid: 4c2d57d39a77dbf4e8336f980fc500f1, type: 2}
+  - {fileID: 11400000, guid: 118b141039d762c468890c7101a55829, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 048e4ebd494447f4f83e83dad96f09fa, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair1#1A1A1A
+    Horns: 
+    Armor: NecromancerRobe
+    Helmet: 
+    Mask: 
+    Cape: Cape#1A1A1A
+    Weapon: 
+    Shield: 

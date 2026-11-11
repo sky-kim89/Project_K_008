@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: SkillAimedShot
   m_EditorClassIdentifier: 
   SkillName: "\uC870\uC900 \uC0AC\uACA9"
-  Description: "\uC228\uC744 \uCC38\uACE0 \uC624\uB798 \uACA8\uB208 \uD55C \uBC1C.
-    \uAE09\uC18C\uB97C \uAFF0\uB6AB\uACE0 \uBAB8\uC744 \uBC00\uC5B4\uB0C5\uB2C8\uB2E4."
+  Description: "\uC228\uC744 \uCC38\uACE0 \uC624\uB798 \uACA8\uB220 \uC3D8\uB294 \uD55C \uBC1C. \uAE09\uC18C\uB97C \uAFF0\uB6AB\uACE0 \uC801\uC744 \uBC00\uC5B4\uB0C5\uB2C8\uB2E4."
   Cooldown: 14
   SoulId: aimed_shot
   Trigger: 3
@@ -26,8 +25,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 3
+  CastTween:
+    Style: 4
+    Strength: 0.97
+    Duration: 0.6
+    Keys: []
   StartFx: 2
-  ImpactFx: 1
+  ImpactFx: 23
   Costs:
   - Resource: 0
     Amount: 12
@@ -85,7 +89,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 2
-  UpgradeTo: {fileID: 11400000, guid: 17ecd4d24ce6667419325b7637b7c7ee, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillResurrection
   m_EditorClassIdentifier: 
   SkillName: "\uC18C\uC0DD"
-  Description: 
+  Description: "\uC4F0\uB7EC\uC9C4 \uB3D9\uB8CC\uB97C \uB418\uC0B4\uB9BD\uB2C8\uB2E4."
   Cooldown: 120
   SoulId: resurrection
   Trigger: 12
@@ -24,6 +24,11 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 6
+  CastTween:
+    Style: 10
+    Strength: 1.03
+    Duration: 0
+    Keys: []
   StartFx: 3
   ImpactFx: 5
   Costs:

@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: SkillIssen
   m_EditorClassIdentifier: 
   SkillName: "\uC77C\uC12C"
-  Description: "\uC228\uC744 \uACE0\uB978 \uB4A4 \uB2E8 \uD55C \uBC88\uC5D0 \uBCB1\uB2C8\uB2E4.
-    \uB9C8\uB825\uC744 \uC3DF\uB294 \uAC80\uC0AC\uC758 \uBE44\uAE30."
+  Description: "\uC228\uC744 \uACE0\uB978 \uB4A4 \uB2E8\uC228\uC5D0 \uBCB1\uB2C8\uB2E4. \uB9C8\uB825\uC744 \uC3DF\uC544\uBD93\uB294 \uAC80\uC0AC\uC758 \uBE44\uAE30."
   Cooldown: 20
   SoulId: issen
   Trigger: 3
@@ -26,6 +25,11 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 4
+  CastTween:
+    Style: 6
+    Strength: 1.7
+    Duration: 0.5
+    Keys: []
   StartFx: 2
   ImpactFx: 1
   Costs:
@@ -87,7 +91,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 2
-  UpgradeTo: {fileID: 11400000, guid: 9cf5fefc51680a54fbf2bf6b548c68de, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []
@@ -105,6 +109,7 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0.5
   Range: 2.2
+  Advance: 1.1
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 1

@@ -1,0 +1,754 @@
+fileFormatVersion: 2
+guid: 0b49998f1a3a715459b6d00def0a8956
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3492811925869965768
+    second: Offense_0
+  - first:
+      213: 9108454520737460496
+    second: Offense_1
+  - first:
+      213: 2073895126799062169
+    second: Offense_2
+  - first:
+      213: 7138100473835106453
+    second: Offense_3
+  - first:
+      213: 944086494514948049
+    second: Offense_4
+  - first:
+      213: 6615745314121153926
+    second: Offense_5
+  - first:
+      213: -1186595486460374425
+    second: Offense_6
+  - first:
+      213: 8790655660244966421
+    second: Offense_7
+  - first:
+      213: -5485427796172205614
+    second: Offense_8
+  - first:
+      213: -8878695961442795243
+    second: Offense_9
+  - first:
+      213: -8062065452118691044
+    second: Offense_10
+  - first:
+      213: -7543887093549941161
+    second: Offense_11
+  - first:
+      213: -8518719920459998321
+    second: Offense_12
+  - first:
+      213: 1980637992123715680
+    second: Offense_13
+  - first:
+      213: -4158843633511456643
+    second: Offense_14
+  - first:
+      213: 5470473239030834283
+    second: Offense_15
+  - first:
+      213: 5046160121803835316
+    second: Offense_16
+  - first:
+      213: 4042738244140449846
+    second: Offense_17
+  - first:
+      213: 3962965577384962187
+    second: Offense_18
+  - first:
+      213: 9976163325235595
+    second: Offense_19
+  - first:
+      213: 7333199759120025829
+    second: Offense_20
+  - first:
+      213: 5673062359550213647
+    second: Offense_21
+  - first:
+      213: 6304231576293444345
+    second: Offense_22
+  - first:
+      213: -1376043044989272267
+    second: Offense_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hammer_a_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1440
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50065786, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d641402d898b9054fbb583b4fd86f182
+      internalID: 181391653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_a_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 1440
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50526315, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41cecd7c88bc3fb4dae56396a71b53d5
+      internalID: 1738140679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_a_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 1440
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5131579, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58cb13f2f28a15d44ac7fa7125a9c30a
+      internalID: -964186152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_a_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 1440
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50230265, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 546362e00f4f63747a0e5903be2f64fd
+      internalID: -1324192583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_b_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1152
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5075658, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2936e57587573004aa77daed3300ce65
+      internalID: 2070647667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_b_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 1152
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50328946, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 834bd2ee22fe93742ae819f268ba039e
+      internalID: 1891942742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_b_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 1152
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50230265, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce32a0d44cb52b54f9eec370a369dc61
+      internalID: -135229663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_b_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 1152
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5026316, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c2394af2d123294ea3536766020debf
+      internalID: 1481917810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_c_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 864
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5039474, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e8280cb55c0c954184ebaf093cb68d9
+      internalID: -91866463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_c_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 864
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5065789, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db8befcd4e03f78449e4fd04dac26128
+      internalID: -1327014844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_c_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 864
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50526315, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 356276305b7f2384b94ead50b7cd3201
+      internalID: 1940478070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hammer_c_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 864
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5075658, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0343ce3005f5060408644d10ba2683d7
+      internalID: -436102389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_a_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 576
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50723684, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bc1e4e7bde010f4693f25a3ef00fbf3
+      internalID: -1433220197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_a_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 576
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50328946, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7abe3e56fce63f245bc1fb6453f6307d
+      internalID: -345349528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_a_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 576
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.49868417, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82aedac2b4b3df64d99d0416de89ec8f
+      internalID: 2059716831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_a_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 576
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5009869, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b86e08641489db447bb1667b94106fe6
+      internalID: 1023505156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_b_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 288
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5036184, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 943a01760d6a9b54cbe871c7b525166d
+      internalID: 506559522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_b_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 288
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5105263, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69cbc98003d592d4182ee43412c97bc6
+      internalID: -245015862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_b_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 288
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5065789, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d692293a7cbaac9468f5626a72091bfe
+      internalID: -945871081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_b_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 288
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5118421, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a43244db48ce3c46ba880c2b4c8c8e0
+      internalID: 1436734579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_c_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5036184, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0523ed2e815817549a3e4deee2ecab49
+      internalID: -1398704797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_c_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 0
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50328946, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11e55d0609bb536468740b29b438da44
+      internalID: -722335640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_c_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 0
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5029605, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a665037fc64b1a74688c0478e2d28f75
+      internalID: 185173086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lance_c_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 0
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5036184, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfa4e7cac9804f9458f59f030d03a99a
+      internalID: 841415396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d5707a7e2e47f4d4ea60b225d1f974e8
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hammer_a_0: 181391653
+      hammer_a_1: 1738140679
+      hammer_a_2: -964186152
+      hammer_a_3: -1324192583
+      hammer_b_0: 2070647667
+      hammer_b_1: 1891942742
+      hammer_b_2: -135229663
+      hammer_b_3: 1481917810
+      hammer_c_0: -91866463
+      hammer_c_1: -1327014844
+      hammer_c_2: 1940478070
+      hammer_c_3: -436102389
+      lance_a_0: -1433220197
+      lance_a_1: -345349528
+      lance_a_2: 2059716831
+      lance_a_3: 1023505156
+      lance_b_0: 506559522
+      lance_b_1: -245015862
+      lance_b_2: -945871081
+      lance_b_3: 1436734579
+      lance_c_0: -1398704797
+      lance_c_1: -722335640
+      lance_c_2: 185173086
+      lance_c_3: 841415396
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

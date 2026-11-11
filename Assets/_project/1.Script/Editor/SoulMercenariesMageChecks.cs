@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static partial class SoulMercenariesContentCreator
 {
-    [MenuItem("Tools/Project K/영혼 용병단/마법사 전문 직업 검증")]
+    [MenuItem(ProjectKMenu.SoulDev + "마법사 전문 직업 검증")]
     public static void ValidateMageSpecializations()
     {
         T Load<T>(string file) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(DataPath + "/" + file + ".asset");

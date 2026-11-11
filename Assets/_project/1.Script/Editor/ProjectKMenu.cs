@@ -14,7 +14,7 @@
 //
 //  메뉴 구조
 //    Tools/Project K/
-//      ├─ 씬 이동/          씬 로드 단축키
+//      ├─ 씬 이동/          씬 로드 단축키 (Alt+1 스플래시, Alt+3 보스 패턴 테스트)
 //      ├─ 씬 셋업/          씬 계층 구성 (프리팹은 만들지 않음)
 //      ├─ 프리팹 생성/      로비 · 팝업 · 인게임 · 이펙트
 //      ├─ 데이터 생성/      ScriptableObject · Database
@@ -36,6 +36,8 @@ public static class ProjectKMenu
     public const string Icon   = Root + "아이콘·텍스처/";
     public const string Tool   = Root + "도구/";
     public const string Release = Root + "출시 설정/";
+    public const string Soul    = Root + "영혼 용병단/";
+    public const string SoulDev = Soul + "개발용/";   // 적용·검증·개별 제작 (Codex 작업용)
 
     // ── 프리팹 생성 하위 그룹 ─────────────────────────────────
     public const string Lobby  = Prefab + "로비/";

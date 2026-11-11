@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SoulMercenaries
 {
-    // ── 성당: 축복 세 가지(위), 부상당한 용병(아래) ──────────────────
+    // ── 성당: 축복 세 가지(위), 치료·컨디션 회복이 필요한 용병(아래) ──────────────────
 
     public sealed class SoulChurchPopup : SoulBuildingPopup
     {
@@ -18,44 +18,78 @@ namespace SoulMercenaries
             var main = SoulKit.Scroll(mainArea);
 
             SoulKit.Section(main, "축복", Campaign.Blessing != null ? SoulUi.Colored(Campaign.Blessing.Name, SoulUi.Good) : null);
-            var blessings = SoulKit.Grid(main, new Vector2(300, 190), 16);
+            var blessings = SoulKit.FitGrid(main, 300, 190, 16, SoulCampaign.Blessings.Length);
             foreach (var blessing in SoulCampaign.Blessings) BlessingCard(blessings, blessing);
 
-            var hurt = Campaign.Roster.FindAll(h => h.Wounds > 0);
-            SoulKit.Section(main, "용병", $"부상 {hurt.Count}");
-            int waiting = Campaign.HealAllCount;
-            if (waiting > 0)
+            var patients = Campaign.Roster.FindAll(NeedsCare);
+            SoulKit.Section(main, "용병", $"부상 {patients.FindAll(h => h.Wounds > 0).Count} · 컨디션 {Campaign.RestoreAllCount}");
+            int waiting = Campaign.HealAllCount, tired = Campaign.RestoreAllCount;
+            if (waiting > 0 || tired > 0)
             {
-                int all = Campaign.HealAllCost();
                 var row = SoulUi.Row(main, 52, 8);
-                var healAll = SoulKit.Action(row, $"모두 치료 ({waiting}명) — {all} 금화", new Color(.75f, .65f, .3f), Campaign.Gold >= all,
-                    () => Confirm("heal_all", $"부상당한 용병 {waiting}명을 모두 치료하시겠습니까?\n<size=24>{all} 금화</size>", () => Campaign.HealAllAtChurch()), 52, SoulIconSet.Stat(StatType.MaxHp));
-                SoulUi.Layout(healAll.gameObject, 360, 52);
+                if (waiting > 0)
+                {
+                    int all = Campaign.HealAllCost();
+                    var healAll = SoulKit.Action(row, $"모두 치료 ({waiting}명) — {all} 금화", new Color(.75f, .65f, .3f), Campaign.Gold >= all,
+                        () => Confirm("heal_all", $"부상당한 용병 {waiting}명을 모두 치료하시겠습니까?\n<size=24>{all} 금화</size>", () => Campaign.HealAllAtChurch()), 52, SoulIconSet.Stat(StatType.MaxHp));
+                    SoulUi.Layout(healAll.gameObject, -1, 52, 1);
+                }
+                if (tired > 0)
+                {
+                    int all = Campaign.RestoreAllCost();
+                    var restoreAll = SoulKit.Action(row, $"컨디션 모두 회복 ({tired}명) — {all} 금화", new Color(.3f, .55f, .62f), Campaign.Gold >= all,
+                        () => Confirm("restore_all", $"용병 {tired}명의 컨디션을 모두 회복하시겠습니까?\n<size=24>{all} 금화</size>", () => Campaign.RestoreAllConditions()), 52, SoulIconSet.Stat(StatType.StaminaRegen));
+                    SoulUi.Layout(restoreAll.gameObject, -1, 52, 1);
+                }
             }
-            var cards = SoulKit.Grid(main, new Vector2(200, 256), 12);
-            if (selected >= Campaign.Roster.Count || selected < 0 || Campaign.Roster[selected].Wounds <= 0)
-                selected = hurt.Count > 0 ? Campaign.Roster.IndexOf(hurt[0]) : -1;
-            foreach (var hero in hurt)
+            var cards = SoulKit.FitGrid(main, 200, 256, 12);
+            if (selected >= Campaign.Roster.Count || selected < 0 || !NeedsCare(Campaign.Roster[selected]))
+                selected = patients.Count > 0 ? Campaign.Roster.IndexOf(patients[0]) : -1;
+            foreach (var hero in patients)
             {
                 int index = Campaign.Roster.IndexOf(hero);
                 bool resting = Campaign.InTreatment(hero);
-                HeroCard(cards, hero, index == selected, () => { selected = index; Refresh(); }, resting ? "치료 중" : $"부상 {hero.Wounds}", resting ? SoulUi.Good : SoulUi.Bad);
+                HeroCard(cards, hero, index == selected, () => { selected = index; Refresh(); }, resting ? "치료 중" : hero.Wounds > 0 ? $"부상 {hero.Wounds}" : $"컨디션 {hero.Condition:0}",
+                    resting ? SoulUi.Good : hero.Wounds > 0 || SoulCondition.Slumping(hero) ? SoulUi.Bad : SoulUi.SubText);
             }
 
             var side = SoulKit.Side(sideArea);
             if (selected < 0) return;
             var patient = Campaign.Roster[selected];
             HeroHeader(side, patient);
-            var wounds = SoulUi.Row(side, 32, 8);
-            SoulUi.Icon(wounds, SoulIconSet.Status(SoulStatus.Bleed), 28);
-            SoulKit.Pips(wounds, patient.Wounds, SoulMercenary.MaxWounds, SoulUi.Bad, new Color(.25f, .2f, .22f), 16);
-            SoulKit.Lines(side, WoundLines(patient));
-            int cost = Campaign.HealCost(patient);
-            bool treated = Campaign.InTreatment(patient);
-            string label = treated ? "치료 중" : patient.Wounds <= 0 ? "부상 없음"
-                : $"치료 {Hours(SoulCampaign.HealMinutes(patient.Wounds))} — {cost} 금화";
-            var heal = SoulKit.Action(side, label, new Color(.75f, .65f, .3f), Campaign.HealBlock(patient) == null, () => Campaign.HealAtChurch(patient), 52, SoulIconSet.Stat(StatType.MaxHp));
-            if (treated) SoulLiveText.Bind(heal.GetComponentInChildren<TMP_Text>(), () => $"치료 중 {Remaining(Campaign.TreatmentLeft(patient))}");
+            if (patient.Wounds > 0)
+            {
+                var wounds = SoulUi.Row(side, 32, 8);
+                SoulUi.Icon(wounds, SoulIconSet.Status(SoulStatus.Bleed), 28);
+                SoulKit.Pips(wounds, patient.Wounds, SoulMercenary.MaxWounds, SoulUi.Bad, new Color(.25f, .2f, .22f), 16);
+                SoulKit.Lines(side, WoundLines(patient));
+                bool treated = Campaign.InTreatment(patient);
+                string label = treated ? "치료 중" : $"치료 {Hours(SoulCampaign.HealMinutes(patient.Wounds))} — {Campaign.HealCost(patient)} 금화";
+                var heal = SoulKit.Action(side, label, new Color(.75f, .65f, .3f), Campaign.HealBlock(patient) == null, () => Campaign.HealAtChurch(patient), 52, SoulIconSet.Stat(StatType.MaxHp));
+                if (treated)
+                {
+                    SoulLiveText.Bind(heal.GetComponentInChildren<TMP_Text>(), () => $"치료 중 {Remaining(Campaign.TreatmentLeft(patient))}");
+                    Skip(side, patient);
+                }
+            }
+            if (patient.Condition < SoulCondition.Max)
+                SoulKit.Action(side, $"컨디션 회복 — {Campaign.RestoreCost(patient)} 금화", new Color(.3f, .55f, .62f), Campaign.RestoreBlock(patient) == null, () => Campaign.RestoreCondition(patient), 52, SoulIconSet.Stat(StatType.StaminaRegen));
+        }
+
+        static bool NeedsCare(SoulMercenary hero) => hero.Wounds > 0 || hero.Condition < SoulCondition.Max;
+
+        // A treatment under way, cut short as a drill is skipped: the price falls as the time runs.
+        void Skip(Transform side, SoulMercenary patient)
+        {
+            var heroes = new List<SoulMercenary> { patient };
+            var skip = SoulKit.Action(side, $"즉시 완료 — {Campaign.RushCost(patient)} 금화", new Color(.75f, .65f, .3f), true, () => Confirm("skip_treatment",
+                $"치료를 바로 끝낼까요?\n<size=24><color=#{SoulUi.Hex(SoulUi.Accent)}>{patient.Name}</color> · {Campaign.RushCost(patient)} 금화</size>", () => Campaign.Rush(heroes, patient.Name)), 52, SoulIconSet.Ui("cooldown"));
+            SoulLiveText.Bind(skip.GetComponentInChildren<TMP_Text>(), () =>
+            {
+                int cost = Campaign.RushCost(patient);
+                skip.interactable = Campaign.Gold >= cost;
+                return $"즉시 완료 — {cost} 금화";
+            });
         }
 
         static string Hours(float minutes) => minutes >= 60 ? $"{minutes / 60:0.#}시간" : $"{minutes:0}분";

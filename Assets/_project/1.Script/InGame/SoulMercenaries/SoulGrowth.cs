@@ -44,12 +44,14 @@ namespace SoulMercenaries
         public const float StatPick = 3;          // a stat card: one main stat +3, for good (layer "mercenary:level")
         public const int LevelRerollCost = 100;   // a reroll: 100, 200, 300 … for the same pick
 
-        public int RerollCost(SoulMercenary hero) => LevelRerollCost * (1 + hero.LevelRerolls);
+        public int RerollCost(SoulMercenary hero) => FirstRerollFree && hero.LevelRerolls == 0 ? 0 // 두 번째 기회
+            : Mathf.RoundToInt(LevelRerollCost * (1 + hero.LevelRerolls) * RerollScale); // 성장 상담
 
-        // The three cards for the mercenary's next pick (null: nothing to pick, or not at home).
+        // The three cards for the mercenary's next pick (null: nothing to pick, or not of the company). A party away
+        // can pick too: the growth lands in the dungeon without healing it (KeepRatios).
         public List<SoulLevelOption> LevelOffer(SoulMercenary hero)
         {
-            if (hero == null || hero.PendingLevels <= 0 || !Roster.Contains(hero)) return null;
+            if (hero == null || hero.PendingLevels <= 0 || !InCompany(hero)) return null;
             if (hero.LevelOffer.Exists(option => !LevelSkillAllowed(hero, option))) hero.LevelOffer.Clear();
             if (hero.LevelOffer.Count == 0) DrawLevelOffer(hero);
             return hero.LevelOffer;
@@ -78,8 +80,8 @@ namespace SoulMercenaries
             var offer = LevelOffer(hero);
             if (offer == null || option == null || !offer.Contains(option) || !Apply(hero, option)) return false;
             hero.SpendLevel();
-            hero.Rebuild(Rules);
-            RestoreAll(hero);
+            if (IsAway(hero)) KeepRatios(hero, () => hero.Rebuild(Rules));
+            else { hero.Rebuild(Rules); RestoreAll(hero); }
             Changed(); // (no message: its banner would cover the next cards)
             return true;
         }
@@ -90,7 +92,7 @@ namespace SoulMercenaries
             switch (option.Kind)
             {
                 case SoulLevelPick.Stat:
-                    hero.LevelStats[option.Stat] = (hero.LevelStats.TryGetValue(option.Stat, out float value) ? value : 0) + StatPick;
+                    hero.LevelStats[option.Stat] = (hero.LevelStats.TryGetValue(option.Stat, out float value) ? value : 0) + StatCard; // 단련 교본
                     return true;
                 case SoulLevelPick.Talent:
                     return hero.CanRaiseTalent(option.Talent) && hero.LearnTalent(option.Talent, Rules);
@@ -102,7 +104,7 @@ namespace SoulMercenaries
                     return CanLearn(hero, option.Passive) && hero.LearnPassive(option.Passive);
                 default:
                     int level = HeroSkillLevel(hero, option.Skill);
-                    if (level <= 0 || level >= MaxSkillLevel) return false;
+                    if (level <= 0 || level >= option.Skill.MaxLevel) return false;
                     hero.SkillLevels[SoulSkillUsePolicy.Id(option.Skill)] = level + 1;
                     return true;
             }
@@ -114,15 +116,26 @@ namespace SoulMercenaries
         public static bool OwnJobSkill(SoulMercenary hero, SoulPassiveSkillData skill)
             => hero != null && skill != null && !string.IsNullOrEmpty(hero.Job) && (string.IsNullOrEmpty(skill.OriginJob) ? skill.RequiredJob : skill.OriginJob) == hero.Job;
 
-        static bool LevelSkillAllowed(SoulMercenary hero, SoulLevelOption option)
-            => option != null && (option.Kind == SoulLevelPick.Skill || option.Kind == SoulLevelPick.SkillLevel ? OwnJobSkill(hero, option.Skill)
-                : option.Kind != SoulLevelPick.Passive || OwnJobSkill(hero, option.Passive));
+        // 공통 스킬: a skill of the level-up pool that belongs to no job (격려, 응급 처치, 질주 …) comes to anyone.
+        public bool CommonSkill(SoulActiveSkillData skill)
+            => skill != null && string.IsNullOrEmpty(skill.OriginJob) && string.IsNullOrEmpty(skill.RequiredJob) && System.Array.IndexOf(Data.TrainingActives, skill) >= 0;
+
+        public bool CommonSkill(SoulPassiveSkillData skill)
+            => skill != null && string.IsNullOrEmpty(skill.OriginJob) && string.IsNullOrEmpty(skill.RequiredJob) && System.Array.IndexOf(Data.TrainingPassives, skill) >= 0;
+
+        // What a level-up may offer: its own job's skills and the common ones.
+        public bool LevelSkill(SoulMercenary hero, SoulActiveSkillData skill) => OwnJobSkill(hero, skill) || CommonSkill(skill);
+        public bool LevelSkill(SoulMercenary hero, SoulPassiveSkillData skill) => OwnJobSkill(hero, skill) || CommonSkill(skill);
+
+        bool LevelSkillAllowed(SoulMercenary hero, SoulLevelOption option)
+            => option != null && (option.Kind == SoulLevelPick.Skill || option.Kind == SoulLevelPick.SkillLevel ? LevelSkill(hero, option.Skill)
+                : option.Kind != SoulLevelPick.Passive || LevelSkill(hero, option.Passive));
 
         public string OptionName(SoulMercenary hero, SoulLevelOption option)
         {
             switch (option.Kind)
             {
-                case SoulLevelPick.Stat: return $"{Rules.Info(option.Stat).DisplayName} +{StatPick:0}";
+                case SoulLevelPick.Stat: return $"{Rules.Info(option.Stat).DisplayName} +{StatCard:0}";
                 case SoulLevelPick.Talent: return $"{option.Talent.Name} Lv.{hero.OwnTalentTier(option.Talent) + 1}";
                 case SoulLevelPick.Skill: return $"{option.Skill.SkillName} 습득";
                 case SoulLevelPick.Passive: return $"{option.Passive.SkillName} 습득";
@@ -141,12 +154,12 @@ namespace SoulMercenaries
             var skills = new List<SoulLevelOption>();
             foreach (var learnable in Learnable(hero))
             {
-                if (learnable is SoulActiveSkillData s ? !OwnJobSkill(hero, s) : !OwnJobSkill(hero, (SoulPassiveSkillData)learnable)) continue;
+                if (learnable is SoulActiveSkillData s ? !LevelSkill(hero, s) : !LevelSkill(hero, (SoulPassiveSkillData)learnable)) continue;
                 skills.Add(learnable is SoulActiveSkillData active ? new SoulLevelOption { Kind = SoulLevelPick.Skill, Skill = active }
                     : new SoulLevelOption { Kind = SoulLevelPick.Passive, Passive = (SoulPassiveSkillData)learnable });
             }
             foreach (var known in KnownSkills(hero))
-                if (!known.Basic && OwnJobSkill(hero, known) && hero.SkillLevel(known) < MaxSkillLevel) skills.Add(new SoulLevelOption { Kind = SoulLevelPick.SkillLevel, Skill = known }); // (a plain swing takes no level)
+                if (!known.Basic && LevelSkill(hero, known) && hero.SkillLevel(known) < known.MaxLevel) skills.Add(new SoulLevelOption { Kind = SoulLevelPick.SkillLevel, Skill = known }); // (a plain swing takes no level)
             float[] weights = { 1, 1, 1 }; // stat, talent, skill
             for (int tries = 0; hero.LevelOffer.Count < LevelChoices && tries < 30; tries++)
             {
@@ -176,13 +189,14 @@ namespace SoulMercenaries
         }
     }
 
-    // 컨디션 (SoulMercenary.Condition): a trip takes TripCost (a wave WaveCost), every hour at home gives PerHour back
-    // — three trips in a row with no rest in between bring it under SlumpFrom. Below that it fights sluggishly: every
-    // decision waits longer (SoulTemper.Hesitation), even in a style it has mastered.
+    // 컨디션 (SoulMercenary.Condition): a trip takes TripCost (a wave WaveCost), time at home gives it back minute by
+    // minute, empty to full in FullRestHours (DrillShare of that in a drill; the church's beds rest in full) — three trips in a row with no rest in between
+    // bring it under SlumpFrom. Below that it fights sluggishly: every decision waits longer (SoulTemper.Hesitation),
+    // even in a style it has mastered. The church sells it back at once (SoulCampaign.RestoreCondition).
     public static class SoulCondition
     {
         public const float Max = 100;
-        public const float TripCost = 25, WaveCost = 10, PerHour = 3;
+        public const float TripCost = 25, WaveCost = 10, PerHour = 2, FullRestHours = Max / PerHour, DrillShare = .5f;
         public const float SlumpFrom = 40;
         // Share of the full hesitation added: SlumpStart just under SlumpFrom, everything at 0.
         public const float SlumpStart = .4f;
@@ -194,8 +208,8 @@ namespace SoulMercenaries
         public static string Name(float condition) => names[Mathf.Clamp(Mathf.FloorToInt(condition / 20), 0, names.Length - 1)];
         public static bool Slumping(SoulMercenary hero) => hero.Condition < SlumpFrom;
 
-        public static void Spend(SoulMercenary hero, bool wave) => hero.Condition = Mathf.Max(0, hero.Condition - (wave ? WaveCost : TripCost));
-        public static void Rest(SoulMercenary hero, int hours) => hero.Condition = Mathf.Min(Max, hero.Condition + PerHour * hours);
+        public static void Spend(SoulMercenary hero, bool wave, float scale = 1) => hero.Condition = Mathf.Max(0, hero.Condition - (wave ? WaveCost : TripCost) * scale);
+        public static void Rest(SoulMercenary hero, float hours) => hero.Condition = Mathf.Min(Max, hero.Condition + PerHour * hours);
     }
 
     public enum SoulAptitudeKind { Injury, Fatigue, Growth }

@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: SkillQuickShot
   m_EditorClassIdentifier: 
   SkillName: "\uC18D\uC0AC"
-  Description: "\uC2DC\uC704\uB97C \uB2F9\uAE30\uC790\uB9C8\uC790 \uB193\uC2B5\uB2C8\uB2E4.
-    \uAC00\uBCCD\uC9C0\uB9CC \uC27C \uC5C6\uC774 \uB0A0\uC544\uAC11\uB2C8\uB2E4."
+  Description: "\uC2DC\uC704\uB97C \uB2F9\uAE30\uC790\uB9C8\uC790 \uB193\uC2B5\uB2C8\uB2E4. \uC704\uB825\uC740 \uC57D\uD558\uC9C0\uB9CC \uC274 \uC0C8 \uC5C6\uC774 \uC3E9\uB2C8\uB2E4."
   Cooldown: 6
   SoulId: quick_shot
   Trigger: 3
@@ -26,8 +25,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 3
+  CastTween:
+    Style: 4
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 1
-  ImpactFx: 1
+  ImpactFx: 23
   Costs:
   - Resource: 0
     Amount: 8
@@ -85,7 +89,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 1
-  UpgradeTo: {fileID: 11400000, guid: 53e781e5f8c369244b7b8355e97d7aad, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

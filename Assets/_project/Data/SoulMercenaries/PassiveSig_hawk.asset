@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_hawk
   m_EditorClassIdentifier: 
   SkillName: "\uB9E4\uC758 \uB208"
-  Description: "\uBA85\uC911\uC774 10% \uC624\uB974\uACE0 \uC5D8\uB9AC\uD2B8\uC640
-    \uBCF4\uC2A4\uC5D0\uAC8C 20% \uB354 \uAC15\uD569\uB2C8\uB2E4."
+  Description: "\uBA85\uC911\uC774 10% \uC624\uB974\uACE0 \uC5D8\uB9AC\uD2B8\u00B7\uBCF4\uC2A4\uC5D0\uAC8C \uC8FC\uB294 \uD53C\uD574\uAC00 20% \uB298\uC5B4\uB0A9\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 21d165ccdc47d5649b8b41c982d478b7, type: 3}
   SoulId: sig_hawk
   SoulEvent: 0

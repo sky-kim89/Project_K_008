@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_olga
   m_EditorClassIdentifier: 
   SkillName: "\uAE08\uB9E5"
-  Description: "\uBAAC\uC2A4\uD130 \uAE08\uD654\uAC00 20% \uB298\uC5B4\uB0A9\uB2C8\uB2E4
-    (\uD30C\uD2F0\uC5D0\uC11C \uAC00\uC7A5 \uB192\uC740 \uAC83\uB9CC)."
+  Description: "\uBAAC\uC2A4\uD130\uAC00 \uB5A8\uC5B4\uB728\uB9AC\uB294 \uAE08\uD654\uAC00 20% \uB298\uC5B4\uB0A9\uB2C8\uB2E4. \uD30C\uD2F0 \uC548\uC5D0\uC11C\uB294 \uAC00\uC7A5 \uB192\uC740 \uD6A8\uACFC \uD558\uB098\uB9CC \uC801\uC6A9\uB429\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: c5633db1f77657f43bf72340deb9d652, type: 3}
   SoulId: sig_olga
   SoulEvent: 0

@@ -119,10 +119,10 @@ namespace SoulMercenaries
             Sprite skinSprite = SoulFxArt.Tint;
             if (petrify) { skinSprite = SoulFxArt.StoneSkin; skinColor = Color.white; }
             else if (freeze) { skinSprite = SoulFxArt.IceSkin; skinColor = Color.white; }
-            else if (steel) skinColor = new Color(.85f, .92f, 1f, .18f + .14f * pulse);
+            else if (steel) skinColor = new Color(.85f, .92f, 1f, .08f + .07f * pulse);
             else if (burn) skinColor = new Color(1f, .55f, .15f, .12f + .12f * pulse);
             else if (poison) skinColor = new Color(.45f, .95f, .25f, .12f + .1f * pulse);
-            else if (rage) skinColor = new Color(1f, .2f, .15f, .1f + .12f * pulse);
+            else if (rage) skinColor = new Color(1f, .2f, .15f, .06f + .07f * pulse);
             skin.enabled = frame != null && skinColor.a > 0;
             if (skin.enabled)
             {
@@ -157,12 +157,13 @@ namespace SoulMercenaries
             iceBlock.enabled = freeze;
             if (freeze) Place(iceBlock, feet + Vector3.down * .04f, width * 1.7f, height * 1.1f);
 
-            // an aura behind the body (a ward of water, a red rage, a holy light)
+            // a faint aura behind the body (a ward of water, a red rage, a holy light): it says the buff is on, it
+            // must not hide the body or the blows round it
             glow.enabled = bubbleWard || rage || holy;
             if (glow.enabled)
             {
-                glow.color = bubbleWard ? new Color(.45f, .75f, 1f, .45f + .15f * pulse) : rage ? new Color(1f, .25f, .15f, .4f + .2f * pulse) : new Color(1f, .9f, .5f, .35f + .15f * pulse);
-                Place(glow, feet + Vector3.up * height * .48f, width * 3.2f, height * 1.5f);
+                glow.color = bubbleWard ? new Color(.45f, .75f, 1f, .18f + .08f * pulse) : rage ? new Color(1f, .25f, .15f, .16f + .08f * pulse) : new Color(1f, .9f, .5f, .14f + .07f * pulse);
+                Place(glow, feet + Vector3.up * height * .48f, width * 2.4f, height * 1.25f);
             }
 
             // flames licking up from a burning body
@@ -246,9 +247,9 @@ namespace SoulMercenaries
             }
             if ((burn || rage) && (ember -= dt) <= 0)
             {
-                ember = .18f;
+                ember = burn ? .18f : .4f; // a rage only smoulders
                 SoulFx.Particles(view.transform.parent, SoulFxArt.Ember, feet + new Vector3(Random.Range(-width, width) * .5f, height * Random.Range(.2f, .8f), 0),
-                    2, .4f, new Color(1f, .9f, .5f), new Color(1f, .3f, .1f), .6f, -1.4f, .06f, 90, 40);
+                    burn ? 2 : 1, .4f, new Color(1f, .9f, .5f), new Color(1f, .3f, .1f), .6f, -1.4f, .06f, 90, 40);
             }
             if (chill && Random.value < dt * 3)
                 SoulFx.Particles(view.transform.parent, SoulFxArt.Flake, feet + new Vector3(Random.Range(-width, width) * .6f, height * Random.Range(.4f, 1f), 0),

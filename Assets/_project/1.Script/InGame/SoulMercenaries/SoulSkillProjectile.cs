@@ -9,6 +9,7 @@ namespace SoulMercenaries
         public SoulActiveSkillData Skill;
         public Vector2 Position, Direction, Aim;
         public float Remaining, Delay, Raw;
+        public float WindUp; // the whole delay before it flies (the caster's gauge fills over it)
         public bool Launched, Finished;
     }
 
@@ -20,11 +21,12 @@ namespace SoulMercenaries
         void QueueSkillProjectile(SoulCombatant owner, SoulCombatant target, SoulActiveSkillData skill)
         {
             var direction = target.Position - owner.Position;
+            float delay = SoulSkillUsePolicy.ActionTime(skill) / SoulCombat.ActionSpeed(owner) * .45f;
             skillProjectiles.Add(new SoulSkillProjectile {
                 Owner = owner, Skill = skill, Position = owner.Position, Aim = target.Position,
                 Direction = direction.sqrMagnitude > .0001f ? direction.normalized : Vector2.right,
                 Remaining = SoulSkillUsePolicy.Range(owner, skill), Raw = SkillRaw(owner, skill),
-                Delay = SoulSkillUsePolicy.ActionTime(skill) / SoulCombat.ActionSpeed(owner) * .45f
+                Delay = delay, WindUp = delay
             });
         }
 
@@ -61,7 +63,7 @@ namespace SoulMercenaries
                 SoulCombatant first = null;
                 foreach (var foe in FoesOf(shot.Owner))
                 {
-                    if (!foe.Alive) continue;
+                    if (!foe.Alive || foe.Invulnerable) continue;
                     float distance = ProjectileContact(shot.Position, shot.Direction, foe.Position, foe.Stats.Radius + shot.Skill.ProjectileRadius);
                     if (distance > contact || first != null && distance >= contact) continue;
                     first = foe; contact = distance;

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_cassia
+  m_EditorClassIdentifier: 
+  Id: cassia
+  DisplayName: "\uCE74\uC2DC\uC544"
+  Template: {fileID: 11400000, guid: b8ba7ddcd9fc4834d8eb7640fb5bf7c6, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uAE30\uBCD1 \uCC3D\uC220\uC0AC"
+  Concept: "\uB9D0 \uB300\uC2E0 \uC81C \uBC1C\uB85C \uB0B4\uB2EC\uB824 \uCC3D\uC744
+    \uAF42\uC2B5\uB2C8\uB2E4. \uBAB8\uC740 \uAC00\uBCCD\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC5D8\uD504 \uAE30\uBCD1\uB300\uC758 \uB9C8\uC9C0\uB9C9 \uCC3D\uC220\uC0AC.
+    \uB9D0\uC744 \uC783\uC740 \uB4A4\uC5D0\uB3C4 \uB3CC\uACA9\uD558\uB294 \uBC95\uC740
+    \uC78A\uC9C0 \uC54A\uC558\uB2E4. \uB2EC\uB824\uB4DC\uB294 \uC21C\uAC04\uC758
+    \uBC14\uB78C \uC18C\uB9AC\uB97C \uC88B\uC544\uD55C\uB2E4."
+  Up: 18
+  Down: 17
+  Stats:
+  - Stat: 18
+    Value: 8
+  - Stat: 16
+    Value: 2
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ab5141719f333754c80cd0ee7a2bafd3, type: 2}
+  - {fileID: 11400000, guid: edc3fb52ce6f4f84280286ad6a2585c1, type: 2}
+  - {fileID: 11400000, guid: d5dde4783a6fd1a44b98e12778a77670, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 2a80c6289533e454f93244a9d37c9925, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair13#D8B25A
+    Horns: 
+    Armor: CavalrymanArmor
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

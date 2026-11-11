@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
   m_Name: PassiveSig_cob
   m_EditorClassIdentifier: 
-  SkillName: "\uB3C4\uB451\uC758 \uB208"
-  Description: "\uC228\uC740 \uBCF4\uBB3C \uC0C1\uC790\uB97C \uCC3E\uC544\uB0B4\uACE0
-    \uC7A5\uBE44 \uB4DC\uB86D \uD655\uB960\uC774 15% \uC624\uB985\uB2C8\uB2E4."
+  SkillName: "\uB3C4\uB451\uC758 \uC190"
+  Description: "\uC7A5\uBE44 \uB4DC\uB86D \uD655\uB960\uC774 15%, \uD68C\uD53C\uAC00 5% \uC624\uB985\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 6c9830e0e0b722a4ea3b46bd3631d62d, type: 3}
   SoulId: sig_cob
   SoulEvent: 0
@@ -22,6 +21,8 @@ MonoBehaviour:
   AlwaysBonuses:
   - Stat: 79
     Value: 0.15
+  - Stat: 38
+    Value: 0.05
   Damage:
     Flat: 0
     Terms: []
@@ -33,7 +34,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Stamina: 0
-  MapTraits: 64
+  MapTraits: 0
   Grade: 1
   RequiredTalent: {fileID: 0}
   TalentTier: 1

@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: SkillFireBolt
   m_EditorClassIdentifier: 
   SkillName: "\uD654\uC5FC\uD0C4"
-  Description: "\uB2E8\uC77C \uD22C\uC0AC\uCCB4. \uBCBD\uC774\uB098 \uCC98\uC74C
-    \uB2FF\uC740 \uC801\uC5D0\uC11C \uBA48\uCD94\uBA70, \uBA85\uC911\uD55C \uC801\uC5D0\uAC8C
-    \uD654\uC0C1\uC744 \uC785\uD799\uB2C8\uB2E4."
+  Description: "\uBD88\uB369\uC774\uB97C \uB0A0\uB9BD\uB2C8\uB2E4. \uCC98\uC74C \uB9DE\uC740 \uC801\uC5D0\uAC8C \uD654\uC0C1\uC744 \uC785\uD799\uB2C8\uB2E4."
   Cooldown: 2
   SoulId: fire_bolt
   Trigger: 9
@@ -26,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 4
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 4
+  ImpactFx: 28
   Costs:
   - Resource: 1
     Amount: 38

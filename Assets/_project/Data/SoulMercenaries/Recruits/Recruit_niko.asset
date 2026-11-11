@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_niko
+  m_EditorClassIdentifier: 
+  Id: niko
+  DisplayName: "\uB2C8\uCF54"
+  Template: {fileID: 11400000, guid: 920e13e9fe06c9c41a3a139487d03af8, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Founder: 0
+  Title: 
+  Concept: "\uB4B7\uACE8\uBAA9\uC5D0\uC11C \uCE7C \uC4F0\uB294 \uBC95\uC744 \uBC30\uC6B4
+    \uCE7C\uC7A1\uC774\uC785\uB2C8\uB2E4."
+  Synopsis: "\uB4B7\uACE8\uBAA9\uC5D0\uC11C \uC790\uB790\uB2E4. \uC0B4\uC544\uB0A8\uC73C\uB824\uACE0
+    \uCE7C\uC744 \uC950\uC5C8\uACE0, \uC774\uC81C\uB294 \uBA39\uACE0\uC0B4\uB824\uACE0
+    \uC954\uB2E4. \uC815\uBA74 \uC2B9\uBD80\uB294 \uC9C8\uC0C9\uC774\uB2E4."
+  Up: 18
+  Down: 17
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b715a868160b292489fea32dd679391a, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair7#2B2522
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

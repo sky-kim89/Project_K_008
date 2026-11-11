@@ -6,7 +6,7 @@ namespace SoulMercenaries
 {
     // One combatant on the map: a PixelHeroes character driven by the session state and combat events.
     // Mirrors the original UnitAnimationSync mapping (Idle/Run/Ready bools, attack/Hit triggers, Die).
-    public sealed class SoulUnitView : MonoBehaviour
+    public sealed partial class SoulUnitView : MonoBehaviour
     {
         const float BaseScale = .72f;      // PixelHeroes 64px frame at 16 PPU → about 1.2 cells tall
         const float ReferenceHeight = 1.7f; // design height that maps to BaseScale
@@ -30,16 +30,19 @@ namespace SoulMercenaries
         Transform castRoot;
         readonly SoulCastTweenPlayer castTween = new SoulCastTweenPlayer();
         readonly SoulCastTween fallbackTween = new SoulCastTween { Strength = .35f };
+        readonly SoulCastTween automaticTween = new SoulCastTween();
         SoulActiveSkillData tweenSkill;
         SoulPatternData tweenPattern;
         Vector3 tweenTravelStart;
         bool tweenTravel;
+        bool tweenMovesActor;
+        float tweenTravelFrom;
         Animator animator;
         UnitAppearanceBridge appearance;
         SpriteRenderer[] renderers;
         Color[] baseColors;
         Color tint = Color.white;
-        SpriteRenderer hpFill, hpLocked, selection;
+        SpriteRenderer hpFill, hpLocked, hpShield, selection;
         Transform hud;
         SpriteRenderer statusIcon, body, shadow;
         TextMeshPro statusText;
@@ -93,18 +96,43 @@ namespace SoulMercenaries
             hud.SetParent(transform, false);
             var back = SoulSprites.Renderer("HpBack", hud, SoulSprites.Pixel, new Color(0, 0, 0, .75f), 800);
             back.transform.localScale = new Vector3(.8f, .09f, 1);
-            hpFill = SoulSprites.Renderer("HpFill", hud, SoulSprites.Pixel, unit is SoulMercenary ? SoulUi.Good : SoulUi.HpColor, 801);
+            hpFill = SoulSprites.Renderer("HpFill", hud, SoulSprites.Pixel, (unit is SoulMercenary && !SoulCampaign.TournamentFoe(unit)) || unit is SoulMonster { Allied: true } ? SoulUi.Good : SoulUi.HpColor, 801);
             hpLocked = SoulSprites.Renderer("HpLocked", hud, SoulSprites.Pixel, SoulUi.LockedHp, 801); // max HP locked by wounds
+            hpShield = SoulSprites.Renderer("HpShield", hud, SoulSprites.Pixel, Color.white, 802); // the barrier, right after the HP
             statusIcon = SoulSprites.Renderer("StatusIcon", hud, null, Color.white, 803);
             statusIcon.transform.localPosition = new Vector3(0, .32f, 0);
             statusText = SoulSprites.WorldText("Status", hud, "", 2.6f, SoulUi.Accent, 802);
             statusText.transform.localPosition = new Vector3(0, .22f, 0);
+            // the tournament arena: the company's own ringed in blue with 아군 under their feet, the other team ringed in red
+            bool ally = SoulCampaign.TournamentAlly(unit);
+            if (ally || SoulCampaign.TournamentFoe(unit))
+            {
+                teamRing = SoulSprites.Renderer("TeamRing", transform, SoulSprites.Ring, ally ? AllyColor : new Color(1f, .35f, .3f, .85f), 5);
+                teamRing.transform.localScale = new Vector3(1f, .5f, 1);
+                if (ally)
+                {
+                    teamLabel = SoulSprites.WorldText("Ally", transform, "아군", 2.4f, AllyColor, 803);
+                    teamLabel.fontStyle = FontStyles.Bold;
+                    teamLabel.transform.localPosition = new Vector3(0, -.3f, 0);
+                }
+            }
             SetBool("Idle");
+        }
+
+        static readonly Color AllyColor = new Color(.35f, .8f, 1f, .95f);
+        SpriteRenderer teamRing;
+        TextMeshPro teamLabel;
+
+        void ShowTeamMark(bool shown)
+        {
+            if (teamRing != null) teamRing.enabled = shown;
+            if (teamLabel != null) teamLabel.enabled = shown;
         }
 
         // Re-applies race/soul look and body scale; cheap no-op when nothing changed.
         public void ApplyLook(bool force = false)
         {
+            if (HasBossVisual) { ApplyBossLook(force); return; }
             string key;
             if (Unit is SoulMonster monster)
             {
@@ -151,11 +179,13 @@ namespace SoulMercenaries
             visual.gameObject.SetActive(!value);
             hud.gameObject.SetActive(!value);
             shadow.enabled = !value;
+            ShowTeamMark(!value);
         }
 
         public void PlayAttack(SoulPatternData pattern, SoulCombatant target, bool magic = false)
         {
             if (dead || hidden) return;
+            if (HasBossVisual) { bossAttackUntil = bossClock + .65f; return; }
             if (target != null) Face(target.Position.x - Unit.Position.x);
             animator.SetTrigger(IsMonsterSprite ? "Slash" : magic ? "Jab" : Motion(pattern)); // staff thrust while casting
             lastAction = Time.time;
@@ -164,6 +194,7 @@ namespace SoulMercenaries
         // A skill's own motion (SoulActiveSkillData.Animation); Auto keeps the action's or the event's.
         public bool PlaySkillMotion(SoulActiveSkillData skill, SoulCombatant target)
         {
+            if (HasBossVisual) return true;
             if (skill == null || skill.Animation == SoulSkillAnim.Auto || dead || hidden) return false;
             switch (skill.Animation)
             {
@@ -191,6 +222,25 @@ namespace SoulMercenaries
             if (dead || hidden) return;
             animator.SetTrigger("Roll");
             lastAction = Time.time;
+        }
+
+        // 돌진 · 빠지기 · 간 보기: a burst of speed, drawn with a few fading after-images behind the body.
+        const float DashTrailTime = .28f, DashGhostEvery = .045f;
+        float dashTrail, dashGhost;
+        public void PlayDash()
+        {
+            if (dead || hidden) return;
+            dashTrail = DashTrailTime;
+            dashGhost = 0;
+        }
+
+        void TickDashTrail()
+        {
+            if (dashTrail <= 0 || body == null || body.sprite == null) return;
+            dashTrail -= Time.deltaTime;
+            if ((dashGhost -= Time.deltaTime) > 0) return;
+            dashGhost = DashGhostEvery;
+            SoulDashGhost.Spawn(body, HostileSide ? new Color(1f, .55f, .5f, .5f) : new Color(.6f, .8f, 1f, .5f));
         }
 
         // from: the attacker (the body is thrown back away from it for a moment).
@@ -221,6 +271,7 @@ namespace SoulMercenaries
             SetBool("Die");
             hud.gameObject.SetActive(false);
             selection.enabled = false;
+            ShowTeamMark(false);
         }
 
         // 소생: back on its feet.
@@ -233,6 +284,7 @@ namespace SoulMercenaries
             colorMultiplier = Color.white;
             gameObject.SetActive(!hidden);
             hud.gameObject.SetActive(true);
+            ShowTeamMark(!hidden);
             SetBool("Idle");
             Flash(new Color(1f, .95f, .6f));
         }
@@ -242,6 +294,7 @@ namespace SoulMercenaries
 
         // For the status and buff pictures (SoulStatusFx): the merged body sprite, how tall and how wide the body is.
         public SpriteRenderer BodyRenderer => body;
+        public Transform BodyAnchor => castRoot != null ? castRoot : transform;
         public float BodyHeight => headHeight;
         public float BodyWidth => headHeight * .42f * girth;
         public bool Dead => dead;
@@ -250,6 +303,24 @@ namespace SoulMercenaries
 
         public Vector3 HeadPosition => (castRoot != null ? castRoot.position : transform.position) + Vector3.up * headHeight;
         public Vector3 BodyPosition => (castRoot != null ? castRoot.position : transform.position) + Vector3.up * (headHeight * .45f);
+
+        // One reaction mark at a time: the latest attack's.
+        SoulFloatingText reaction;
+        public void ShowReaction(Transform parent, bool noticed)
+        {
+            if (noticed && reaction != null && !reaction.Alert) { reaction.Notice(); return; } // it read it after all: ? → !
+            if (reaction != null) Destroy(reaction.gameObject);
+            reaction = SoulFloatingText.Mark(parent, this, noticed);
+        }
+
+        // It saw the blow coming and was caught all the same: its ! fails (shown again if it had already faded), and
+        // falls on by itself whatever mark comes next.
+        public void FailReaction(Transform parent)
+        {
+            if (reaction == null || !reaction.Alert) ShowReaction(parent, true);
+            reaction.Fail();
+            reaction = null;
+        }
 
         static string Motion(SoulPatternData pattern)
         {
@@ -263,11 +334,12 @@ namespace SoulMercenaries
 
         public void BeginCastTween(SoulActiveSkillData skill, SoulPatternData pattern, SoulCombatant target, float windup = -1)
         {
+            if (HasBossVisual) return;
             if (dead || hidden || Unit == null || Unit.Disabled) return;
             skill = skill ?? SoulDungeonSession.MotionSkill(Unit, pattern);
             if (skill == null && pattern == null) return;
             if (castTween.Waiting && SameCast(skill, pattern)) return; // the cast-start Skill after its Telegraph
-            var data = skill != null ? skill.CastTween ?? fallbackTween : fallbackTween;
+            var data = skill != null ? skill.CastTween ?? automaticTween : fallbackTween;
             if (skill == null)
                 fallbackTween.Style = pattern.WeaponTag == "bow" ? SoulTweenStyle.Aim : pattern.CastsSkills ? SoulTweenStyle.Cast
                     : pattern.DamageKind == SoulDamageKind.Pierce ? SoulTweenStyle.Thrust : SoulTweenStyle.Sweep;
@@ -275,8 +347,9 @@ namespace SoulMercenaries
             bool projectile = skill != null && skill.ProjectileSpeed > 0;
             if (projectile && windup < 0) windup = SoulSkillUsePolicy.ActionTime(skill) / SoulCombat.ActionSpeed(Unit) * .45f;
             tweenSkill = skill; tweenPattern = pattern;
-            tweenTravelStart = castRoot.position;
-            tweenTravel = skill != null && (skill.LeapToTarget || skill.Retreat > 0)
+            tweenTravelStart = transform.position; tweenTravelFrom = .2f;
+            tweenMovesActor = SoulCastTween.MovesActor(skill);
+            tweenTravel = tweenMovesActor
                 && Vector3.Distance(tweenTravelStart, SoulWorldView.ToWorld(Unit.Position)) > .12f;
             castTween.Begin(data, skill, target != null ? target.Position - Unit.Position : Unit.Facing, speed, windup >= 0, windup);
         }
@@ -288,13 +361,18 @@ namespace SoulMercenaries
         {
             skill = skill ?? SoulDungeonSession.MotionSkill(Unit, pattern);
             if (!castTween.Waiting || !SameCast(skill, pattern)) return false;
+            if (tweenMovesActor)
+            {
+                tweenTravelStart = transform.position; tweenTravelFrom = SoulCastTween.Release;
+                tweenTravel = Vector3.Distance(tweenTravelStart, SoulWorldView.ToWorld(Unit.Position)) > .001f;
+            }
             castTween.ReleaseNow();
             return true;
         }
 
         public void CancelCastTween()
         {
-            castTween.Cancel(); tweenSkill = null; tweenPattern = null; tweenTravel = false;
+            castTween.Cancel(); tweenSkill = null; tweenPattern = null; tweenTravel = tweenMovesActor = false;
             if (castRoot != null) { castRoot.localPosition = Vector3.zero; castRoot.localRotation = Quaternion.identity; castRoot.localScale = Vector3.one; }
             if (shadow != null) { shadow.transform.localPosition = Vector3.zero; shadow.transform.localScale = new Vector3(.8f, .32f, 1); }
         }
@@ -307,13 +385,20 @@ namespace SoulMercenaries
             var pose = castTween.Pose;
             var direction = new Vector3(castTween.Direction.x, -castTween.Direction.y, 0);
             var side = new Vector3(-direction.y, direction.x, 0);
-            castRoot.localPosition = direction * pose.Offset.x + side * pose.Offset.y + Vector3.up * pose.Height;
-            if (tweenTravel && castTween.Active)
+            if (tweenMovesActor && pose.Time > SoulCastTween.Release)
             {
-                float travel = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.2f, .8f, pose.Time));
-                castRoot.localPosition += Vector3.Lerp(tweenTravelStart, SoulWorldView.ToWorld(Unit.Position), travel) - transform.position;
+                // The map movement supplies the forward/backward travel; do not add an overshoot that pulls back.
+                float settle = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(SoulCastTween.Release, .55f, pose.Time));
+                pose.Offset.x = Mathf.Lerp(castTween.PreparedOffset.x, 0, settle);
             }
-            else tweenTravel = false;
+            castRoot.localPosition = direction * pose.Offset.x + side * pose.Offset.y + Vector3.up * pose.Height;
+            if (tweenTravel)
+            {
+                float travel = castTween.Active ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(tweenTravelFrom, .8f, pose.Time)) : 1;
+                if (travel >= 1) transform.position = SoulWorldView.ToWorld(Unit.Position);
+                castRoot.localPosition += Vector3.Lerp(tweenTravelStart, SoulWorldView.ToWorld(Unit.Position), travel) - transform.position;
+                if (!castTween.Active) tweenTravel = false;
+            }
             castRoot.localRotation = Quaternion.Euler(0, 0, pose.Angle * castTween.Facing);
             castRoot.localScale = new Vector3(pose.Scale.x, pose.Scale.y, 1);
             if (shadow != null)
@@ -325,12 +410,21 @@ namespace SoulMercenaries
 
         void OnDisable() => CancelCastTween();
 
+        // Moved in an instant (지름길): drawn where it is now at once, not slid across the map.
+        public void Snap()
+        {
+            if (Unit == null) return;
+            transform.position = SoulWorldView.ToWorld(Unit.Position);
+            lastPosition = Unit.Position;
+        }
+
         void Update()
         {
             if (Unit == null) return;
             if (dead)
             {
                 deadTime += Time.deltaTime;
+                if (HasBossVisual) DrawBossDeath();
                 if (deadTime > 1.2f) colorMultiplier = new Color(1, 1, 1, Mathf.Clamp01(1 - (deadTime - 1.2f) / .6f));
                 if (deadTime > 1.8f) gameObject.SetActive(false);
                 return;
@@ -353,11 +447,12 @@ namespace SoulMercenaries
             // PixelHeroes' SoloState sets "Action" on attack/hit states and clears it only when the clip plays
             // to the end. An interrupted clip (hit, stun freeze) leaves it on and every Idle/Run transition
             // stays blocked — the unit slides around frozen. Release it once no action was started recently.
-            if (Time.time - lastAction > .9f) animator.SetBool("Action", false);
+            if (!HasBossVisual && Time.time - lastAction > .9f) animator.SetBool("Action", false);
             int pose = Unit is SoulMercenary rester ? rester.RestPose : 0;
             recoil = Vector3.Lerp(recoil, Vector3.zero, 1 - Mathf.Exp(-9f * Time.deltaTime));
             visual.localPosition = recoil;
-            if (Unit.DownTime > 0) SetBool("Die"); // knocked down: on the ground
+            if (HasBossVisual) DrawBoss(moving);
+            else if (Unit.DownTime > 0) SetBool("Die"); // knocked down: on the ground
             else if (Unit.Disabled) SetBool("Idle");
             else if (moving) SetBool("Run");
             else if (pose > 0) SetBool(pose == 1 ? "Crouch" : "Die"); // resting: sitting, or lying down
@@ -373,6 +468,11 @@ namespace SoulMercenaries
             hpLocked.enabled = lockShare > 0;
             hpLocked.transform.localScale = new Vector3(.8f * lockShare, .09f, 1);
             hpLocked.transform.localPosition = new Vector3(.4f - .4f * lockShare, 0, 0);
+            // the barrier in white right after the HP (a big one runs back over the HP rather than off the bar)
+            float shield = Mathf.Clamp01(Unit.Shield / full), shieldFrom = Mathf.Min(ratio, 1 - shield);
+            hpShield.enabled = shield > 0;
+            hpShield.transform.localScale = new Vector3(.8f * shield, .09f, 1);
+            hpShield.transform.localPosition = new Vector3(-.4f + .8f * shieldFrom + .4f * shield, 0, 0);
             // Status as an icon above the HP bar (text only when the icon set is missing).
             var first = Unit.Statuses.Count == 0 ? SoulStatus.None : Unit.Statuses[0].Kind;
             var sprite = first == SoulStatus.None ? null : SoulIconSet.Status(first);
@@ -400,12 +500,117 @@ namespace SoulMercenaries
         // After the Animator: PixelHeroes' Hit/Heal clips key SpriteRenderer.color, which would wipe tint and flashes.
         void LateUpdate()
         {
-            TickCastTween(Time.deltaTime * Mathf.Max(0, SoulExpeditionRunner.GameSpeed * SoulExpeditionRunner.Speed));
+            if (!HasBossVisual) TickCastTween(Time.deltaTime * Mathf.Max(0, SoulExpeditionRunner.GameSpeed * SoulExpeditionRunner.Speed));
+            if (!HasBossVisual) TickDashTrail();
+            DrawCast();
             var multiplier = statusFx != null ? colorMultiplier * statusFx.Tint : colorMultiplier;
             // 광폭화: an enraged boss glows red, pulsing
             if (Unit is SoulMonster monster && monster.Enraged)
                 multiplier *= Color.Lerp(Color.white, new Color(1f, .55f, .5f), .55f + .45f * Mathf.Sin(Time.time * 5f));
             ApplyColors(multiplier);
+        }
+
+        // ── the skill being readied: its name over a gauge above the head ──
+        // The gauge fills from the moment the wind-up starts (SoulWorldView calls ShowCast every frame of it); when
+        // the skill goes off it flashes full and fades, cut short it greys out. An instant skill shows the plate full.
+        const float CastWidth = 1f, CastHeight = .085f, CastHold = .3f, CastFadeTime = .3f, CastBrokenTime = .25f;
+        enum CastState { None, Charging, Released, Broken }
+        Transform castBar;
+        SpriteRenderer castBack, castFill;
+        TextMeshPro castText;
+        CastState castState;
+        string castName;
+        float castProgress, castAfter, castSeenAt = -10;
+        int castFrame = -1;
+
+        bool HostileSide => Unit is SoulMonster { Allied: false } || SoulCampaign.TournamentFoe(Unit);
+        Color CastColor => HostileSide ? new Color(1f, .38f, .26f) : new Color(.45f, .8f, 1f);
+
+        public void ShowCast(string name, float progress)
+        {
+            if (string.IsNullOrEmpty(name) || dead || hidden) return;
+            SetCastName(name);
+            castState = CastState.Charging;
+            castProgress = Mathf.Clamp01(progress);
+            castFrame = Time.frameCount;
+        }
+
+        public void FlashCast(string name)
+        {
+            if (string.IsNullOrEmpty(name) || dead || hidden) return;
+            SetCastName(name);
+            castState = CastState.Released;
+            castProgress = 1;
+            castAfter = 0;
+        }
+
+        // The gauge has just shown this skill: its Skill event needs no second name.
+        public bool CastShown(string name) => castBar != null && castName == name && Time.time - castSeenAt < .5f;
+
+        // While the gauge stands, a ! or ? over the head sits above it.
+        public float CastLift => castBar != null && castBar.gameObject.activeSelf ? .32f : 0;
+
+        void SetCastName(string name)
+        {
+            if (castBar == null)
+            {
+                castBar = new GameObject("CastBar").transform;
+                castBar.SetParent(hud, false);
+                castBack = SoulSprites.Renderer("CastBack", castBar, SoulSprites.Pixel, new Color(0, 0, 0, .8f), 804);
+                castBack.transform.localScale = new Vector3(CastWidth + .06f, CastHeight + .05f, 1);
+                castFill = SoulSprites.Renderer("CastFill", castBar, SoulSprites.Pixel, CastColor, 805);
+                castText = SoulSprites.WorldText("CastName", castBar, "", 2.7f, Color.white, 806);
+                castText.fontStyle = FontStyles.Bold;
+                castText.outlineWidth = .32f;
+                castText.transform.localPosition = new Vector3(0, .2f, 0);
+            }
+            if (castName != name) castText.text = name;
+            castName = name;
+            castSeenAt = Time.time;
+        }
+
+        void DrawCast()
+        {
+            if (castBar == null) return;
+            if (castState == CastState.Charging && castFrame != Time.frameCount)
+            {
+                // the wind-up is over: nearly full, it went off; otherwise it was cut short
+                castState = castProgress >= .8f ? CastState.Released : CastState.Broken;
+                castAfter = 0;
+                if (castState == CastState.Released) castProgress = 1;
+            }
+            if (dead || hidden) castState = CastState.None;
+            float alpha = 1;
+            Color fill = CastColor;
+            if (castState == CastState.Released)
+            {
+                castAfter += Time.deltaTime;
+                fill = Color.Lerp(Color.white, fill, Mathf.Clamp01(castAfter / .15f)); // the flash as it goes off
+                alpha = 1 - Mathf.Clamp01((castAfter - CastHold) / CastFadeTime);
+            }
+            else if (castState == CastState.Broken)
+            {
+                castAfter += Time.deltaTime;
+                fill = new Color(.55f, .55f, .55f);
+                alpha = 1 - Mathf.Clamp01(castAfter / CastBrokenTime);
+            }
+            if (castState == CastState.None || alpha <= 0)
+            {
+                castState = CastState.None;
+                if (castBar.gameObject.activeSelf) castBar.gameObject.SetActive(false);
+                return;
+            }
+            if (!castBar.gameObject.activeSelf) castBar.gameObject.SetActive(true);
+            // zoomed out it stays as big on screen; a boss's is a little bigger
+            float zoom = SoulFloatingText.Zoom * (HasBossVisual ? 1.3f : 1);
+            castBar.localScale = Vector3.one * zoom;
+            castBar.localPosition = Vector3.up * (.36f + .14f * zoom); // above the status icon
+            castFill.transform.localScale = new Vector3(CastWidth * castProgress, CastHeight, 1);
+            castFill.transform.localPosition = new Vector3(-CastWidth * .5f * (1 - castProgress), 0, 0);
+            fill.a = alpha;
+            castFill.color = fill;
+            castBack.color = new Color(0, 0, 0, .8f * alpha);
+            castText.color = new Color(1, 1, 1, alpha);
         }
 
         void ApplyColors(Color multiplier)
@@ -440,5 +645,38 @@ namespace SoulMercenaries
 
         public void SetBool(string param) { if (animator != null && bools.Contains(param)) animator.SetBool(param, true); }
         public void UnsetBool(string param) { if (animator != null && bools.Contains(param)) animator.SetBool(param, false); }
+    }
+
+    // One after-image of a dash: the body's frame where it was, fading out.
+    public sealed class SoulDashGhost : MonoBehaviour
+    {
+        const float Life = .22f;
+        SpriteRenderer image;
+        Color color;
+        float age;
+
+        public static void Spawn(SpriteRenderer body, Color color)
+        {
+            var go = new GameObject("Dash Ghost");
+            go.transform.position = body.transform.position;
+            go.transform.rotation = body.transform.rotation;
+            go.transform.localScale = body.transform.lossyScale;
+            var image = go.AddComponent<SpriteRenderer>();
+            image.sprite = body.sprite;
+            image.flipX = body.flipX;
+            image.sortingLayerID = body.sortingLayerID;
+            image.sortingOrder = body.sortingOrder - 1;
+            image.color = color;
+            var ghost = go.AddComponent<SoulDashGhost>();
+            ghost.image = image;
+            ghost.color = color;
+        }
+
+        void Update()
+        {
+            age += Time.deltaTime;
+            if (age >= Life) { Destroy(gameObject); return; }
+            image.color = new Color(color.r, color.g, color.b, color.a * (1 - age / Life));
+        }
     }
 }

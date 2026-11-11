@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_runak
+  m_EditorClassIdentifier: 
+  Id: runak
+  DisplayName: "\uB8E8\uB099"
+  Template: {fileID: 11400000, guid: 920e13e9fe06c9c41a3a139487d03af8, type: 2}
+  Race: {fileID: 11400000, guid: 8adb698eb1918454887fa5719c2fdbb6, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uC0AC\uB9C9 \uC804\uAC08"
+  Concept: "\uBAA8\uB798 \uC18D\uC5D0 \uC228\uC5B4 \uC788\uB2E4\uAC00 \uB3C5\uCE68\uCC98\uB7FC
+    \uCC0C\uB985\uB2C8\uB2E4."
+  Synopsis: "\uC0AC\uB9C9 \uBD80\uC871\uC758 \uC804\uC0AC. \uBAA8\uB798 \uD3ED\uD48D
+    \uC18D\uC5D0\uC11C \uC228\uC744 \uCC38\uACE0 \uD55C\uB098\uC808\uC744 \uAE30\uB2E4\uB9B4
+    \uC218 \uC788\uB2E4. \uC804\uAC08 \uB3C5\uC5D0\uB294 \uC5B4\uB9B4 \uC801\uBD80\uD130
+    \uC775\uC219\uD558\uB2E4."
+  Up: 16
+  Down: 20
+  Stats:
+  - Stat: 18
+    Value: 5
+  - Stat: 16
+    Value: 5
+  - Stat: 20
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 1
+  - Stat: 16
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b715a868160b292489fea32dd679391a, type: 2}
+  - {fileID: 11400000, guid: fc652a8ae3bdd5f4785413794fb2f952, type: 2}
+  - {fileID: 11400000, guid: 6ea29ac6db80c1b458ff39512159c2fc, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: ac5929e190144404fbb93b0213c9cb8b, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair8#6A5A3A
+    Horns: 
+    Armor: Arabian
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveAdrenaline
   m_EditorClassIdentifier: 
   SkillName: "\uC544\uB4DC\uB808\uB0A0\uB9B0"
-  Description: 
+  Description: "\uC704\uAE30\uC5D0 \uBAB0\uB9B4\uC218\uB85D \uBAB8\uC774 \uAC00\uBCBC\uC6CC\uC9D1\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 23ce360f34831d546a4f40339336a7e8, type: 3}
   SoulId: adrenaline
   SoulEvent: 0

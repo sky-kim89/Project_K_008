@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa4494f79caf49e4ad947c84294899cf, type: 3}
+  m_Name: BossActionCrystalGolem_volley
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: caff9d217ae6b274eafffd7528bbe05c, type: 2}
+  Frames:
+  - {fileID: 954249711, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: 726136760, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: 1466025046, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: -1977937734, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: 1144877033, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: -406398064, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: -1470897780, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: -1009983939, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: -2126327464, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: 1321869634, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: -2053617999, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  - {fileID: 1849700937, guid: c3040c857c914174c8c798b2fd8c8793, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0.65
+  PrepareFrames: 4
+  RecoveryFrames: 4
+  ActiveTime: 0.3
+  Recovery: 0.7
+  PulseInterval: 0.025
+  HitAtEnd: 0
+  HitEachTargetOnce: 1
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.3
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 2
+  JumpHeight: 2
+  Kind: 2
+  GrowthSpacing: 2.5
+  CentreRadius: 2.4
+  ProjectileLength: 1.4
+  VolleyAngle: 30
+  EnrageRestScale: 0.75

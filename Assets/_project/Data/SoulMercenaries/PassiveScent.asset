@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveScent
   m_EditorClassIdentifier: 
   SkillName: "\uC804\uB9AC\uD488 \uB0C4\uC0C8"
-  Description: 
+  Description: "\uB0C4\uC0C8\uB85C \uC228\uC740 \uBB38\uACFC \uC804\uB9AC\uD488\uC744 \uCC3E\uC544\uB0C5\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: e1d4a5072c0493343bebdb9190dc64c6, type: 3}
   SoulId: scent
   SoulEvent: 0

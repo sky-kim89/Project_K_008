@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: SkillBlizzard
   m_EditorClassIdentifier: 
   SkillName: "\uB208\uBCF4\uB77C"
-  Description: "\uC81C\uC5B4\uD615. \uB113\uC740 \uB208\uBCF4\uB77C\uB85C \uACF5\xB7\uC774\uC18D\uC744
-    \uB0AE\uCD94\uACE0 \uAC01\uAC01 40% \uD655\uB960\uB85C \uBE59\uACB0\uC2DC\uD0B5\uB2C8\uB2E4."
+  Description: "\uB113\uAC8C \uB208\uBCF4\uB77C\uB97C \uC77C\uC73C\uCF1C \uC801\uC758 \uACF5\uACA9\u00B7\uC774\uB3D9 \uC18D\uB3C4\uB97C \uB0AE\uCD94\uACE0, 40% \uD655\uB960\uB85C \uC5BC\uB9BD\uB2C8\uB2E4."
   Cooldown: 4.8
   SoulId: blizzard
   Trigger: 9
@@ -25,6 +24,11 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 9
+    Strength: 1.03
+    Duration: 0
+    Keys: []
   StartFx: 3
   ImpactFx: 13
   Costs:
@@ -84,7 +88,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 3
-  UpgradeTo: {fileID: 11400000, guid: 34c857806ca9b8145b19b38371ca37cd, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

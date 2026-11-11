@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d58a8369b544c3dae0cf08cd4df5ba2, type: 3}
+  m_Name: BossActionToadLord_harpoon
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: fd7539768c9be0e40b7e79a1884bc88c, type: 2}
+  Frames:
+  - {fileID: 462290022, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: 877779255, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: 305445760, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: 1782438437, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: -1032139566, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: -29590713, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: 2029503347, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: -3958078, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: -1860872452, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: 1472287455, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: 1613979673, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  - {fileID: -1389835706, guid: b64aefe38c09ab94199d18a4c7225fb8, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 4
+  RecoveryFrames: 4
+  ActiveTime: 0.08
+  Recovery: 0.35
+  PulseInterval: 0
+  HitAtEnd: 1
+  HitEachTargetOnce: 0
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.4
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 6
+  JumpHeight: 3.2
+  Kind: 0
+  PoolSkill: {fileID: 11400000, guid: ca033e664de23b047b176b907e958336, type: 2}
+  SpitSkill: {fileID: 0}
+  TongueTime: 0.08
+  SpitFlight: 0.65
+  BloomLead: 1.3
+  BloomInterval: 0.45
+  TongueRetract: 0.09
+  TongueReadyLead: 0.06
+  OpenStart: 4
+  OpenEnd: 7
+  LeapApex: 0.45
+  TongueWidth: 0.65
+  BloomRadius: 2.2
+  BloomSpread: 6.8
+  PoolLimit: 2
+  EnrageRestScale: 0.7

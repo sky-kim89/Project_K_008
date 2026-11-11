@@ -27,12 +27,9 @@ MonoBehaviour:
   - Stat: 49
     Value: 2.5
   Patterns:
-  - {fileID: 11400000, guid: 67b6202b5f748204d829fa16631ac08b, type: 2}
-  - {fileID: 11400000, guid: a2ed98eede175424f8ac81710a84c70c, type: 2}
+  - {fileID: 11400000, guid: e1c593feecaffb0419873a7a2129a2be, type: 2}
   - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
-  ActiveSkills:
-  - {fileID: 11400000, guid: 2c759a0e2c3947e47ba071acb6c29f48, type: 2}
-  - {fileID: 11400000, guid: 838fc85b468b8b747af6a3d1bc314332, type: 2}
+  ActiveSkills: []
   Passives: []
   Height: 2.8
   Weight: 220
@@ -44,25 +41,28 @@ MonoBehaviour:
   Evasive: 0
   Undead: 0
   Telegraphs:
-  - {fileID: 11400000, guid: b4f30659da9a3bd47bc9a730629f504e, type: 2}
-  - {fileID: 11400000, guid: f575ddab0a3739446a29687bba59ead7, type: 2}
-  - {fileID: 11400000, guid: 3e706942394779449be8ef4582c1ec35, type: 2}
-  - {fileID: 11400000, guid: 6e03ae61a98ae8f459c4c4f638f03314, type: 2}
-  - {fileID: 11400000, guid: 66fd54e96a8569b49a4d347e657aa46b, type: 2}
-  - {fileID: 11400000, guid: 11bf891262f729a479c207ce4eb04ae6, type: 2}
+  - {fileID: 11400000, guid: a29675c45c994da4a881261cdf8b09fe, type: 2}
+  - {fileID: 11400000, guid: e12811d6e50bb134d9f41182a0a3c3e6, type: 2}
+  - {fileID: 11400000, guid: 5dba3ae006fb3b241bc36fd1dc23663d, type: 2}
+  - {fileID: 11400000, guid: d39a0130d96de1540acde11c62ffd462, type: 2}
+  - {fileID: 11400000, guid: bf6c9eae2faf7eb49bc5839cd104584d, type: 2}
+  - {fileID: 11400000, guid: 45916632e617fc94197299a35c952773, type: 2}
+  - {fileID: 11400000, guid: 1f0e9247f3d4bef43a76f5259dd0b9f8, type: 2}
   EnrageTelegraphs:
-  - {fileID: 11400000, guid: d28206122a519864fac934edc6231704, type: 2}
-  - {fileID: 11400000, guid: b4f30659da9a3bd47bc9a730629f504e, type: 2}
-  - {fileID: 11400000, guid: 9f97d4531639cd34393ddba12b7ee119, type: 2}
-  - {fileID: 11400000, guid: 3e706942394779449be8ef4582c1ec35, type: 2}
-  - {fileID: 11400000, guid: 6e03ae61a98ae8f459c4c4f638f03314, type: 2}
-  - {fileID: 11400000, guid: 66fd54e96a8569b49a4d347e657aa46b, type: 2}
-  - {fileID: 11400000, guid: 11bf891262f729a479c207ce4eb04ae6, type: 2}
-  EnrageBuff:
-  - Stat: 39
-    Value: 0.2
+  - {fileID: 11400000, guid: 1f0e9247f3d4bef43a76f5259dd0b9f8, type: 2}
+  - {fileID: 11400000, guid: d39a0130d96de1540acde11c62ffd462, type: 2}
+  - {fileID: 11400000, guid: a29675c45c994da4a881261cdf8b09fe, type: 2}
+  - {fileID: 11400000, guid: bf6c9eae2faf7eb49bc5839cd104584d, type: 2}
+  - {fileID: 11400000, guid: e12811d6e50bb134d9f41182a0a3c3e6, type: 2}
+  - {fileID: 11400000, guid: 5dba3ae006fb3b241bc36fd1dc23663d, type: 2}
+  - {fileID: 11400000, guid: 45916632e617fc94197299a35c952773, type: 2}
+  EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
   DisplayName: "\uD638\uC218\uC758 \uC8FC\uC778"
-  UseMonsterSprite: 0
+  BossVisual: {fileID: 11400000, guid: 884e3174a7f1f594ba9adbb15939b8a5, type: 2}
+  UseMonsterSprite: 1
   MonsterRace: 16
   Appearance:
     Body: Merman
@@ -79,5 +79,5 @@ MonoBehaviour:
     Shield: RoyalGreatShield
     Back: 
     Firearm: 
-  Tint: {r: 0.72, g: 0.95, b: 1, a: 1}
-  Portrait: {fileID: 1095076143333149325, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}
+  Tint: {r: 1, g: 1, b: 1, a: 1}
+  Portrait: {fileID: -107117722, guid: 63227e1ce05bedd419d8daa39e98b2d7, type: 3}

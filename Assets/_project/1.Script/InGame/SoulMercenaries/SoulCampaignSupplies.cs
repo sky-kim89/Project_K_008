@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SoulMercenaries
 {
-    // The storehouse (창고) and what goes down with each party. A party has one list of provisions (준비물): up to
+    // The armoury (무기고) and the supplies on the shelf (상점 → 보관품) and what goes down with each party. A party has one list of provisions (준비물): up to
     // CarryKinds kinds (2, up to 4 with the guild's 준비물 칸), 1–CarryLimit (3) of each — potions drink themselves, the camp
     // kit, the return and mending scrolls and the soul stones are used by the party itself. The enhancement
     // scrolls are not packed: whoever watches reads them straight from the store (SoulGameplayController).
@@ -144,7 +144,7 @@ namespace SoulMercenaries
         void Unpack(SoulDungeonSession session)
         {
             foreach (var entry in session.Belt) AddSupply(entry.Key, entry.Value);
-            foreach (var entry in session.Pouch) AddSupply(entry.Key, entry.Value);
+            foreach (var entry in session.Pouch) AddSupply(entry.Key, entry.Key == SoulSupplies.CampKit ? Mathf.Max(0, entry.Value - session.FreeKits) : entry.Value); // (야영 보급's stays behind)
         }
 
         // ── shop ─────────────────────────────────────────────────
@@ -153,13 +153,12 @@ namespace SoulMercenaries
         {
             var list = new List<SoulSupply>();
             foreach (var supply in SoulSupplies.All)
-                if (supply.ShopLevel > 0 && supply.ShopLevel <= Level(SoulBuildingKind.Shop)
-                    || supply.Id == SoulSupplies.ReturnScroll && PerkLevel(SoulPerk.ReturnScrollShop) > 0) list.Add(supply); // 귀환 두루마리 조달
+                if (supply.ShopLevel > 0 && supply.ShopLevel <= Level(SoulBuildingKind.Shop)) list.Add(supply);
             return list;
         }
 
         public int SupplyPrice(SoulSupply supply)
-            => Mathf.RoundToInt((supply.Id == SoulSupplies.ReturnScroll ? ReturnScrollPrice : supply.Price) * PriceScale * SupplyDiscount);
+            => Mathf.RoundToInt(supply.Price * PriceScale * SupplyDiscount);
 
         public bool BuySupply(SoulSupply supply)
         {

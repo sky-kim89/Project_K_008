@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_kardin
+  m_EditorClassIdentifier: 
+  Id: kardin
+  DisplayName: "\uCE74\uB974\uB518"
+  Template: {fileID: 11400000, guid: 805e5be09b2de204d93ee34e7f2b215e, type: 2}
+  Race: {fileID: 11400000, guid: 8adb698eb1918454887fa5719c2fdbb6, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uBD88\uAE38 \uC0AC\uB0E5\uAFBC"
+  Concept: "\uBD88\uB85C \uC0AC\uB0E5\uAC10\uC744 \uBAB0\uC544 \uB05D\uB0C5\uB2C8\uB2E4."
+  Synopsis: "\uB4E4\uBD88\uC774 \uBC88\uC9C0\uB294 \uCD08\uC6D0\uC5D0\uC11C \uC0AC\uB0E5\uD558\uB358
+    \uC218\uC778. \uBD88\uC744 \uBB34\uC11C\uC6CC\uD558\uB294 \uC9D0\uC2B9\uB4E4\uACFC
+    \uB2EC\uB9AC \uADF8\uB294 \uBD88 \uC18D\uC744 \uAC77\uB294\uB2E4. \uADF8\uC744\uB9B0
+    \uAF2C\uB9AC \uB05D\uC774 \uC790\uB791\uC774\uB2E4."
+  Up: 18
+  Down: 20
+  Stats:
+  - Stat: 19
+    Value: 5
+  - Stat: 18
+    Value: 3
+  - Stat: 16
+    Value: 2
+  - Stat: 20
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 1
+  - Stat: 18
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
+  - {fileID: 11400000, guid: ca0d1b3be9adbbb4a8e63ca3f3c7ecb7, type: 2}
+  - {fileID: 11400000, guid: d117906240b357143970d38513d98ac6, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 88acda6b05f64414eafa7b2737af53d1, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair8#8A3A1A
+    Horns: 
+    Armor: BanditTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

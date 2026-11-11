@@ -13,10 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_baron
   m_EditorClassIdentifier: 
   SkillName: "\uBD88\uAD74"
-  Description: "\uD55C \uCE35\uC5D0 \uD55C \uBC88, \uC4F0\uB7EC\uC9C8 \uD53C\uD574\uB97C
-    HP 1\uB85C \uBC84\uD301\uB2C8\uB2E4. \uADFC\uC811 \uD53C\uACA9 \uD53C\uD574\uC758
-    20%\uB97C \uB418\uB3CC\uB824\uC8FC\uACE0, \uBD80\uC0C1\uC774 40% \uB290\uB9AC\uAC8C
-    \uC313\uC785\uB2C8\uB2E4."
+  Description: "\uD55C \uCE35\uC5D0 \uD55C \uBC88, \uC4F0\uB7EC\uC9C8 \uD53C\uD574\uB97C HP 1\uB85C \uBC84\uD301\uB2C8\uB2E4. \uADFC\uC811 \uACF5\uACA9\uC73C\uB85C \uBC1B\uC740 \uD53C\uD574\uC758 20%\uB97C \uB418\uB3CC\uB824\uC8FC\uACE0, \uBD80\uC0C1\uC774 40% \uB290\uB9AC\uAC8C \uC313\uC785\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 70bd86b73bbdab24a88b536dd9d0a1bb, type: 3}
   SoulId: sig_baron
   SoulEvent: 0

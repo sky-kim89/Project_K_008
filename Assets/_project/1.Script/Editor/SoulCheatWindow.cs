@@ -14,7 +14,7 @@ public class SoulCheatWindow : EditorWindow
 {
     int tab;
     static readonly string[] Tabs = { "시간", "원정", "재화", "용병", "던전" };
-    int gold = 10000, supplyCount = 5, levels = 1, renown = 100;
+    int gold = 10000, supplyCount = 5, levels = 1;
     Vector2 scroll;
 
     [MenuItem(ProjectKMenu.Tool + "영혼 용병단 치트", priority = ProjectKMenu.ToolPrio + 11)]
@@ -67,7 +67,7 @@ public class SoulCheatWindow : EditorWindow
             if (GUILayout.Button("+6시간")) Skip(360);
             if (GUILayout.Button("다음 날 00:00")) Skip(SoulClock.DayMinutes - SoulClock.TimeOfDay(c.Clock));
         }
-        if (!c.Victory && !c.WaveActive && GUILayout.Button($"{c.NextWave}차 웨이브 1분 전으로")) { c.Clock = Mathf.Max(c.Clock, SoulCampaign.WaveTime(c.NextWave) - 1); c.Touch("[치트] " + SoulClock.Text(c.Clock)); }
+        if (!c.Victory && !c.WaveActive && GUILayout.Button($"{c.NextWave}차 웨이브 도전 열기")) { c.FloorsCleared = Mathf.Max(c.FloorsCleared, c.NextWave); c.Touch($"[치트] {c.NextWave}차 웨이브 도전 가능"); }
     }
 
     // Straight to a time today: the clock jumps (parties below do not get the time in between).
@@ -129,16 +129,13 @@ public class SoulCheatWindow : EditorWindow
             gold = EditorGUILayout.IntField(gold);
             if (GUILayout.Button("금화 추가", GUILayout.Width(100))) { c.Wallet.Add(eItem.Gold, gold); c.Touch($"[치트] 금화 +{gold}"); }
         }
-        using (new EditorGUILayout.HorizontalScope())
-        {
-            renown = EditorGUILayout.IntField(renown);
-            if (GUILayout.Button("명성 추가", GUILayout.Width(100))) { c.Renown += renown; c.Touch($"[치트] 명성 +{renown}"); }
-        }
         if (GUILayout.Button("건물 전부 최대 레벨"))
         {
             foreach (var def in c.Data.Buildings) c.Levels[def.Kind] = def.UpgradeCosts == null || def.UpgradeCosts.Length <= 1 ? Mathf.Max(1, c.Level(def.Kind)) : c.MaxLevelOf(def.Kind);
+            c.SyncParties(); c.RefreshOffers();
             c.Touch("[치트] 건물 최대 레벨");
         }
+        if (GUILayout.Button("길드 특성 초기화")) c.ResetPerks();
 
         EditorGUILayout.Space(6);
         EditorGUILayout.LabelField("소모품", EditorStyles.boldLabel);

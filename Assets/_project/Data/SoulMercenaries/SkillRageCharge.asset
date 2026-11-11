@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillRageCharge
   m_EditorClassIdentifier: 
   SkillName: "\uBD84\uB178\uC758 \uB3CC\uACA9"
-  Description: 
+  Description: "\uBD84\uB178\uC5D0 \uCC28 \uC801\uC5D0\uAC8C \uB3CC\uC9C4\uD574 \uB4E4\uC774\uBC1B\uACE0 \uBA40\uB9AC \uBC00\uCCD0 \uB0C5\uB2C8\uB2E4."
   Cooldown: 8
   SoulId: rage_charge
   Trigger: 3
@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 4
+  CastTween:
+    Style: 6
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 2
-  ImpactFx: 1
+  ImpactFx: 26
   Costs:
   - Resource: 0
     Amount: 9
@@ -83,7 +88,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 1
-  UpgradeTo: {fileID: 11400000, guid: c6a9be0a08804d644bb227f970c72702, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []
@@ -100,7 +105,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 1.2
+  KnockDown: 0.3
+  KnockDownTime: 1.4
   Range: 1.8
+  Advance: 1.25
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 1.7

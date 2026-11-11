@@ -82,7 +82,7 @@ namespace SoulMercenaries
                 if (!hero.Alive) continue;
                 foreach (var potion in order)
                 {
-                    if (Count(Belt, potion.Id) <= 0 || !SoulSupplies.Wants(potion.Id, hero, partyFighting)) continue;
+                    if (Count(Belt, potion.Id) <= 0 || !SoulSupplies.Wants(potion.Id, hero, partyFighting, Orders.PotionHealth)) continue;
                     string key = hero.CombatId + ":" + potion.Id;
                     if (drunkAt.TryGetValue(key, out float last) && clock - last < SoulSupplies.PotionCooldown) continue;
                     drunkAt[key] = clock;
@@ -125,6 +125,7 @@ namespace SoulMercenaries
             var def = SoulSupplies.Get(id);
             reader = reader != null && reader.Alive ? reader : Leader;
             Pouch[id]--;
+            if (id == SoulSupplies.CampKit && FreeKits > 0) FreeKits--; // the guild's first
             string text;
             if (id == SoulSupplies.ReturnScroll)
             {
@@ -165,7 +166,7 @@ namespace SoulMercenaries
         {
             if (ScrollWait > 0) ScrollWait = Mathf.Max(0, ScrollWait - dt);
             DungeonMinutes += dt;
-            if (Camping <= 0 && !Sleeping)
+            if (Camping <= 0)
                 foreach (var hero in Mercenaries)
                     if (hero.Alive) SoulFatigue.Add(hero, SoulFatigue.Gain(hero, dt, partyFighting));
             if (RecallLeft > 0)

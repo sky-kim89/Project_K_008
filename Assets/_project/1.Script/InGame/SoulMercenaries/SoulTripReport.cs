@@ -91,6 +91,7 @@ namespace SoulMercenaries
         // HP off `unit` with no blow to draw (status ticks, thorns, reflection, counters, passives), credited to `by`.
         public static float Hurt(SoulCombatant by, SoulCombatant unit, float amount, string source)
         {
+            if (unit.Invulnerable) return 0;
             float before = unit.Hp;
             unit.Hp = Mathf.Max(0, unit.Hp - Mathf.Max(0, amount));
             float lost = before - unit.Hp;
@@ -113,7 +114,7 @@ namespace SoulMercenaries
         public readonly Dictionary<SoulMercenary, Line> Heroes = new Dictionary<SoulMercenary, Line>();
         public readonly List<SoulItem> Items = new List<SoulItem>();
         public readonly List<string> Supplies = new List<string>();  // supply ids found in chests
-        public readonly List<string> Absorbed = new List<string>();  // "who: whose soul"
+        public readonly List<(SoulMercenary hero, SoulData soul)> Absorbed = new List<(SoulMercenary, SoulData)>();
 
         public Line For(SoulMercenary hero)
         {
@@ -141,12 +142,13 @@ namespace SoulMercenaries
 
     public enum SoulFindKind { Item, Book, Soul, Supply }
 
-    // The report of a finished expedition (saved): kept in the village for the party to be looked at.
+    // The report of a party's last expedition (saved): one a party, the newest replacing the one before.
     [Serializable]
     public sealed class SoulTripReport
     {
         public int Party, Day, Floor, Gold;
         public int Wave; // > 0: the village's defence against that wave
+        public bool Challenge; // through the boss portal
         public string Outcome;
         public bool Seen;
         public List<SoulTripHero> Heroes = new List<SoulTripHero>();
@@ -163,14 +165,6 @@ namespace SoulMercenaries
         public int LevelFrom, LevelTo, Trained, Kills, Evasions, Guards;
         public float Dealt, Taken;
         public SoulMeter Meter = new SoulMeter(); // by source (older reports: empty)
-        public List<SoulTripGain> Gains = new List<SoulTripGain>();
-    }
-
-    [Serializable]
-    public sealed class SoulTripGain
-    {
-        public StatType Stat;
-        public int Amount;
     }
 
     [Serializable]
@@ -180,6 +174,12 @@ namespace SoulMercenaries
         public string Name;
         public int Grade;   // items: the grade colour
         public bool Worn;   // items: put on down there
+        public SoulSave.Item Gear;           // items: the piece as saved (its options for the tooltip)
+        [NonSerialized] public SoulItem Item; // items: read back from Gear
+        public string Key;                   // books: the skill asset, souls: the soul asset
+        public string Hero;                  // souls: who absorbed it (empty: kept in a soul stone)
+        [NonSerialized] public SoulActiveSkillData Book; // read back from Key
+        [NonSerialized] public SoulData Soul;
     }
 
     // Who went down, as they were when they left (levels and the stats that grow in the dungeon).
@@ -212,15 +212,14 @@ namespace SoulMercenaries
 
     public sealed partial class SoulCampaign
     {
-        public const int KeptReports = 30;
-        // Newest first.
+        // Newest first, one a party.
         public readonly List<SoulTripReport> Reports = new List<SoulTripReport>();
         public SoulTripReport LastReport(int party) => Reports.Find(r => r.Party == party);
 
         SoulTripReport MakeReport(SoulExpedition trip)
         {
             var session = trip.Session;
-            var report = new SoulTripReport { Party = trip.Number, Day = SoulClock.Day(Clock), Floor = session.Floor, Wave = trip.Wave, Gold = session.Gold, Outcome = trip.Status };
+            var report = new SoulTripReport { Party = trip.Number, Day = SoulClock.Day(Clock), Floor = session.Floor, Wave = trip.Wave, Challenge = trip.Challenge, Gold = session.Gold, Outcome = trip.Status };
             foreach (var hero in trip.Party)
             {
                 var line = session.Tally.For(hero);
@@ -229,26 +228,17 @@ namespace SoulMercenaries
                     Id = hero.Id, Name = hero.Name, Alive = session.Mercenaries.Contains(hero) && hero.Alive, LevelTo = hero.Level, Trained = hero.Trained,
                     Kills = line.Kills, Evasions = line.Evasions, Guards = line.Guards, Dealt = line.Dealt, Taken = line.Taken, Meter = line.Meter,
                 };
-                if (trip.Start.TryGetValue(hero, out var start))
-                {
-                    entry.LevelFrom = start.Level;
-                    foreach (var stat in SoulTripStart.Grown)
-                    {
-                        int gain = Mathf.RoundToInt(SoulTripStart.Grew(hero, stat) - start.Stats[stat]);
-                        if (gain > 0) entry.Gains.Add(new SoulTripGain { Stat = stat, Amount = gain });
-                    }
-                }
-                else entry.LevelFrom = hero.Level;
+                entry.LevelFrom = trip.Start.TryGetValue(hero, out var start) ? start.Level : hero.Level;
                 report.Heroes.Add(entry);
             }
             foreach (var item in session.Tally.Items)
-                report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Item, Name = item.Name, Grade = item.Grade, Worn = !session.Inventory.Contains(item) });
-            foreach (var book in session.FoundBooks) report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Book, Name = book.SkillName });
-            foreach (var soul in session.Tally.Absorbed) report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Soul, Name = soul });
-            foreach (var soul in session.Vault) report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Soul, Name = soul.OriginMonster + " (영혼석)" });
+                report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Item, Name = item.Name, Grade = item.Grade, Worn = !session.Inventory.Contains(item), Gear = SoulSave.Write(item), Item = item });
+            foreach (var book in session.FoundBooks) report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Book, Name = book.SkillName, Key = book.name, Book = book });
+            foreach (var (hero, soul) in session.Tally.Absorbed) report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Soul, Name = soul.OriginMonster, Key = soul.name, Hero = hero.Id, Soul = soul });
+            foreach (var soul in session.Vault) report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Soul, Name = soul.OriginMonster, Key = soul.name, Soul = soul });
             foreach (var id in session.Tally.Supplies) report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Supply, Name = SoulSupplies.Get(id)?.Name ?? id });
+            Reports.RemoveAll(r => r.Party == report.Party);
             Reports.Insert(0, report);
-            while (Reports.Count > KeptReports) Reports.RemoveAt(Reports.Count - 1);
             return report;
         }
     }

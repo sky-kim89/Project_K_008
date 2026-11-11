@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillGroundSlam
   m_EditorClassIdentifier: 
   SkillName: "\uB300\uC9C0 \uAC15\uD0C0"
-  Description: 
+  Description: "\uB300\uC0C1 \uACC1\uC73C\uB85C \uB6F0\uC5B4\uC62C\uB77C \uB545\uC744 \uB0B4\uB9AC\uCC0D\uC5B4 \uC8FC\uBCC0 \uC801\uC744 \uBC00\uCCD0 \uB0C5\uB2C8\uB2E4. \uBAB8\uC774 \uBB34\uAC70\uC6B8\uC218\uB85D \uAC15\uD569\uB2C8\uB2E4."
   Cooldown: 7
   SoulId: ground_slam
   Trigger: 3
@@ -24,6 +24,11 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 4
+  CastTween:
+    Style: 7
+    Strength: 1.45
+    Duration: 0.58
+    Keys: []
   StartFx: 2
   ImpactFx: 19
   Costs: []
@@ -57,7 +62,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
-  OriginJob: "\uD22C\uC0AC"
+  OriginJob: "\uC218\uD638\uC790"
   Imbue:
     Kind: 0
     Chance:
@@ -100,7 +105,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0.9
+  KnockDown: 0.4
+  KnockDownTime: 1.6
   Range: 4
+  Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 0

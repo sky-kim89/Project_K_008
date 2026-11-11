@@ -27,11 +27,9 @@ MonoBehaviour:
   - Stat: 49
     Value: 2.5
   Patterns:
-  - {fileID: 11400000, guid: 018efcd100fe6c14581f081e9811d3aa, type: 2}
+  - {fileID: 11400000, guid: 95672149468667d45aa29f009859f59e, type: 2}
   - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
-  ActiveSkills:
-  - {fileID: 11400000, guid: 5e10293d8ec4eb34f9b05fa7852eab92, type: 2}
-  - {fileID: 11400000, guid: 719c872c417402043a1d40345b93d0c0, type: 2}
+  ActiveSkills: []
   Passives: []
   Height: 2.9
   Weight: 250
@@ -43,25 +41,27 @@ MonoBehaviour:
   Evasive: 0
   Undead: 0
   Telegraphs:
-  - {fileID: 11400000, guid: c1689bc412bde934685dfab333881072, type: 2}
-  - {fileID: 11400000, guid: 964829d278402ba4392d0096b85d64eb, type: 2}
-  - {fileID: 11400000, guid: 1bbabb855f85b2b4ba9483d0c2687d2c, type: 2}
-  - {fileID: 11400000, guid: 8577d278f67affb4a9fb92fd6544fbc1, type: 2}
-  - {fileID: 11400000, guid: fe6f212318dc07c469b24b4b45ded56b, type: 2}
-  - {fileID: 11400000, guid: 95ee4a9bcd0e0594a877769779dca2f3, type: 2}
+  - {fileID: 11400000, guid: dad1e6ce81041e94cb218ce697a65a95, type: 2}
+  - {fileID: 11400000, guid: 087f7017c58ea5849a22001c201212a2, type: 2}
+  - {fileID: 11400000, guid: b9f010a0daf078047b51f96ff6bfa07c, type: 2}
+  - {fileID: 11400000, guid: 04f02c84125592c4997378fa20be7d7f, type: 2}
+  - {fileID: 11400000, guid: 1c2e6adc70b8a664a8712b163c1a7cc7, type: 2}
+  - {fileID: 11400000, guid: 3cb63360cf7bbcd4ba79210232877a29, type: 2}
   EnrageTelegraphs:
-  - {fileID: 11400000, guid: 65e1288c9cb1d4f4db70381776aeb92a, type: 2}
-  - {fileID: 11400000, guid: c1689bc412bde934685dfab333881072, type: 2}
-  - {fileID: 11400000, guid: 620a500a18f49084094fe8153e31aeb2, type: 2}
-  - {fileID: 11400000, guid: 8577d278f67affb4a9fb92fd6544fbc1, type: 2}
-  - {fileID: 11400000, guid: fe6f212318dc07c469b24b4b45ded56b, type: 2}
-  - {fileID: 11400000, guid: 95ee4a9bcd0e0594a877769779dca2f3, type: 2}
-  - {fileID: 11400000, guid: 1bbabb855f85b2b4ba9483d0c2687d2c, type: 2}
-  EnrageBuff:
-  - Stat: 2
-    Value: 0.25
-  DisplayName: "\uD654\uC5FC \uB4DC\uB77C\uCF54"
-  UseMonsterSprite: 0
+  - {fileID: 11400000, guid: 3cb63360cf7bbcd4ba79210232877a29, type: 2}
+  - {fileID: 11400000, guid: ae3701d68cb63a942906afda6f180ab4, type: 2}
+  - {fileID: 11400000, guid: dad1e6ce81041e94cb218ce697a65a95, type: 2}
+  - {fileID: 11400000, guid: 1c2e6adc70b8a664a8712b163c1a7cc7, type: 2}
+  - {fileID: 11400000, guid: 087f7017c58ea5849a22001c201212a2, type: 2}
+  - {fileID: 11400000, guid: 04f02c84125592c4997378fa20be7d7f, type: 2}
+  - {fileID: 11400000, guid: b9f010a0daf078047b51f96ff6bfa07c, type: 2}
+  EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  DisplayName: "\uD654\uAD6C\uC758 \uC544\uADC0"
+  BossVisual: {fileID: 11400000, guid: 29a0f8b5445ef5e40b3f0654ce9164f9, type: 2}
+  UseMonsterSprite: 1
   MonsterRace: 16
   Appearance:
     Body: Drakosha
@@ -78,5 +78,5 @@ MonoBehaviour:
     Shield: 
     Back: 
     Firearm: 
-  Tint: {r: 1, g: 0.75, b: 0.7, a: 1}
-  Portrait: {fileID: 515130527389888433, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}
+  Tint: {r: 1, g: 1, b: 1, a: 1}
+  Portrait: {fileID: 556091912, guid: 3ecb2cf0559e1cf41a9712e7a936a999, type: 3}

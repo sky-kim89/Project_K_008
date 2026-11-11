@@ -49,10 +49,15 @@ namespace SoulMercenaries
             var side = SoulKit.Side(sideArea);
             var header = HeroSummary(side, hero, row =>
             {
+                // two lines: what it is, then its time and price (one long line read badly)
                 string block = Campaign.TrainBlock(hero);
-                var train = SoulUi.Button(row, block ?? $"훈련 +{hero.Trained + 1} · {Remaining(Campaign.TrainingMinutes(hero))} · {Campaign.TrainingCost(hero)} 금화", block == null ? new Color(.2f, .42f, .7f) : SoulUi.TabInactive,
-                    () => { Campaign.Train(hero); Message = null; }, 20);
+                string label = block ?? $"<b>훈련 {hero.Trained + 1}/{SoulCampaign.MaxTrainings}</b>\n<size=80%>{Hours(Campaign.TrainingMinutes(hero))}  ·  "
+                    + SoulUi.Colored($"{Campaign.TrainingCost(hero):N0} 금화", Campaign.Gold >= Campaign.TrainingCost(hero) ? SoulUi.Accent : SoulUi.Bad) + "</size>";
+                var train = SoulUi.Button(row, label, block == null ? new Color(.2f, .42f, .7f) : SoulUi.TabInactive,
+                    () => { Campaign.Train(hero); Message = null; }, 24, block == null ? SoulIconSet.Ui("level") : null);
                 train.interactable = block == null;
+                var text = train.GetComponentInChildren<TMP_Text>();
+                if (text != null) text.lineSpacing = -6;
             }, () => OpenSheet(hero));
             if (Campaign.IsTraining(hero)) SoulAttackLoop.Attach(header, hero);
         }
@@ -126,14 +131,15 @@ namespace SoulMercenaries
             sparFloor = Mathf.Clamp(sparFloor, 1, maxFloor);
 
             SoulKit.Section(main, "층", $"적 ×{SoulDungeonSession.MonsterPower(sparFloor):0.#}");
-            var floors = SoulKit.Grid(main, new Vector2(64, 52), 8);
-            for (int floor = 1; floor <= maxFloor; floor++)
+            var floors = SoulKit.FitGrid(main, 64, 52, 8, SoulDungeonSession.FinalFloor);
+            for (int floor = 1; floor <= SoulDungeonSession.FinalFloor; floor++)
             {
                 int f = floor;
                 var button = SoulUi.Button(floors, $"{f}층", f == sparFloor ? SoulUi.TabActive : SoulUi.TabInactive, () => { sparFloor = f; Refresh(); }, 18);
+                button.interactable = f <= maxFloor;
             }
             SoulKit.Section(main, "상대");
-            var opponents = SoulKit.Grid(main, new Vector2(260, 180), 16);
+            var opponents = SoulKit.FitGrid(main, 260, 180, 16, System.Enum.GetValues(typeof(SoulSparOpponent)).Length);
             foreach (SoulSparOpponent kind in System.Enum.GetValues(typeof(SoulSparOpponent)))
             {
                 var opponent = kind;
@@ -153,36 +159,47 @@ namespace SoulMercenaries
             var side = SoulKit.Side(sideArea);
             if (spar == null) { SoulKit.Section(side, "결과"); return; }
             SoulKit.Section(side, spar.Won ? "승리" : spar.Seconds >= SoulSparring.MaxSeconds ? "시간 초과" : "패배", $"{spar.Opponent} · {spar.Seconds:0.0}초");
-            float most = 1;
-            foreach (var line in spar.Lines) most = Mathf.Max(most, Mathf.Max(line.Dealt, Mathf.Max(line.Taken, line.Meter.Total(SoulMeterKind.Heal))));
-            foreach (var line in spar.Lines) ResultRow(side, line, most);
-            if (!SoulMeterView.Any(spar.Lines.ConvertAll(l => l.Meter))) return;
-            SoulKit.Section(side, "전투 통계");
-            SoulMeterView.Show(side, spar.Lines.ConvertAll(l =>
-            {
-                var who = Campaign.Roster.Find(h => h.Name == l.Name);
-                return new SoulMeterView.Member { Name = l.Name, Face = who != null ? SoulPortraits.For(who) : null, Hero = who, Meter = l.Meter };
-            }));
+            var members = SoulMeterView.Any(spar.Lines.ConvertAll(l => l.Meter))
+                ? spar.Lines.ConvertAll(l =>
+                {
+                    var who = Campaign.Roster.Find(h => h.Name == l.Name);
+                    return new SoulMeterView.Member { Name = l.Name, Face = who != null ? SoulPortraits.For(who) : null, Hero = who, Meter = l.Meter };
+                })
+                : null;
+            var meter = members != null ? new SoulMeterView(members) : null;
+            meter?.Tabs(side);
+            for (int i = 0; i < spar.Lines.Count; i++) ResultRow(side, spar.Lines[i], members?[i], meter);
         }
 
-        // One mercenary's fight: portrait, dealt / taken / healed as bars, evasion and guard counts, what it used most.
-        void ResultRow(Transform side, SoulSparLine line, float most)
+        // One mercenary's fight: portrait, damage taken, evasion and guard counts, what it used most; under it its
+        // share of the picked 딜 / 힐 / 탱 (SoulMeterView); a click opens what it came from right under it.
+        void ResultRow(Transform side, SoulSparLine line, SoulMeterView.Member member, SoulMeterView meter)
         {
             var who = Campaign.Roster.Find(h => h.Name == line.Name);
-            var row = SoulUi.Panel("Result", side, line.Downed > 0 ? new Color(.2f, .08f, .1f) : SoulKit.CardBg, true).rectTransform;
+            var box = SoulUi.Panel("Result", side, line.Downed > 0 ? new Color(.2f, .08f, .1f) : SoulKit.CardBg, true).rectTransform;
+            SoulUi.Vertical(box.gameObject, 6, 8);
+            var row = SoulUi.Rect("Head", box);
             SoulUi.Layout(row.gameObject, -1, 104);
             var face = SoulUi.Portrait(row, who != null ? SoulPortraits.For(who) : null, 84, SoulIconSet.Ui("race"));
             face.anchorMin = face.anchorMax = new Vector2(0, .5f);
-            face.anchoredPosition = new Vector2(52, 0);
+            face.anchoredPosition = new Vector2(44, 0);
             var name = SoulUi.Text(row, line.Name, 18, Color.white, TextAlignmentOptions.TopLeft);
             name.fontStyle = FontStyles.Bold;
-            SoulUi.Place(name.rectTransform, new Vector2(0, 1), new Vector2(.4f, 1), new Vector2(104, -30), new Vector2(0, -6));
-            float healed = line.Meter.Total(SoulMeterKind.Heal);
-            BarLine(row, SoulIconSet.Stat(StatType.Attack), line.Dealt / most, SoulUi.Accent, $"{line.Dealt:0}", -36);
-            BarLine(row, SoulIconSet.Stat(StatType.MaxHp), line.Taken / most, SoulUi.HpColor, $"{line.Taken:0}", -55);
-            BarLine(row, SoulIconSet.Stat(StatType.HpRegen), healed / most, SoulUi.Good, $"{healed:0}", -74);
+            SoulUi.Place(name.rectTransform, new Vector2(0, 1), new Vector2(.6f, 1), new Vector2(96, -34), new Vector2(0, 0));
+            var taken = SoulUi.Text(row, $"받은 피해 {line.Taken:N0}", 15, SoulUi.SubText, TextAlignmentOptions.TopLeft);
+            SoulUi.Place(taken.rectTransform, new Vector2(0, 1), new Vector2(.6f, 1), new Vector2(96, -68), new Vector2(0, -36));
             var counts = SoulUi.Text(row, $"회피 {line.Evasions} · 막기 {line.Guards}", 15, SoulUi.SubText, TextAlignmentOptions.TopLeft);
-            SoulUi.Place(counts.rectTransform, new Vector2(0, 1), new Vector2(.6f, 1), new Vector2(104, -102), new Vector2(0, -84));
+            SoulUi.Place(counts.rectTransform, new Vector2(0, 1), new Vector2(.6f, 1), new Vector2(96, -102), new Vector2(0, -70));
+            if (member != null)
+            {
+                var share = SoulUi.Rect("Share", box);
+                SoulUi.Layout(share.gameObject, -1, 44);
+                SoulUi.Horizontal(share.gameObject, 0);
+                meter.Bar(share, member);
+                meter.Detail(box, member);
+                box.GetComponent<Image>().raycastTarget = true;
+                SoulUi.Clickable(box.gameObject).onClick.AddListener(() => meter.Pick(member));
+            }
             // most used moves as icons
             var used = new List<KeyValuePair<string, int>>(line.Used);
             used.Sort((a, b) => b.Value.CompareTo(a.Value));
@@ -201,23 +218,18 @@ namespace SoulMercenaries
             }
         }
 
-        static void BarLine(RectTransform row, Sprite icon, float ratio, Color color, string value, float y)
+        // A drill's length in real time (one village minute is one real second, SoulClock): 1분, 1분 30초, 45초.
+        static string Hours(float minutes)
         {
-            var image = SoulUi.Icon(row, icon, 20);
-            image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0, 1);
-            image.rectTransform.anchoredPosition = new Vector2(116, y);
-            var fill = SoulUi.Bar(row, color, 10);
-            var back = (RectTransform)fill.parent;
-            SoulUi.Place(back, new Vector2(0, 1), new Vector2(.5f, 1), new Vector2(132, y - 5), new Vector2(0, y + 5));
-            SoulUi.SetRatio(fill, Mathf.Clamp01(ratio));
-            var text = SoulUi.Text(row, value, 15, Color.white, TextAlignmentOptions.MidlineLeft);
-            SoulUi.Place(text.rectTransform, new Vector2(.5f, 1), new Vector2(.62f, 1), new Vector2(6, y - 10), new Vector2(0, y + 10));
+            int total = Mathf.CeilToInt(minutes / SoulClock.MinutesPerSecond);
+            int whole = total / 60, rest = total % 60;
+            return whole == 0 ? $"{rest}초" : rest == 0 ? $"{whole}분" : $"{whole}분 {rest}초";
         }
 
-        // Game minutes left as h:mm.
+        // Game minutes left, in real time as m:ss.
         static string Remaining(float minutes)
         {
-            int left = Mathf.CeilToInt(minutes);
+            int left = Mathf.CeilToInt(minutes / SoulClock.MinutesPerSecond);
             return $"{left / 60}:{left % 60:00}";
         }
     }

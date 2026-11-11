@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_liss
+  m_EditorClassIdentifier: 
+  Id: liss
+  DisplayName: "\uB9AC\uC2A4"
+  Template: {fileID: 11400000, guid: 920e13e9fe06c9c41a3a139487d03af8, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uB3C5\uCE7C"
+  Concept: "\uCE7C\uB0A0\uB9C8\uB2E4 \uB3C5\uC744 \uBC14\uB985\uB2C8\uB2E4. \uC624\uB798
+    \uC2F8\uC6B8\uC218\uB85D \uC801\uC774 \uC57D\uD574\uC9D1\uB2C8\uB2E4."
+  Synopsis: "\uC232\uC758 \uB3C5\uCD08\uB97C \uBAA8\uB450 \uC678\uC6B0\uB294 \uC5D8\uD504.
+    \uC4F4\uB9DB\uB9CC \uBD10\uB3C4 \uC5B4\uB5A4 \uB3C5\uC778\uC9C0 \uC548\uB2E4.
+    \uCE7C\uC5D0 \uBC14\uB974\uB294 \uB3C5\uC740 \uC9C1\uC811 \uB2EC\uC778 \uAC83\uB9CC
+    \uC4F4\uB2E4."
+  Up: 18
+  Down: 16
+  Stats:
+  - Stat: 18
+    Value: 8
+  - Stat: 21
+    Value: 2
+  - Stat: 16
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b715a868160b292489fea32dd679391a, type: 2}
+  - {fileID: 11400000, guid: 6ea29ac6db80c1b458ff39512159c2fc, type: 2}
+  - {fileID: 11400000, guid: acb7bd82b2c5cb24c9b5548c7b3e2009, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: edeba7df9199d84478c8c320b6161c6a, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#4E6E3A
+    Horns: 
+    Armor: NinjaTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

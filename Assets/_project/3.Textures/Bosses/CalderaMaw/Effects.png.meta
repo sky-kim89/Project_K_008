@@ -1,0 +1,894 @@
+fileFormatVersion: 2
+guid: 111497e695047fb47965406ccce73bbc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1571786891402097675
+    second: Effects_0
+  - first:
+      213: -3792339887870337536
+    second: Effects_1
+  - first:
+      213: -8248184414856976584
+    second: Effects_2
+  - first:
+      213: -6140521989939545447
+    second: Effects_3
+  - first:
+      213: -5810290663535272605
+    second: Effects_4
+  - first:
+      213: 3832456890588305621
+    second: Effects_5
+  - first:
+      213: -7466522973678874103
+    second: Effects_6
+  - first:
+      213: 6815229166277592208
+    second: Effects_7
+  - first:
+      213: 661196975315335433
+    second: Effects_8
+  - first:
+      213: 4090799819692156374
+    second: Effects_9
+  - first:
+      213: 4658627485858765526
+    second: Effects_10
+  - first:
+      213: -7125811559464083784
+    second: Effects_11
+  - first:
+      213: -6026981111418200015
+    second: Effects_12
+  - first:
+      213: 8004989225374737428
+    second: Effects_13
+  - first:
+      213: -5690077226991261269
+    second: Effects_14
+  - first:
+      213: 1148676960824267663
+    second: Effects_15
+  - first:
+      213: 1646164629410166383
+    second: Effects_16
+  - first:
+      213: -5759825581305051300
+    second: Effects_17
+  - first:
+      213: -1567341223613357568
+    second: Effects_18
+  - first:
+      213: 7233398413606993240
+    second: Effects_19
+  - first:
+      213: -1843463875724872086
+    second: Effects_20
+  - first:
+      213: -5977734432787634804
+    second: Effects_21
+  - first:
+      213: 7282591928319631890
+    second: Effects_22
+  - first:
+      213: -7421930906895589128
+    second: Effects_23
+  - first:
+      213: -5919019375349296794
+    second: Effects_24
+  - first:
+      213: -1544912314663079239
+    second: Effects_25
+  - first:
+      213: 2077873160070015792
+    second: Effects_26
+  - first:
+      213: 7060523278533873461
+    second: Effects_27
+  - first:
+      213: -859945626899829350
+    second: Effects_28
+  - first:
+      213: -5948674072328760137
+    second: Effects_29
+  - first:
+      213: 8145080809683082819
+    second: Effects_30
+  - first:
+      213: -2685329820606504051
+    second: Effects_31
+  - first:
+      213: 4715205077001110344
+    second: Effects_32
+  - first:
+      213: -2269040411656699098
+    second: Effects_33
+  - first:
+      213: 8825258781805684771
+    second: Effects_34
+  - first:
+      213: 7856505395140487954
+    second: Effects_35
+  - first:
+      213: -4755282597027951722
+    second: Effects_36
+  - first:
+      213: 6408804679947984846
+    second: Effects_37
+  - first:
+      213: -34742220915960233
+    second: Effects_38
+  - first:
+      213: -2446113462671681436
+    second: Effects_39
+  - first:
+      213: 2914694239083588777
+    second: Effects_40
+  - first:
+      213: 3493098211042015819
+    second: Effects_41
+  - first:
+      213: 6641658493223439379
+    second: Effects_42
+  - first:
+      213: -6315156977909430968
+    second: Effects_43
+  - first:
+      213: 1177578831938483449
+    second: Effects_44
+  - first:
+      213: -7848895182517320293
+    second: Effects_45
+  - first:
+      213: 8256843509435916096
+    second: Effects_46
+  - first:
+      213: 3794636907035843206
+    second: Effects_47
+  - first:
+      213: -5435343316304451634
+    second: Effects_48
+  - first:
+      213: -3073168465324954722
+    second: Effects_49
+  - first:
+      213: -9105884623566884402
+    second: Effects_50
+  - first:
+      213: 7095705881160512655
+    second: Effects_51
+  - first:
+      213: -40139619259824746
+    second: Effects_52
+  - first:
+      213: -803700957998542771
+    second: Effects_53
+  - first:
+      213: -6587654845449800291
+    second: Effects_54
+  - first:
+      213: 4283455410934832611
+    second: Effects_55
+  - first:
+      213: -8429755445204618641
+    second: Effects_56
+  - first:
+      213: -2725639914133463201
+    second: Effects_57
+  - first:
+      213: 8469011089852481131
+    second: Effects_58
+  - first:
+      213: 3773624159849120306
+    second: Effects_59
+  - first:
+      213: -1456404888345936679
+    second: Effects_60
+  - first:
+      213: -6651293262544568161
+    second: Effects_61
+  - first:
+      213: 1147006049274218293
+    second: Effects_62
+  - first:
+      213: -6084503600394046954
+    second: Effects_63
+  - first:
+      213: -218364687233946636
+    second: Effects_64
+  - first:
+      213: -6702254778680868063
+    second: Effects_65
+  - first:
+      213: -7658408981846522887
+    second: Effects_66
+  - first:
+      213: -2217721469252354778
+    second: Effects_67
+  - first:
+      213: -8652817756358081567
+    second: Effects_68
+  - first:
+      213: 6257346857377166894
+    second: Effects_69
+  - first:
+      213: 6171515297483785178
+    second: Effects_70
+  - first:
+      213: 968493427533164454
+    second: Effects_71
+  - first:
+      213: 1462567171291681739
+    second: Effects_72
+  - first:
+      213: 4354430439717369208
+    second: Effects_73
+  - first:
+      213: -4837332284156879570
+    second: Effects_74
+  - first:
+      213: -7363687028610437553
+    second: Effects_75
+  - first:
+      213: 5056914405485872836
+    second: Effects_76
+  - first:
+      213: 5168342023585151369
+    second: Effects_77
+  - first:
+      213: -190734496761895646
+    second: Effects_78
+  - first:
+      213: 6174419652581565024
+    second: Effects_79
+  - first:
+      213: 5727598683483323508
+    second: Effects_80
+  - first:
+      213: -1140820843299180906
+    second: Effects_81
+  - first:
+      213: -5505667982517874041
+    second: Effects_82
+  - first:
+      213: -1192104445225622678
+    second: Effects_83
+  - first:
+      213: -2321287346484506626
+    second: Effects_84
+  - first:
+      213: 1073315505787943376
+    second: Effects_85
+  - first:
+      213: -8812064690879006041
+    second: Effects_86
+  - first:
+      213: -6666926584893701345
+    second: Effects_87
+  - first:
+      213: -7635979162346324341
+    second: Effects_88
+  - first:
+      213: 6443882271900590265
+    second: Effects_89
+  - first:
+      213: -2054124304209377699
+    second: Effects_90
+  - first:
+      213: 4949387512683948094
+    second: Effects_91
+  - first:
+      213: -5007040109020097279
+    second: Effects_92
+  - first:
+      213: -8403949848203328327
+    second: Effects_93
+  - first:
+      213: -442442520020690440
+    second: Effects_94
+  - first:
+      213: 8056681968384186856
+    second: Effects_95
+  - first:
+      213: 350191552042886816
+    second: Effects_96
+  - first:
+      213: -3681211103063206096
+    second: Effects_97
+  - first:
+      213: 2905680483903262526
+    second: Effects_98
+  - first:
+      213: 3512376412100634920
+    second: Effects_99
+  - first:
+      213: 4316443182943002928
+    second: Effects_100
+  - first:
+      213: -6473213948345090462
+    second: Effects_101
+  - first:
+      213: -5744316251028162767
+    second: Effects_102
+  - first:
+      213: 2789254560972761255
+    second: Effects_103
+  - first:
+      213: 3901386566270412724
+    second: Effects_104
+  - first:
+      213: 8873905581789846124
+    second: Effects_105
+  - first:
+      213: -8572961274979199321
+    second: Effects_106
+  - first:
+      213: 4867646137619845246
+    second: Effects_107
+  - first:
+      213: -6977454409735100018
+    second: Effects_108
+  - first:
+      213: -1695026777578874564
+    second: Effects_109
+  - first:
+      213: -330051584428809098
+    second: Effects_110
+  - first:
+      213: -3006519350015357498
+    second: Effects_111
+  - first:
+      213: 1110633190210809480
+    second: Effects_112
+  - first:
+      213: -8287601971824508663
+    second: Effects_113
+  - first:
+      213: 1641886123476070040
+    second: Effects_114
+  - first:
+      213: 5956608266151734377
+    second: Effects_115
+  - first:
+      213: -507454378521862549
+    second: Effects_116
+  - first:
+      213: 1078169949218439505
+    second: Effects_117
+  - first:
+      213: -8107137720555028560
+    second: Effects_118
+  - first:
+      213: 4313188315478320962
+    second: Effects_119
+  - first:
+      213: 2658898267291997716
+    second: Effects_120
+  - first:
+      213: -6873794208194063871
+    second: Effects_121
+  - first:
+      213: -4298924195093439640
+    second: Effects_122
+  - first:
+      213: -7920139209650063066
+    second: Effects_123
+  - first:
+      213: 6591697670503159132
+    second: Effects_124
+  - first:
+      213: -8976294020881021420
+    second: Effects_125
+  - first:
+      213: -428334954368857600
+    second: Effects_126
+  - first:
+      213: -6788116341288289311
+    second: Effects_127
+  - first:
+      213: 8081006508832452226
+    second: Effects_128
+  - first:
+      213: 6250721306248299927
+    second: Effects_129
+  - first:
+      213: 2167660005690565462
+    second: Effects_130
+  - first:
+      213: -7962291745844180325
+    second: Effects_131
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: jet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e635a6a38d91efb46a9ffe8fb78c12ab
+      internalID: -1351706261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jet_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 768
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca188a5abdb0cb74ca5381df9118d8e5
+      internalID: -1490761550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jet_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 768
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 685478d221f3ee241bb6cf61228a1b92
+      internalID: -695319973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: jet_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 768
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93b053e6c7247044db59ac3255403c65
+      internalID: -24141747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ball_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dc7715619bd3a3439b0da424af32966
+      internalID: -1655047661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ball_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72d0d7d9318767d49998234645dd9a8b
+      internalID: -2123536823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ball_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 284c1a9f628a4db4c99a2c339a1dea46
+      internalID: -782253959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ball_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27ec7e2ad603c3f4bb692bff72d7b799
+      internalID: 5102695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plate_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ba8605e7f774af4a8169292c3ff31e8
+      internalID: 1342368498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plate_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30d9f6c9fd8bdea46b2af2583a43672d
+      internalID: -1195219339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plate_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f765941d2eaa914faeb48c04659e759
+      internalID: 696848822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: plate_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be2a6afa2a74a944890472b899ae5a76
+      internalID: -65012828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blast_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 581f9e2ac35f3e94a85a061767c3e887
+      internalID: 822617793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blast_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3bee2d3e210de9499dcd2b6b21e7f11
+      internalID: -313976426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blast_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d62cc88a6f1bf64dbcd14e794280f1a
+      internalID: -1393911857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blast_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bebf0d9eac32f84086733679b9a3cfd
+      internalID: 593972632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1abcf175556ae8742a55b645ddac49eb
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ball_0: -1655047661
+      ball_1: -2123536823
+      ball_2: -782253959
+      ball_3: 5102695
+      blast_0: 822617793
+      blast_1: -313976426
+      blast_2: -1393911857
+      blast_3: 593972632
+      jet_0: -1351706261
+      jet_1: -1490761550
+      jet_2: -695319973
+      jet_3: -24141747
+      plate_0: 1342368498
+      plate_1: -1195219339
+      plate_2: 696848822
+      plate_3: -65012828
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

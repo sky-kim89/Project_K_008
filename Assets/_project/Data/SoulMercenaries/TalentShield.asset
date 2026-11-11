@@ -71,7 +71,7 @@ MonoBehaviour:
     Effects: []
   - Bonuses: []
     Modifiers:
-    - Stat: 0
+    - Stat: 9
       Value: 0.15
       Scope: 0
       Weapon: 
@@ -87,4 +87,5 @@ MonoBehaviour:
       Skill: {fileID: 0}
     Motions: []
     Skills: []
-    Effects: []
+    Effects:
+    - {fileID: 11400000, guid: 55aee2e046294a9479e918bd9fa01fe5, type: 2}

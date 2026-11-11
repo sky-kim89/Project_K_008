@@ -15,9 +15,13 @@ MonoBehaviour:
   Id: "\uC218\uC778"
   Bonuses:
   - Stat: 16
-    Value: 1
+    Value: 3
   - Stat: 18
-    Value: 1
+    Value: 3
+  - Stat: 19
+    Value: -2
+  - Stat: 22
+    Value: 2
   Talents:
   - Talent: {fileID: 11400000, guid: 0b527e16bd647d24dafe963188f8772e, type: 2}
     Tier: 1

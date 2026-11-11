@@ -13,13 +13,12 @@ namespace SoulMercenaries
 
     public enum SoulDropSource { Monster, Elite, Boss, Chest, HiddenChest, Mimic }
 
-    // One enchant on an item: an option from SoulItemRules.Enchants at a value tier (0 lowest … 3 highest).
+    // One random option on an item: an option from SoulItemRules.Enchants at a value tier (0 lowest … 3 highest).
     [Serializable]
     public sealed class SoulEnchant
     {
         public string Option;
         public int Tier;
-        public bool Locked; // kept when the smith re-rolls (blacksmith level 3)
     }
 
     public sealed class SoulEnchantOption
@@ -28,16 +27,17 @@ namespace SoulMercenaries
         public StatType Stat;
         public float[] Values; // by tier
         public SoulSlotMask Slots;
-        public bool Lightness; // lowers the item's own weight instead of a stat
     }
 
+    // A special option is a skill stat (SoulSkillModifier): 피해, 시전 속도, 재사용 대기 … Scope All lets the piece decide
+    // (SoulItemRules.SpecialModifier): a weapon gives it to its own skills, stronger; anything else to every skill.
     public sealed class SoulSpecialOption
     {
-        public string Id, Prefix, Description;
-        public SoulSlotMask Slots;
-        public SoulStatBonus[] Bonuses = Array.Empty<SoulStatBonus>();
-        public float WeightScale = 1f;
-        public float BaseScale = 1f;
+        public string Id, Prefix;
+        public SoulSkillStat Stat;
+        public float Value;
+        public SoulSkillScope Scope = SoulSkillScope.All;
+        public SoulSlotMask Slots = SoulSlotMask.All;
         public int MinFloor = 1;
     }
 
@@ -49,28 +49,33 @@ namespace SoulMercenaries
         public SoulStatBonus[] Traits = Array.Empty<SoulStatBonus>();
     }
 
-    // A piece of equipment that exists in the game: the template (SoulEquipmentData) with its own grade, enchants
-    // and special options. Two items from one template can differ; the template itself never changes.
+    // A piece of equipment that exists in the game: the template (SoulEquipmentData) with its own grade and special
+    // options, and when found (SoulItemRules.Randomize) its own material, picture, colour, quality and random options.
+    // Two items from one template can differ; the template itself never changes.
     public sealed class SoulItem
     {
         public readonly SoulEquipmentData Data;
         public int Grade;                     // 1 조잡한 … 6 전설의
-        public readonly List<SoulEnchant> Enchants = new List<SoulEnchant>();
         public readonly List<string> Specials = new List<string>();
         public bool Dropped;                  // came from the dungeon (only those carry special options)
-        public int Rerolls;                   // times the smith re-rolled it: each one dearer, and 1% likelier to land high
+        public SoulMaterial Material;         // the template's unless rolled
+        public string Part, Paint;            // its own picture and colour (empty: the template's look, SoulGear)
+        public float Quality = 1;             // on its base options (QualitySpread either way when rolled)
+        public readonly List<SoulEnchant> Rolled = new List<SoulEnchant>(); // the random options it came with
 
         public SoulItem(SoulEquipmentData data, int grade)
         {
             Data = data ?? throw new ArgumentNullException(nameof(data));
             Grade = data.Unique ? data.FixedGrade : Mathf.Clamp(grade, 1, SoulItemRules.MaxGrade);
+            Material = data.Material;
         }
 
         public string Id => Data.Id;
         public string WeaponTag => Data.WeaponTag;
         public SoulEquipSlot Slot => Data.Slot;
         public bool TwoHanded => Data.TwoHanded;
-        public SoulAppearancePatch Look => Data.Look;
+        public SoulAppearancePatch Look => SoulGear.Look(this);
+        public string BaseName => SoulGear.Name(this);
         public SoulPatternData BasicAttack => Data.BasicAttack;
         public SoulActiveSkillData[] ActiveSkills => Data.ActiveSkills;
         public SoulPassiveSkillData[] Passives => Data.Passives;
@@ -83,67 +88,66 @@ namespace SoulMercenaries
             {
                 string prefix = "";
                 foreach (string id in Specials) { var special = SoulItemRules.Special(id); if (special != null) prefix += special.Prefix + " "; }
-                return prefix + (Data.Unique ? Data.Name : GradeName + " " + Data.Name);
+                return prefix + (Data.Unique ? Data.Name : GradeName + " " + BaseName);
             }
         }
-
-        public int EnchantSlots => SoulItemRules.EnchantSlots(Grade) + (Slot == SoulEquipSlot.Accessory ? 1 : 0);
-        public bool HasFreeEnchantSlot => Enchants.Count < EnchantSlots;
 
         public float Weight
         {
             get
             {
-                float weight = Data.BaseWeight * SoulItemRules.Material(Data.Material).Weight;
-                foreach (string id in Specials) { var special = SoulItemRules.Special(id); if (special != null) weight *= special.WeightScale; }
-                float light = 0;
-                foreach (var enchant in Enchants) { var option = SoulItemRules.Enchant(enchant.Option); if (option != null && option.Lightness) light += option.Values[enchant.Tier]; }
-                return Mathf.Max(0, weight * (1 - Mathf.Clamp(light, 0, .8f)));
+                return Data.BaseWeight * SoulItemRules.Material(Material).Weight;
             }
         }
 
-        public int Price => Mathf.Max(1, Mathf.RoundToInt(Data.Price * (Data.Unique ? 1f : SoulItemRules.PriceScale(Grade)) * (1 + .25f * Enchants.Count + .6f * Specials.Count)));
+        public int Price => Mathf.Max(1, Mathf.RoundToInt(Data.Price * (Data.Unique ? 1f : SoulItemRules.PriceScale(Grade)) * Quality * SoulItemRules.Material(Material).Base / SoulItemRules.Material(Data.Material).Base
+            * (1 + .25f * Rolled.Count + .6f * Specials.Count)));
         public int SellPrice => Price / 2;
 
-        // Base options scaled by grade and material (unique items keep theirs as written), material traits,
-        // enchants and the stat part of special options.
+        // Base options scaled by grade and material (unique items keep theirs as written), material traits and
+        // random options (special options are skill stats: SkillModifiers).
         public SoulStatBonus[] Bonuses
         {
             get
             {
                 var list = new List<SoulStatBonus>();
-                var material = SoulItemRules.Material(Data.Material);
-                float scale = (Data.Unique ? 1f : SoulItemRules.GradeScale(Grade) * material.Base);
-                foreach (string id in Specials) { var special = SoulItemRules.Special(id); if (special != null) scale *= special.BaseScale; }
-                foreach (var bonus in Data.Bonuses) list.Add(new SoulStatBonus { Stat = bonus.Stat, Value = bonus.Value * scale });
+                var material = SoulItemRules.Material(Material);
+                foreach (var bonus in Data.Bonuses) list.Add(new SoulStatBonus { Stat = bonus.Stat, Value = bonus.Value * BaseScale });
                 list.AddRange(material.Traits);
-                foreach (var enchant in Enchants)
+                foreach (var enchant in Rolled)
                 {
                     var option = SoulItemRules.Enchant(enchant.Option);
-                    if (option != null && !option.Lightness) list.Add(new SoulStatBonus { Stat = option.Stat, Value = option.Values[enchant.Tier] });
+                    if (option != null) list.Add(new SoulStatBonus { Stat = option.Stat, Value = option.Values[enchant.Tier] });
                 }
-                foreach (string id in Specials) { var special = SoulItemRules.Special(id); if (special != null) list.AddRange(special.Bonuses); }
                 return list.ToArray();
             }
         }
 
+        // What its base options are multiplied by.
+        public float BaseScale => Data.Unique ? 1f : SoulItemRules.GradeScale(Grade) * SoulItemRules.Material(Material).Base * Quality;
+
+        // What its special options do to skills (SoulMercenary.Boost).
+        public IEnumerable<SoulSkillModifier> SkillModifiers()
+        {
+            foreach (string id in Specials) { var special = SoulItemRules.Special(id); if (special != null) yield return SoulItemRules.SpecialModifier(this, special); }
+        }
+
         public SoulItem Copy()
         {
-            var copy = new SoulItem(Data, Grade) { Dropped = Dropped };
-            foreach (var enchant in Enchants) copy.Enchants.Add(new SoulEnchant { Option = enchant.Option, Tier = enchant.Tier, Locked = enchant.Locked });
+            var copy = new SoulItem(Data, Grade) { Dropped = Dropped, Material = Material, Part = Part, Paint = Paint, Quality = Quality };
+            foreach (var enchant in Rolled) copy.Rolled.Add(new SoulEnchant { Option = enchant.Option, Tier = enchant.Tier });
             copy.Specials.AddRange(Specials);
             return copy;
         }
     }
 
-    // Everything about items that is a rule rather than content: grades, materials, enchant and special options,
+    // Everything about items that is a rule rather than content: grades, materials, random and special options,
     // what drops where. Numbers follow DESIGN_EQUIPMENT_MERCENARIES.md (§1, §2, §9).
     public static class SoulItemRules
     {
         public const int MaxGrade = 6;
         static readonly string[] gradeNames = { "조잡한", "평범한", "좋은", "정교한", "명장의", "전설의" };
         static readonly float[] gradeScale = { .7f, 1f, 1.3f, 1.65f, 2.1f, 2.7f };
-        static readonly int[] enchantSlots = { 0, 1, 1, 2, 2, 3 };
         static readonly float[] priceScale = { .5f, 1f, 2f, 4f, 8f, 15f };
         static readonly Color[] gradeColors =
         {
@@ -155,7 +159,6 @@ namespace SoulMercenaries
         static int G(int grade) => Mathf.Clamp(grade, 1, MaxGrade) - 1;
         public static string GradeName(int grade) => gradeNames[G(grade)];
         public static float GradeScale(int grade) => gradeScale[G(grade)];
-        public static int EnchantSlots(int grade) => enchantSlots[G(grade)];
         public static float PriceScale(int grade) => priceScale[G(grade)];
         public static Color GradeColor(int grade) => gradeColors[G(grade)];
 
@@ -291,8 +294,6 @@ namespace SoulMercenaries
             E("r_chill", "냉기 내성", StatType.ChillResist, Armor | A, .05f, .1f, .15f, .25f),
             E("r_fear", "공포 내성", StatType.FearResist, Armor | A, .05f, .1f, .15f, .25f),
             E("r_stun", "스턴 내성", StatType.StunResist, Armor | A, .05f, .1f, .15f, .25f),
-            new SoulEnchantOption { Id = "lightness", Name = "가벼움", Slots = All, Values = new[] { .1f, .2f, .3f, .4f }, Lightness = true },
-            E("free", "무소모 확률", StatType.FreePatternChance, A, .01f, .02f, .03f, .05f),
             E("kb", "넉백 저항", StatType.KnockbackResist, SoulSlotMask.Body | SoulSlotMask.OffHand, .05f, .1f, .15f, .25f),
         };
 
@@ -307,7 +308,6 @@ namespace SoulMercenaries
             var option = Enchant(enchant.Option);
             if (option == null) return enchant.Option;
             float value = option.Values[Mathf.Clamp(enchant.Tier, 0, 3)];
-            if (option.Lightness) return $"{option.Name} (무게 −{value * 100:0}%)";
             return $"{option.Name} {(IsRatio(option.Stat) ? $"+{value * 100:0.#}%" : $"+{value:0.##}")}";
         }
 
@@ -331,50 +331,34 @@ namespace SoulMercenaries
             }
         }
 
-        // Tier chances by blacksmith level (1..3): 하급 / 중급 / 상급 / 최상급.
-        static readonly float[][] tierChances =
-        {
-            new[] { .5f, .3f, .15f, .05f },
-            new[] { .4f, .33f, .2f, .07f },
-            new[] { .3f, .35f, .25f, .1f },
-        };
+        // The odds of each value tier: 하급 / 중급 / 상급 / 최상급.
+        static readonly float[] tierChances = { .5f, .3f, .15f, .05f };
 
-        // The odds of each value tier: the smithy's, with 1% a re-roll moved from the lowest to the highest.
-        public static float[] TierChances(int smithLevel, int rerolls = 0)
+        public static int RollTier(System.Random random)
         {
-            var chances = (float[])tierChances[Mathf.Clamp(smithLevel, 1, 3) - 1].Clone();
-            float shift = Mathf.Min(.01f * rerolls, chances[0]);
-            chances[0] -= shift;
-            chances[chances.Length - 1] += shift;
-            return chances;
-        }
-
-        public static int RollTier(int smithLevel, System.Random random, int rerolls = 0)
-        {
-            var chances = TierChances(smithLevel, rerolls);
             double roll = random.NextDouble();
-            for (int i = 0; i < chances.Length; i++) { roll -= chances[i]; if (roll < 0) return i; }
+            for (int i = 0; i < tierChances.Length; i++) { roll -= tierChances[i]; if (roll < 0) return i; }
             return 0;
         }
 
-        // Any option the slot allows and the item does not carry yet — useful or not for its wearer: enchanting
-        // always succeeds, it just may land something that does nothing for this mercenary.
-        public static SoulEnchant RollEnchant(SoulItem item, int smithLevel, System.Random random, string keep = null, int rerolls = 0)
+        // What the slot allows and `taken` does not carry yet. The main stats (근력 … 회복력, HP·MP·스태미나) come up
+        // three times as often as the rest; accessories lean to their kind too (§1.5): a ring to main stats etc.
+        static List<SoulEnchantOption> Options(SoulItem item, List<SoulEnchant> taken)
         {
             var mask = Mask(item.Slot);
             var options = new List<SoulEnchantOption>();
             foreach (var option in Enchants)
             {
                 if ((option.Slots & mask) == 0) continue;
-                if (item.Enchants.Exists(e => e.Option == option.Id && e.Option != keep)) continue;
+                if (taken.Exists(e => e.Option == option.Id)) continue;
                 options.Add(option);
-                // accessories lean to their kind (§1.5): a ring to main stats etc.
+                if (Main(option.Stat)) { options.Add(option); options.Add(option); }
                 if (item.Slot == SoulEquipSlot.Accessory && Favoured(item.Data.Kind, option)) options.Add(option);
             }
-            if (options.Count == 0) return null;
-            var pick = options[random.Next(options.Count)];
-            return new SoulEnchant { Option = pick.Id, Tier = RollTier(smithLevel, random, rerolls) };
+            return options;
         }
+
+        static bool Main(StatType stat) => (stat >= StatType.Strength && stat <= StatType.Recovery) || stat == StatType.MaxHp || stat == StatType.MaxMp || stat == StatType.MaxStamina;
 
         static bool Favoured(string kind, SoulEnchantOption option)
         {
@@ -388,38 +372,45 @@ namespace SoulMercenaries
             }
         }
 
-        // ── special options (§9.4): dungeon drops only ───────────
+        // ── special options (§9.4): dungeon drops only, skill stats ──
 
-        static SoulSpecialOption S(string id, string prefix, string description, SoulSlotMask slots, params SoulStatBonus[] bonuses)
-            => new SoulSpecialOption { Id = id, Prefix = prefix, Description = description, Slots = slots, Bonuses = bonuses };
+        static SoulSpecialOption S(string id, string prefix, SoulSkillStat stat, float value, SoulSkillScope scope = SoulSkillScope.All)
+            => new SoulSpecialOption { Id = id, Prefix = prefix, Stat = stat, Value = value, Scope = scope };
 
         public static readonly SoulSpecialOption[] SpecialOptions =
         {
-            S("vampiric", "흡혈의", "준 피해의 4%를 HP로 회복", W, B(StatType.LifeSteal, .04f)),
-            S("breath", "숨결의", "적을 쓰러뜨리면 스태미나 10% 회복", W, B(StatType.KillStamina, .1f)),
-            S("executioner", "처형자의", "HP 35% 미만 적에게 근접 피해 +30%", W, B(StatType.ExecuteBonus, .3f)),
-            S("hunter", "사냥꾼의", "엘리트·보스에게 피해 +15%", W, B(StatType.EliteDamage, .15f)),
-            S("flurry", "연격의", "공격이 12% 확률로 두 번 들어감", W, B(StatType.DoubleHit, .12f)),
-            S("shatter", "파쇄의", "대상 방어력의 15%를 무시", W, B(StatType.ArmorShred, .15f)),
-            S("echo", "메아리의", "스킬이 15% 확률로 MP·스태미나를 쓰지 않음", W, B(StatType.FreeSkillChance, .15f)),
-            S("thorns", "가시의", "근접 피격 때 받은 피해의 15%를 되돌려줌", SoulSlotMask.OffHand | SoulSlotMask.Body, B(StatType.Thorns, .15f)),
-            S("unyielding", "불굴의", "넉백 저항 +90% · 스턴 내성 +50%", SoulSlotMask.Body, B(StatType.KnockbackResist, .9f), B(StatType.StunResist, .5f)),
-            S("defiant", "거부의", "한 층에 한 번, 쓰러질 피해를 HP 1로 버팀", SoulSlotMask.Body, B(StatType.DeathDefy, 1)),
-            S("sutured", "봉합의", "부상이 쌓이는 속도 −40%", SoulSlotMask.Body | SoulSlotMask.Head, B(StatType.WoundResist, .4f)),
-            S("regen", "재생의", "HP 재생 +2", SoulSlotMask.Body, B(StatType.HpRegen, 2)),
-            S("lucid", "명석의", "공포·혼란 내성 +30% · 스턴 내성 +15%", SoulSlotMask.Head, B(StatType.FearResist, .3f), B(StatType.StunResist, .15f)),
-            new SoulSpecialOption { Id = "feather", Prefix = "깃털의", Description = "이 장비의 무게 −60%", Slots = All, WeightScale = .4f },
-            S("greedy", "탐욕의", "몬스터 금화 +20% (파티에서 가장 높은 1개)", A, B(StatType.GoldFind, .2f)),
-            S("lucky", "행운의", "장비 드롭 확률 +15% (파티에서 가장 높은 1개)", A, B(StatType.LootFind, .15f)),
-            S("soulful", "영혼의", "영혼 드롭 확률 +10% (파티에서 가장 높은 1개)", A, B(StatType.SoulFind, .1f)),
-            new SoulSpecialOption { Id = "cursed", Prefix = "저주받은", Description = "기본 옵션 ×1.5, 대신 최대 HP −15%", Slots = All, BaseScale = 1.5f,
-                Bonuses = new[] { B(StatType.CursedHp, .15f) }, MinFloor = 6 },
+            S("mastery", "숙련의", SoulSkillStat.Damage, .12f),
+            S("swift", "신속의", SoulSkillStat.CastSpeed, .1f),
+            S("cycle", "순환의", SoulSkillStat.Cooldown, .1f),
+            S("frugal", "절제의", SoulSkillStat.Cost, .12f),
+            S("reach", "사수의", SoulSkillStat.Range, 1f),
+            S("storm", "폭풍의", SoulSkillStat.Area, .15f),
+            S("lasting", "영속의", SoulSkillStat.Duration, .2f),
+            S("smash", "강타의", SoulSkillStat.Knockback, .3f),
+            S("blight", "침식의", SoulSkillStat.StatusChance, .2f),
+            S("blessed", "축복의", SoulSkillStat.Support, .15f),
+            S("honed", "연마의", SoulSkillStat.Damage, .25f, SoulSkillScope.Basic),
+            S("arcane", "비전의", SoulSkillStat.Damage, .18f, SoulSkillScope.Magic),
         };
 
         public static SoulSpecialOption Special(string id)
         {
             foreach (var option in SpecialOptions) if (option.Id == id) return option;
             return null;
+        }
+
+        // A weapon's own skills (마법 무기: spells) get half as much again; any other piece gives it to every skill.
+        public const float WeaponSpecialScale = 1.5f;
+        static readonly string[] MagicWeapons = { "staff", "wand", "holy" };
+
+        public static SoulSkillModifier SpecialModifier(SoulItem item, SoulSpecialOption special)
+        {
+            var modifier = new SoulSkillModifier(special.Stat, special.Value, special.Scope);
+            if (special.Scope != SoulSkillScope.All || item.Slot != SoulEquipSlot.MainHand || string.IsNullOrEmpty(item.WeaponTag)) return modifier;
+            modifier.Value *= WeaponSpecialScale;
+            if (Array.IndexOf(MagicWeapons, item.WeaponTag) >= 0) modifier.Scope = SoulSkillScope.Magic;
+            else { modifier.Scope = SoulSkillScope.Weapon; modifier.Weapon = item.WeaponTag; }
+            return modifier;
         }
 
         // ── drops (§9) ───────────────────────────────────────────
@@ -446,7 +437,7 @@ namespace SoulMercenaries
         {
             switch (source)
             {
-                case SoulDropSource.Monster: return .03f;
+                case SoulDropSource.Monster: return .05f; // the dungeon is the only way to new gear
                 case SoulDropSource.Elite: return .35f;
                 case SoulDropSource.Mimic: return .6f;
                 default: return 1f;
@@ -488,8 +479,64 @@ namespace SoulMercenaries
             foreach (var data in pool) if (data != null && !data.Unique && data.DropFloor <= floor) candidates.Add(data);
             if (candidates.Count == 0) return null;
             var item = new SoulItem(candidates[random.Next(candidates.Count)], RollGrade(floor, source, luck, random)) { Dropped = true };
+            Randomize(item, floor, GearDice);
             AddSpecials(item, floor, source, random);
             return item;
+        }
+
+        // ── what makes a found piece its own ─────────────────────
+
+        // Its own dice: a found piece's look and options must not shift the dungeon's (maps, chests, every roll of a fight).
+        static readonly System.Random GearDice = new System.Random();
+
+        public const float QualitySpread = .15f;
+        // Every found piece comes with at least one random option (the smith adds none).
+        static readonly int[] rolledMin = { 1, 1, 1, 2, 2, 3 }, rolledMax = { 1, 2, 2, 3, 3, 4 };
+        public static int RolledMin(int grade) => rolledMin[G(grade)];
+        public static int RolledMax(int grade) => rolledMax[G(grade)];
+
+        // Its material, picture and colour, how well it was made, the options it comes with. Named pieces stay as written.
+        public static void Randomize(SoulItem item, int floor) => Randomize(item, floor, GearDice);
+
+        static void Randomize(SoulItem item, int floor, System.Random random)
+        {
+            if (item.Data.Unique) return;
+            item.Material = RollMaterial(item.Data.Material, floor, random);
+            item.Quality = Mathf.Round((1 + QualitySpread * (float)(random.NextDouble() * 2 - 1)) * 100) / 100;
+            SoulGear.Pick(item, random);
+            int count = random.Next(RolledMin(item.Grade), RolledMax(item.Grade) + 1);
+            for (int i = 0; i < count; i++)
+            {
+                var options = Options(item, item.Rolled);
+                if (options.Count == 0) break;
+                item.Rolled.Add(new SoulEnchant { Option = options[random.Next(options.Count)].Id, Tier = RollTier(random) });
+            }
+        }
+
+        // Metals and woods stay what they are, a little better or worse: the template's own the likeliest, the fine ones
+        // from the deeper floors on.
+        static SoulMaterial RollMaterial(SoulMaterial own, int floor, System.Random random)
+        {
+            (SoulMaterial material, float weight)[] table;
+            switch (own)
+            {
+                case SoulMaterial.Bronze: case SoulMaterial.Iron: case SoulMaterial.Steel: case SoulMaterial.Mithril: case SoulMaterial.BlackIron:
+                    table = new[] { (SoulMaterial.Bronze, 3f), (SoulMaterial.Iron, 4f), (SoulMaterial.Steel, 1 + floor * .5f), (SoulMaterial.Mithril, Mathf.Max(0, floor - 3f)), (SoulMaterial.BlackIron, Mathf.Max(0, floor - 4f)) };
+                    break;
+                case SoulMaterial.Wood: case SoulMaterial.Spiritwood:
+                    table = new[] { (SoulMaterial.Wood, 4f), (SoulMaterial.Spiritwood, 1 + floor * .5f) };
+                    break;
+                case SoulMaterial.Cloth: case SoulMaterial.Silk:
+                    table = new[] { (SoulMaterial.Cloth, 4f), (SoulMaterial.Silk, 1 + floor * .5f) };
+                    break;
+                default: return own;
+            }
+            float total = 3; // the template's own weighs this much more
+            foreach (var (_, weight) in table) total += weight;
+            double roll = random.NextDouble() * total - 3;
+            if (roll < 0) return own;
+            foreach (var (material, weight) in table) { roll -= weight; if (roll < 0) return material; }
+            return own;
         }
 
         // A dropped unique (boss loot): fixed grade, but as a drop it may still carry special options.
@@ -513,15 +560,6 @@ namespace SoulMercenaries
                 if (options.Count == 0) return;
                 item.Specials.Add(options[random.Next(options.Count)].Id);
             }
-        }
-
-        // Shop stock grade by shop level: 1 평범 only; 2 some 좋은; 3 some 정교한.
-        public static int ShopGrade(int shopLevel, System.Random random)
-        {
-            double roll = random.NextDouble();
-            if (shopLevel >= 3) return roll < .2 ? 4 : roll < .6 ? 3 : 2;
-            if (shopLevel == 2) return roll < .3 ? 3 : 2;
-            return 2;
         }
     }
 }

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillHealingLight
   m_EditorClassIdentifier: 
   SkillName: "\uCE58\uC720\uC758 \uBE5B"
-  Description: 
+  Description: "\uAC00\uC7A5 \uB2E4\uCE5C \uB3D9\uB8CC\uB97C \uCE58\uC720\uD558\uACE0, \uD655\uB960\uB85C \uBD80\uC0C1 \uD558\uB098\uB97C \uC544\uBB3C\uAC8C \uD569\uB2C8\uB2E4."
   Cooldown: 7.2
   SoulId: healing_light
   Trigger: 10
@@ -24,6 +24,11 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 6
+  CastTween:
+    Style: 10
+    Strength: 0.97
+    Duration: 0
+    Keys: []
   StartFx: 3
   ImpactFx: 17
   Costs:
@@ -85,7 +90,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 2
-  UpgradeTo: {fileID: 11400000, guid: a2acfc876f30c3843bb6e6b80df75320, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_zero
+  m_EditorClassIdentifier: 
+  Id: zero
+  DisplayName: "\uC81C\uB85C"
+  Template: {fileID: 11400000, guid: 920e13e9fe06c9c41a3a139487d03af8, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uC774\uB984 \uC5C6\uB294 \uCE7C"
+  Concept: "\uC774\uB984\uB3C4 \uC5BC\uAD74\uB3C4 \uC5C6\uC2B5\uB2C8\uB2E4. \uCE7C\uB9CC
+    \uB0A8\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC5B4\uB290 \uB098\uB77C\uC758 \uAE30\uB85D\uC5D0\uB3C4 \uB0A8\uC544
+    \uC788\uC9C0 \uC54A\uC740 \uC554\uC0B4\uC790. \uC758\uB8B0\uC778\uC870\uCC28
+    \uADF8\uC758 \uC5BC\uAD74\uC744 \uBCF8 \uC801\uC774 \uC5C6\uB2E4. \uAE38\uB4DC
+    \uBA85\uBD80\uC5D0\uB294 \uADF8\uAC00 \uC9C1\uC811 \uC4F4 \uC22B\uC790 \uD558\uB098\uB9CC
+    \uC801\uD600 \uC788\uB2E4."
+  Up: 18
+  Down: 19
+  Stats:
+  - Stat: 18
+    Value: 9
+  - Stat: 16
+    Value: 6
+  - Stat: 21
+    Value: 4
+  - Stat: 17
+    Value: 3
+  Growth:
+  - Stat: 18
+    Value: 2
+  - Stat: 16
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: bd228dd366c4f644096485ba2372050a, type: 2}
+  - {fileID: 11400000, guid: 88f7f2ab9b49ebc4b9480109ac789e3b, type: 2}
+  - {fileID: 11400000, guid: 13ae0b711474acb4b92eec24c8aa7652, type: 2}
+  - {fileID: 11400000, guid: 3417f596f023f0e40b60d125e51146bf, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: ff36eda5103adb24baaf152646ef9adb, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair9#0A0A0A
+    Horns: 
+    Armor: ThiefTunic
+    Helmet: 
+    Mask: 
+    Cape: Cape#0A0A0A
+    Weapon: 
+    Shield: 

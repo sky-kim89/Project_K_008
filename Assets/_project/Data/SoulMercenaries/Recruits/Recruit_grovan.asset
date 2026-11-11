@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_grovan
+  m_EditorClassIdentifier: 
+  Id: grovan
+  DisplayName: "\uADF8\uB85C\uBC18"
+  Template: {fileID: 11400000, guid: 2b35804c9c67b814f92b04c0bec75e39, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uB8EC \uAC01\uC778\uC0AC"
+  Concept: "\uAC11\uC637\uC5D0 \uB8EC\uC744 \uC0C8\uACA8 \uB9C8\uBC95\uC744 \uB9C9\uC544
+    \uB0C5\uB2C8\uB2E4. \uBC1C\uC774 \uB290\uB9BD\uB2C8\uB2E4."
+  Synopsis: "\uB4DC\uC6CC\uD504 \uB300\uC7A5\uAC04\uC5D0\uC11C \uBB34\uAE30 \uB300\uC2E0
+    \uB8EC\uC744 \uC0C8\uAE30\uB358 \uC7A5\uC778. \uB9DD\uCE58\uC9C8\uBCF4\uB2E4
+    \uC8FC\uBB38\uC774 \uC190\uC5D0 \uB9DE\uB294\uB2E4\uB294 \uAC78 \uB2A6\uAC8C
+    \uC54C\uC558\uB2E4. \uC218\uC5FC\uC5D0\uB3C4 \uC791\uC740 \uB8EC\uC744 \uD558\uB098
+    \uC0C8\uACA8 \uB450\uC5C8\uB2E4."
+  Up: 20
+  Down: 18
+  Stats:
+  - Stat: 20
+    Value: 6
+  - Stat: 19
+    Value: 4
+  - Stat: 18
+    Value: -2
+  Growth:
+  - Stat: 20
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: c860d07130ac4004794b4d6d376566a6, type: 2}
+  - {fileID: 11400000, guid: e8c2fda311cb6a947aa20df0646ec7ee, type: 2}
+  - {fileID: 11400000, guid: fdc511e1ae781974d953cac50e763fff, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 4ff1d4818d8266743860a74b423fae89, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair5#B05A2E
+    Horns: 
+    Armor: DwarfTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

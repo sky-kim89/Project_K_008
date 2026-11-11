@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_seres
+  m_EditorClassIdentifier: 
+  Id: seres
+  DisplayName: "\uC138\uB808\uC2A4"
+  Template: {fileID: 11400000, guid: fc2009bc827f5144d824290a6e507a9e, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uC11C\uB9AC\uAF43"
+  Concept: "\uADF8\uB140\uAC00 \uC9C0\uB098\uAC04 \uC790\uB9AC\uC5D4 \uC11C\uB9AC\uAF43\uC774
+    \uD54D\uB2C8\uB2E4."
+  Synopsis: "\uC5D8\uD504 \uC815\uC6D0\uC0AC\uC758 \uB538. \uAF43\uC744 \uC5BC\uB824
+    \uC601\uC6D0\uD788 \uC9C0\uCF1C \uC8FC\uACE0 \uC2F6\uC5B4\uC11C \uB0C9\uAE30
+    \uB9C8\uBC95\uC744 \uBC30\uC6E0\uB2E4. \uC5BC\uB9B0 \uAF43\uC78E\uC744 \uCC45\uAC08\uD53C\uB85C
+    \uC4F4\uB2E4."
+  Up: 19
+  Down: 16
+  Stats:
+  - Stat: 19
+    Value: 6
+  - Stat: 21
+    Value: 4
+  - Stat: 16
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: c98fc8c88ae0d26459d2224d9415f937, type: 2}
+  - {fileID: 11400000, guid: f9c835fd09b3df640ac15d1828037f3e, type: 2}
+  - {fileID: 11400000, guid: eb5c3326596ab01418718828898b2ec2, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 9cfebc6c08308d445bcf5cc0e232c443, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#B8D8F8
+    Horns: 
+    Armor: Princess
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

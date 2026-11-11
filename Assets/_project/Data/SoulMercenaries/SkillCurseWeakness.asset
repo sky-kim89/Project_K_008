@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillCurseWeakness
   m_EditorClassIdentifier: 
   SkillName: "\uC57D\uD654\uC758 \uC800\uC8FC"
-  Description: 
+  Description: "\uD798\uC744 \uBE7C\uC557\uB294 \uC800\uC8FC\uB85C \uB300\uC0C1 \uC8FC\uBCC0\uC758 \uC801\uC744 \uC57D\uD558\uAC8C \uB9CC\uB4ED\uB2C8\uB2E4."
   Cooldown: 2
   SoulId: curse_weakness
   Trigger: 9
@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 9
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 11
+  ImpactFx: 31
   Costs:
   - Resource: 1
     Amount: 16
@@ -81,7 +86,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 1
-  UpgradeTo: {fileID: 11400000, guid: 87747b89b184bf349a6b6708de04cb2b, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

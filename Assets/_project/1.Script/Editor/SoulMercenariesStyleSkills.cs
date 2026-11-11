@@ -11,7 +11,7 @@ public static partial class SoulMercenariesContentCreator
         "PassiveActionRush", "PassiveActionEscort", "PassiveActionCounter"
     };
 
-    [MenuItem("Tools/Project K/영혼 용병단/전투 스타일 중복 스킬 제거")]
+    [MenuItem(ProjectKMenu.SoulDev + "전투 스타일 중복 스킬 제거")]
     public static void RemoveStyleSkills()
     {
         var retired = new HashSet<SoulPassiveSkillData>();
@@ -50,7 +50,7 @@ public static partial class SoulMercenariesContentCreator
         Debug.Log("Removed six combat-style skill duplicates; four conditional attack passives remain.");
     }
 
-    [MenuItem("Tools/Project K/영혼 용병단/전투 스타일 중복 제거 검증")]
+    [MenuItem(ProjectKMenu.SoulDev + "전투 스타일 중복 제거 검증")]
     public static void ValidateStyleSkillRemoval()
     {
         T Load<T>(string file) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(DataPath + "/" + file + ".asset");

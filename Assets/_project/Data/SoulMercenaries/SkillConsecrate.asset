@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: SkillConsecrate
   m_EditorClassIdentifier: 
   SkillName: "\uCD95\uC131"
-  Description: "\uB3D9\uB8CC\uC758 \uBB34\uAE30\uB97C \uCD95\uC131\uD569\uB2C8\uB2E4.
-    \uB9DD\uC790\uC5D0\uAC8C \uB354 \uAE4A\uC774 \uBC15\uD788\uACE0 \uB450\uB824\uC6C0\uC744
-    \uC78A\uAC8C \uD569\uB2C8\uB2E4."
+  Description: "\uB3D9\uB8CC\uC758 \uBB34\uAE30\uB97C \uCD95\uC131\uD574 \uC5B8\uB370\uB4DC\uC5D0\uAC8C \uB354 \uD070 \uD53C\uD574\uB97C \uC8FC\uACE0, \uB450\uB824\uC6C0\uC744 \uC78A\uAC8C \uD569\uB2C8\uB2E4."
   Cooldown: 10
   SoulId: consecrate
   Trigger: 11
@@ -26,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 6
+  CastTween:
+    Style: 10
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 16
+  ImpactFx: 35
   Costs:
   - Resource: 1
     Amount: 16
@@ -83,7 +86,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 1
-  UpgradeTo: {fileID: 11400000, guid: 5677bec76a014b34d9eb4fb712b1f76b, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

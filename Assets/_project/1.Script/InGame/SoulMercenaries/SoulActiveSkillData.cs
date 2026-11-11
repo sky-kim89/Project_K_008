@@ -13,7 +13,7 @@ namespace SoulMercenaries
     // The impact on the caster the moment a skill starts, before it lands (멀티샷: a flash, then the arrows fly).
     public enum SoulStartFx { None, Flash, Charge, Circle, Burst }
     // The impact where the skill lands (SoulSkillFx draws it). Auto: from what the skill does.
-    public enum SoulFxLook { Auto, Slash, Spin, Nova, Blast, Pillar, Bolt, Beam, Arrow, Cone, Vortex, Sigil, Puff, Rain, Meteor, Shout, Ward, Heal, Drain, Leap, Tongue, Field, Throw }
+    public enum SoulFxLook { Auto, Slash, Spin, Nova, Blast, Pillar, Bolt, Beam, Arrow, Cone, Vortex, Sigil, Puff, Rain, Meteor, Shout, Ward, Heal, Drain, Leap, Tongue, Field, Throw, Shot, Thrust, Claw, Smash, Bite, Missile, Spikes, Thunder, Hex, Shield, Fury, Gust, Enchant, Summon, Shadow, Focus, Taunt, Flurry, Storm }
 
     [CreateAssetMenu(menuName = "Soul Mercenaries/Active Skill")]
     public sealed class SoulActiveSkillData : ScriptableObject
@@ -52,6 +52,8 @@ namespace SoulMercenaries
         public SoulValue Barrier = new SoulValue();
         [Tooltip("Spirit: the spirit's picture (Resources/SoulSpirits: fire, frost, wind, light) and how often it acts.")]
         public string SpiritLook;
+        [Tooltip("Raised at the caster's side as allies (사령술사의 해골): monsters that follow it, fight what is near and crumble after Duration.")]
+        public SoulMonsterData[] Minions = Array.Empty<SoulMonsterData>();
         public float SpiritInterval = 1.2f;
         [Tooltip("HealsWounds as a roll: this chance (0–1, from the caster's stats — 치유의 빛: 마력) closes the wounds. Empty: always.")]
         public SoulValue WoundChance = new SoulValue();
@@ -68,14 +70,22 @@ namespace SoulMercenaries
         [Header("Library")]
         [Tooltip("Skill book tier: 1 anywhere, 2 from floor 3, 3 (the highest skills) only from bosses on floor 7 and deeper.")]
         [Range(1, 3)] public int BookTier = 1;
-        [Tooltip("A library skill at level 3 plus one more book of it becomes this.")]
-        public SoulActiveSkillData UpgradeTo;
+        [Header("Level")]
+        [Tooltip("마스터 레벨 (1–5). 0: by what it has to raise — nothing 1, one kind of effect 3, more 5 (SoulSkillLevels).")]
+        [Range(0, 5)] public int MasterLevel;
+        public int MaxLevel => SoulSkillLevels.Master(this);
         public SoulValue Chance = new SoulValue();
         public SoulValue Radius = new SoulValue();
         public SoulValue Duration = new SoulValue();
         [Min(0)] public float Knockback;
+        [Tooltip("넘어뜨리기: chance (0–1) that a hit puts the target on the ground (a heavy blow, a shockwave). 다운 저항 lowers it; bosses, big monsters and dwarves never fall.")]
+        [Range(0, 1)] public float KnockDown;
+        [Tooltip("Seconds on the ground (0: SoulCombat.DefaultKnockDownTime).")]
+        [Min(0)] public float KnockDownTime;
         [Tooltip("0 = the motion's range (or 2.5 without one).")]
         [Min(0)] public float Range;
+        [Tooltip("타격 직전에 대상 쪽으로 실제 전진하는 최대 거리. 벽과 살아 있는 유닛 앞에서 멈추고 도착 위치에 남습니다.")]
+        [Min(0)] public float Advance;
         [Tooltip("0: 기존 공격. 양수: 이 속도로 직진하며 벽이나 처음 닿은 적에서 멈추는 단일 투사체.")]
         [Min(0)] public float ProjectileSpeed;
         [Min(.01f)] public float ProjectileRadius = .12f;
@@ -85,6 +95,8 @@ namespace SoulMercenaries
         public Sprite Icon;
         [Tooltip("Buffs on the caster for Duration seconds (e.g. taunt: threat and armor).")]
         public SoulBuffEffect[] SelfBuffs = Array.Empty<SoulBuffEffect>();
+        [Tooltip("While its self buff lasts, a connected enemy hit applies this status to its attacker.")]
+        public SoulStatusApply RetaliationStatus = new SoulStatusApply();
         [Header("Technique")]
         [Tooltip("기술: paid with MP but not magic — no spell power, no weapon focus (일섬, 천검 …).")]
         public bool Technique;
@@ -150,7 +162,8 @@ namespace SoulMercenaries
             => Motion != null || Basic || Has(Damage) || Has(Heal) || Has(Barrier) || ReviveRatio > 0
                || (Status != null && Status.Kind != SoulStatus.None) || (Extra != null && Extra.Kind != SoulStatus.None) || (Imbue != null && Imbue.Kind != SoulStatus.None)
                || (SelfBuffs != null && SelfBuffs.Length > 0)
-               || Field != SoulFieldKind.None || Shortcut || Cleanse || GuardShare > 0 || Pull > 0 || Dispel || Sap > 0 || Steal > 0 || Retreat > 0 || LeapToTarget;
+               || (Minions != null && Minions.Length > 0)
+               || Field != SoulFieldKind.None || Shortcut || Cleanse || GuardShare > 0 || Pull > 0 || Dispel || Sap > 0 || Steal > 0 || Retreat > 0 || Advance > 0 || LeapToTarget;
 
         public bool NeedsWeapon(string tag) => Weapons == null || Weapons.Length == 0 || (!string.IsNullOrEmpty(tag) && Array.IndexOf(Weapons, tag) >= 0);
         // 공통 스킬: anyone with the talent may learn it; 직업 전용: only RequiredJob.

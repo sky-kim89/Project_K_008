@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f52881ab4050b84eaab5058abf3a0ec, type: 3}
+  m_Name: BossActionBurrower_dust
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: 4c8bafcadef3ffa4da8bc28a65c705c8, type: 2}
+  Frames:
+  - {fileID: 728894782, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: 1403727755, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: -212298686, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: 921326567, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: -1318055896, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: -1020298460, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: -10103964, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: 1678184425, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: 1587978960, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: 407901215, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: 623378507, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  - {fileID: 1598919050, guid: f09a6b4223e1a654c96075ea35f5a33c, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 1
+  PrepareFrames: 5
+  RecoveryFrames: 4
+  ActiveTime: 0.3
+  Recovery: 1
+  PulseInterval: 0.1
+  HitAtEnd: 0
+  HitEachTargetOnce: 1
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.2
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 6
+  JumpHeight: 2
+  Kind: 5
+  Interval: 0.95
+  FollowLead: 0.85
+  BurrowTravelTime: 0.65
+  RockFlightTime: 0.6
+  ClawAngle: 18
+  EnrageRestScale: 0.65

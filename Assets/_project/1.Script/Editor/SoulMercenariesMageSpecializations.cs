@@ -6,7 +6,7 @@ using UnityEngine;
 
 public static partial class SoulMercenariesContentCreator
 {
-    [MenuItem("Tools/Project K/영혼 용병단/마법사 전문 직업 적용")]
+    [MenuItem(ProjectKMenu.SoulDev + "마법사 전문 직업 적용")]
     public static void ApplyMageSpecializations()
     {
         T Load<T>(string file) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(DataPath + "/" + file + ".asset");
@@ -15,14 +15,14 @@ public static partial class SoulMercenariesContentCreator
         var spells = new List<SoulActiveSkillData>();
 
         SoulActiveSkillData Spell(string file, string id, string name, string job, int grade, string description,
-            SoulDamageKind kind, float damage, float scaling, float mana, float cooldown, float cast, float radius, string icon)
+            SoulDamageKind kind, float damage, float scaling, float mana, float cooldown, float cast, float radius)
             => Asset(file, (SoulActiveSkillData s) =>
             {
                 EditorUtility.CopySerialized(S("SkillFireBolt"), s); s.name = file;
                 s.SoulId = id; s.SkillName = name; s.Description = description;
                 s.RequiredTalent = elemental; s.TalentTier = 1; s.Weapons = Array.Empty<string>();
                 s.OriginJob = job; s.RequiredJob = grade == 1 ? "" : job; s.Grade = s.BookTier = grade;
-                s.Motion = null; s.Basic = false; s.UpgradeTo = null;
+                s.Motion = null; s.Basic = false;
                 s.Trigger = SoulTrigger.Cast; s.DamageSchool = SoulDamageSchool.Magic; s.DamageKind = kind;
                 s.Damage = scaling == 0 ? Value(damage) : Value(damage, Term(StatType.Magic, scaling)); s.Heal = Value();
                 s.Costs = new[] { new SoulResourceCost { Resource = SoulResource.Mana, Amount = mana } };
@@ -31,21 +31,21 @@ public static partial class SoulMercenariesContentCreator
                 s.Status = new SoulStatusApply(); s.Extra = new SoulStatusApply(); s.Imbue = new SoulStatusApply();
                 s.Burst = s.AtTarget = s.Line = s.Technique = s.DrainMana = false;
                 s.Field = SoulFieldKind.None; s.SelfBuffs = Array.Empty<SoulBuffEffect>();
-                s.Icon = S(icon).Icon;
+                s.Icon = IconSprite("skill:" + id);
             });
 
-        Spell("SkillEmberArrow", "ember_arrow", "불씨 화살", "화염마법사", 1, "단일 투사체. 처음 닿은 적에게 불씨를 박아 화상을 입힙니다.", SoulDamageKind.Fire, 3, .6f, 6, 4, .6f, 0, "SkillFireBolt");
-        Spell("SkillBlazingArrow", "blazing_arrow", "작열 화살", "화염마법사", 2, "단일 투사체. 느리게 조준한 강한 화살로 한 적을 태웁니다.", SoulDamageKind.Fire, 12, 1.9f, 18, 10, 1.2f, 0, "SkillFireBolt");
-        Spell("SkillFlameBurst", "flame_burst", "화염 폭발", "화염마법사", 2, "광역형. 지정한 곳을 폭발시켜 주변 적에게 피해와 화상을 줍니다.", SoulDamageKind.Fire, 8, 1.1f, 22, 12, 1.3f, 2.3f, "SkillFireWall");
-        Spell("SkillInferno", "inferno", "업화의 폭풍", "화염마법사", 3, "광역형. 넓은 지역을 거센 불길로 삼켜 오래 타오르는 화상을 남깁니다.", SoulDamageKind.Fire, 18, 1.8f, 36, 22, 2.2f, 3.2f, "SkillMeteor");
-        Spell("SkillFrostTouch", "frost_touch", "서리의 손길", "빙결마법사", 1, "제어형. 냉기로 공격·이동 속도를 낮추고 15% 확률로 잠시 얼립니다.", SoulDamageKind.Cold, 2, .25f, 7, 5, .6f, .7f, "SkillFrostShard");
-        Spell("SkillFrostNova", "frost_nova", "서리 파동", "빙결마법사", 2, "제어형. 넓은 냉기 파동으로 공·이속을 낮추고 각각 50% 확률로 빙결시킵니다.", SoulDamageKind.Cold, 4, .4f, 20, 14, 1.1f, 2.4f, "SkillFrostPrison");
-        Spell("SkillHailBolt", "hail_bolt", "빙창 투사", "빙결마법사", 2, "공격형. 처음 닿는 적에게 높은 피해를 주는 얼음 창. 냉기와 12% 확률의 짧은 빙결을 남깁니다.", SoulDamageKind.Cold, 14, 1.8f, 18, 10, 1f, 0, "SkillIceLance");
-        Spell("SkillGlacialCrush", "glacial_crush", "빙하 붕괴", "빙결마법사", 3, "공격형. 거대한 얼음 덩어리가 무너져 높은 광역 피해를 줍니다. 냉기와 18% 확률의 빙결을 남깁니다.", SoulDamageKind.Cold, 24, 2.8f, 36, 22, 2.1f, 2f, "SkillBlizzard");
-        Spell("SkillHexBrand", "hex_brand", "쇠약의 낙인", "저주술사", 1, "적에게 약한 마력 피해와 쇠약을 남겨 공격력을 낮춥니다.", SoulDamageKind.Arcane, 2, .3f, 7, 6, .7f, .6f, "SkillCurseWeakness");
-        Spell("SkillSilenceCurse", "silence_curse", "봉인의 저주", "저주술사", 2, "좁은 범위의 적에게 65% 확률로 침묵을 걸어 스킬 사용을 막습니다.", SoulDamageKind.Arcane, 0, 0, 16, 14, 1f, 1.2f, "SkillConfusion");
-        Spell("SkillTerrorCurse", "terror_curse", "공포의 속삭임", "저주술사", 2, "주변 적의 정신을 흔들어 각각 60% 확률로 공포에 빠뜨립니다.", SoulDamageKind.Arcane, 0, 0, 20, 16, 1.2f, 2.2f, "SkillPetrifyGaze");
-        Spell("SkillDoomField", "doom_field", "재앙의 결계", "저주술사", 3, "8초 동안 저주의 지대를 남깁니다. 안의 적에게 매초 피해와 쇠약을 주고 확률적으로 침묵시킵니다.", SoulDamageKind.Arcane, 1, .2f, 32, 24, 1.6f, 2.5f, "SkillCurseWeakness");
+        Spell("SkillEmberArrow", "ember_arrow", "불씨 화살", "화염마법사", 1, "단일 투사체. 처음 닿은 적에게 불씨를 박아 화상을 입힙니다.", SoulDamageKind.Fire, 3, .6f, 6, 4, .6f, 0);
+        Spell("SkillBlazingArrow", "blazing_arrow", "작열 화살", "화염마법사", 2, "단일 투사체. 느리게 조준한 강한 화살로 한 적을 태웁니다.", SoulDamageKind.Fire, 12, 1.9f, 18, 10, 1.2f, 0);
+        Spell("SkillFlameBurst", "flame_burst", "화염 폭발", "화염마법사", 2, "한 곳을 터뜨려 주변 적에게 피해를 주고 화상을 입힙니다.", SoulDamageKind.Fire, 8, 1.1f, 22, 12, 1.3f, 2.3f);
+        Spell("SkillInferno", "inferno", "업화의 폭풍", "화염마법사", 3, "넓은 지역을 거센 불길로 삼켜 오래 타는 화상을 남깁니다.", SoulDamageKind.Fire, 18, 1.8f, 36, 22, 2.2f, 3.2f);
+        Spell("SkillFrostTouch", "frost_touch", "서리의 손길", "빙결마법사", 1, "냉기로 적의 공격·이동 속도를 낮추고, 15% 확률로 잠시 얼립니다.", SoulDamageKind.Cold, 2, .25f, 7, 5, .6f, .7f);
+        Spell("SkillFrostNova", "frost_nova", "서리 파동", "빙결마법사", 2, "넓게 냉기 파동을 퍼뜨려 적의 공격·이동 속도를 낮추고, 50% 확률로 얼립니다.", SoulDamageKind.Cold, 4, .4f, 20, 14, 1.1f, 2.4f);
+        Spell("SkillHailBolt", "hail_bolt", "빙창 투사", "빙결마법사", 2, "얼음 창을 던져 처음 맞은 적에게 큰 피해를 줍니다. 냉기를 남기고 12% 확률로 잠시 얼립니다.", SoulDamageKind.Cold, 14, 1.8f, 18, 10, 1f, 0);
+        Spell("SkillGlacialCrush", "glacial_crush", "빙하 붕괴", "빙결마법사", 3, "거대한 얼음 덩어리를 무너뜨려 넓은 범위에 큰 피해를 줍니다. 냉기를 남기고 18% 확률로 얼립니다.", SoulDamageKind.Cold, 24, 2.8f, 36, 22, 2.1f, 2f);
+        Spell("SkillHexBrand", "hex_brand", "쇠약의 낙인", "저주술사", 1, "적에게 약한 마력 피해를 주고 쇠약의 낙인을 찍어 공격력을 낮춥니다.", SoulDamageKind.Arcane, 2, .3f, 7, 6, .7f, .6f);
+        Spell("SkillSilenceCurse", "silence_curse", "봉인의 저주", "저주술사", 2, "좁은 범위의 적에게 65% 확률로 침묵을 걸어 스킬 사용을 막습니다.", SoulDamageKind.Arcane, 0, 0, 16, 14, 1f, 1.2f);
+        Spell("SkillTerrorCurse", "terror_curse", "공포의 속삭임", "저주술사", 2, "주변 적의 정신을 흔들어 각각 60% 확률로 공포에 빠뜨립니다.", SoulDamageKind.Arcane, 0, 0, 20, 16, 1.2f, 2.2f);
+        Spell("SkillDoomField", "doom_field", "재앙의 결계", "저주술사", 3, "8초 동안 저주받은 땅을 남깁니다. 그 안의 적은 매초 피해를 입고 약해지며, 침묵에 걸리기도 합니다.", SoulDamageKind.Arcane, 1, .2f, 32, 24, 1.6f, 2.5f);
         S("SkillHexBrand").Status = Status(SoulStatus.Weaken, Value(.8f), Value(5));
         S("SkillSilenceCurse").Status = Status(SoulStatus.Silence, Value(.65f), Value(3));
         S("SkillTerrorCurse").Status = Status(SoulStatus.Fear, Value(.6f), Value(2.5f));
@@ -59,13 +59,9 @@ public static partial class SoulMercenariesContentCreator
             foreach (string file in files)
             {
                 var skill = S(file);
-                foreach (var form in new[] { skill, skill.UpgradeTo })
-                {
-                    if (form == null) continue;
-                    form.OriginJob = job; form.RequiredJob = grade == 1 ? "" : job;
-                    form.Grade = form.BookTier = grade; form.RequiredTalent = elemental;
-                    EditorUtility.SetDirty(form);
-                }
+                skill.OriginJob = job; skill.RequiredJob = grade == 1 ? "" : job;
+                skill.Grade = skill.BookTier = grade; skill.RequiredTalent = elemental;
+                EditorUtility.SetDirty(skill);
                 spells.Add(skill);
             }
         }
@@ -81,14 +77,16 @@ public static partial class SoulMercenariesContentCreator
 
         void Forms(string file, Action<SoulActiveSkillData> configure)
         {
-            foreach (var form in new[] { S(file), S(file).UpgradeTo })
-                if (form != null) { configure(form); Present(form); EditorUtility.SetDirty(form); }
+            var form = S(file);
+            if (form != null) { configure(form); Present(form); EditorUtility.SetDirty(form); }
         }
         foreach (string file in new[] { "SkillFireBolt", "SkillEmberArrow", "SkillBlazingArrow", "SkillFireWall", "SkillFlameBurst", "SkillMeteor", "SkillInferno" })
             Forms(file, s => { s.Status = Status(SoulStatus.Burn, Value(1), Value(s.Grade == 3 ? 6 : 4), Value(1, Term(StatType.Magic, s.Grade == 3 ? .2f : .12f))); });
         foreach (string file in new[] { "SkillFireBolt", "SkillEmberArrow", "SkillBlazingArrow" })
             Forms(file, s => { s.Trigger = SoulTrigger.Cast; s.ProjectileSpeed = 8; s.Radius = Value(); s.Burst = s.Line = false; s.Field = SoulFieldKind.None;
-                s.Description = "단일 투사체. 벽이나 처음 닿은 적에서 멈추며, 명중한 적에게 화상을 입힙니다."; });
+                s.Description = file == "SkillFireBolt" ? "불덩이를 날립니다. 처음 맞은 적에게 화상을 입힙니다."
+                    : file == "SkillEmberArrow" ? "불씨를 머금은 화살을 쏩니다. 처음 맞은 적에게 화상을 입힙니다."
+                    : "불타는 화살을 쏩니다. 처음 맞은 적에게 화상을 입힙니다."; });
         Forms("SkillFireEnchant", s => s.Imbue = Status(SoulStatus.Burn, Value(.5f), Value(4), Value(1, Term(StatType.Magic, .12f))));
         void Frost(string file, float freeze, float duration)
             => Forms(file, s => { s.Status = Status(SoulStatus.Chill, Value(1), Value(4)); s.Extra = Status(SoulStatus.Freeze, Value(freeze), Value(duration)); });
@@ -96,10 +94,10 @@ public static partial class SoulMercenariesContentCreator
         Frost("SkillFrostNova", .5f, 1.5f); Frost("SkillFrostPrison", .65f, 2.2f); Frost("SkillBlizzard", .4f, 1.6f);
         Frost("SkillIceLance", .12f, .7f); Frost("SkillHailBolt", .12f, .7f); Frost("SkillGlacialCrush", .18f, 1f);
         Forms("SkillHailBolt", s => { s.Trigger = SoulTrigger.Cast; s.ProjectileSpeed = 7; });
-        Forms("SkillIceLance", s => { float power = s.name.EndsWith("Plus") ? 1.6f : 1; s.Damage = Value(14 * power, Term(StatType.Magic, 1.8f * power)); s.Description = "공격형. 일직선의 적을 관통하는 강한 얼음 창. 냉기로 공·이속을 낮추며 12% 확률로 잠시 얼립니다."; });
-        Forms("SkillFrostPrison", s => s.Description = "제어형. 냉기로 공·이속을 낮추고 65% 확률로 적을 빙결시킵니다.");
-        Forms("SkillBlizzard", s => { float power = s.name.EndsWith("Plus") ? 1.6f : 1; s.Damage = Value(6 * power, Term(StatType.Magic, .7f * power)); s.Description = "제어형. 넓은 눈보라로 공·이속을 낮추고 각각 40% 확률로 빙결시킵니다."; });
-        Forms("SkillFrostEnchant", s => { s.Imbue = Status(SoulStatus.Freeze, Value(.12f), Value(.7f)); s.Description = "동료의 무기에 냉기를 둘러 명중 시 12% 확률로 짧은 빙결을 겁니다."; });
+        Forms("SkillIceLance", s => { s.Damage = Value(14, Term(StatType.Magic, 1.8f)); s.Description = "일직선의 적을 꿰뚫는 얼음 창을 쏩니다. 냉기로 공격·이동 속도를 낮추고 12% 확률로 잠시 얼립니다."; });
+        Forms("SkillFrostPrison", s => s.Description = "냉기로 적의 공격·이동 속도를 낮추고, 65% 확률로 얼려 가둡니다.");
+        Forms("SkillBlizzard", s => { s.Damage = Value(6, Term(StatType.Magic, .7f)); s.Description = "넓게 눈보라를 일으켜 적의 공격·이동 속도를 낮추고, 40% 확률로 얼립니다."; });
+        Forms("SkillFrostEnchant", s => { s.Imbue = Status(SoulStatus.Freeze, Value(.12f), Value(.7f)); s.Description = "동료의 무기에 냉기를 둘러, 맞은 적을 12% 확률로 잠시 얼립니다."; });
         foreach (var spell in spells) { Present(spell); EditorUtility.SetDirty(spell); if (!TrainingActives.Contains(spell)) TrainingActives.Add(spell); }
 
         SoulMercenaryData Job(string file, string id, string job, string first)

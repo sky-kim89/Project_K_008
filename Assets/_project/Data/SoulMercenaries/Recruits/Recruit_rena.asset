@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_rena
+  m_EditorClassIdentifier: 
+  Id: rena
+  DisplayName: "\uB808\uB098"
+  Template: {fileID: 11400000, guid: 5ce10672b5a1acc4ca1f7d9b19bf6775, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uBD88\uD654\uC0B4 \uC0AC\uC218"
+  Concept: "\uD654\uC0B4\uCD09\uB9C8\uB2E4 \uAE30\uB984\uC744 \uBC14\uB985\uB2C8\uB2E4.
+    \uBD88\uC740 \uC798 \uBD99\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC0B0\uC801 \uC18C\uAD74\uC744 \uBD88\uD654\uC0B4 \uD55C \uD1B5\uC73C\uB85C
+    \uD0DC\uC6CC \uBC84\uB9B0 \uAD6D\uACBD \uACBD\uBE44\uB300 \uCD9C\uC2E0. \uADF8
+    \uB4A4\uB85C \uBCC4\uBA85\uC774 '\uBD88\uC528'\uAC00 \uB418\uC5C8\uB2E4. \uBD80\uC2EF\uB3CC\uC744
+    \uC138 \uAC1C\uC529 \uB4E4\uACE0 \uB2E4\uB2CC\uB2E4."
+  Up: 18
+  Down: 20
+  Stats:
+  - Stat: 18
+    Value: 6
+  - Stat: 16
+    Value: 4
+  - Stat: 20
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 353fe3d7fe4e8874db83f84924815569, type: 2}
+  - {fileID: 11400000, guid: 5277fa522e45a8740a53bc3db7dfb625, type: 2}
+  - {fileID: 11400000, guid: b6eb85afc5ab6a94fbd3d62175b30070, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 35d4fc159e2e9934092a4f8fe6190276, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair3#B03020
+    Horns: 
+    Armor: ArcherTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

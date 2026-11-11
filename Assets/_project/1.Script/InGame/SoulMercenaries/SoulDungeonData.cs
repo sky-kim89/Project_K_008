@@ -111,6 +111,11 @@ namespace SoulMercenaries
         [Tooltip("Skill books that can drop (elites, bosses, hidden chests); SoulActiveSkillData.BookTier gates the floor.")]
         public SoulActiveSkillData[] SkillBooks = Array.Empty<SoulActiveSkillData>();
 
+        [Tooltip("The passive every guardian (boss) gets on a floor of this dungeon, the portal's too (index = floor - 1): how briefly control holds it, what it shrugs off.")]
+        public SoulPassiveSkillData[] GuardianPassives = Array.Empty<SoulPassiveSkillData>();
+        public SoulPassiveSkillData GuardianPassive(int floor)
+            => GuardianPassives != null && floor >= 1 && floor <= GuardianPassives.Length ? GuardianPassives[floor - 1] : null;
+
         [Header("Boss portal")]
         [Tooltip("The boss of each floor of the boss portal (index = floor - 1): stronger than the dungeon's, more patterns, summons.")]
         public SoulMonsterData[] ChallengeBosses = Array.Empty<SoulMonsterData>();

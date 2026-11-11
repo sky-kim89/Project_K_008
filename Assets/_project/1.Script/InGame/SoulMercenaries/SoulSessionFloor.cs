@@ -28,6 +28,7 @@ namespace SoulMercenaries
 
         public sealed class SharedFloor
         {
+            public readonly List<SoulTelegraph> BossWarnings = new List<SoulTelegraph>();
             internal SoulLayout Layout;
             internal SoulMap Map;
             internal List<SoulMonster> Monsters;

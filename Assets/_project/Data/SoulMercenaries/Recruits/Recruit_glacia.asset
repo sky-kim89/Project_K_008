@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_glacia
+  m_EditorClassIdentifier: 
+  Id: glacia
+  DisplayName: "\uAE00\uB77C\uC2DC\uC544"
+  Template: {fileID: 11400000, guid: fc2009bc827f5144d824290a6e507a9e, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uBE59\uD558\uC758 \uB538"
+  Concept: "\uBE59\uD558 \uC704\uC5D0\uC11C \uD0DC\uC5B4\uB0AC\uC2B5\uB2C8\uB2E4.
+    \uCD94\uC704\uB97C \uBAA8\uB985\uB2C8\uB2E4."
+  Synopsis: "\uB9CC\uB144 \uBE59\uD558 \uC704 \uC5D8\uD504 \uB9C8\uC744\uC758 \uBB34\uB140.
+    \uBE59\uD558\uAC00 \uB179\uC544\uB0B4\uB9AC\uB294 \uC18C\uB9AC\uB97C \uB4E3\uACE0
+    \uADF8 \uAE4C\uB2ED\uC744 \uCC3E\uC544 \uB0B4\uB824\uC654\uB2E4. \uB530\uB73B\uD55C
+    \uCC28\uB97C \uCC98\uC74C \uB9C8\uC154 \uBCF4\uACE0 \uD55C\uCC38 \uC6B8\uC5C8\uB2E4."
+  Up: 19
+  Down: 17
+  Stats:
+  - Stat: 19
+    Value: 7
+  - Stat: 20
+    Value: 3
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 710d3d120eecfb048a8b820e99d72169, type: 2}
+  - {fileID: 11400000, guid: f9c835fd09b3df640ac15d1828037f3e, type: 2}
+  - {fileID: 11400000, guid: 8f00eaddc18c800478c2a437a5651c9f, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 49e0fa30cfc16c74fb24a6327bcc6bfc, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair14#D8F0FF
+    Horns: 
+    Armor: ElfTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

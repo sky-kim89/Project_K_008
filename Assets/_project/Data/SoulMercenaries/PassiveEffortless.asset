@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveEffortless
   m_EditorClassIdentifier: 
   SkillName: "\uBB34\uB150 \uB3D9\uC791"
-  Description: 
+  Description: "\uAC00\uB054 \uC2A4\uD0DC\uBBF8\uB098\uB97C \uC4F0\uC9C0 \uC54A\uACE0 \uB3D9\uC791\uC744 \uD574\uB0C5\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 34cdf4522a1bd0e438ba817a6a0b1976, type: 3}
   SoulId: effortless
   SoulEvent: 0

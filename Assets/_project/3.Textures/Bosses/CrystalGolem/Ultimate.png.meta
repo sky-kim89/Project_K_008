@@ -1,0 +1,650 @@
+fileFormatVersion: 2
+guid: 2b1a67761d2cadb408dd07a953cc0b34
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4608470099422916502
+    second: Ultimate_0
+  - first:
+      213: -876722301709688887
+    second: Ultimate_1
+  - first:
+      213: 896907583470847529
+    second: Ultimate_2
+  - first:
+      213: -8034597510000784056
+    second: Ultimate_3
+  - first:
+      213: -7202786132388045333
+    second: Ultimate_4
+  - first:
+      213: 4628396599134532939
+    second: Ultimate_5
+  - first:
+      213: 4625306713577189596
+    second: Ultimate_6
+  - first:
+      213: 8103710458218568944
+    second: Ultimate_7
+  - first:
+      213: -2228230692766984356
+    second: Ultimate_8
+  - first:
+      213: -1146285526324704581
+    second: Ultimate_9
+  - first:
+      213: 2098270699427658031
+    second: Ultimate_10
+  - first:
+      213: -8570265765469503760
+    second: Ultimate_11
+  - first:
+      213: 7082928572202124669
+    second: Ultimate_12
+  - first:
+      213: -2372199267058396162
+    second: Ultimate_13
+  - first:
+      213: 5604637610998105702
+    second: Ultimate_14
+  - first:
+      213: 4580703916612009878
+    second: Ultimate_15
+  - first:
+      213: -8527056501360856958
+    second: Ultimate_16
+  - first:
+      213: -1907213878365764621
+    second: Ultimate_17
+  - first:
+      213: 156001701487495524
+    second: Ultimate_18
+  - first:
+      213: 3238130724739003316
+    second: Ultimate_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: sixfold_a_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1152
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.49666476, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f23382fd3f2ce234cafe9399a5a469e4
+      internalID: -1545114602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_a_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 1152
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50764847, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a84ecce9431f6f847a2ad9a454966aae
+      internalID: -763388032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_a_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 1152
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5165177, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c700325a04c9b624ba388ee7dc76ae4c
+      internalID: -520975994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_a_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 1152
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5107022, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ae07a68d72fcb8489549676426f1212
+      internalID: -380364108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_b_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 864
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.4926699, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8497978fc38fe64cb658baf02b4080b
+      internalID: -1489050388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_b_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 864
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.501657, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ce5182ee9de096448b7ff295074f484
+      internalID: 608716846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_b_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 864
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5105263, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0405fc277847b14eac6b0284e35730f
+      internalID: -497216841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_b_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 864
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50905746, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63787cb2f98e88744ac9121192a93ca1
+      internalID: 293443420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_c_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 576
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.49102518, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb9024bdcdc496d4382adf56660806eb
+      internalID: 283860369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_c_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 576
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.49895507, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5df17fe0ebce95843a33724f92dab86c
+      internalID: -1178107607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_c_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 576
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50782436, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39a2ce2f4e2340945b0480c47151f7d0
+      internalID: -1799544371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_c_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 576
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.509645, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b78db6cd552cfa44901047cf0c2a682
+      internalID: 1788881323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_d_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 288
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.49548972, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93fceb65dec77aa46b843704e737d5fe
+      internalID: -320659016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_d_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 288
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.4968407, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 673fafdecec2d57409f50afba8ad87d2
+      internalID: 330117816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_d_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 288
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50359553, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afbb42f99ce782446bf3cb1594bce93f
+      internalID: 458782140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_d_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 288
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50600374, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b57d676eb6a03e4493b07e8094de387
+      internalID: 1662518122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_e_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.49772197, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c5234ec1f9c4044992e228236e2d738
+      internalID: 916234424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_e_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 0
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.50341964, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 573833f04c90f14428ef72e918c21c5a
+      internalID: 1422939798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_e_2
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 0
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5085298, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a645b7ccb90e4f348bd0fdef1f4c231a
+      internalID: -1931023736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sixfold_e_3
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 0
+        width: 304
+        height: 288
+      alignment: 9
+      pivot: {x: 0.5092932, y: 0.034722224}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1dd35f188bae154ca6bced35cc62210
+      internalID: 1466629086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5afb7edd1c3964e469504d129366728d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      sixfold_a_0: -1545114602
+      sixfold_a_1: -763388032
+      sixfold_a_2: -520975994
+      sixfold_a_3: -380364108
+      sixfold_b_0: -1489050388
+      sixfold_b_1: 608716846
+      sixfold_b_2: -497216841
+      sixfold_b_3: 293443420
+      sixfold_c_0: 283860369
+      sixfold_c_1: -1178107607
+      sixfold_c_2: -1799544371
+      sixfold_c_3: 1788881323
+      sixfold_d_0: -320659016
+      sixfold_d_1: 330117816
+      sixfold_d_2: 458782140
+      sixfold_d_3: 1662518122
+      sixfold_e_0: 916234424
+      sixfold_e_1: 1422939798
+      sixfold_e_2: -1931023736
+      sixfold_e_3: 1466629086
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

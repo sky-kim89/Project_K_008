@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_crow
   m_EditorClassIdentifier: 
   SkillName: "\uADF8\uB9BC\uC790"
-  Description: "\uCE58\uBA85\uD0C0 \uD655\uB960 15%, \uCE58\uBA85\uD0C0 \uD53C\uD574
-    40%\uAC00 \uC624\uB974\uACE0 \uC801\uC758 \uC2DC\uC120\uC744 \uB35C \uBC1B\uC2B5\uB2C8\uB2E4."
+  Description: "\uCE58\uBA85\uD0C0 \uD655\uB960\uC774 15%, \uCE58\uBA85\uD0C0 \uD53C\uD574\uAC00 40% \uC624\uB974\uACE0 \uC801\uC758 \uC2DC\uC120\uC744 \uB35C \uB055\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: b9a663a21e3a3f34bb7cde4a586ecd07, type: 3}
   SoulId: sig_crow
   SoulEvent: 0

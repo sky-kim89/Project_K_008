@@ -3,12 +3,12 @@ using UnityEngine;
 
 namespace SoulMercenaries
 {
-    public enum SoulPartyPlan { Explore, Recover, Escape, Stranded, Retreat }
+    public enum SoulPartyPlan { Explore, Escape, Stranded, Retreat, Fallback }
 
     // What the party decides by itself under automatic control (always when nobody watches): it goes on while it
-    // can still fight — wounds and all. Worn out, it rests where it stands until rested; too wounded to fight
-    // (rest does not heal wounds), it reads a mending scroll if it has one, otherwise leaves the dungeon. Only a
-    // party fit to fight walks through a portal, so this also decides whether it goes a floor deeper — never
+    // can still fight — wounds and all. In trouble with a way to mend itself it falls back (후퇴: to safe ground, camps,
+    // rests, heals and goes on); with none it leaves the dungeon (탈출). What counts as trouble is the party's own
+    // judgement; when it drinks and camps is the player's (SoulPartyOrders, 파티 설정). Only a party fit to fight walks through a portal, so this also decides whether it goes a floor deeper — never
     // deeper than its target floor, where it hunts or farms instead. It also shares out what it finds: souls to
     // whoever has room (the rest into soul stones), gear to whoever it is an upgrade for.
     public sealed partial class SoulDungeonSession
@@ -18,6 +18,7 @@ namespace SoulMercenaries
         public bool Unattended;
         public bool AutoControl => AutoExplore || Unattended;
         public SoulPartyPlan Plan { get; private set; }
+        public SoulPartyOrders Orders = new SoulPartyOrders();
 
         // The party's order from the village: down to this floor, then hunt or farm there (Explore: no target).
         public int TargetFloor = FinalFloor;
@@ -26,19 +27,14 @@ namespace SoulMercenaries
 
         // Fit to fight: fewer than three wounds and not exhausted.
         public const int WoundLimit = 3;
-        // Resting in place takes fatigue away, slowly (lying on the dungeon floor is no bed): half the old rate.
-        // The party goes on once nobody is tired any more.
-        public const float SleepRelief = .12f;
-        // Slept on the floor this often this trip (all floors): the next time the party is worn out it goes home.
-        public const int MaxFloorSleeps = 2;
-        public int FloorSleeps;
 
         public static bool Wounded(SoulMercenary hero) => hero.Wounds >= WoundLimit;
 
         // A small party turns back sooner: two alive, at two wounds on anyone (and its crisis comes a little earlier);
         // one alone, at the first wound, at once.
         public int Living { get { int count = 0; foreach (var hero in Mercenaries) if (hero.Alive) count++; return count; } }
-        public int RetreatWounds => Mathf.Max(1, (Living >= 3 ? WoundLimit : Living == 2 ? PairRetreatWounds : 1) - (PotionCaution >= 2 ? 1 : 0));
+        public int RetreatWounds => RetreatWoundsFor(Living, HealPotions);
+        public static int RetreatWoundsFor(int living, int healPotions) => Mathf.Max(1, (living >= 3 ? WoundLimit : living == 2 ? PairRetreatWounds : 1) - (healPotions <= 0 ? 1 : 0));
         public const int PairRetreatWounds = 2;
         public const float PairCrisisMargin = .05f, SoloCrisisMargin = .1f, PairLosingOdds = 1f;
 
@@ -57,113 +53,82 @@ namespace SoulMercenaries
         public static bool Exhausted(SoulMercenary hero) => SoulFatigue.Tier(hero.Fatigue) >= 3;
         public static bool CanFight(SoulMercenary hero) => hero.Alive && !Wounded(hero) && !Exhausted(hero);
 
-        // More than half the living can fight. `rested`: as if the fatigue had been slept off.
-        public bool PartyCanFight(bool rested = false)
+        // More than half the living can fight.
+        public bool PartyCanFight()
         {
             int alive = 0, fit = 0;
             foreach (var hero in Mercenaries)
             {
                 if (!hero.Alive) continue;
                 alive++;
-                if (!Wounded(hero) && (rested || !Exhausted(hero))) fit++;
+                if (CanFight(hero)) fit++;
             }
             return fit > 0 && fit * 2 > alive; // more than half of the living
         }
 
-        // Rested enough to go on: everyone at RestedFatigue or less — back under 지침 (70) with a margin, or the
-        // party would stop again a few steps later (fatigue comes back at a point every 8 minutes). 피곤 is walked on.
-        public const float RestedFatigue = 60f;
-        bool Rested => Mercenaries.TrueForAll(hero => !hero.Alive || hero.Fatigue <= RestedFatigue);
-        bool Sleeping => Plan == SoulPartyPlan.Recover && !partyFighting && Camping <= 0;
-
         int HealPotions => Count(Belt, SoulSupplies.HealPotion) + Count(Belt, "potion_greater");
+        bool KitLeft => Count(Pouch, SoulSupplies.CampKit) > 0;
 
         // Auto exploration, out of combat. True: the plan holds the party this step.
         // A fallen ally or wounds too deep to fight: mend what can be mended (a mending scroll, a camp — it heals a
-        // wound —, a potion); with nothing left to recover with the party stops where it stands (sits or lies down)
-        // and goes on only under the player's orders. Worn out: it sleeps it off.
+        // wound —, a potion), somewhere safe: with a monster it knows of close by it falls back first (Exposed,
+        // BeginFallback). Worn but fit: it rests, once nothing is near (it deals with what is, that is no trouble yet).
         bool FollowPlan()
         {
             if (Camping > 0 || RecallLeft > 0 || GoingToCamp) return true;
             var leader = Leader;
             if (leader == null) return true;
             if (Plan == SoulPartyPlan.Escape && !Recalled) Plan = SoulPartyPlan.Retreat; // the scroll was broken off
-            if (Plan == SoulPartyPlan.Retreat) return true; // TickRetreat walks it out
+            if (Withdrawing) return true; // TickRetreat walks it away
             if (Plan == SoulPartyPlan.Stranded)
             {
                 if (!Arrived(leader)) SetDestination(leader, leader.Position, out Vector2 _, playerOrder: false);
                 return true;
             }
-            if (Plan == SoulPartyPlan.Recover)
-            {
-                if (!Rested)
-                {
-                    if (!Arrived(leader)) SetDestination(leader, leader.Position, out Vector2 _, playerOrder: false);
-                    return true;
-                }
-                Plan = SoulPartyPlan.Explore;
-                Log("휴식을 마쳤습니다 — 탐험을 이어갑니다");
-            }
-            // someone 탈진: no sleeping it off on the dungeon floor — home
-            if (Mercenaries.Exists(hero => hero.Alive && Exhausted(hero))) { BeginRetreat("탈진한 용병이 있습니다", recoverable: false); return true; }
+            // someone 탈진: a camp somewhere safe, or home
+            if (Mercenaries.Exists(hero => hero.Alive && Exhausted(hero))) { Withdraw("탈진한 용병이 있습니다", recoverable: false); return true; }
             bool fit = PartyCanFight(), lost = Mercenaries.Exists(hero => !hero.Alive);
             // one comrade wounded too deep to fight (and nothing mends it): the company turns back together,
             // while the way out is still walkable — sooner the fewer they are (RetreatWounds)
             bool hurt = Mercenaries.Exists(hero => hero.Alive && hero.Wounds >= RetreatWounds);
-            // alone and hurt: no patching up down here, straight home
-            if (Living == 1 && hurt) { BeginRetreat("홀로 부상을 입었습니다"); return true; }
-            bool supplies = Count(Pouch, SoulSupplies.CampKit) > 0 || HealPotions > 0;
+            bool mends = Count(Pouch, SoulSupplies.MendScroll) > 0 || SupplyBlock(SoulSupplies.CampKit) == null || Orders.PotionForWounds && HealPotions > 0;
+            // alone and hurt with nothing to mend it: straight home
+            if (Living == 1 && hurt && !mends) { BeginRetreat("홀로 부상을 입었습니다"); return true; }
+            bool supplies = KitLeft || HealPotions > 0;
             if (fit && !hurt && UseObject(leader)) return true;
-            // worn before it gets worse: two wounds on someone, or someone 피곤 (fatigue tier 1) — a camp kit mends and
-            // rests (a wound, 70 fatigue); without one the party goes on, and only someone 지침 (tier 2) makes it
-            // sleep where it stands — until back under 지침 (RestedFatigue), not until 피곤 is gone
-            if (fit && !hurt)
+            // worn before it gets worse: the 야영 line (by default two wounds on someone or someone 피곤), where a camp
+            // kit mends and rests (a wound, 70 fatigue). With no kit left the party goes on until 탈진 sends it home
+            if (fit && !hurt && (Wave || !Exposed()))
             {
-                bool weary = Mercenaries.Exists(hero => hero.Alive && SoulFatigue.Tier(hero.Fatigue) >= WornFatigue);
-                bool tired = Mercenaries.Exists(hero => hero.Alive && SoulFatigue.Tier(hero.Fatigue) >= RestFatigue);
-                bool scarred = Mercenaries.Exists(hero => hero.Alive && hero.Wounds >= WornWounds);
+                bool weary = Mercenaries.Exists(hero => hero.Alive && hero.Fatigue >= Orders.CampFatigue);
+                bool scarred = Mercenaries.Exists(hero => hero.Alive && hero.Wounds >= Orders.CampWounds);
                 if ((weary || scarred) && SupplyBlock(SoulSupplies.CampKit) == null)
                 {
                     Log(weary ? "지친 용병이 있습니다 — 야영으로 쉬어 갑니다" : "상처가 쌓였습니다 — 야영으로 돌봅니다");
                     UseSupply(SoulSupplies.CampKit);
                     return true;
                 }
-                if (tired)
-                {
-                    if (FloorSleeps >= MaxFloorSleeps) { BeginRetreat("여러 번 쉬었지만 피로가 쌓였습니다", recoverable: false); return true; }
-                    FloorSleeps++;
-                    Plan = SoulPartyPlan.Recover;
-                    Log("지친 용병이 있습니다 — 그 자리에서 쉬어 갑니다");
-                    return true;
-                }
             }
             if (fit && !hurt && (!lost || supplies)) return false;
-            if (!fit && PartyCanFight(rested: true) && FloorSleeps < MaxFloorSleeps)
-            {
-                FloorSleeps++;
-                Plan = SoulPartyPlan.Recover;
-                Log("지친 용병이 많아 싸우기 어렵습니다 — 그 자리에서 쉬어 갑니다");
-                if (SupplyBlock(SoulSupplies.CampKit) == null) UseSupply(SoulSupplies.CampKit);
-                return true;
-            }
             if (!fit || hurt)
             {
+                if (mends && !Wave && Exposed()) { BeginFallback("부상이 깊습니다"); return true; }
                 if (Count(Pouch, SoulSupplies.MendScroll) > 0)
                 {
                     if (SupplyBlock(SoulSupplies.MendScroll) == null) UseSupply(SoulSupplies.MendScroll);
                     return true; // waiting out the scroll cooldown
                 }
                 if (SupplyBlock(SoulSupplies.CampKit) == null) { UseSupply(SoulSupplies.CampKit); return true; }
-                if (DrinkForWounds()) return true;
+                if (Orders.PotionForWounds && DrinkForWounds()) return true;
             }
-            BeginRetreat(lost ? "동료를 잃고 회복할 방법도 없습니다"
+            Withdraw(lost ? "동료를 잃고 회복할 방법도 없습니다"
                 : !fit ? "부상이 깊어 더 싸울 수 없습니다"
                 : PotionCaution >= 2 ? "포션이 떨어졌고 부상이 쌓였습니다"
                 : Living == 2 ? "둘뿐인데 부상이 깊습니다" : "부상이 깊은 동료가 있습니다");
             return true;
         }
 
-        // ── objects (길드 능력: 오브젝트 활용) ───────────────────
+        // ── objects (길드 특성: 오브젝트 활용) ───────────────────
 
         // How far the party turns aside for a campsite or a spring it needs (a campsite: further once someone is
         // worn); a detour that takes longer is given up. A campsite on the way is taken from CampfireEarly fatigue on,
@@ -297,17 +262,19 @@ namespace SoulMercenaries
         float retreatTimer;
         readonly HashSet<SoulMercenary> covering = new HashSet<SoulMercenary>();
         readonly Dictionary<SoulMercenary, float> coverRoll = new Dictionary<SoulMercenary, float>();
-        public const float CoverLeash = 3.5f, ChaseRadius = 7f, QuietRadius = 10f;
+        public const float CoverLeash = 3.5f, ChaseRadius = 7f, QuietRadius = 10f, LetGo = 2f;
+        readonly HashSet<SoulMercenary> holdingFight = new HashSet<SoulMercenary>(), chasedBefore = new HashSet<SoulMercenary>();
         bool breather;
-        bool Retreating => (AutoControl || EscapeOrdered) && Plan == SoulPartyPlan.Retreat;
+        bool Withdrawing => Plan == SoulPartyPlan.Retreat || Plan == SoulPartyPlan.Fallback;
+        bool Retreating => (AutoControl || EscapeOrdered) && Withdrawing;
 
         // The player's call (the HUD's 탈출): the party heads out as in a retreat — automatic control or not — until
         // called back (CancelRetreat).
         public bool EscapeOrdered { get; private set; }
 
         // The boss portal: no way out while its boss stands — the fight is to the end (a win or a wipe).
-        public bool EscapeAllowed => !(Challenge && BossAlive) && !Wave; // a wave: the village has nowhere else to go
-        public string NoEscapeReason => Wave ? "웨이브 중에는 탈출할 수 없습니다" : "보스와 싸우는 중에는 탈출할 수 없습니다";
+        public bool EscapeAllowed => !(Challenge && BossAlive);
+        public string NoEscapeReason => "보스와 싸우는 중에는 탈출할 수 없습니다";
 
         public void OrderEscape()
         {
@@ -324,7 +291,7 @@ namespace SoulMercenaries
 
         void StopRetreat(string message)
         {
-            if (Plan != SoulPartyPlan.Retreat || Recalled) return;
+            if (!Withdrawing || Recalled) return;
             Plan = SoulPartyPlan.Explore;
             covering.Clear(); pacing.Clear(); retreatSteps.Clear();
             standing = false;
@@ -343,16 +310,195 @@ namespace SoulMercenaries
         public void BeginRetreat(string why, bool oddsLost = false, bool recoverable = true)
         {
             if (Plan == SoulPartyPlan.Retreat || Plan == SoulPartyPlan.Escape || Recalled || !EscapeAllowed) return;
-            CancelCampCall(); // going home comes before a camp
-            Plan = SoulPartyPlan.Retreat;
+            if ((Wave || Duel) && !EscapeOrdered) return; // a wave is only ever left at the player's word (a duel never)
+            if (breather) breather = Resting = false; // (a 후퇴 given up)
+            SetOff(SoulPartyPlan.Retreat, oddsLost, recoverable);
+            Log(why + " — 출구로 향합니다");
+        }
+
+        void SetOff(SoulPartyPlan plan, bool oddsLost, bool recoverable)
+        {
+            CancelCampCall(); // going away comes before a camp
+            Plan = plan;
             oddsRetreat = oddsLost;
             recoverableRetreat = recoverable;
             standing = false;
             retreatSteps.Clear();
             tollTimer = 0;
+            fallbackPicked = false;
+            partyRoute.Clear(); partyLeft.Clear();
+            holdingFight.Clear(); chasedBefore.Clear();
             coverRoll.Clear();
             foreach (var hero in Mercenaries) coverRoll[hero] = (float)random.NextDouble() * .3f;
-            Log(why + " — 출구로 향합니다");
+        }
+
+        // ── 후퇴 ──────────────────────────────────────────────
+        // Trouble (what used to send the party straight home: Crisis, FollowPlan) with a way to mend itself: the party does
+        // not go home, it falls back to ground with nothing it knows of near (SafeGround), mends there (TendFallback: a
+        // scroll, a camp, a potion, a healer, a rest) and goes on. With nothing left to mend it with, home (탈출):
+        // what it carries is what limits it. On a wave's field there is no home to go to: the party draws back to the gate,
+        // drinks and heals, and comes back into the line. Only the player leaves a wave.
+        public const float FallbackWalk = 40f, WaveFallback = 12f, FallbackRest = 45f;
+        int fallenAccepted;     // comrades the party has fallen back for and gone on without
+        float fallbackTime, fallbackRest;
+
+        // The answer to trouble: 후퇴 if it can mend itself, else 탈출.
+        void Withdraw(string why, bool oddsLost = false, bool recoverable = true)
+        {
+            if (Withdrawing || Recalled) return;
+            if (!Challenge && CanRecover()) { BeginFallback(why, oddsLost); return; }
+            BeginRetreat(why, oddsLost, recoverable);
+        }
+
+        public void BeginFallback(string why, bool oddsLost = false)
+        {
+            if (Withdrawing || Recalled || Duel) return;
+            SetOff(SoulPartyPlan.Fallback, oddsLost, false);
+            fallbackTime = fallbackRest = 0;
+            Log(why + (Wave ? " — 후방으로 물러납니다" : " — 안전한 곳으로 후퇴합니다"));
+        }
+
+        // Can it put right what is wrong by itself? Wounds and a fallen comrade want a scroll, a kit, a potion or a healer;
+        // 탈진 a kit; low health only a rest.
+        bool CanRecover()
+        {
+            if (Mercenaries.Exists(hero => !hero.Alive) || Mercenaries.Exists(hero => hero.Alive && hero.Wounds >= RetreatWounds))
+                return KitLeft || Count(Pouch, SoulSupplies.MendScroll) > 0 || Mending() || Orders.PotionForWounds && HealPotions > 0;
+            if (Mercenaries.Exists(hero => hero.Alive && Exhausted(hero))) return KitLeft;
+            return Mercenaries.Exists(hero => hero.Alive && hero.Regenerates);
+        }
+
+        // A monster it knows of is close: no place to stop.
+        bool Exposed()
+        {
+            foreach (var monster in nearby)
+            {
+                if (!monster.Alive || !Knows(monster)) continue;
+                foreach (var hero in Mercenaries) if (hero.Alive && Vector2.Distance(monster.Position, hero.Position) < QuietRadius) return true;
+            }
+            return false;
+        }
+
+        // The nearest explored ground with nothing it knows of within QuietRadius (breadth first over the tiles it has
+        // seen); none: the entrance. On a wave's field: its own place at the gate.
+        int[] safeStamp, safeSeen;
+        int safeMark;
+        readonly Queue<Vector2Int> safeQueue = new Queue<Vector2Int>();
+        static readonly Vector2Int[] SafeSteps = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+
+        Vector2 SafeGround(Vector2 from)
+        {
+            if (Wave) return Map.Center(Arrival);
+            int width = Map.Width, height = Map.Height, r = Mathf.CeilToInt(QuietRadius);
+            if (safeStamp == null) { safeStamp = new int[width * height]; safeSeen = new int[width * height]; }
+            safeMark++;
+            foreach (var monster in Monsters)
+            {
+                if (!monster.Alive || !Knows(monster)) continue;
+                var cell = Map.Cell(monster.Position);
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        int x = cell.x + dx, y = cell.y + dy;
+                        if (dx * dx + dy * dy <= QuietRadius * QuietRadius && x >= 0 && y >= 0 && x < width && y < height) safeStamp[y * width + x] = safeMark;
+                    }
+            }
+            safeQueue.Clear();
+            var start = Map.Cell(from);
+            safeQueue.Enqueue(start);
+            safeSeen[start.y * width + start.x] = safeMark;
+            while (safeQueue.Count > 0)
+            {
+                var cell = safeQueue.Dequeue();
+                if (safeStamp[cell.y * width + cell.x] != safeMark) return Map.Center(cell);
+                foreach (var step in SafeSteps)
+                {
+                    var next = cell + step;
+                    if (!Map.Open(next) || !IsExplored(next) || safeSeen[next.y * width + next.x] == safeMark) continue;
+                    safeSeen[next.y * width + next.x] = safeMark;
+                    safeQueue.Enqueue(next);
+                }
+            }
+            return Map.Center(PartyStart);
+        }
+
+        // The 후퇴's ground, picked once and kept. Picked afresh every beat it jumped about with the monsters on the
+        // party's heels, and the party turned back and forth on the way. A new pick only once the party is there, or
+        // when something that is not after it (it would follow wherever) comes near the spot.
+        Vector2 fallbackSpot;
+        bool fallbackPicked;
+        Vector2 FallbackGround(Vector2 from)
+        {
+            if (Wave) return Map.Center(Arrival);
+            bool kept = fallbackPicked && Vector2.Distance(from, fallbackSpot) > EscapeRadius;
+            if (kept)
+                foreach (var monster in Monsters)
+                    if (monster.Alive && Knows(monster) && !(monster.CurrentTarget is SoulMercenary prey && Mercenaries.Contains(prey))
+                        && Vector2.Distance(monster.Position, fallbackSpot) < QuietRadius) { kept = false; break; }
+            if (!kept) { fallbackSpot = SafeGround(from); fallbackPicked = true; }
+            return fallbackSpot;
+        }
+
+        bool WalkOn()
+        {
+            if (breather) breather = Resting = false;
+            return false;
+        }
+
+        void FinishFallback(string message)
+        {
+            fallenAccepted = Mercenaries.FindAll(hero => !hero.Alive).Count;
+            StopRetreat(message);
+        }
+
+        // A beat of the 후퇴 (TickRetreat). True: done for this beat; false: it walks on, or rests (the breather). Ground
+        // quite clear may not be there to find: nothing on the party at the end of the walk will do.
+        bool TendFallback(bool quiet, Vector2 goal)
+        {
+            if (Wave)
+            {
+                fallbackTime += .5f;
+                if (fallbackTime >= WaveFallback || Mercenaries.TrueForAll(hero => !hero.Alive || Health(hero) >= ResumeHealth)) { FinishFallback("다시 전선으로 나섭니다"); return true; }
+                if (!quiet) return WalkOn();
+            }
+            else if (!quiet)
+            {
+                fallbackTime += .5f;
+                bool there = !Mercenaries.Exists(hero => hero.Alive && Vector2.Distance(hero.Position, goal) > EscapeRadius);
+                if (UnderAttack())
+                {
+                    if (fallbackTime < FallbackWalk) return WalkOn();
+                    BeginRetreat("안전한 곳을 찾지 못했습니다", recoverable: false);
+                    return true;
+                }
+                if (!there && fallbackTime < FallbackWalk) return WalkOn();
+            }
+            fallbackRest += .5f;
+            bool hurt = Mercenaries.Exists(hero => hero.Alive && hero.Wounds >= RetreatWounds);
+            if (hurt && Count(Pouch, SoulSupplies.MendScroll) > 0)
+            {
+                if (SupplyBlock(SoulSupplies.MendScroll) == null) UseSupply(SoulSupplies.MendScroll);
+                return true;
+            }
+            bool worn = Mercenaries.Exists(hero => hero.Alive && (hero.Fatigue >= Orders.CampFatigue || hero.Wounds >= Orders.CampWounds));
+            if ((worn || hurt) && SupplyBlock(SoulSupplies.CampKit) == null) { UseSupply(SoulSupplies.CampKit); return true; }
+            if (hurt && Orders.PotionForWounds && DrinkForWounds()) return true;
+            if (hurt && !Mending()) { BeginRetreat("부상을 돌볼 방법이 없습니다", recoverable: false); return true; }
+            if (TendHealth(ResumeHealth)) return true;
+            if (GoodToGoOn() && Recovered()) { FinishFallback("회복했습니다 — 다시 나아갑니다"); return true; }
+            if (fallbackRest >= FallbackRest)
+            {
+                if (GoodToGoOn()) FinishFallback("회복했습니다 — 다시 나아갑니다");
+                else BeginRetreat("쉬어도 회복되지 않습니다", recoverable: false);
+                return true;
+            }
+            if (!breather)
+            {
+                breather = Resting = true;
+                breatherTime = 0;
+                Log("안전한 곳입니다 — 숨을 고르고 상처를 돌봅니다");
+            }
+            return false;
         }
 
         bool CanCover(SoulMercenary hero)
@@ -360,7 +506,8 @@ namespace SoulMercenaries
 
         void TickRetreat(float dt)
         {
-            if (!(AutoControl || EscapeOrdered) || Plan != SoulPartyPlan.Retreat || Recalled || RecallLeft > 0 || GoingToCamp)
+            TickShortcut(dt);
+            if (!(AutoControl || EscapeOrdered) || !Withdrawing || Recalled || RecallLeft > 0 || GoingToCamp)
             {
                 covering.Clear();
                 pacing.Clear();
@@ -372,6 +519,7 @@ namespace SoulMercenaries
             retreatTimer = .5f;
             var leader = Leader;
             if (leader == null) return;
+            if (Plan == SoulPartyPlan.Fallback && Camping > 0) return;
             // mended on the way (a heal, a breather, a potion): fit to go on again — the retreat is called off
             if (recoverableRetreat && AutoControl && !EscapeOrdered && !UnderAttack() && GoodToGoOn())
             {
@@ -384,7 +532,7 @@ namespace SoulMercenaries
                 bool steady = !Mercenaries.Exists(hero => hero.Alive && (Health(hero) <= CrisisFor(hero) + .1f || hero.Wounds >= RetreatWounds));
                 if (steady && weight > 0 && weight <= LosingLimit * ResumeOdds) { StopRetreat("적이 줄었습니다 — 돌아서서 싸웁니다"); return; }
             }
-            if (SupplyBlock(SoulSupplies.ReturnScroll) == null)
+            if (Plan == SoulPartyPlan.Retreat && !Wave && SupplyBlock(SoulSupplies.ReturnScroll) == null)
             {
                 Plan = SoulPartyPlan.Escape;
                 Log("귀환의 두루마리를 읽습니다");
@@ -393,23 +541,24 @@ namespace SoulMercenaries
             }
             // the nearest way out: the entrance's escape portal or a portal to the next floor the party knows
             SoulInteractable portal = null;
-            foreach (var thing in Interactables)
-                if (thing.Kind == SoulObjectKind.Escape && (portal == null || Vector2.Distance(leader.Position, thing.Position) < Vector2.Distance(leader.Position, portal.Position))) portal = thing;
-            Vector2 goal = portal != null ? portal.Position : Map.Center(PartyStart);
+            if (Plan == SoulPartyPlan.Retreat)
+                foreach (var thing in Interactables)
+                    if (thing.Kind == SoulObjectKind.Escape && (portal == null || GoalWay(leader, thing.Position) < GoalWay(leader, portal.Position))) portal = thing;
+            Vector2 goal = Plan == SoulPartyPlan.Fallback ? FallbackGround(leader.Position) : portal != null ? portal.Position : Map.Center(Wave ? Arrival : PartyStart); // (a wave's field: back to its own place at the gate)
             bool toExit = false;
-            float best = Vector2.Distance(leader.Position, goal);
+            float best = GoalWay(leader, goal);
             // a portal down is a way out only on the way to the target floor: going home never goes deeper than that
-            if (ExitOpen && Floor < TargetFloor)
+            if (Plan == SoulPartyPlan.Retreat && ExitOpen && Floor < TargetFloor)
                 foreach (var cell in exits)
                 {
                     if (!IsExitKnown(cell) || !SafeExit(cell)) continue;
-                    float distance = Vector2.Distance(leader.Position, Map.Center(cell));
+                    float distance = GoalWay(leader, Map.Center(cell));
                     if (distance < best) { best = distance; goal = Map.Center(cell); toExit = true; }
                 }
-            if (TryShortcut(leader, goal)) return;
+            if (Plan == SoulPartyPlan.Retreat && TryShortcut(leader, goal)) return;
             // Thrown somewhere (Warped) with someone near death or no safe way back: the party stays where it is and
             // lets the dungeon's time run out (it is thrown out then) — fighting only what comes to it.
-            bool hide = Warped && AutoControl && !EscapeOrdered
+            bool hide = Plan == SoulPartyPlan.Retreat && Warped && AutoControl && !EscapeOrdered
                 && (Mercenaries.Exists(hero => hero.Alive && Health(hero) <= CrisisHealth) || !SafeWayHome(leader, goal));
             if (hide)
             {
@@ -425,11 +574,19 @@ namespace SoulMercenaries
                 var first = Mercenaries.Find(hero => hero.Alive && Vector2.Distance(hero.Position, portal.Position) <= 1.5f);
                 if (first != null) { Use(portal, first); return; } // at the entrance, everyone together: out
             }
-            // Stalled on the last stretch: whoever has not come closer for StallRepath seconds aims at a free spot beside
-            // the way out instead (its first aim may be a spot its body cannot reach); and when someone stands at the
-            // portal, nothing is on the party and the rest have been stuck within GatherReach for StallEscape seconds,
-            // they go out together from where they are.
+            bool replan = (tollTimer -= .5f) <= 0 || retreatGoal != goal;
+            if (replan) { tollTimer = RetreatReplan; retreatGoal = goal; RetreatToll(); PlanPartyRoute(leader, goal); }
+            // Stalled on the last stretch: whoever has not come closer (along the way) for StallRepath seconds aims at a
+            // free spot beside the way out instead (its first aim may be a spot its body cannot reach); and when someone
+            // stands at the portal, nothing is on the party and the rest have been stuck within GatherReach for
+            // StallEscape seconds, they go out together from where they are.
             TrackStall(goal);
+            // A wave has no portal: everyone back at the gate (or held up there by the horde) is through it, and home.
+            if (Wave && Plan == SoulPartyPlan.Retreat && (stallTime >= StallEscape || !Mercenaries.Exists(hero => hero.Alive && Vector2.Distance(hero.Position, goal) > EscapeRadius)))
+            {
+                LeaveDungeon($"웨이브에서 탈출했습니다 — 전원 부상 +{SoulCampaign.FleeWounds}");
+                return;
+            }
             if (!toExit && portal != null && !UnderAttack() && stallTime >= StallEscape
                 && Mercenaries.Exists(hero => hero.Alive && Vector2.Distance(hero.Position, portal.Position) <= 1.5f))
             {
@@ -444,10 +601,13 @@ namespace SoulMercenaries
             // catches their breath (resting regeneration) until all have BreathUntil × .75 back — a half-speed
             // crawl home only runs into the next fight.
             bool quiet = true;
-            foreach (var monster in nearby)
-                foreach (var hero in Mercenaries) quiet &= !(monster.Alive && hero.Alive && Vector2.Distance(monster.Position, hero.Position) < QuietRadius);
+            if (Plan == SoulPartyPlan.Fallback) quiet = !Exposed();
+            else
+                foreach (var monster in nearby)
+                    foreach (var hero in Mercenaries) quiet &= !(monster.Alive && hero.Alive && Vector2.Distance(monster.Position, hero.Position) < QuietRadius);
+            if (Plan == SoulPartyPlan.Fallback && TendFallback(quiet, goal)) return;
             if (breather) breatherTime += .5f;
-            if (breather && (!quiet || EscapeOrdered || breatherTime >= BreatherMax || Recovered()))
+            if (breather && (!quiet && Plan != SoulPartyPlan.Fallback || EscapeOrdered || breatherTime >= BreatherMax || Recovered()))
             {
                 breather = Resting = false;
                 breatherAgain = clock + BreatherCooldown; // what did not come back in BreatherMax will not by waiting on
@@ -460,6 +620,7 @@ namespace SoulMercenaries
             }
             if (breather)
             {
+                pacing.Clear(); // nobody walks, so nobody waits for anyone
                 foreach (var hero in Mercenaries)
                     if (hero.Alive && HasMoveOrder(hero)) { ordered.Remove(hero); SetDestination(hero, hero.Position, out Vector2 _, playerOrder: false); }
                 // the healer goes over to whoever still has a wound to mend (its heal reaches only so far)
@@ -507,7 +668,7 @@ namespace SoulMercenaries
             if (covering.Count > 0)
                 foreach (var hero in runners)
                 {
-                    float near = ChaseRadius;
+                    float near = ChaseRadius + (chasedBefore.Contains(hero) ? LetGo : 0);
                     foreach (var monster in nearby)
                     {
                         // only one that is after the party: a monster that has not noticed it (or stands off) is no chase
@@ -516,23 +677,39 @@ namespace SoulMercenaries
                         if (d < near && Map.Sight(monster.Position, hero.Position)) { near = d; chased[hero] = monster; }
                     }
                 }
-            bool replan = (tollTimer -= .5f) <= 0 || retreatGoal != goal;
-            if (replan) { tollTimer = RetreatReplan; retreatGoal = goal; RetreatToll(); }
+            chasedBefore.Clear();
+            foreach (var hero in chased.Keys) chasedBefore.Add(hero);
+            // A coverer with something on it (within its leash, a little more to let go) fights on where it stands until it
+            // is clear: walking off a fight it is in only brought the fight after it, and it turned back to it every beat.
+            holdingFight.RemoveWhere(hero => !covering.Contains(hero));
+            foreach (var hero in covering)
+            {
+                float leash = (hero.Role == SoulRole.Ranged || hero.Role == SoulRole.Support ? CoverLeash * 1.7f : CoverLeash) + (holdingFight.Contains(hero) ? LetGo : 0);
+                if (nearby.Exists(monster => monster.Alive && monster.CurrentTarget is SoulMercenary prey && Mercenaries.Contains(prey)
+                        && Vector2.Distance(monster.Position, hero.Position) <= leash)) holdingFight.Add(hero);
+                else holdingFight.Remove(hero);
+            }
+            bool Holding(SoulMercenary hero) => covering.Contains(hero) && (chased.Count > 0 || holdingFight.Contains(hero));
             // together: everyone on the way out walks at the slowest one's pace (a tired or breathless one included),
             // and whoever gets GroupGap tiles ahead of the last waits for it
             pacing.Clear();
-            paceSpeed = float.MaxValue; rearDistance = 0; paceGoal = goal;
+            paceSpeed = float.MaxValue; rearDistance = 0;
             foreach (var hero in Mercenaries)
             {
-                if (!hero.Alive || covering.Contains(hero) && chased.Count > 0) continue;
+                if (!hero.Alive || Holding(hero) || forced.Contains(hero)) continue;
                 pacing.Add(hero);
                 paceSpeed = Mathf.Min(paceSpeed, WalkSpeed(hero));
-                rearDistance = Mathf.Max(rearDistance, Vector2.Distance(hero.Position, goal));
+                rearDistance = Mathf.Max(rearDistance, WayLeft(hero));
             }
             foreach (var hero in Mercenaries)
             {
                 if (!hero.Alive) continue;
-                if (covering.Contains(hero) && chased.Count > 0) { Hold(hero, chased); continue; }
+                if (Holding(hero))
+                {
+                    if (chased.Count > 0) Hold(hero, chased);
+                    else if (HasMoveOrder(hero)) { ordered.Remove(hero); SetDestination(hero, hero.Position, out Vector2 _, playerOrder: false); }
+                    continue;
+                }
                 if (Vector2.Distance(hero.Position, goal) <= EscapeRadius * .5f) continue;
                 var step = RetreatStep(hero, goal, replan);
                 if (stalled.TryGetValue(hero, out float still) && still >= StallRepath) step = Beside(goal, Mercenaries.IndexOf(hero), hero.Stats.Radius);
@@ -547,8 +724,8 @@ namespace SoulMercenaries
         // A retreating party picks its way around what it knows is out there: a tile route over the map where every
         // tile near a known monster (seen, not already on the party) costs more — HordeToll within DangerRadius of a
         // group it would not take on (Avoided), MonsterToll within TollRadius of any other — and unexplored tiles
-        // UnknownToll. Each mercenary walks it RetreatStride tiles at a time; the route is planned again every
-        // RetreatReplan seconds (monsters move) and whenever a stretch is walked.
+        // UnknownToll. The party walks one such route (PlanPartyRoute), each mercenary RetreatStride tiles at a time; it is
+        // planned again every RetreatReplan seconds (monsters move) and whenever the goal changes.
         public const float HordeToll = 8f, MonsterToll = 3f, UnknownToll = 2f, TollRadius = 4f, RetreatReplan = 2f;
         public const int RetreatStride = 10;
         float[] toll;
@@ -581,13 +758,59 @@ namespace SoulMercenaries
             }
         }
 
-        // The next stretch of this mercenary's way home: RetreatStride tiles along the route, or the goal itself.
+        // The way home is one for the whole party: planned from the leader, and each one joins it at the nearest point of
+        // it in sight. Each planning its own from where it stood split the party round a loop on a winding road (some
+        // one way, some the other — each half waiting for the other, 동료 기다림), and a step or a monster moving
+        // tipped one between the two ways and back (왔다 갔다). partyLeft: the way from each tile of it to the goal.
+        readonly List<Vector2Int> partyRoute = new List<Vector2Int>();
+        readonly List<float> partyLeft = new List<float>();
+
+        void PlanPartyRoute(SoulMercenary leader, Vector2 goal)
+        {
+            partyRoute.Clear(); partyLeft.Clear();
+            var start = Map.Cell(leader.Position);
+            if (!Map.TileRoute(start, Map.Cell(goal), toll, retreatRoute)) return;
+            partyRoute.Add(start);
+            partyRoute.AddRange(retreatRoute);
+            float left = Vector2.Distance(Map.Center(partyRoute[partyRoute.Count - 1]), goal);
+            for (int i = partyRoute.Count - 1; i >= 0; i--)
+            {
+                partyLeft.Add(left);
+                if (i > 0) left += (partyRoute[i] - partyRoute[i - 1]).sqrMagnitude > 1 ? 1.41421356f : 1f;
+            }
+            partyLeft.Reverse();
+        }
+
+        // Where on the party's way this one joins it (-1: none in sight — it finds its own way, as before).
+        int JoinAt(SoulMercenary hero)
+        {
+            int best = -1;
+            float near = float.MaxValue;
+            for (int i = 0; i < partyRoute.Count; i++)
+            {
+                float d = (Map.Center(partyRoute[i]) - hero.Position).sqrMagnitude;
+                if (d < near) { near = d; best = i; }
+            }
+            if (best < 0 || Map.Sight(hero.Position, Map.Center(partyRoute[best]))) return best;
+            // the nearest is behind a wall (a winding road's other leg): the nearest in sight
+            best = -1; near = float.MaxValue;
+            for (int i = 0; i < partyRoute.Count; i++)
+            {
+                float d = (Map.Center(partyRoute[i]) - hero.Position).sqrMagnitude;
+                if (d < near && Map.Sight(hero.Position, Map.Center(partyRoute[i]))) { near = d; best = i; }
+            }
+            return best;
+        }
+
+        // The next stretch of this mercenary's way home: RetreatStride tiles along the party's way, or the goal itself.
         Vector2 RetreatStep(SoulMercenary hero, Vector2 goal, bool replan)
         {
             if (!replan && retreatSteps.TryGetValue(hero, out var kept) && Vector2.Distance(hero.Position, kept) > 2f) return kept;
             if (toll == null) RetreatToll();
             var step = goal;
-            if (Map.TileRoute(Map.Cell(hero.Position), Map.Cell(goal), toll, retreatRoute) && retreatRoute.Count > RetreatStride + 1)
+            int at = JoinAt(hero);
+            if (at >= 0) { if (at + RetreatStride < partyRoute.Count - 1) step = Map.Center(partyRoute[at + RetreatStride]); }
+            else if (Map.TileRoute(Map.Cell(hero.Position), Map.Cell(goal), toll, retreatRoute) && retreatRoute.Count > RetreatStride + 1)
                 step = Map.Center(retreatRoute[RetreatStride]);
             retreatSteps[hero] = step;
             return step;
@@ -595,7 +818,6 @@ namespace SoulMercenaries
 
         readonly HashSet<SoulMercenary> pacing = new HashSet<SoulMercenary>();
         float paceSpeed = float.MaxValue, rearDistance;
-        Vector2 paceGoal;
         public const float GroupGap = 3f;
 
         // ── a retreat that stops short ──
@@ -609,11 +831,13 @@ namespace SoulMercenaries
         // how long the whole party (those not yet there, all within GatherReach) has been that way.
         void TrackStall(Vector2 goal)
         {
+            if (goal != stallGoal) { stallGoal = goal; closest.Clear(); stalled.Clear(); } // a new goal: nobody has fallen short of it yet
             bool anyMoving = false, anyWaiting = false, allNear = true;
             foreach (var hero in Mercenaries)
             {
                 if (!hero.Alive) continue;
-                float distance = Vector2.Distance(hero.Position, goal);
+                int at = JoinAt(hero);
+                float distance = wayLeft[hero] = at >= 0 ? partyLeft[at] + Vector2.Distance(hero.Position, Map.Center(partyRoute[at])) : Way(hero.Position, goal);
                 if (distance > GatherReach) allNear = false;
                 if (distance <= EscapeRadius) { stalled.Remove(hero); closest.Remove(hero); continue; }
                 anyWaiting = true;
@@ -623,6 +847,29 @@ namespace SoulMercenaries
             stallTime = anyWaiting && allNear && !anyMoving ? stallTime + .5f : 0;
         }
 
+        // How far there is still to walk: along the way home (the route RetreatStep follows), not as the crow flies. On a
+        // winding road the crow's distance grows on the right way: whoever followed the route looked stalled and was sent
+        // straight at the goal instead (and back again — 왔다 갔다), and whoever was furthest back by the road could be
+        // nearest as the crow flies and stand waiting for the ones it was holding up (동료 기다림, everyone at once).
+        Vector2 stallGoal = new Vector2(-1, -1);
+        readonly Dictionary<SoulMercenary, float> wayLeft = new Dictionary<SoulMercenary, float>();
+        readonly List<Vector2Int> wayRoute = new List<Vector2Int>();
+
+        float Way(Vector2 from, Vector2 goal)
+        {
+            if (toll == null) RetreatToll();
+            if (!Map.TileRoute(Map.Cell(from), Map.Cell(goal), toll, wayRoute) || wayRoute.Count == 0) return Vector2.Distance(from, goal);
+            float length = Vector2.Distance(from, Map.Center(wayRoute[0]));
+            for (int i = 1; i < wayRoute.Count; i++) length += (wayRoute[i] - wayRoute[i - 1]).sqrMagnitude > 1 ? 1.41421356f : 1f;
+            return length + Vector2.Distance(Map.Center(wayRoute[wayRoute.Count - 1]), goal);
+        }
+
+        float WayLeft(SoulMercenary hero) => wayLeft.TryGetValue(hero, out float way) ? way : 0;
+
+        // A way out for the leader, by the way there: the one it is already heading for counts GroupGap tiles shorter, so
+        // two about as far do not take turns as it walks.
+        float GoalWay(SoulMercenary leader, Vector2 goal) => Way(leader.Position, goal) - ((goal - retreatGoal).sqrMagnitude < .01f ? GroupGap : 0);
+
         // Walking speed now: fatigue is in MoveSpeed; out of stamina it is the half-speed walk.
         float WalkSpeed(SoulMercenary hero)
             => SoulCombat.MoveSpeed(hero) * (tired.Contains(hero) ? .5f + Mathf.Clamp(hero.Stats.Total(StatType.TirelessWalk), 0, .5f) : 1f);
@@ -631,7 +878,7 @@ namespace SoulMercenaries
         float Pace(SoulMercenary hero)
         {
             if (!Retreating || !pacing.Contains(hero)) return 1f;
-            if (Vector2.Distance(hero.Position, paceGoal) < rearDistance - GroupGap) return 0f;
+            if (WayLeft(hero) < rearDistance - GroupGap) return 0f;
             return Mathf.Clamp01(paceSpeed / Mathf.Max(.1f, WalkSpeed(hero)));
         }
 
@@ -675,14 +922,14 @@ namespace SoulMercenaries
         bool recoverableRetreat;
 
         // Fit to explore again: what would not have sent the party home (FollowPlan) — able to fight, nobody at its
-        // wound limit, a fallen comrade only with supplies left — and everyone at ResumeHealth or more, not 지침.
+        // wound limit, a fallen comrade only with supplies left — and everyone at ResumeHealth or more, not 탈진.
         bool GoodToGoOn()
         {
             if (!PartyCanFight() || Mercenaries.Exists(hero => hero.Alive && hero.Wounds >= RetreatWounds)) return false;
-            bool supplies = Count(Pouch, SoulSupplies.CampKit) > 0 || HealPotions > 0;
+            bool supplies = KitLeft || HealPotions > 0;
             if (Mercenaries.Exists(hero => !hero.Alive) && !supplies) return false;
             return Mercenaries.TrueForAll(hero => !hero.Alive
-                || Health(hero) >= ResumeHealth && Health(hero) > CrisisFor(hero) + .15f && SoulFatigue.Tier(hero.Fatigue) < RestFatigue);
+                || Health(hero) >= ResumeHealth && Health(hero) > CrisisFor(hero) + .15f && !Exhausted(hero));
         }
 
         // A heal of this one's that closes wounds and that it has the MP for (null: none).
@@ -699,17 +946,65 @@ namespace SoulMercenaries
 
         bool Mending() => Mercenaries.Exists(hero => hero.Alive && WoundHeal(hero) != null);
 
+        // ── HP between fights ──
+        // Nothing gives HP back for free: waiting mends only with a healer at hand or a body whose own 재생 brings it to
+        // RestUntil within RegenWait seconds. Low with neither, healing potions on the belt are the way on — drunk as the
+        // party's orders say (Orders.PotionHealth, UseBelt), never sooner — and with none left it goes home at once
+        // (TendHealth).
+        public const float RegenWait = 20f;
+
+        // A heal for HP of this one's that it has the MP for (정화 and 신성한 방패 are no heals; null: none).
+        static SoulActiveSkillData HpHeal(SoulMercenary hero)
+        {
+            foreach (var skill in hero.ActiveSkills())
+            {
+                if (skill == null || skill.Trigger != SoulTrigger.AllyHurt || skill.Cleanse) continue;
+                if (skill.Barrier != null && skill.Barrier.Evaluate(hero.Stats.Combat) > 0) continue;
+                SoulSkillUsePolicy.Costs(hero, skill, out _, out float mana);
+                if (hero.Mp >= mana) return skill;
+            }
+            return null;
+        }
+
+        // A healer who would heal this one now: the MP for a heal right now (an empty one is no reason to wait, MP coming
+        // back or not) and the heal worth casting on it (WeakestAlly's test: under half, or missing what it gives).
+        bool HealerFor(SoulMercenary patient)
+        {
+            foreach (var healer in Mercenaries)
+            {
+                if (!healer.Alive) continue;
+                var heal = HpHeal(healer);
+                if (heal == null) continue;
+                float mend = heal.Heal != null ? heal.Heal.Evaluate(healer.Stats.Combat) * SoulSkillUsePolicy.SupportPower(healer, heal) : 0;
+                if (Health(patient) < .5f || mend > 0 && patient.Stats.Total(StatType.MaxHp) - patient.Hp >= mend * HealWorth) return true;
+            }
+            return false;
+        }
+
+        bool WaitMends(SoulMercenary hero)
+            => hero.Regenerates && (HealerFor(hero) || Mathf.Max(0, RestUntil - Health(hero)) * hero.Stats.Total(StatType.MaxHp) <= hero.Stats.Total(StatType.HpRegen) * RegenWait);
+
+        // Someone below `line` whom waiting would not mend, and no healing potion left for the orders to drink: home.
+        // True: the retreat was called (the step is spent). A wave or a duel is never left for it.
+        bool TendHealth(float line)
+        {
+            if (Wave || Duel || HealPotions > 0) return false;
+            if (!Mercenaries.Exists(hero => hero.Alive && Health(hero) < line && !WaitMends(hero))) return false;
+            BeginRetreat("체력을 회복할 방법이 없습니다");
+            return true;
+        }
+
         bool NeedsBreather()
         {
             bool mend = Mending();
-            return Mercenaries.Exists(hero => hero.Alive && (Breath(hero) < BreathBelow || hero.Regenerates && Health(hero) < RestBelow || mend && hero.Wounds > 0));
+            return Mercenaries.Exists(hero => hero.Alive && (Breath(hero) < BreathBelow || WaitMends(hero) && Health(hero) < RestBelow || mend && hero.Wounds > 0));
         }
 
         bool Recovered()
         {
             bool mend = Mending();
             return Mercenaries.TrueForAll(hero => !hero.Alive
-                || Breath(hero) >= BreathUntil * .75f && (Health(hero) >= ResumeHealth + .05f || !hero.Regenerates) && !(mend && hero.Wounds > 0));
+                || Breath(hero) >= BreathUntil * .75f && (Health(hero) >= ResumeHealth + .05f || !WaitMends(hero)) && !(mend && hero.Wounds > 0));
         }
 
         // ── caught on the way ──
@@ -803,8 +1098,8 @@ namespace SoulMercenaries
         // A fight about to cost a life: someone at CrisisHealth or less (a potion was already tried at 30%), someone
         // on the ground at DownCrisisHealth or less, or someone already fallen — the party gets out and goes home
         // (the living, with what they carry). Only under automatic control; with manual control the player decides.
-        public float CrisisHealth => Perks.CrisisHealth;       // 25% (35% at most with the guild's 신중한 후퇴)
-        public float DownCrisisHealth => Perks.CrisisHealth + .1f;
+        public const float CrisisHealth = .25f;
+        public const float DownCrisisHealth = CrisisHealth + .1f;
         // Each mercenary calls it a little differently: up to 6 points earlier with little resolve, later with much.
         // On top: CrisisMargin, and CrisisPerWound for every wound it carries (a wounded body gives out sooner).
         public const float CrisisSpread = .12f, CrisisMargin = .05f, CrisisPerWound = .03f;
@@ -824,7 +1119,7 @@ namespace SoulMercenaries
         {
             crisisOdds = false;
             if (!partyFighting || Mercenaries.TrueForAll(hero => !hero.Alive)) return null;
-            if (Mercenaries.Exists(hero => !hero.Alive)) return "위기 — 동료가 쓰러졌습니다";
+            if (Mercenaries.FindAll(hero => !hero.Alive).Count > fallenAccepted) return "위기 — 동료가 쓰러졌습니다";
             if (Mercenaries.Exists(hero => hero.Alive && (Health(hero) <= CrisisFor(hero) || hero.DownTime > 0 && Health(hero) <= CrisisFor(hero) + .1f)))
                 return "위기 — 더 싸우면 죽습니다";
             // a small party does not fight on with its wounds
@@ -847,12 +1142,6 @@ namespace SoulMercenaries
             }
         }
         float RestBelowNow => RestBelow + (.5f - PartyResolve) * .2f;
-
-        void TickPlan(float dt)
-        {
-            if (!Sleeping) return;
-            foreach (var hero in Mercenaries) if (hero.Alive) SoulFatigue.Rest(hero, SleepRelief * dt);
-        }
 
         // Out of the dungeon with what the party carries (time is up, or it chose to leave).
         public void LeaveDungeon(string message)
@@ -1016,7 +1305,7 @@ namespace SoulMercenaries
             // souls: the one who needs it most (SoulFit above SoulNeed; fewer souls, then the higher level on a tie)
             // takes it if it has room. Soul stones are kept for the target floor (its souls are what the party came
             // for): there the best souls go into them — a better one takes the stone of the worst kept so far. What
-            // is neither taken nor kept is let go (one someone wants stays in the bag until the floor ends). Without a
+            // is neither taken nor kept is let go (one someone wants stays in the bag, floor after floor, until the party leaves the dungeon). Without a
             // target (free exploring) a stone keeps a soul someone wants but has no room for, as it comes.
             bool targeted = TargetMode != SoulExploreMode.Explore, stoneFloor = targeted && Floor >= TargetFloor;
             foreach (var drop in Stash.ToArray())

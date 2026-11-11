@@ -9,6 +9,7 @@ namespace SoulMercenaries
     // leaves less time below.
     public static class SoulClock
     {
+        public const float MinutesPerSecond = 1;            // village minutes per real second (Advance)
         public const float DayMinutes = 24 * 60;
         public const float Start = 8 * 60;                  // a new company wakes at 08:00 on day 1
         public const float StayMinutes = 6 * 60;            // village minutes a party stays down

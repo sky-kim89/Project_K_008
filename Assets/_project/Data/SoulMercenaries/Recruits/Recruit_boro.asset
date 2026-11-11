@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_boro
+  m_EditorClassIdentifier: 
+  Id: boro
+  DisplayName: "\uBCF4\uB85C"
+  Template: {fileID: 11400000, guid: 98c16a6a48d8d7444b2dda50cb787d70, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uAD11\uB9E5 \uC815\uB839\uC0AC"
+  Concept: "\uBC14\uC704 \uC815\uB839\uC73C\uB85C \uB3D9\uB8CC\uB97C \uC9C0\uD0B5\uB2C8\uB2E4.
+    \uBC1C\uC774 \uB290\uB9BD\uB2C8\uB2E4."
+  Synopsis: "\uAD11\uC0B0 \uAE4A\uC740 \uACF3\uC5D0\uC11C \uBC14\uC704 \uC815\uB839\uACFC
+    \uCE5C\uAD6C\uAC00 \uB41C \uB4DC\uC6CC\uD504 \uAD11\uBD80. \uBB34\uB108\uC9C4
+    \uAC31\uB3C4\uC5D0\uC11C \uB3D9\uB8CC\uB4E4\uC744 \uAD6C\uD574 \uB0B8 \uB4A4\uB85C
+    \uC815\uB839\uC0AC\uAC00 \uB418\uC5C8\uB2E4. \uACE1\uAD2D\uC774\uB294 \uC544\uC9C1
+    \uBC84\uB9AC\uC9C0 \uBABB\uD588\uB2E4."
+  Up: 20
+  Down: 18
+  Stats:
+  - Stat: 20
+    Value: 5
+  - Stat: 19
+    Value: 3
+  - Stat: 17
+    Value: 2
+  - Stat: 18
+    Value: -2
+  Growth:
+  - Stat: 20
+    Value: 1
+  - Stat: 17
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 44a9948843b23e74198906c9b9c6bc67, type: 2}
+  - {fileID: 11400000, guid: e4425969c82fc88479d493c0c131bb87, type: 2}
+  - {fileID: 11400000, guid: 5f2b149c6d8df4248befb5d7ee8404a1, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: c54e5a3d14fc74749bcc67f9390bc434, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair3#5D4030
+    Horns: 
+    Armor: MinerArmour
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

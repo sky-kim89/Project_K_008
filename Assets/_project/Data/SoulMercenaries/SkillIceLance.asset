@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: SkillIceLance
   m_EditorClassIdentifier: 
   SkillName: "\uC5BC\uC74C \uCC3D"
-  Description: "\uACF5\uACA9\uD615. \uC77C\uC9C1\uC120\uC758 \uC801\uC744 \uAD00\uD1B5\uD558\uB294
-    \uAC15\uD55C \uC5BC\uC74C \uCC3D. \uB0C9\uAE30\uB85C \uACF5\xB7\uC774\uC18D\uC744
-    \uB0AE\uCD94\uBA70 12% \uD655\uB960\uB85C \uC7A0\uC2DC \uC5BC\uB9BD\uB2C8\uB2E4."
+  Description: "\uC77C\uC9C1\uC120\uC758 \uC801\uC744 \uAFF0\uB6AB\uB294 \uC5BC\uC74C \uCC3D\uC744 \uC3E9\uB2C8\uB2E4. \uB0C9\uAE30\uB85C \uACF5\uACA9\u00B7\uC774\uB3D9 \uC18D\uB3C4\uB97C \uB0AE\uCD94\uACE0 12% \uD655\uB960\uB85C \uC7A0\uC2DC \uC5BC\uB9BD\uB2C8\uB2E4."
   Cooldown: 4
   SoulId: ice_lance
   Trigger: 3
@@ -26,6 +24,11 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 9
+    Strength: 0.97
+    Duration: 0
+    Keys: []
   StartFx: 3
   ImpactFx: 7
   Costs:
@@ -85,7 +88,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 2
-  UpgradeTo: {fileID: 11400000, guid: 5d412042836f0d246aa4e93c342ce0e8, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

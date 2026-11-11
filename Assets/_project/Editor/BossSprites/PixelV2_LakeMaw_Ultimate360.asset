@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2a23af9829c63946921c7fc982f108d, type: 3}
+  m_Name: PixelV2_LakeMaw_Ultimate360
+  m_EditorClassIdentifier: 
+  SourcePath: Docs/Art/LakeMaw/Sources/PixelV2/Ultimate360.png
+  OutputPath: Assets/_project/3.Textures/Bosses/LakeMaw/PixelV2/Ultimate360.png
+  Columns: 4
+  Rows:
+  - surge_a
+  - surge_b
+  - surge_c
+  - surge_d
+  CellSize: {x: 256, y: 224}
+  PixelsPerUnit: 32
+  PixelScale: 0.72
+  SourceRootX: 0.5
+  GroundPadding: 10
+  MinOpaquePixels: 4000
+  CenterPivot: 0
+  MirrorHorizontal: 0
+  FitToCell: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveHunterInstinct
   m_EditorClassIdentifier: 
   SkillName: "\uC0AC\uB0E5 \uBCF8\uB2A5"
-  Description: 
+  Description: "\uB2E4\uCE5C \uC0AC\uB0E5\uAC10\uC744 \uB05D\uAE4C\uC9C0 \uBAB0\uC544\uBD99\uC785\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 94f6451fc1cc61c48a625a432241e331, type: 3}
   SoulId: hunter_instinct
   SoulEvent: 0

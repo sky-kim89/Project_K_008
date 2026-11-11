@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_boris
+  m_EditorClassIdentifier: 
+  Id: boris
+  DisplayName: "\uBCF4\uB9AC\uC2A4"
+  Template: {fileID: 11400000, guid: fc2009bc827f5144d824290a6e507a9e, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uBD81\uBC29 \uBCD1\uC0AC"
+  Concept: "\uC5BC\uC74C \uB9C8\uBC95\uC744 \uC4F0\uB294 \uAD70\uC778\uC785\uB2C8\uB2E4.
+    \uBA85\uB839\uC5D0 \uC775\uC219\uD569\uB2C8\uB2E4."
+  Synopsis: "\uBD81\uBC29 \uAD6D\uACBD \uC694\uC0C8\uC758 \uB9C8\uBC95 \uBCD1\uC0AC.
+    \uB208\uBCF4\uB77C \uC18D \uD589\uAD70\uC744 \uC2A4\uBB34 \uBC88 \uB118\uAC8C
+    \uD588\uB2E4. \uC81C\uB300\uD55C \uB4A4\uC5D0\uB3C4 \uC544\uCE68\uB9C8\uB2E4
+    \uD63C\uC790 \uC810\uD638\uB97C \uD55C\uB2E4."
+  Up: 17
+  Down: 21
+  Stats:
+  - Stat: 19
+    Value: 5
+  - Stat: 17
+    Value: 5
+  - Stat: 21
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 1
+  - Stat: 17
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 710d3d120eecfb048a8b820e99d72169, type: 2}
+  - {fileID: 11400000, guid: 057d429e38e3bb743a10712f5bc0c290, type: 2}
+  - {fileID: 11400000, guid: 649a4903730299245a4f7c8849a1a7be, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 3dd7d9ca49175cf41a9762803627937c, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair4#6A5A4A
+    Horns: 
+    Armor: MilitiamanArmor
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

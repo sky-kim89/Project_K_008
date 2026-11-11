@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_greta
   m_EditorClassIdentifier: 
   SkillName: "\uAC00\uC2DC"
-  Description: "\uADFC\uC811 \uD53C\uACA9 \uD53C\uD574\uC758 25%\uB97C \uB418\uB3CC\uB824\uC90D\uB2C8\uB2E4."
+  Description: "\uADFC\uC811 \uACF5\uACA9\uC73C\uB85C \uBC1B\uC740 \uD53C\uD574\uC758 25%\uB97C \uB418\uB3CC\uB824\uC90D\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: a39bde32dadee4d4d838b910b01a1741, type: 3}
   SoulId: sig_greta
   SoulEvent: 0

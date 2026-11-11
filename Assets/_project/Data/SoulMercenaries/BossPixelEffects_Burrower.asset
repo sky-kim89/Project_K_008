@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be6b2127016066429ecf8be3c48c5fb, type: 3}
+  m_Name: BossPixelEffects_Burrower
+  m_EditorClassIdentifier: 
+  Dust:
+  - {fileID: 770194045, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: -712266941, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: 2136586084, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: 2138236333, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  Rock:
+  - {fileID: 114336584, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: -2143919862, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: -1114430216, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: 1476388865, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  Rift:
+  - {fileID: -606815608, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: -118587929, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: -255436261, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: -2107822219, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  Slab:
+  - {fileID: -988218831, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: 2133693597, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: -216361354, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  - {fileID: 1364700457, guid: 90e686a04b33b6d45abb721b6121e793, type: 3}
+  Crops:
+  - serializedVersion: 2
+    x: 0.3203125
+    y: 0.3828125
+    width: 0.35546875
+    height: 0.234375
+  - serializedVersion: 2
+    x: 0.11328125
+    y: 0.2890625
+    width: 0.7734375
+    height: 0.421875
+  - serializedVersion: 2
+    x: 0.09765625
+    y: 0.22265625
+    width: 0.80078125
+    height: 0.5546875
+  - serializedVersion: 2
+    x: 0.1171875
+    y: 0.25
+    width: 0.76171875
+    height: 0.5
+  - serializedVersion: 2
+    x: 0.2421875
+    y: 0.2578125
+    width: 0.51171875
+    height: 0.48046875
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.18359375
+    width: 0.77734375
+    height: 0.62890625
+  - serializedVersion: 2
+    x: 0.14453125
+    y: 0.18359375
+    width: 0.7109375
+    height: 0.62890625
+  - serializedVersion: 2
+    x: 0.1171875
+    y: 0.18359375
+    width: 0.76171875
+    height: 0.62890625
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.40625
+    width: 0.78125
+    height: 0.18359375
+  - serializedVersion: 2
+    x: 0.09765625
+    y: 0.33203125
+    width: 0.80078125
+    height: 0.3359375
+  - serializedVersion: 2
+    x: 0.09765625
+    y: 0.2734375
+    width: 0.80078125
+    height: 0.44921875
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.25
+    width: 0.78515625
+    height: 0.49609375
+  - serializedVersion: 2
+    x: 0.1171875
+    y: 0.3125
+    width: 0.765625
+    height: 0.375
+  - serializedVersion: 2
+    x: 0.1015625
+    y: 0.3125
+    width: 0.796875
+    height: 0.375
+  - serializedVersion: 2
+    x: 0.09765625
+    y: 0.24609375
+    width: 0.80078125
+    height: 0.5078125
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.2421875
+    width: 0.78125
+    height: 0.515625
+  CeilingHeight: 12
+  SlabFallTime: 0.45

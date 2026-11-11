@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_gail
   m_EditorClassIdentifier: 
   SkillName: "\uBD88\uC0AC"
-  Description: "\uD55C \uCE35\uC5D0 \uD55C \uBC88 \uC4F0\uB7EC\uC9C8 \uD53C\uD574\uB97C
-    \uBC84\uD2F0\uACE0, \uADF8 \uB4A4 10\uCD08\uAC04 \uAD11\uD3ED\uD574\uC9D1\uB2C8\uB2E4(\uD589\uB3D9
-    \uC18D\uB3C4\xB7\uD761\uD608\u2191)."
+  Description: "\uD55C \uCE35\uC5D0 \uD55C \uBC88 \uC4F0\uB7EC\uC9C8 \uD53C\uD574\uB97C \uBC84\uD2F0\uACE0, \uADF8 \uB4A4 10\uCD08\uAC04 \uAD11\uD3ED\uD574\uC838 \uD589\uB3D9\uC774 \uBE68\uB77C\uC9C0\uACE0 \uD761\uD608\uD569\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 93b03e5064e70084dbd30163ba05df44, type: 3}
   SoulId: sig_gail
   SoulEvent: 0

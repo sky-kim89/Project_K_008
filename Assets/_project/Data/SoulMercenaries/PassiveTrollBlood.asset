@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveTrollBlood
   m_EditorClassIdentifier: 
   SkillName: "\uD2B8\uB864\uC758 \uD53C"
-  Description: 
+  Description: "\uC9C8\uAE34 \uD2B8\uB864\uC758 \uD53C \uB355\uBD84\uC5D0 \uC798 \uBC00\uB9AC\uC9C0\uB3C4, \uB2E4\uCE58\uC9C0\uB3C4 \uC54A\uC2B5\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: f010cd2b186d0e049b92a70cf8472ffd, type: 3}
   SoulId: troll_blood
   SoulEvent: 0

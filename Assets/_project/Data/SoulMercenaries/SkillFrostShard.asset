@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillFrostShard
   m_EditorClassIdentifier: 
   SkillName: "\uC11C\uB9AC \uD30C\uD3B8"
-  Description: 
+  Description: "\uC11C\uB9AC \uD30C\uD3B8\uC744 \uD130\uB728\uB824 \uB300\uC0C1 \uC8FC\uBCC0\uC758 \uC801\uC5D0\uAC8C \uB0C9\uAE30 \uD53C\uD574\uB97C \uC8FC\uACE0 \uC5BC\uC5B4\uBD99\uAC8C \uD569\uB2C8\uB2E4."
   Cooldown: 3.2
   SoulId: frost_shard
   Trigger: 9
@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 9
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 4
+  ImpactFx: 28
   Costs:
   - Resource: 1
     Amount: 48

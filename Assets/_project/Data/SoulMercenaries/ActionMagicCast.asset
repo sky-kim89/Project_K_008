@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: ActionMagicCast
   m_EditorClassIdentifier: 
   SkillName: "\uB9C8\uBC95 \uC2DC\uC804"
-  Description: "\uC4F8 \uC218 \uC788\uB294 \uACF5\uACA9 \uB9C8\uBC95\uC744 MP\uB85C
-    \uC2DC\uC804\uD569\uB2C8\uB2E4."
+  Description: "MP\uB97C \uC368\uC11C \uACF5\uACA9 \uB9C8\uBC95\uC744 \uC2DC\uC804\uD569\uB2C8\uB2E4."
   Cooldown: 0
   SoulId: act_magic_cast
   Trigger: 3
@@ -25,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 11400000, guid: 572c56d2c580f9a48bcfaed13871afbe, type: 2}
   Animation: 5
+  CastTween:
+    Style: 2
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 4
+  ImpactFx: 28
   Costs: []
   DamageSchool: 1
   DamageKind: 8
@@ -54,6 +58,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: 
   Imbue:
     Kind: 0
     Chance:
@@ -97,6 +102,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0
   Status:
     Kind: 0

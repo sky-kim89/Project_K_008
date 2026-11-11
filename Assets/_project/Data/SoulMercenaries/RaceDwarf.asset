@@ -14,8 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Id: "\uB4DC\uC6CC\uD504"
   Bonuses:
-  - Stat: 23
+  - Stat: 16
     Value: 2
+  - Stat: 17
+    Value: 3
+  - Stat: 18
+    Value: -2
+  - Stat: 23
+    Value: 4
+  - Stat: 24
+    Value: 1
   Talents:
   - Talent: {fileID: 11400000, guid: 16e7391e34b5ae7449e6ff93fec6071c, type: 2}
     Tier: 1

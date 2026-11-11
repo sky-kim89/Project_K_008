@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillSlow
   m_EditorClassIdentifier: 
   SkillName: "\uB454\uD654"
-  Description: 
+  Description: "\uB300\uC0C1 \uC8FC\uBCC0\uC758 \uC801\uC744 \uB290\uB9AC\uAC8C \uB9CC\uB4ED\uB2C8\uB2E4."
   Cooldown: 2.8
   SoulId: slow_spell
   Trigger: 9
@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 9
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 11
+  ImpactFx: 31
   Costs:
   - Resource: 1
     Amount: 19
@@ -81,7 +86,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 1
-  UpgradeTo: {fileID: 11400000, guid: a20421342307d424bbc3e6e3713fd2db, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

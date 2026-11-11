@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveVitalSpot
   m_EditorClassIdentifier: 
   SkillName: "\uAE09\uC18C \uD30C\uC545"
-  Description: 
+  Description: "\uAE09\uC18C\uB97C \uCC14\uB7EC \uBC29\uC5B4\uB97C \uAFF0\uB6AB\uC2B5\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 5fee9da86dc3807458b5c8c8caf7b061, type: 3}
   SoulId: vital_spot
   SoulEvent: 0

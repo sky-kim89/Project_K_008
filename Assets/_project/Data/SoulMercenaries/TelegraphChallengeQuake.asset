@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Id: challenge_quake
   SkillName: "\uB300\uC9C0\uC9C4"
+  Action: {fileID: 0}
   Shape: 0
   Anchor: 0
   Size: 5.5
@@ -21,6 +22,9 @@ MonoBehaviour:
   WindUp: 2.4
   Rest: 2
   TriggerRange: 5
+  Worth: 0
+  Favor: 0
+  MaxGap: 0
   DamageSchool: 0
   DamageKind: 1
   Damage:
@@ -31,6 +35,8 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 1.2
+  KnockDown: 0.4
+  KnockDownTime: 1.6
   Status:
     Kind: 0
     Chance:
@@ -54,5 +60,30 @@ MonoBehaviour:
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
+  ExtraStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Hits: 1
+  Zones: 1
   Summons: []
   SummonCount: 0

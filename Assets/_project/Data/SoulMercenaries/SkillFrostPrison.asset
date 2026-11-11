@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: SkillFrostPrison
   m_EditorClassIdentifier: 
   SkillName: "\uBE59\uACB0 \uAC10\uC625"
-  Description: "\uC81C\uC5B4\uD615. \uB0C9\uAE30\uB85C \uACF5\xB7\uC774\uC18D\uC744
-    \uB0AE\uCD94\uACE0 65% \uD655\uB960\uB85C \uC801\uC744 \uBE59\uACB0\uC2DC\uD0B5\uB2C8\uB2E4."
+  Description: "\uB0C9\uAE30\uB85C \uC801\uC758 \uACF5\uACA9\u00B7\uC774\uB3D9 \uC18D\uB3C4\uB97C \uB0AE\uCD94\uACE0, 65% \uD655\uB960\uB85C \uC5BC\uB824 \uAC00\uB461\uB2C8\uB2E4."
   Cooldown: 5.6
   SoulId: frost_prison
   Trigger: 9
@@ -25,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 9
+    Strength: 0.97
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 4
+  ImpactFx: 29
   Costs:
   - Resource: 1
     Amount: 32
@@ -82,7 +86,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 2
-  UpgradeTo: {fileID: 11400000, guid: a2b2cb182d8b0464da2d88c8b3507065, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

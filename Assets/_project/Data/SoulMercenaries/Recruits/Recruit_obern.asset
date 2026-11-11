@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_obern
+  m_EditorClassIdentifier: 
+  Id: obern
+  DisplayName: "\uC624\uBCA0\uB978"
+  Template: {fileID: 11400000, guid: 98c16a6a48d8d7444b2dda50cb787d70, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uC815\uB839\uC655\uC758 \uACC4\uC57D\uC790"
+  Concept: "\uC815\uB839\uC655\uACFC \uACC4\uC57D\uC744 \uB9FA\uC740 \uB2E8 \uD55C
+    \uBA85\uC758 \uC5D8\uD504\uC785\uB2C8\uB2E4."
+  Synopsis: "\uD3ED\uD48D\uC774 \uC0AC\uD758 \uB3D9\uC548 \uC232\uC744 \uD729\uC4F4
+    \uBC24, \uC815\uB839\uC655\uC774 \uADF8\uC5D0\uAC8C \uC774\uB984\uC744 \uBB3C\uC5C8\uB2E4\uACE0
+    \uD55C\uB2E4. \uADF8\uB0A0 \uC774\uD6C4 \uADF8\uC758 \uACC1\uC5D0\uC11C\uB294
+    \uB298 \uBC14\uB78C\uC774 \uBD84\uB2E4. \uC815\uB839\uC655\uC774 \uC6D0\uD558\uB294
+    \uAC83\uC774 \uBB34\uC5C7\uC778\uC9C0\uB294 \uADF8\uB9CC \uC548\uB2E4."
+  Up: 19
+  Down: 16
+  Stats:
+  - Stat: 19
+    Value: 10
+  - Stat: 20
+    Value: 7
+  - Stat: 17
+    Value: 3
+  - Stat: 18
+    Value: 2
+  Growth:
+  - Stat: 19
+    Value: 2
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 44ae54fbd955c22469cad9ac0719425e, type: 2}
+  - {fileID: 11400000, guid: e4425969c82fc88479d493c0c131bb87, type: 2}
+  - {fileID: 11400000, guid: 1f0c9672a8476f84cb87866fd763a3cc, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: e28cdd017921c054abf70e42991477a3, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair1#C0E8D0
+    Horns: 
+    Armor: Angel
+    Helmet: 
+    Mask: 
+    Cape: Cape#3A7A5A
+    Weapon: 
+    Shield: 

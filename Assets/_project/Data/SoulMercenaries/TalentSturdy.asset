@@ -70,4 +70,5 @@ MonoBehaviour:
       Skill: {fileID: 0}
     Motions: []
     Skills: []
-    Effects: []
+    Effects:
+    - {fileID: 11400000, guid: d1cb117c6b3baf6439055e8d3784e07a, type: 2}

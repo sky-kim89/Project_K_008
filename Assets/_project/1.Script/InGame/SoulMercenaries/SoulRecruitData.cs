@@ -24,6 +24,8 @@ namespace SoulMercenaries
         [Tooltip("칭호, shown with the name (검성의 제자 …). Empty: the job.")]
         public string Title;
         [TextArea(2, 4)] public string Concept;
+        [Tooltip("시놉시스: who it is, a few lines (the hire list's detail, the sheet's portrait).")]
+        [TextArea(3, 6)] public string Synopsis;
         [Tooltip("Its own little difference: +1 to this stat …")]
         public StatType Up = StatType.Strength;
         [Tooltip("… and −1 to this one (the same stat: none).")]

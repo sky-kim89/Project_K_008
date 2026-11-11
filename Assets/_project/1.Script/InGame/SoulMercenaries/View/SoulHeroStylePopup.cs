@@ -4,9 +4,9 @@ using UnityEngine;
 namespace SoulMercenaries
 {
     // A mercenary's way of fighting (PopupType.SoulHeroStyle), opened from the rough look: its 성향 and what it does
-    // now on the left; the three style axes (방어 · 공격 · 포지션) as chips to pick — marked 추천 (the job's), 선호 (its
-    // nature's), 능숙 or how far its practice has come, and 몰입 when it acts without hesitating — and its 숙련
-    // against each kind of monster on the right. Built from the sheet's shared pieces (FeatureBox, KitChip, MonsterChip).
+    // now on the left; the style axes (방어 · 공격 · 진입 | 포지션 · 교전) as chips to pick — marked 추천 (the job's),
+    // 선호 (its nature's), 능숙 or how far its practice has come, and 몰입 when it acts without hesitating. Its 숙련
+    // against monsters is on the rough look (SoulHeroPopup). Built from the sheet's shared pieces (FeatureBox, KitChip).
     public sealed class SoulHeroStylePopup : SoulHeroWindow
     {
         const float LeftWidth = 470;
@@ -31,18 +31,27 @@ namespace SoulMercenaries
             var box = FeatureBox(left, SoulIconSet.Stat(StatType.Will), SoulTemper.Name(nature),
                 $"{SoulTemper.Effect(nature)}\n<color=#{SoulUi.Hex(SoulUi.SubText)}>선호  {string.Join(" · ", prefer)}</color>", SoulKit.NatureColor, 96);
             SoulTooltip.Attach(box, SoulIconSet.Stat(StatType.Will), "성향 · " + SoulTemper.Name(nature), () => SoulDescribe.NatureLines(hero, Campaign.PartyOf(hero)?.Members));
+            SoulKit.Section(left, "반응", $"{SoulTemper.ReactChance(hero) * 100:0}%");
+            SoulKit.Lines(left, new List<SoulLine> { new SoulLine(null, $"레벨 {SoulTemper.ReactLevel(hero) * 100:0}% · 훈련 +{SoulTemper.ReactTraining(hero) * 100:0}% · 방어 스타일 +{SoulTemper.ReactStyle(hero) * 100:0}%") });
             SoulKit.Section(left, "현재 행동");
             SoulKit.Lines(left, SoulTemper.Behaviors(hero).ConvertAll(line => new SoulLine(null, line)));
 
-            var right = HeroColumn(body, LeftWidth + 24, 0);
-            bool owned = Campaign.Roster.Contains(hero);
-            foreach (SoulStyleAxis axis in System.Enum.GetValues(typeof(SoulStyleAxis)))
+            // the shorter axes, the longer ones beside them
+            float each = (body.rect.width - LeftWidth - 24 - 16) / 2;
+            var middle = HeroColumn(body, LeftWidth + 24, each);
+            var right = HeroColumn(body, LeftWidth + 24 + each + 16, 0);
+            bool owned = Campaign.InCompany(hero); // a style can change down in the dungeon too
+            void Axis(Transform column, SoulStyleAxis axis)
             {
-                SoulKit.Section(right, SoulTemper.AxisName(axis), SoulTemper.Fits(hero, axis) ? SoulUi.Colored("<b>몰입</b>", SoulUi.Good) : null);
-                var grid = SoulKit.Grid(right, KitCell, 8);
+                SoulKit.Section(column, SoulTemper.AxisName(axis), SoulTemper.Fits(hero, axis) ? SoulUi.Colored("<b>몰입</b>", SoulUi.Good) : null);
+                var grid = SoulKit.FitGrid(column, 300, KitCell.y, 8, 2);
                 for (int value = 0; value < SoulTemper.OptionCounts[(int)axis]; value++) Option(grid, hero, axis, value, owned);
             }
-            Mastery(right, hero);
+            Axis(middle, SoulStyleAxis.Defense);
+            Axis(middle, SoulStyleAxis.Attack);
+            Axis(middle, SoulStyleAxis.Entry);
+            Axis(right, SoulStyleAxis.Position);
+            Axis(right, SoulStyleAxis.Engage);
         }
 
         // One option as a kit chip: its name, and 추천 / 선호 / 능숙 (or how far along) under it; the chosen one filled.
@@ -61,42 +70,6 @@ namespace SoulMercenaries
             SoulTooltip.Attach(chip, SoulDescribe.StyleIcon(axis, value), $"{SoulTemper.AxisName(axis)} · {SoulTemper.OptionName(axis, value)}", () => SoulDescribe.StyleLines(hero, axis, value));
             if (owned && allowed && !chosen)
                 SoulUi.Clickable(chip.gameObject).onClick.AddListener(() => Campaign.SetStyle(hero, axis, value));
-        }
-
-        // 숙련: every kind of monster it has fought down or been hit by, the best known first.
-        void Mastery(Transform column, SoulMercenary hero)
-        {
-            var kinds = new List<SoulMonsterData>();
-            foreach (var entry in hero.Codex.Values) if (entry.Monster != null) kinds.Add(entry.Monster);
-            foreach (var monster in hero.HitsTaken.Keys) if (monster != null && !kinds.Contains(monster)) kinds.Add(monster);
-            kinds.Sort((a, b) => SoulTemper.Experience(hero, b).CompareTo(SoulTemper.Experience(hero, a)));
-            SoulKit.Section(column, "숙련", $"{kinds.Count}종");
-            var grid = SoulKit.Grid(column, KitCell, 8);
-            for (int i = 0; i < kinds.Count && i < 15; i++)
-            {
-                var monster = kinds[i];
-                int tier = SoulTemper.Mastery(hero, monster);
-                var chip = MonsterChip(grid, monster, $"{monster.Name} <size=24>{SoulUi.Colored(SoulTemper.MasteryName(tier), tier > 0 ? SoulUi.Good : SoulUi.SubText)} {SoulTemper.Experience(hero, monster)}</size>",
-                    tier > 0 ? SoulUi.Good : SoulUi.PanelBorder);
-                SoulTooltip.Attach(chip, SoulIconSet.Ui("kills"), $"{monster.Name} · {SoulTemper.MasteryName(tier)}", () => MasteryLines(hero, monster));
-            }
-        }
-
-        static List<SoulLine> MasteryLines(SoulMercenary hero, SoulMonsterData monster)
-        {
-            int tier = SoulTemper.Mastery(hero, monster);
-            hero.Codex.TryGetValue(monster.Id, out var entry);
-            hero.HitsTaken.TryGetValue(monster, out int hits);
-            var lines = new List<SoulLine>
-            {
-                new SoulLine(SoulIconSet.Ui("kills"), $"쓰러뜨림 {(entry != null ? entry.Defeated : 0)} · 맞아본 경험 {hits}"),
-                new SoulLine(null, tier > 0 ? "공격의 무게를 알고 판단 (위험하면 피하고, 가벼우면 버팀)" : "공격의 무게를 아직 모름 (방어 스타일대로 판단)"),
-            };
-            if (tier > 0)
-                lines.Add(new SoulLine(null, $"주는 피해 +{SoulTemper.MasteryDamage * 100 * tier:0}% · 받는 피해 -{SoulTemper.MasteryDamage * 100 * tier:0}% · 공격을 {SoulTemper.MasteryRead * tier:0.00}초 빨리 읽음"));
-            if (tier < SoulTemper.MasteryPoints.Length)
-                lines.Add(new SoulLine(null, SoulUi.Colored($"{SoulTemper.MasteryName(tier + 1)}까지 {SoulTemper.MasteryPoints[tier] - SoulTemper.Experience(hero, monster)}", SoulUi.SubText)));
-            return lines;
         }
     }
 }

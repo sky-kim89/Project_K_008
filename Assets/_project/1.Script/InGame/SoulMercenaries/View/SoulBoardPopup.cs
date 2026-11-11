@@ -20,14 +20,14 @@ namespace SoulMercenaries
         {
             var main = SoulKit.Scroll(body);
             var head = SoulKit.Section(main, "게시판", $"진행 {Campaign.Active.Count}/{Campaign.QuestSlots}");
-            var reroll = SoulUi.Button(head, $"새로고침  {SoulCampaign.BoardRerollCost}", SoulUi.TabInactive, () =>
+            var reroll = SoulUi.Button(head, Campaign.BoardRerollPrice > 0 ? $"새로고침  {Campaign.BoardRerollPrice}" : "새로고침", SoulUi.TabInactive, () =>
             {
                 Message = Campaign.RerollBoard() ? null : "금화가 부족합니다";
                 Refresh();
             }, 18, SoulIconSet.Ui("gold"));
             SoulUi.Layout(reroll.gameObject, 170, 34);
-            reroll.interactable = Campaign.Gold >= SoulCampaign.BoardRerollCost;
-            var board = SoulKit.Grid(main, new Vector2(440, 360), 16);
+            reroll.interactable = Campaign.Gold >= Campaign.BoardRerollPrice;
+            var board = SoulKit.FitGrid(main, 440, 360, 16);
             foreach (var quest in Campaign.Board.ToArray())
             {
                 var taken = quest;
@@ -35,7 +35,7 @@ namespace SoulMercenaries
             }
             if (Campaign.Active.Count == 0) return;
             SoulKit.Section(main, "진행 중");
-            var active = SoulKit.Grid(main, new Vector2(440, 360), 16);
+            var active = SoulKit.FitGrid(main, 440, 360, 16);
             foreach (var quest in Campaign.Active.ToArray())
             {
                 var done = quest;

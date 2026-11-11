@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_tolga
+  m_EditorClassIdentifier: 
+  Id: tolga
+  DisplayName: "\uD1A8\uAC00"
+  Template: {fileID: 11400000, guid: 5ce10672b5a1acc4ca1f7d9b19bf6775, type: 2}
+  Race: {fileID: 11400000, guid: 8adb698eb1918454887fa5719c2fdbb6, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uC0AC\uB0E5\uAC1C"
+  Concept: "\uB0C4\uC0C8\uB85C \uC0AC\uB0E5\uAC10\uC744 \uCAD3\uACE0 \uD654\uC0B4\uB85C
+    \uB05D\uB0C5\uB2C8\uB2E4."
+  Synopsis: "\uC218\uC778 \uC0AC\uB0E5\uAFBC \uB9C8\uC744\uC5D0\uC11C \uAC00\uC7A5
+    \uCF54\uAC00 \uC88B\uC740 \uC0AC\uB0E5\uAFBC. \uD070 \uC9D0\uC2B9\uC77C\uC218\uB85D
+    \uB208\uC774 \uBE5B\uB09C\uB2E4. \uB358\uC804\uC758 \uAD34\uBB3C\uB4E4\uC740
+    \uC5B4\uB5A4 \uB0C4\uC0C8\uAC00 \uB098\uB294\uC9C0 \uAD81\uAE08\uD574\uC11C \uC654\uB2E4."
+  Up: 16
+  Down: 19
+  Stats:
+  - Stat: 18
+    Value: 5
+  - Stat: 16
+    Value: 5
+  - Stat: 19
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 1
+  - Stat: 16
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 353fe3d7fe4e8874db83f84924815569, type: 2}
+  - {fileID: 11400000, guid: b6eb85afc5ab6a94fbd3d62175b30070, type: 2}
+  - {fileID: 11400000, guid: b43c5549adc4740419c9746ed1f0d081, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: e1a5438351e09934c8efd26abe4dafd7, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair8#4A3A2A
+    Horns: 
+    Armor: Squaw
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

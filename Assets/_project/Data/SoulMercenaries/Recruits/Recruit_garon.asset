@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_garon
+  m_EditorClassIdentifier: 
+  Id: garon
+  DisplayName: "\uAC00\uB860"
+  Template: {fileID: 11400000, guid: b8ba7ddcd9fc4834d8eb7640fb5bf7c6, type: 2}
+  Race: {fileID: 11400000, guid: 8adb698eb1918454887fa5719c2fdbb6, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uD22C\uCC3D\uC218"
+  Concept: "\uBA40\uB9AC\uC11C \uB358\uC9C0\uACE0 \uAC00\uAE4C\uC774\uC11C \uCC0C\uB985\uB2C8\uB2E4."
+  Synopsis: "\uCD08\uC6D0\uC5D0\uC11C \uC9D0\uC2B9\uC744 \uCAD3\uB358 \uC218\uC778
+    \uD22C\uCC3D\uC218. \uB2EC\uB9AC\uBA74\uC11C \uB358\uC9C4 \uCC3D\uC774 \uBC31
+    \uAC78\uC74C \uBC16\uC758 \uC0AC\uC2B4\uC744 \uAFF0\uB6AB\uC5C8\uB2E4. \uB358\uC9C4
+    \uCC3D\uC740 \uAF2D \uC9C1\uC811 \uC8FC\uC6CC \uC628\uB2E4."
+  Up: 16
+  Down: 19
+  Stats:
+  - Stat: 16
+    Value: 5
+  - Stat: 18
+    Value: 5
+  - Stat: 19
+    Value: -2
+  Growth:
+  - Stat: 16
+    Value: 1
+  - Stat: 18
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ab5141719f333754c80cd0ee7a2bafd3, type: 2}
+  - {fileID: 11400000, guid: 5a0de83feaf1bb24a9fb12b34a71be6a, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 4a42bf41f11c5b747ad58bddccadafbe, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair8#5A4A3A
+    Horns: 
+    Armor: Apache
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

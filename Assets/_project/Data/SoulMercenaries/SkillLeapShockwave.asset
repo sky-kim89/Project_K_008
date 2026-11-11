@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillLeapShockwave
   m_EditorClassIdentifier: 
   SkillName: "\uB3C4\uC57D \uCDA9\uACA9\uD30C"
-  Description: 
+  Description: "\uB300\uC0C1 \uACC1\uC73C\uB85C \uB3C4\uC57D\uD574 \uCC29\uC9C0 \uCDA9\uACA9\uD30C\uB85C \uC8FC\uBCC0 \uC801\uC744 \uBC00\uCCD0 \uB0C5\uB2C8\uB2E4. \uBAB8\uC774 \uBB34\uAC70\uC6CC\uC57C \uCDA9\uACA9\uD30C\uAC00 \uC77C\uC5B4\uB0A9\uB2C8\uB2E4."
   Cooldown: 10
   SoulId: leap_shockwave
   Trigger: 3
@@ -24,6 +24,11 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 4
+  CastTween:
+    Style: 8
+    Strength: 1.6
+    Duration: 0.72
+    Keys: []
   StartFx: 2
   ImpactFx: 19
   Costs:
@@ -59,7 +64,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
-  OriginJob: "\uD22C\uC0AC"
+  OriginJob: "\uC218\uD638\uC790"
   Imbue:
     Kind: 0
     Chance:
@@ -85,7 +90,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 1
-  UpgradeTo: {fileID: 11400000, guid: 610425f520efbc74ea7b911b48b98629, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []
@@ -102,7 +107,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0.6
+  KnockDown: 0.4
+  KnockDownTime: 1.6
   Range: 4.5
+  Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 0

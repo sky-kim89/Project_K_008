@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_mati
+  m_EditorClassIdentifier: 
+  Id: mati
+  DisplayName: "\uB9C8\uD2F0"
+  Template: {fileID: 11400000, guid: 1761738f42d4ca940a962b1ced4497e3, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Founder: 0
+  Title: 
+  Concept: "\uD560\uBA38\uB2C8\uC5D0\uAC8C \uC800\uC8FC \uBA87 \uAC00\uC9C0\uB97C
+    \uBC30\uC6E0\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uB9C8\uC744 \uBCC0\uB450\uB9AC \uC57D\uCD08\uAFBC \uD560\uBA38\uB2C8\uC758
+    \uC190\uB140. \uD560\uBA38\uB2C8\uB294 \uC57D\uC744 \uAC00\uB974\uCCE4\uB294\uB370
+    \uC190\uB140\uB294 \uC800\uC8FC\uB9CC \uC798 \uBC30\uC6E0\uB2E4. \uBCF8\uC778\uC740
+    \uB458 \uB2E4 \uC0AC\uB78C\uC744 \uACE0\uCE58\uB294 \uC77C\uC774\uB77C\uACE0
+    \uC6B0\uAE34\uB2E4."
+  Up: 19
+  Down: 16
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 2e92e77b027cb984b96c5b6589fde472, type: 2}
+  - {fileID: 11400000, guid: 5e67fe3b31032b04c9056ea4da26c818, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair12#4A2A3A
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

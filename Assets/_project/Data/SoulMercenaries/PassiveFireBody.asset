@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveFireBody
   m_EditorClassIdentifier: 
   SkillName: "\uBD88\uAF43 \uCCB4\uC9C8"
-  Description: 
+  Description: "\uBAB8\uC5D0 \uBD88\uAE38\uC774 \uAE43\uB4E4\uC5B4 \uACF5\uACA9\uC5D0 \uC5F4\uAE30\uAC00 \uC2E4\uB9AC\uACE0 \uD654\uC0C1\uC5D0 \uAC15\uD569\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 6e28c9851f3375346a0063aa3095e93b, type: 3}
   SoulId: fire_body
   SoulEvent: 0

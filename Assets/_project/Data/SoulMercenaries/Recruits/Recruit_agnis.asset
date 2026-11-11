@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_agnis
+  m_EditorClassIdentifier: 
+  Id: agnis
+  DisplayName: "\uC544\uADF8\uB2C8\uC2A4"
+  Template: {fileID: 11400000, guid: 805e5be09b2de204d93ee34e7f2b215e, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uC7BF\uBE5B \uD604\uC790"
+  Concept: "\uB3C4\uC2DC \uD558\uB098\uB97C \uC7AC\uB85C \uB9CC\uB4E4\uC5C8\uB2E4\uB294
+    \uC18C\uBB38\uC774 \uB530\uB77C\uB2E4\uB2D9\uB2C8\uB2E4."
+  Synopsis: "\uC655\uAD6D \uB9C8\uD0D1\uC758 \uC218\uC11D\uC774\uC5C8\uB358 \uB178\uB9C8\uBC95\uC0AC.
+    \uC804\uC7C1\uC5D0\uC11C \uB3C4\uC2DC \uD558\uB098\uB97C \uBD88\uD0DC\uC6B4 \uB4A4
+    \uD0D1\uC744 \uB5A0\uB0AC\uB2E4. \uB2E4\uC2DC\uB294 \uBD88\uC744 \uC4F0\uC9C0
+    \uC54A\uACA0\uB2E4\uACE0 \uD588\uC9C0\uB9CC, \uB358\uC804\uC758 \uAD34\uBB3C\uC5D0\uAC8C\uB9CC\uC740
+    \uC608\uC678\uB77C\uACE0 \uD55C\uB2E4."
+  Up: 19
+  Down: 18
+  Stats:
+  - Stat: 19
+    Value: 11
+  - Stat: 20
+    Value: 7
+  - Stat: 17
+    Value: 2
+  - Stat: 21
+    Value: 2
+  Growth:
+  - Stat: 19
+    Value: 2
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
+  - {fileID: 11400000, guid: 589ce2fb0d758ed46ae35c28396bc8a9, type: 2}
+  - {fileID: 11400000, guid: 0b54d79111686f14ba7a0d98ab148123, type: 2}
+  - {fileID: 11400000, guid: d7936064277b3f449997d0e38e1ba33e, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: bd0d4948af144ef48aae3df85157cff2, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair4#A8A8A8
+    Horns: 
+    Armor: FireWizardRobe
+    Helmet: 
+    Mask: 
+    Cape: Cape#4A4A4A
+    Weapon: 
+    Shield: 

@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 11400000, guid: 02493f92c05245d4fbe686a14a7f047f, type: 2}
   Animation: 6
+  CastTween:
+    Style: 10
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 4
-  ImpactFx: 16
+  ImpactFx: 33
   Costs: []
   DamageSchool: 0
   DamageKind: 1

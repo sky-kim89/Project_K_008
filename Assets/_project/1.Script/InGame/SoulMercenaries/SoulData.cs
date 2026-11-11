@@ -19,8 +19,8 @@ namespace SoulMercenaries
         public float HeightMultiplier = 1f, WeightMultiplier = 1f;
         [Tooltip("The soul's core skill. If the mercenary's race can never have the talent it needs, the whole soul cannot be absorbed (흡수 불가).")]
         public SoulActiveSkillData CoreSkill;
-        [Tooltip("Three of this soul fuse into this one at the soul altar.")]
-        public SoulData Refined;
+        // Absorbed again, the soul goes up a level (its skills and passives with it): SoulSkillLevels.
+        public int MaxLevel => SoulSkillLevels.Master(this);
 
         void OnValidate()
         {

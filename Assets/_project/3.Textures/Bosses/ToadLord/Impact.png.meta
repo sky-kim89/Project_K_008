@@ -1,0 +1,434 @@
+fileFormatVersion: 2
+guid: 9e1c7464824fa524c8c5faf12946017a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5838690487585382102
+    second: Impact_0
+  - first:
+      213: 2912065134375024089
+    second: Impact_1
+  - first:
+      213: 2149313183507242163
+    second: Impact_2
+  - first:
+      213: -2666882680432870540
+    second: Impact_3
+  - first:
+      213: -7769254484576812942
+    second: Impact_4
+  - first:
+      213: -5623080056597879961
+    second: Impact_5
+  - first:
+      213: -1648334716361060864
+    second: Impact_6
+  - first:
+      213: 6801247720176834391
+    second: Impact_7
+  - first:
+      213: 5424703373088963644
+    second: Impact_8
+  - first:
+      213: 5934454921753153953
+    second: Impact_9
+  - first:
+      213: 1568710445998975408
+    second: Impact_10
+  - first:
+      213: 2820604863222134810
+    second: Impact_11
+  - first:
+      213: -469068088154944137
+    second: Impact_12
+  - first:
+      213: -4680358142636420261
+    second: Impact_13
+  - first:
+      213: 3050551804199290660
+    second: Impact_14
+  - first:
+      213: 7607986278008128997
+    second: Impact_15
+  - first:
+      213: 2693309224997313457
+    second: Impact_16
+  - first:
+      213: 504088641638059180
+    second: Impact_17
+  - first:
+      213: 1270176583332689302
+    second: Impact_18
+  - first:
+      213: -524967351704226574
+    second: Impact_19
+  - first:
+      213: -4482717473301617773
+    second: Impact_20
+  - first:
+      213: -4946879485908171071
+    second: Impact_21
+  - first:
+      213: 5851420561603337393
+    second: Impact_22
+  - first:
+      213: 2335920927055424565
+    second: Impact_23
+  - first:
+      213: -8237886405955559151
+    second: Impact_24
+  - first:
+      213: 9210267743566391494
+    second: Impact_25
+  - first:
+      213: 3055258527217344111
+    second: Impact_26
+  - first:
+      213: -2092220289707703784
+    second: Impact_27
+  - first:
+      213: 1094363227685300937
+    second: Impact_28
+  - first:
+      213: 4317146726918464109
+    second: Impact_29
+  - first:
+      213: -765878520920468170
+    second: Impact_30
+  - first:
+      213: -8309141691294887353
+    second: Impact_31
+  - first:
+      213: -637753014396782112
+    second: Impact_32
+  - first:
+      213: 9102537313559454708
+    second: Impact_33
+  - first:
+      213: -3184606591691170095
+    second: Impact_34
+  - first:
+      213: 1530921224184287840
+    second: Impact_35
+  - first:
+      213: 1878518345015022232
+    second: Impact_36
+  - first:
+      213: -1701233042821082722
+    second: Impact_37
+  - first:
+      213: -616622660485579579
+    second: Impact_38
+  - first:
+      213: 8471801943901190013
+    second: Impact_39
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: land_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b51ceb1e49a777145a71dec61f2697d1
+      internalID: 378782675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: land_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8513bfb4ed2075445a0d5350530ab02f
+      internalID: -1448937734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: land_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79d0f03f7b087e74fbdf70dbc2c9e187
+      internalID: 1206881691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: land_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a428cd6f564ef44a92402e8dc088ec6
+      internalID: 1123406556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spore_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cff3dd9a3cacc6d409e12ca058c44d7b
+      internalID: -41731150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spore_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10dbcb31a8d96254887e5ef23544b076
+      internalID: 1568956132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spore_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04ac556f1ac49754b82b391a77c39ee8
+      internalID: 1371961689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spore_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f95b4441837b1b49b144d26b2534055
+      internalID: -1356874786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 380a2b41987cf1a4282081827defc5a9
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      land_0: 378782675
+      land_1: -1448937734
+      land_2: 1206881691
+      land_3: 1123406556
+      spore_0: -41731150
+      spore_1: 1568956132
+      spore_2: 1371961689
+      spore_3: -1356874786
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

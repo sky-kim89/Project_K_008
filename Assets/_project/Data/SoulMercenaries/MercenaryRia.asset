@@ -17,17 +17,25 @@ MonoBehaviour:
   Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
   BaseStats:
   - Stat: 16
-    Value: 5
+    Value: 18
   - Stat: 17
-    Value: 5
+    Value: 16
   - Stat: 18
-    Value: 4
+    Value: 14
   - Stat: 19
-    Value: 2
+    Value: 5
   - Stat: 20
-    Value: 3
+    Value: 11
+  - Stat: 21
+    Value: 8
+  - Stat: 22
+    Value: 4
   - Stat: 23
-    Value: 3
+    Value: 10
+  - Stat: 24
+    Value: 4
+  - Stat: 25
+    Value: 5
   StartingEquipment:
   - {fileID: 11400000, guid: 15067d4edd7aa1248a065b6a0179f8c5, type: 2}
   Look:

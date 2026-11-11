@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d627c196cdd36604ba4978aa7e6737ba, type: 3}
+  m_Name: BossActionCaldera_clamp
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: 39729f2df6e83fc45afaaa6be4d664c4, type: 2}
+  Frames:
+  - {fileID: -765773885, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: -753168610, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: 148871390, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: -1006943688, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: -371508134, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: 1255425978, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: 1202574459, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: -1466888627, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: 1129919039, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: 690738467, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: 882416166, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  - {fileID: 741662316, guid: 378aad60e5b5f544fac67ff7ed2509f8, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 6
+  RecoveryFrames: 4
+  ActiveTime: 0.25
+  Recovery: 0.65
+  PulseInterval: 0
+  HitAtEnd: 0
+  HitEachTargetOnce: 0
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.4
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 6
+  JumpHeight: 2
+  Kind: 1
+  FarFrames: []
+  RecoilDistance: 2.8
+  RecoilTime: 0.42
+  SecondLead: 1
+  FlightTime: 0.55

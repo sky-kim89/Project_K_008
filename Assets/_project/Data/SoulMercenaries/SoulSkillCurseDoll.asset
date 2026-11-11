@@ -25,8 +25,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 9
+    Strength: 0.97
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 11
+  ImpactFx: 31
   Costs:
   - Resource: 1
     Amount: 16
@@ -56,6 +61,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: 
   Imbue:
     Kind: 0
     Chance:
@@ -99,6 +105,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 5
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 1.4
   Status:
     Kind: 11

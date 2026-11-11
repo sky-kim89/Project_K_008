@@ -25,8 +25,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 6
+  CastTween:
+    Style: 11
+    Strength: 0.97
+    Duration: 0
+    Keys: []
   StartFx: 4
-  ImpactFx: 16
+  ImpactFx: 33
   Costs:
   - Resource: 0
     Amount: 5
@@ -82,7 +87,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 2
-  UpgradeTo: {fileID: 11400000, guid: e091b3c22e9494548b6698af2adea79a, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

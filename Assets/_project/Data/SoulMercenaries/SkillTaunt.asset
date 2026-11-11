@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkillTaunt
   m_EditorClassIdentifier: 
   SkillName: "\uB3C4\uBC1C"
-  Description: 
+  Description: "\uC801\uC744 \uCC98\uC74C \uB9CC\uB098\uBA74 \uC2DC\uC120\uC744 \uB04C\uC5B4\uBAA8\uC73C\uACE0 \uC7A0\uC2DC \uBC29\uC5B4\uB825\uC744 \uB192\uC785\uB2C8\uB2E4."
   Cooldown: 12
   SoulId: taunt
   Trigger: 2
@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 6
+  CastTween:
+    Style: 10
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 4
-  ImpactFx: 16
+  ImpactFx: 39
   Costs:
   - Resource: 0
     Amount: 6
@@ -81,7 +86,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 1
-  UpgradeTo: {fileID: 11400000, guid: 4513dfa51b54327429fcf2f163b96483, type: 2}
+  UpgradeTo: {fileID: 0}
   Chance:
     Flat: 0
     Terms: []

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSoulHarvest
   m_EditorClassIdentifier: 
   SkillName: "\uC601\uD63C \uC218\uD655"
-  Description: 
+  Description: "\uC4F0\uB7EC\uC9C4 \uC801\uC758 \uC601\uD63C\uC744 \uB354 \uC798 \uAC70\uB461\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 2b6969b09a663c241971e61baf9d52e6, type: 3}
   SoulId: soul_harvest
   SoulEvent: 0

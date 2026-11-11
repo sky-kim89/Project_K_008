@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_solen
+  m_EditorClassIdentifier: 
+  Id: solen
+  DisplayName: "\uC194\uB80C"
+  Template: {fileID: 11400000, guid: 805e5be09b2de204d93ee34e7f2b215e, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uB4F1\uBD88\uC9C0\uAE30"
+  Concept: "\uC5B4\uB450\uC6B4 \uACF3\uC5D0\uC11C \uB3D9\uB8CC\uC758 \uAE38\uC744
+    \uBC1D\uD799\uB2C8\uB2E4."
+  Synopsis: "\uAD11\uC0B0 \uB9C8\uC744\uC758 \uB4F1\uBD88\uC9C0\uAE30. \uBB34\uB108\uC9C4
+    \uAC31\uB3C4\uC5D0 \uAC07\uD78C \uAD11\uBD80\uB4E4\uC774 \uADF8\uC758 \uBD88\uBE5B\uC744
+    \uBCF4\uACE0 \uAE38\uC744 \uCC3E\uC558\uB2E4. \uAEBC\uC9C0\uC9C0 \uC54A\uB294
+    \uBD88\uC744 \uC9C0\uD0A4\uB294 \uAC83\uC774 \uC77C\uC774\uB77C\uACE0 \uC0DD\uAC01\uD55C\uB2E4."
+  Up: 20
+  Down: 18
+  Stats:
+  - Stat: 19
+    Value: 5
+  - Stat: 20
+    Value: 5
+  - Stat: 18
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 1
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
+  - {fileID: 11400000, guid: a1bd4a3840787dc4ebe63ec6c168a8eb, type: 2}
+  - {fileID: 11400000, guid: 0b54d79111686f14ba7a0d98ab148123, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 009372222243507439baa6ce220a12ae, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair12#F0C040
+    Horns: 
+    Armor: Priest
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

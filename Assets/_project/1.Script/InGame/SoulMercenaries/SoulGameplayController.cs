@@ -15,6 +15,15 @@ namespace SoulMercenaries
         // The expedition on screen (sent from the village): its session lives in the campaign and runs in
         // SoulExpeditionRunner whether this scene is open or not. Null: a stand-alone test run.
         public SoulExpedition Expedition { get; private set; }
+        public bool ManualSimulation { get; private set; }
+
+        public void SetPracticeSession(SoulDungeonSession session)
+        {
+            Session = session;
+            Expedition = null;
+            ManualSimulation = true;
+            selectedHero = 0;
+        }
 
         // Shared by the world (click-to-move) and the HUD (cards, detail panel).
         int selectedHero;
@@ -23,8 +32,12 @@ namespace SoulMercenaries
             get => Session == null ? 0 : Mathf.Clamp(selectedHero, 0, Mathf.Max(0, Session.Mercenaries.Count - 1));
             set => selectedHero = value;
         }
-        // HUD toggle: move orders go to the whole party (formation) instead of the selected mercenary.
-        public bool MoveParty;
+        // HUD toggle: move orders go to the whole party (formation), or to the selected mercenary alone (BattleSettingsData).
+        public bool MoveParty
+        {
+            get => BattleSettingsData.MoveParty;
+            set => BattleSettingsData.Change(settings => settings.SetMoveParty(value));
+        }
 
         public SoulMercenary SelectedMercenary => Session != null && Session.Mercenaries.Count > 0 ? Session.Mercenaries[SelectedHero] : null;
 
@@ -34,6 +47,7 @@ namespace SoulMercenaries
 
         void Awake()
         {
+            if (ManualSimulation) return;
             SoulExpeditionRunner.Ensure();
             var campaign = SoulCampaign.Current;
             if (campaign != null && campaign.Watching != null)
@@ -61,6 +75,7 @@ namespace SoulMercenaries
 
         void Update()
         {
+            if (ManualSimulation) return;
             if (Expedition == null && Session != null)
             {
                 // a session of its own (no village): the game speed in steps the session takes (at most .05 s each)
@@ -87,7 +102,7 @@ namespace SoulMercenaries
         // Why it cannot be read now (null: it can).
         public string ScrollBlock(string id)
         {
-            if (StoreScrolls(id) <= 0) return "창고에 없음";
+            if (StoreScrolls(id) <= 0) return "보유 없음";
             Session.Pouch[id] = SoulDungeonSession.Count(Session.Pouch, id) + 1;
             string block = Session.SupplyBlock(id);
             Take(id);

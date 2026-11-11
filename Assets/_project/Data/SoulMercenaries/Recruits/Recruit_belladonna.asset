@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_belladonna
+  m_EditorClassIdentifier: 
+  Id: belladonna
+  DisplayName: "\uBCA8\uB77C\uB3C4\uB098"
+  Template: {fileID: 11400000, guid: 863cdbde69c195a41b92f1743dd088f5, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uAC80\uC740 \uC815\uC6D0\uC758 \uC5EC\uC8FC\uC778"
+  Concept: "\uB9DD\uC790\uB4E4\uC774 \uAC00\uAFB8\uB294 \uC815\uC6D0\uC758 \uC8FC\uC778\uC785\uB2C8\uB2E4."
+  Synopsis: "\uAC80\uC740 \uAF43\uB9CC \uD53C\uB294 \uC815\uC6D0\uC758 \uC8FC\uC778.
+    \uC815\uC6D0\uC0AC\uB294 \uBAA8\uB450 \uADF8\uB140\uAC00 \uC77C\uC73C\uD0A8 \uB9DD\uC790\uB4E4\uC774\uB2E4.
+    \uAF43\uC774 \uC2DC\uB4E4\uC9C0 \uC54A\uB3C4\uB85D \uB358\uC804\uC758 \uC601\uD63C\uC744
+    \uAC70\uB984\uC73C\uB85C \uC4F0\uB824 \uD55C\uB2E4."
+  Up: 19
+  Down: 16
+  Stats:
+  - Stat: 19
+    Value: 10
+  - Stat: 20
+    Value: 7
+  - Stat: 21
+    Value: 3
+  - Stat: 17
+    Value: 2
+  Growth:
+  - Stat: 19
+    Value: 2
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: fce49ef64fd2c8f448ee62077da46f6f, type: 2}
+  - {fileID: 11400000, guid: 2ad6d6c1fb6563448b87517a77016782, type: 2}
+  - {fileID: 11400000, guid: 982219603575c134d9a1d82c31fcbf8a, type: 2}
+  - {fileID: 11400000, guid: 4c2d57d39a77dbf4e8336f980fc500f1, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 447a66c40c2a77a40bfda8ee0980f8c2, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#1A0A1A
+    Horns: 
+    Armor: DarkNecromant
+    Helmet: 
+    Mask: 
+    Cape: Cape#2A0A2A
+    Weapon: 
+    Shield: 

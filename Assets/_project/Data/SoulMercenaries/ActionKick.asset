@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: ActionKick
   m_EditorClassIdentifier: 
   SkillName: "\uBC1C\uCC28\uAE30"
-  Description: "\uAC77\uC5B4\uCC28 \uBC00\uCCD0 \uB0B4\uACE0 \uC7A0\uC2DC \uD718\uCCAD\uC774\uAC8C
-    \uD569\uB2C8\uB2E4."
+  Description: "\uC801\uC744 \uAC77\uC5B4\uCC28 \uBC00\uC5B4\uB0B4\uACE0 \uC7A0\uC2DC \uD718\uCCAD\uC774\uAC8C \uD569\uB2C8\uB2E4."
   Cooldown: 0
   SoulId: act_kick
   Trigger: 3
@@ -25,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 11400000, guid: 40f1c2ecbc06b224b84b8fddd535340c, type: 2}
   Animation: 4
+  CastTween:
+    Style: 7
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 2
-  ImpactFx: 1
+  ImpactFx: 26
   Costs: []
   DamageSchool: 0
   DamageKind: 1

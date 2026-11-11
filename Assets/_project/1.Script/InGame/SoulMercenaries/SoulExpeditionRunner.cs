@@ -19,12 +19,16 @@ namespace SoulMercenaries
         public static void NextGameSpeed()
         {
             int at = System.Array.IndexOf(GameSpeeds, GameSpeed);
-            GameSpeed = GameSpeeds[(at + 1) % GameSpeeds.Length];
+            at = (at + 1) % GameSpeeds.Length;
+            GameSpeed = GameSpeeds[at];
+            BattleSettingsData.Change(settings => settings.SetSpeedIndex(at));
         }
 
         public static void Ensure()
         {
             if (instance != null) return;
+            int saved = UserDataManager.Instance.Get<BattleSettingsData>()?.SpeedIndex ?? 0;
+            GameSpeed = GameSpeeds[Mathf.Clamp(saved, 0, GameSpeeds.Length - 1)];
             var go = new GameObject("SoulExpeditionRunner");
             DontDestroyOnLoad(go);
             instance = go.AddComponent<SoulExpeditionRunner>();
@@ -37,8 +41,7 @@ namespace SoulMercenaries
         void Update()
         {
             var campaign = SoulCampaign.Current;
-            if (campaign == null) return;
-            if (campaign.GameOver) { if (SoulSave.HasSave) SoulSave.Delete(); return; } // a lost village: nothing to go back to
+            if (campaign == null || campaign.Founding) return; // 창단: nothing runs before the company exists
             float watching = campaign.Watching != null && !campaign.Watching.Settled ? GameSpeed : 1f;
             campaign.Advance(Mathf.Min(Time.unscaledDeltaTime, MaxFrame) * Speed * watching);
             // what just happened (the campaign's newest log line): a banner — not what was there before

@@ -1,0 +1,643 @@
+fileFormatVersion: 2
+guid: 3019e7f5b3d1cd240883d38fa5fe1b50
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 796862597809898595
+    second: SporeBomb_0
+  - first:
+      213: -1650244281562673063
+    second: SporeBomb_1
+  - first:
+      213: -5144224773160921908
+    second: SporeBomb_2
+  - first:
+      213: 5592864057989257160
+    second: SporeBomb_3
+  - first:
+      213: -2894477520325968983
+    second: SporeBomb_4
+  - first:
+      213: 2071525549772615549
+    second: SporeBomb_5
+  - first:
+      213: 4612225907432317222
+    second: SporeBomb_6
+  - first:
+      213: 6381229965933108565
+    second: SporeBomb_7
+  - first:
+      213: -6520556228689282788
+    second: SporeBomb_8
+  - first:
+      213: 6182319799197536898
+    second: SporeBomb_9
+  - first:
+      213: 4615837941434754016
+    second: SporeBomb_10
+  - first:
+      213: 5084276930012567072
+    second: SporeBomb_11
+  - first:
+      213: -5493977792512663097
+    second: SporeBomb_12
+  - first:
+      213: 1865463481926636355
+    second: SporeBomb_13
+  - first:
+      213: -5888507588583429891
+    second: SporeBomb_14
+  - first:
+      213: -8319544177480678887
+    second: SporeBomb_15
+  - first:
+      213: 5397098392389914710
+    second: SporeBomb_16
+  - first:
+      213: -4153682119679748616
+    second: SporeBomb_17
+  - first:
+      213: 8220083603544074511
+    second: SporeBomb_18
+  - first:
+      213: 8243668198284120049
+    second: SporeBomb_19
+  - first:
+      213: 1876041619297602100
+    second: SporeBomb_20
+  - first:
+      213: -7661838611048593791
+    second: SporeBomb_21
+  - first:
+      213: -2012184436268374248
+    second: SporeBomb_22
+  - first:
+      213: 1307299900358323045
+    second: SporeBomb_23
+  - first:
+      213: -619309493885681943
+    second: SporeBomb_24
+  - first:
+      213: 7422115660187890159
+    second: SporeBomb_25
+  - first:
+      213: 4617282575718029591
+    second: SporeBomb_26
+  - first:
+      213: 1288719297543226249
+    second: SporeBomb_27
+  - first:
+      213: -2450796682467457579
+    second: SporeBomb_28
+  - first:
+      213: -8279259236626272317
+    second: SporeBomb_29
+  - first:
+      213: 5792400518941275255
+    second: SporeBomb_30
+  - first:
+      213: -2344213713945288155
+    second: SporeBomb_31
+  - first:
+      213: 115525670474261233
+    second: SporeBomb_32
+  - first:
+      213: 5089765112280427219
+    second: SporeBomb_33
+  - first:
+      213: -3386477050537851080
+    second: SporeBomb_34
+  - first:
+      213: 4644499000499776920
+    second: SporeBomb_35
+  - first:
+      213: 1467133263776526336
+    second: SporeBomb_36
+  - first:
+      213: 6346038183264994135
+    second: SporeBomb_37
+  - first:
+      213: -1186457095783334645
+    second: SporeBomb_38
+  - first:
+      213: 8533011033185971086
+    second: SporeBomb_39
+  - first:
+      213: -6740950767070793751
+    second: SporeBomb_40
+  - first:
+      213: -4697269375687723222
+    second: SporeBomb_41
+  - first:
+      213: 4298454120623839738
+    second: SporeBomb_42
+  - first:
+      213: 2934789083148457806
+    second: SporeBomb_43
+  - first:
+      213: -1571872389388255565
+    second: SporeBomb_44
+  - first:
+      213: -8666433909749128693
+    second: SporeBomb_45
+  - first:
+      213: 3312991914672735424
+    second: SporeBomb_46
+  - first:
+      213: -8567166952818879984
+    second: SporeBomb_47
+  - first:
+      213: 6592327052889147073
+    second: SporeBomb_48
+  - first:
+      213: -3673582535334608185
+    second: SporeBomb_49
+  - first:
+      213: -4249066196547633783
+    second: SporeBomb_50
+  - first:
+      213: 1034490795810784246
+    second: SporeBomb_51
+  - first:
+      213: -2726862897654018139
+    second: SporeBomb_52
+  - first:
+      213: -831904425490590350
+    second: SporeBomb_53
+  - first:
+      213: 3419529048010387136
+    second: SporeBomb_54
+  - first:
+      213: 3348308322263057995
+    second: SporeBomb_55
+  - first:
+      213: 7000027702843645026
+    second: SporeBomb_56
+  - first:
+      213: 8519231571070250874
+    second: SporeBomb_57
+  - first:
+      213: -1787686726523759683
+    second: SporeBomb_58
+  - first:
+      213: -3465399204221188678
+    second: SporeBomb_59
+  - first:
+      213: 4759496864877694867
+    second: SporeBomb_60
+  - first:
+      213: -7193516750788447960
+    second: SporeBomb_61
+  - first:
+      213: -315119789515730160
+    second: SporeBomb_62
+  - first:
+      213: -8690840220906365814
+    second: SporeBomb_63
+  - first:
+      213: 2498947793758560069
+    second: SporeBomb_64
+  - first:
+      213: -8498534133983940481
+    second: SporeBomb_65
+  - first:
+      213: -1037161519688822316
+    second: SporeBomb_66
+  - first:
+      213: 5840588189841340724
+    second: SporeBomb_67
+  - first:
+      213: 5520293450612172596
+    second: SporeBomb_68
+  - first:
+      213: 2054796414051718158
+    second: SporeBomb_69
+  - first:
+      213: -878626478339256858
+    second: SporeBomb_70
+  - first:
+      213: 2921854296954357145
+    second: SporeBomb_71
+  - first:
+      213: 5410611646238690012
+    second: SporeBomb_72
+  - first:
+      213: 6116274247551960754
+    second: SporeBomb_73
+  - first:
+      213: -1904990324248406928
+    second: SporeBomb_74
+  - first:
+      213: -5129829806145303443
+    second: SporeBomb_75
+  - first:
+      213: 3101554173822112759
+    second: SporeBomb_76
+  - first:
+      213: 3098286220347598593
+    second: SporeBomb_77
+  - first:
+      213: -6431748281077880945
+    second: SporeBomb_78
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: pod_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7acb041e5da01974c80afea45ee6c84a
+      internalID: -1422647305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pod_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94db5b2443153ea438570dda8b0ab752
+      internalID: 838190606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pod_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec50fa4012806c44386ef6038e3c539e
+      internalID: 1013959328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pod_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 559b2b98d89ae7941bbfcbc272987ff4
+      internalID: 556025310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: burst_a_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 546b46e1023ec9a46a19260866ccb0fe
+      internalID: -1272305687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: burst_a_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c5348834c6114a40b76afc7cc8c7848
+      internalID: 2017946994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: burst_a_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcdbc0f7f2abf7742b6b0eedf21cb171
+      internalID: 1971999365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: burst_a_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5e214b9bad668040ba3a55c21ddcf25
+      internalID: 30353143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: burst_b_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba48ee96633db7c4ea64b3f30eb5723f
+      internalID: -609350641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: burst_b_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5925b837c9974464fb4b94e932b09ccc
+      internalID: 1166658365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: burst_b_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5edc488a3d66d4f48ab6bbd2f203479d
+      internalID: -1973708715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: burst_b_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6100b656b1ab6604983ec66c01026dbe
+      internalID: -537052232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 46d94b0d188d2b244812482cea07f2e9
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      burst_a_0: -1272305687
+      burst_a_1: 2017946994
+      burst_a_2: 1971999365
+      burst_a_3: 30353143
+      burst_b_0: -609350641
+      burst_b_1: 1166658365
+      burst_b_2: -1973708715
+      burst_b_3: -537052232
+      pod_0: -1422647305
+      pod_1: 838190606
+      pod_2: 1013959328
+      pod_3: 556025310
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

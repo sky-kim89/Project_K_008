@@ -26,20 +26,21 @@ namespace SoulMercenaries
             var main = SoulKit.Scroll(mainArea);
 
             SoulKit.Section(main, "보관한 영혼", $"{Campaign.Vault.Count}");
-            var orbs = SoulKit.Grid(main, new Vector2(96, 96), 10);
+            var orbs = SoulKit.TileGrid(main, 92, 10);
             var kinds = new List<SoulData>();
             foreach (var soul in Campaign.Vault) if (!kinds.Contains(soul)) kinds.Add(soul);
             foreach (var soul in kinds)
             {
                 var one = soul;
                 int count = Campaign.Vault.FindAll(s => s == soul).Count;
-                var tile = SoulKit.SoulTile(orbs, soul, 96, SoulUi.Soul, count > 1 ? $"×{count}" : $"{soul.Grade}", null, kept == soul, false,
+                var tile = SoulKit.SoulTile(orbs, soul, 96, SoulUi.Soul, count > 1 ? $"×{count}" : null, null, kept == soul, false,
                     () => { kept = one; carried = null; Refresh(); });
+                SoulKit.GradeTag(tile, soul.Grade);
                 SoulTooltip.Attach(tile, SoulKit.SoulIcon(one), $"{one.OriginMonster}의 영혼", () => SoulLinesFor(one));
             }
 
             SoulKit.Section(main, "용병");
-            var cards = SoulKit.Grid(main, new Vector2(200, 256), 12);
+            var cards = SoulKit.FitGrid(main, 200, 256, 12);
             for (int i = 0; i < Campaign.Roster.Count; i++)
             {
                 int index = i;
@@ -55,39 +56,31 @@ namespace SoulMercenaries
             {
                 if (i >= hero.Souls.Count) { EmptySeat(slots, SoulIconSet.Ui("soul")); continue; }
                 var soul = hero.Souls[i];
-                var tile = SoulKit.SoulTile(slots, soul, 84, SoulUi.Soul, $"{soul.Grade}", null, carried == soul, false, () => { carried = soul; kept = null; Refresh(); });
+                var tile = SoulKit.SoulTile(slots, soul, 84, SoulUi.Soul, $"Lv{hero.SoulLevel(soul)}", null, carried == soul, false, () => { carried = soul; kept = null; Refresh(); });
                 SoulTooltip.Attach(tile, SoulKit.SoulIcon(soul), $"{soul.OriginMonster}의 영혼", () => SoulLinesFor(soul));
             }
 
             if (carried != null)
             {
-                SoulKit.Header(side, SoulKit.SoulTile(side, carried, 96, SoulUi.Soul), $"{carried.OriginMonster}의 영혼", $"{carried.Grade}등급");
+                int held = hero.SoulLevel(carried);
+                SoulKit.Header(side, SoulKit.SoulTile(side, carried, 96, SoulUi.Soul), $"{carried.OriginMonster}의 영혼", $"{carried.Grade}등급 · Lv.{held}/{carried.MaxLevel}");
                 SoulKit.Lines(side, SoulLinesFor(carried));
                 var soul = carried;
-                int cost = SoulCampaign.ReleaseCost(soul);
-                SoulKit.Action(side, $"분리 — {cost} 금화", new Color(.45f, .3f, .6f), Campaign.Gold >= cost, () => { Campaign.Release(hero, soul); carried = null; }, 50);
+                int cost = Campaign.ReleaseCost(soul);
+                // every soul it took goes back to the vault
+                string price = cost > 0 ? $" — {cost} 금화" : "";
+                SoulKit.Action(side, (held > 1 ? $"분리 (영혼 {held}개)" : "분리") + price, new Color(.45f, .3f, .6f), Campaign.Gold >= cost,
+                    () => { Campaign.Release(hero, soul); carried = null; }, 50);
                 return;
             }
             if (kept == null) return;
             var chosen = kept;
-            SoulKit.Header(side, SoulKit.SoulTile(side, chosen, 96, SoulUi.Soul), $"{chosen.OriginMonster}의 영혼", $"{chosen.Grade}등급");
+            SoulKit.Header(side, SoulKit.SoulTile(side, chosen, 96, SoulUi.Soul), $"{chosen.OriginMonster}의 영혼", $"{chosen.Grade}등급 · 최대 Lv.{chosen.MaxLevel}");
             SoulKit.Lines(side, SoulLinesFor(chosen));
             string absorbBlock = Campaign.AbsorbBlock(hero, chosen);
-            SoulKit.Action(side, absorbBlock ?? $"{hero.Name}에게 흡수", new Color(.45f, .3f, .6f), absorbBlock == null, () => { Campaign.AbsorbAtAltar(hero, chosen); kept = null; }, 52, SoulIconSet.Ui("soul"));
+            int now = hero.SoulLevel(chosen); // the same soul again: its level goes up
+            SoulKit.Action(side, absorbBlock ?? (now > 0 ? $"{hero.Name}: 영혼 Lv.{now} → {now + 1}" : $"{hero.Name}에게 흡수"), new Color(.45f, .3f, .6f), absorbBlock == null, () => { Campaign.AbsorbAtAltar(hero, chosen); kept = null; }, 52, SoulIconSet.Ui("soul"));
 
-            // fusion: three of these → one refined
-            if (chosen.Refined == null) return;
-            SoulKit.Section(side, "합성");
-            var row = SoulUi.Row(side, 84, 8);
-            int have = Campaign.Vault.FindAll(s => s == chosen).Count;
-            for (int i = 0; i < SoulCampaign.FuseCount; i++)
-                SoulKit.SoulTile(row, chosen, 72, i < have ? SoulUi.Soul : SoulKit.Empty, null, null, false, i >= have);
-            var arrow = SoulUi.Text(row, "→", 34, SoulUi.Accent, TextAlignmentOptions.Center);
-            SoulUi.Layout(arrow.gameObject, 40, 72);
-            var result = SoulKit.SoulTile(row, chosen.Refined, 84, SoulUi.Accent, $"{chosen.Refined.Grade}");
-            SoulTooltip.Attach(result, SoulKit.SoulIcon(chosen.Refined), $"{chosen.Refined.OriginMonster}의 영혼", () => SoulLinesFor(chosen.Refined));
-            string fuseBlock = Campaign.FuseBlock(chosen);
-            SoulKit.Action(side, fuseBlock ?? $"합성 — {Campaign.FuseCost(chosen)} 금화", new Color(.6f, .45f, .2f), fuseBlock == null, () => Campaign.Fuse(chosen), 48);
         }
     }
 }

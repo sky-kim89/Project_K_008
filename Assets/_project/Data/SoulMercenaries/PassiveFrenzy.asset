@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveFrenzy
   m_EditorClassIdentifier: 
   SkillName: "\uAD11\uD3ED"
-  Description: 
+  Description: "\uAD11\uAE30\uC5D0 \uC0AC\uB85C\uC7A1\uD600 \uC5F0\uB2EC\uC544 \uBAB0\uC544\uCE58\uACE0, \uB2E4\uCE60\uC218\uB85D \uB35C \uC9C0\uCE69\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 64ac49e50f8b4cd479b98e59cdbf0b58, type: 3}
   SoulId: frenzy
   SoulEvent: 0

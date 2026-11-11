@@ -6,8 +6,7 @@ using UnityEngine.UI;
 namespace SoulMercenaries
 {
     // The title (after the splash, SoulSplashView): 이어하기 with the saved company, 새 게임 with a difficulty
-    // (SoulDifficultyPicker — a saved company is wiped first, after a confirm), 설정, 종료. A lost village (게임 오버)
-    // comes back here.
+    // (SoulDifficultyPicker — a saved company is wiped first, after a confirm), 설정, 종료.
     public sealed class SoulTitleView : MonoBehaviour
     {
         public SoulVillageData Data;
@@ -47,6 +46,7 @@ namespace SoulMercenaries
             if (saved != null)
             {
                 string note = $"{SoulClock.Day(saved.Clock)}일차 · {SoulCampaign.DifficultyName(saved.Difficulty)}";
+                if (!string.IsNullOrEmpty(saved.GuildName)) note = $"{saved.GuildName} · {note}";
                 Item(menu, $"이어하기\n<size=24><color=#{SoulUi.Hex(SoulUi.SubText)}>{note}</color></size>", new Color(.2f, .5f, .28f), Continue, 84);
             }
             Item(menu, "새 게임", SoulUi.TabActive, NewGame, 64);
@@ -78,12 +78,13 @@ namespace SoulMercenaries
             else SoulDifficultyPicker.Show(root, difficulty => StartNew(Data, difficulty));
         }
 
-        // A new company at `difficulty` (the old save wiped), straight into the village — made behind the loading cover.
+        // A new company at `difficulty` (the old save wiped), into the village at its 창단 table (SoulFoundingPanel) — made
+        // behind the loading cover.
         public static void StartNew(SoulVillageData data, SoulDifficulty difficulty) => SoulLoading.Go(data.VillageScene, () =>
         {
             SoulSave.Delete();
             Preloaded = null;
-            SoulCampaign.Current = new SoulCampaign(data, System.Environment.TickCount & int.MaxValue, SoulSave.Wallet) { Difficulty = difficulty };
+            SoulCampaign.Current = new SoulCampaign(data, System.Environment.TickCount & int.MaxValue, SoulSave.Wallet, founding: true) { Difficulty = difficulty };
             SoulSave.Save(SoulCampaign.Current, true);
         });
 

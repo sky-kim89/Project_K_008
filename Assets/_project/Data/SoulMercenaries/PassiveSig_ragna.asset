@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_ragna
   m_EditorClassIdentifier: 
   SkillName: "\uD3EC\uC2DD\uC790"
-  Description: "\uC900 \uD53C\uD574\uC758 6%\uB97C HP\uB85C, \uC801\uC744 \uC4F0\uB7EC\uB728\uB9AC\uBA74
-    \uC2A4\uD0DC\uBBF8\uB098 15%\uB97C \uD68C\uBCF5\uD558\uACE0, HP 35% \uBBF8\uB9CC
-    \uC801\uC5D0\uAC8C \uADFC\uC811 \uD53C\uD574\uAC00 35% \uB298\uC5B4\uB0A9\uB2C8\uB2E4."
+  Description: "\uC900 \uD53C\uD574\uC758 6%\uB9CC\uD07C HP\uB97C \uD68C\uBCF5\uD558\uACE0, \uC801\uC744 \uC4F0\uB7EC\uB728\uB9AC\uBA74 \uC2A4\uD0DC\uBBF8\uB098\uB97C 15% \uB418\uCC3E\uC73C\uBA70, HP 35% \uBBF8\uB9CC\uC778 \uC801\uC5D0\uAC8C \uADFC\uC811 \uD53C\uD574\uAC00 35% \uB298\uC5B4\uB0A9\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: e41b0f80d4c1b41419ba1abc7263b6c8, type: 3}
   SoulId: sig_ragna
   SoulEvent: 0

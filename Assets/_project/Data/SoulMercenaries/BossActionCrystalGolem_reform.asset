@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa4494f79caf49e4ad947c84294899cf, type: 3}
+  m_Name: BossActionCrystalGolem_reform
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: 15b0d472f52ae9d4281d4c40f3758161, type: 2}
+  Frames:
+  - {fileID: -1661823614, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 722383135, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 830562254, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -767883170, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 1746714846, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -261403513, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -832390283, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 2048045817, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -630283729, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 1585865027, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -34680776, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 1824089555, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -792111007, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -470120308, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 1111622873, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -427512392, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 8
+  RecoveryFrames: 4
+  ActiveTime: 0.15
+  Recovery: 0.5
+  PulseInterval: 0
+  HitAtEnd: 0
+  HitEachTargetOnce: 1
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.3
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 2
+  JumpHeight: 2
+  Kind: 5
+  GrowthSpacing: 2.5
+  CentreRadius: 2.4
+  ProjectileLength: 2.2
+  VolleyAngle: 30
+  EnrageRestScale: 0.75

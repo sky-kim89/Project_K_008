@@ -35,6 +35,15 @@ public static partial class SoulMercenariesContentCreator
     public static readonly string[] ScoutSkills = { "SkillShortcut", "SkillTrap" };
     public static readonly string[] ElementalCommon = { "SkillFireBolt", "SkillFrostShard", "SkillManaBolt", "SkillHaste", "SkillSlow", "SkillCurseWeakness", "SkillFireEnchant", "SkillFrostEnchant" };
 
+    // A pathfinder whose 탐색술 is at its top (a fresh one starts at Lv.1 with 길잡이의 눈 alone): for the map checks.
+    static SoulMercenaryData Veteran(SoulMercenaryData pathfinder)
+    {
+        var veteran = UnityEngine.Object.Instantiate(pathfinder);
+        veteran.name = pathfinder.name;
+        veteran.Talents = Array.ConvertAll(pathfinder.Talents, g => g.Talent != null && g.Talent.Id == "scout" ? new SoulTalentGrant(g.Talent, g.Talent.MaxTier) : g);
+        return veteran;
+    }
+
     // ── building blocks ──
     static SoulSkillModifier Mod(SoulSkillStat stat, float value) => new SoulSkillModifier(stat, value);
     static SoulSkillModifier ModAll(SoulSkillStat stat, float value) => new SoulSkillModifier(stat, value, SoulSkillScope.All);
@@ -66,6 +75,25 @@ public static partial class SoulMercenariesContentCreator
             item.Id = id; item.TalentName = name; item.Kind = kind; item.Description = description; item.Icon = icon;
             item.WeaponTags = weapons ?? new string[0]; item.RaceOnly = null; item.JobOnly = null; item.Tiers = tiers;
         });
+
+    // A talent's mastery: a passive effect on its top tier (PassiveMastery<Id>), shown by its description.
+    static SoulPassiveSkillData Mastery(SoulTalentData talent, string name, string description, params SoulStatBonus[] bonuses)
+    {
+        string file = "PassiveMastery" + char.ToUpperInvariant(talent.Id[0]) + talent.Id.Substring(1);
+        var mastery = Asset(file, (SoulPassiveSkillData item) =>
+        {
+            item.SoulId = "mastery_" + talent.Id; item.SkillName = name; item.Description = description; item.Icon = talent.Icon;
+            item.SoulEvent = SoulTrigger.Always; item.Every = 1; item.AlwaysBonuses = bonuses; item.ControlTaken = 1; item.Unshaken = false;
+            item.Immune = new SoulStatus[0]; item.MapTraits = SoulMapTrait.None; item.Grade = 3; item.MasterLevel = 1; item.RequiredTalent = null;
+        });
+        var top = talent.Tiers[talent.MaxTier - 1];
+        var effects = new List<SoulPassiveSkillData>(top.Effects ?? new SoulPassiveSkillData[0]);
+        effects.RemoveAll(e => e == null || e.name.StartsWith("PassiveMastery"));
+        effects.Add(mastery);
+        top.Effects = effects.ToArray();
+        EditorUtility.SetDirty(talent);
+        return mastery;
+    }
 
     static SoulActiveSkillData blankSkill;
     static SoulPassiveSkillData blankPassive;
@@ -100,7 +128,7 @@ public static partial class SoulMercenariesContentCreator
         SoulPassiveSkillData Pa(string file) => AssetDatabase.LoadAssetAtPath<SoulPassiveSkillData>(DataPath + "/" + file + ".asset");
         SoulStatBonus B(StatType stat, float value) => Bonus(stat, value);
         const SoulSkillStat Dmg = SoulSkillStat.Damage, Spd = SoulSkillStat.CastSpeed, Cd = SoulSkillStat.Cooldown, Cost = SoulSkillStat.Cost,
-            Rng = SoulSkillStat.Range, Area = SoulSkillStat.Area, Dur = SoulSkillStat.Duration, Kb = SoulSkillStat.Knockback, St = SoulSkillStat.StatusChance;
+            Rng = SoulSkillStat.Range, Area = SoulSkillStat.Area, Dur = SoulSkillStat.Duration, Kb = SoulSkillStat.Knockback, St = SoulSkillStat.StatusChance, Sup = SoulSkillStat.Support;
         var staffBound = Pa("PassiveStaffBound");
         float bound = staffBound != null && staffBound.AlwaysBonuses.Length > 0 ? staffBound.AlwaysBonuses[0].Value : .4f;
 
@@ -119,14 +147,14 @@ public static partial class SoulMercenariesContentCreator
             Tier(), Tier(Mod(Spd, .1f)), Tier(Mod(Dmg, .1f)), Tier(Mod(Cost, .15f), Mod(Kb, .2f)), Tier(Mod(Dmg, .15f), Mod(Spd, .1f)));
         // ── body talents ──
         var shield = Talent("TalentShield", "shield", "방패술", SoulTalentKind.Body, "공격을 막아 내고 동료를 지키는 재능.", P("Guard").Icon, null,
-            Tier(P("Guard")), Tier(P("Cover"), Mod(Dur, .15f)), Tier(B(StatType.Durability, 2), Mod(Cd, .1f)), Tier(B(StatType.KnockbackResist, .15f), Mod(Dur, .15f)), Tier(Mod(Dmg, .15f), Mod(Cd, .1f)));
+            Tier(P("Guard")), Tier(P("Cover"), Mod(Dur, .15f)), Tier(B(StatType.Durability, 2), Mod(Cd, .1f)), Tier(B(StatType.KnockbackResist, .15f), Mod(Dur, .15f)), Tier(Mod(Sup, .15f), Mod(Cd, .1f)));
         var acrobat = Talent("TalentAcrobatics", "acrobatics", "곡예", SoulTalentKind.Body, "몸을 날려 공격 범위에서 벗어나는 재능.", P("Roll").Icon, null,
             Tier(P("Dodge")), Tier(P("Roll")), Tier(B(StatType.Evasion, .1f)), Tier(B(StatType.MoveSpeed, .1f)), Tier(B(StatType.Evasion, .1f), B(StatType.Agility, 2)));
         // ── magic talents: casting from a distance; a staff in hand (지팡이의 마력) ──
         var elemental = Talent("TalentElemental", "elemental", "원소 마법", SoulTalentKind.Magic, "불·얼음·번개를 다루는 공격 마법의 재능.", P("MagicCast").Icon, null,
             Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Dmg, .1f)), Tier(Mod(Spd, .1f), Mod(Area, .1f)), Tier(Mod(Cost, .1f), Mod(Dmg, .1f)), Tier(Mod(Dmg, .15f), Mod(Cd, .1f), Mod(Dur, .15f)));
         var holy = Talent("TalentHoly", "holy", "신성 마법", SoulTalentKind.Magic, "치유와 축복, 정화의 재능.", P("Prayer").Icon, null,
-            Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Dmg, .1f)), Tier(Mod(Cd, .1f)), Tier(Mod(Spd, .1f), Mod(Dur, .15f)), Tier(Mod(Dmg, .15f), Mod(Cost, .1f)));
+            Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Sup, .1f)), Tier(Mod(Cd, .1f)), Tier(Mod(Spd, .1f), Mod(Dur, .15f)), Tier(Mod(Sup, .15f), Mod(Cost, .1f)));
         var spirit = Talent("TalentSpirit", "spirit", "정령술", SoulTalentKind.Magic, "정령을 불러 곁에 두는 재능.", P("NatureCommunion").Icon, null,
             Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Dmg, .1f)), Tier(Mod(Dur, .15f), Mod(Cd, .1f)), Tier(Mod(Area, .15f)), Tier(Mod(Dmg, .15f), Mod(Spd, .1f)));
         // ── race talents: how the race moves and defends, its instincts ──
@@ -145,9 +173,28 @@ public static partial class SoulMercenariesContentCreator
         instinct.RaceOnly = "수인";
         // ── job talents ──
         var scout = Talent("TalentScout", "scout", "탐색술", SoulTalentKind.Job, "던전의 길과 숨은 것을 읽는 길잡이의 재능.", Pa("PassivePathfinderEye").Icon, null,
-            Tier(Pa("PassivePathfinderEye"), Pa("PassiveCartography")), Tier(Pa("PassiveSecretPaths")), Tier(Pa("PassiveTireless")), Tier(Mod(Cd, .15f)), Tier(B(StatType.MoveSpeed, .1f), Mod(Cd, .1f)));
+            // from Lv.1, one map sense a step (no cooldown cuts: 퇴로의 신호 was the only one they reached)
+            Tier(Pa("PassivePathfinderEye")), Tier(Pa("PassiveCartography")), Tier(Pa("PassiveSecretPaths")), Tier(Pa("PassiveTireless")), Tier());
         scout.JobOnly = "길잡이";
         var all = new[] { sword, heavy, spear, dagger, archery, brawl, shield, acrobat, elemental, holy, spirit, adaptability, sturdy, senses, instinct, scout };
+
+        // ── Lv.5: every talent's top tier carries a mastery (마스터 효과), a rule of its own rather than more numbers ──
+        Mastery(sword, "검의 경지", "물리 공격이 15% 확률로 두 배 피해를 줍니다.", B(StatType.DoubleHit, .15f));
+        Mastery(heavy, "분쇄", "공격이 대상 방어력의 25%를 무시합니다.", B(StatType.ArmorShred, .25f));
+        Mastery(spear, "일기토", "4칸 안에 적이 하나뿐이면 공격력이 30% 오릅니다.", B(StatType.DuelFocus, .3f));
+        Mastery(dagger, "급소 찌르기", "치명타 피해가 50% 오릅니다.", B(StatType.CritDamage, .5f));
+        Mastery(archery, "명사수", "엘리트와 보스에게 주는 피해가 25% 오릅니다.", B(StatType.EliteDamage, .25f));
+        Mastery(brawl, "난타", "3칸 안의 적 하나마다 공격력이 6% 오릅니다 (최대 5명).", B(StatType.CrowdFury, .06f));
+        Mastery(shield, "수호의 맹세", "5칸 안의 동료가 받는 피해의 25%를 대신 받습니다.", B(StatType.GuardAura, .25f));
+        Mastery(acrobat, "가벼운 몸", "동작이 30% 확률로 스태미나를 쓰지 않습니다.", B(StatType.FreePatternChance, .3f));
+        Mastery(elemental, "원소 공명", "스킬이 15% 확률로 MP와 스태미나를 쓰지 않습니다.", B(StatType.FreeSkillChance, .15f));
+        Mastery(holy, "축복의 손길", "4칸 안의 동료(자신 포함) HP 재생이 2 오르고, 거는 버프가 25% 오래갑니다.", B(StatType.RegenAura, 2), B(StatType.BuffDuration, .25f));
+        Mastery(spirit, "정령의 숨결", "MP 회복 속도가 50% 빨라집니다.", B(StatType.ManaRegenRate, .5f));
+        Mastery(adaptability, "불굴의 의지", "기절·빙결·공포·석화가 40% 짧게 걸립니다.").ControlTaken = .6f;
+        Mastery(sturdy, "바위 같은 몸", "부상이 30% 느리게 쌓이고, 받는 물리 피해가 5% 줄어듭니다.", B(StatType.WoundResist, .3f), B(StatType.PhysicalResist, .05f));
+        Mastery(senses, "매의 눈", "치명타 확률 +5%. 어두운 층에서는 치명타 확률 +15%, 명중 +10%가 더해집니다.", B(StatType.CritChance, .05f), B(StatType.DarkSight, 1));
+        Mastery(instinct, "피의 추적", "준 피해의 8%만큼 HP를 회복합니다.", B(StatType.LifeSteal, .08f));
+        Mastery(scout, "노련한 길잡이", "지쳐도 걸음이 느려지지 않고, 장비 드롭 +20%, 영혼 드롭 +15%.", B(StatType.TirelessWalk, .2f), B(StatType.LootFind, .2f), B(StatType.SoulFind, .15f));
 
         // ── basic attacks: a talent's tier 1 skill ──
         var basicSlash = ActionSkill("BasicSlash", "basic_slash", "베기", P("Slash"), sword, 1, new[] { "sword" }, true, 1, "검으로 벱니다.");
@@ -184,17 +231,17 @@ public static partial class SoulMercenariesContentCreator
         Grant("Claw", brawl, 1); Grant("Punch", brawl, 1); Grant("Guard", shield, 1); Grant("Cover", shield, 2);
         Grant("Dodge", acrobat, 1); Grant("Roll", acrobat, 2);
         // attacks
-        Act("Charge", "act_charge", "돌진", null, 1, null, 2, "몸을 던져 들이받고 밀쳐 냅니다.");
+        Act("Charge", "act_charge", "돌진", null, 1, null, 2, "몸을 던져 적을 들이받고 밀어냅니다.");
         Act("Whirl", "act_whirl", "회전 베기", null, 1, null, 2, "제자리에서 돌며 주변을 모두 벱니다.");
         Act("DoubleThrust", "act_double_thrust", "연속 찌르기", null, 1, null, 2, "두 번 연달아 찌릅니다.");
         Act("AnkleStrike", "act_ankle_strike", "발목 공격", sword, 1, new[] { "sword" }, 1, "발목을 베어 걸음을 늦춥니다.");
         Act("Ambush", "act_ambush", "암습", null, 1, null, 2, "대상의 등 뒤로 파고들어 찌릅니다.");
         Act("PoisonSting", "act_poison_sting", "독침", null, 1, null, 1, "독침을 찔러 넣습니다.");
-        Act("FireSpit", "act_fire_spit", "불씨 뱉기", null, 1, null, 1, "불씨를 뱉어 태웁니다.");
-        Act("FrostSpit", "act_frost_spit", "서리 뱉기", null, 1, null, 1, "서리를 뱉어 얼립니다.");
+        Act("FireSpit", "act_fire_spit", "불씨 뱉기", null, 1, null, 1, "불씨를 뱉어 적을 태웁니다.");
+        Act("FrostSpit", "act_frost_spit", "서리 뱉기", null, 1, null, 1, "서리를 뱉어 적을 얼립니다.");
         Act("DreadBolt", "act_dread_bolt", "공포탄", null, 1, null, 1, "공포를 실은 마력탄을 쏩니다.");
-        Act("MagicCast", "act_magic_cast", "마법 시전", null, 1, null, 1, "쓸 수 있는 공격 마법을 MP로 시전합니다.");
-        Act("Kick", "act_kick", "발차기", brawl, 1, null, 1, "걷어차 밀쳐 내고 잠시 휘청이게 합니다.");
+        Act("MagicCast", "act_magic_cast", "마법 시전", null, 1, null, 1, "MP를 써서 공격 마법을 시전합니다.");
+        Act("Kick", "act_kick", "발차기", brawl, 1, null, 1, "적을 걷어차 밀어내고 잠시 휘청이게 합니다.");
         Act("PoisonArrow", "act_poison_arrow", "독화살", archery, 1, new[] { "bow" }, 2, "독을 바른 화살을 쏩니다.");
         Act("Rake", "act_rake", "연속 할퀴기", brawl, 1, new[] { "claw" }, 2, "세 번 연달아 할퀴어 피를 냅니다.");
         Act("ThrowingKnife", "act_throwing_knife", "투척 단검", dagger, 1, null, 1, "단검을 던집니다.");
@@ -278,8 +325,14 @@ public static partial class SoulMercenariesContentCreator
                 case "소환사": grants.Add(new SoulTalentGrant(spirit)); favored = new[] { spirit, elemental }; break;
                 case "성직자": grants.Add(new SoulTalentGrant(holy)); favored = new[] { holy, shield }; break;
                 case "궁수": grants.Add(new SoulTalentGrant(archery)); favored = new[] { archery, acrobat }; break;
-                case "길잡이": grants.Add(new SoulTalentGrant(archery)); grants.Add(new SoulTalentGrant(scout, 3)); favored = new[] { archery, scout, acrobat }; break;
+                case "길잡이": grants.Add(new SoulTalentGrant(archery)); grants.Add(new SoulTalentGrant(scout)); grants.Add(new SoulTalentGrant(dagger)); favored = new[] { archery, scout, acrobat }; break; // (단검술: its 투척 단검)
                 case "투사": grants.Add(new SoulTalentGrant(brawl)); favored = new[] { brawl, acrobat }; break;
+                case LancerJob: grants.Add(new SoulTalentGrant(spear)); favored = new[] { spear, shield }; break;
+                case NecromancerJob:
+                    var necromancy = AssetDatabase.LoadAssetAtPath<SoulTalentData>(DataPath + "/TalentNecromancy.asset");
+                    if (necromancy != null) grants.Add(new SoulTalentGrant(necromancy));
+                    favored = necromancy != null ? new[] { necromancy } : new SoulTalentData[0]; break;
+                case AssassinJob: grants.Add(new SoulTalentGrant(dagger)); grants.Add(new SoulTalentGrant(acrobat)); favored = new[] { dagger, acrobat }; break;
                 default: favored = new SoulTalentData[0]; break;
             }
             var actives = new List<SoulActiveSkillData>(job.ActiveSkills ?? new SoulActiveSkillData[0]);
@@ -382,8 +435,10 @@ public static partial class SoulMercenariesContentCreator
                 : motion.Knockback > 0 ? SoulSkillAnim.Push : motion.DamageKind == SoulDamageKind.Pierce ? SoulSkillAnim.Jab : SoulSkillAnim.Slash;
             skill.StartFx = skill.Basic ? SoulStartFx.None : support ? SoulStartFx.Burst : magic ? SoulStartFx.Circle
                 : motion.Knockback > 0 || motion.StaminaCost >= 8 || motion.Ambush ? SoulStartFx.Charge : SoulStartFx.Flash;
-            skill.ImpactFx = support ? (motion.Heals ? SoulFxLook.Heal : SoulFxLook.Ward) : magic ? SoulFxLook.Blast
-                : motion.Range >= 2.5f ? SoulFxLook.Arrow : motion.AreaRadius > 0 ? SoulFxLook.Spin : SoulFxLook.Slash;
+            var signed = SoulSkillFx.Signature(skill); // an action drawn by hand (독침, 발차기, 질주 …) before what its action suggests
+            skill.ImpactFx = signed.HasValue ? (SoulFxLook)((int)signed.Value.Look + 1)
+                : support ? (motion.Heals ? SoulFxLook.Heal : SoulFxLook.Ward) : magic ? SoulFxLook.Missile
+                : motion.Range >= 2.5f ? SoulFxLook.Shot : motion.AreaRadius > 0 ? SoulFxLook.Spin : SoulFxLook.Slash;
             return;
         }
         if (skill.Basic) { skill.Animation = SoulSkillAnim.Slash; skill.StartFx = SoulStartFx.None; skill.ImpactFx = SoulFxLook.Auto; return; } // a weapon's untrained swing
@@ -434,6 +489,11 @@ public static partial class SoulMercenariesContentCreator
         Require(talents.Length >= 16 && village.AllTalents.Length == talents.Length && dungeon.TalentPool.Length == talents.Length, "every talent is indexed and offered by level-ups");
         foreach (var talent in talents)
             Require(talent.MaxTier >= 1 && talent.Icon != null && !string.IsNullOrEmpty(talent.TalentName) && Array.TrueForAll(talent.Tiers, t => t != null), $"{talent.name}: a tier or more, a name and an icon");
+        // Lv.5 is worth reaching: a tiered talent's top tier carries its mastery (a rule, said by its description)
+        foreach (var talent in talents)
+            if (talent.Tiered && talent.Kind != SoulTalentKind.Special)
+                Require(Array.Exists(talent.Tiers[talent.MaxTier - 1].Effects, e => e != null && e.name.StartsWith("PassiveMastery") && !string.IsNullOrEmpty(e.Description)
+                        && (e.AlwaysBonuses.Length > 0 || e.ControlTaken < 1)), $"{talent.name}: its top tier has a mastery");
 
         // a talent of one tier is simply had: at its top from the start, no tier shown, no level-up card to raise it
         {
@@ -453,6 +513,7 @@ public static partial class SoulMercenariesContentCreator
         // an impact where it lands (a melee blow has a motion and an impact at least)
         foreach (var skill in All<SoulActiveSkillData>())
         {
+            if (skill.name.StartsWith("BossSkill")) continue; // a boss action's skill: drawn frames, not a mercenary motion
             Require(skill.Grade >= 1 && skill.Grade <= 5, $"{skill.name}: a grade 1–5");
             Require(skill.Animation != SoulSkillAnim.Auto, $"{skill.name}: a motion of its own");
             if (skill.Basic) continue;
@@ -528,8 +589,9 @@ public static partial class SoulMercenariesContentCreator
         foreach (var template in village.HireTemplates)
             Require(template.Talents.Length > 0 && Array.TrueForAll(template.Talents, g => g.Talent != null), $"{template.Job}: starts with a talent");
         var pathfinder = SoulDungeonSession.Recruit(new[] { Job("길잡이") }, rules)[0];
-        Require(pathfinder.TalentTier(Load<SoulTalentData>("TalentScout")) == 3 && (pathfinder.MapTraits & SoulMapTrait.DetectHiddenDoors) != 0
-            && !pathfinder.OwnedPassives().Exists(p => p.name == "PassivePathfinderEye"), "길잡이: 탐색술 3 holds the map senses (not passive skills any more)");
+        Require(pathfinder.TalentTier(Load<SoulTalentData>("TalentScout")) == 1 && (pathfinder.MapTraits & SoulMapTrait.SeeThroughWalls) != 0 && (pathfinder.MapTraits & SoulMapTrait.DetectHiddenDoors) == 0
+            && pathfinder.TalentTier(Load<SoulTalentData>("TalentDagger")) == 1
+            && !pathfinder.OwnedPassives().Exists(p => p.name == "PassivePathfinderEye"), "길잡이: 탐색술 1 (길잡이의 눈) and 단검술 at the start, the other map senses by its tiers");
         // every hire can use what it knows (a weapon may still be missing)
         var unusable = new List<string>();
         foreach (var recruit in village.Recruits)

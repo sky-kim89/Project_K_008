@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_pio
+  m_EditorClassIdentifier: 
+  Id: pio
+  DisplayName: "\uD53C\uC624"
+  Template: {fileID: 11400000, guid: 805e5be09b2de204d93ee34e7f2b215e, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Founder: 0
+  Title: 
+  Concept: "\uBD88\uC7A5\uB09C\uC744 \uD558\uB2E4 \uB9C8\uBC95\uC0AC\uAC00 \uB41C
+    \uACAC\uC2B5\uC0DD\uC785\uB2C8\uB2E4."
+  Synopsis: "\uB300\uC7A5\uAC04 \uC544\uAD81\uC774 \uC55E\uC5D0\uC11C \uB180\uB2E4\uAC00
+    \uC190\uB05D\uC5D0\uC11C \uBD88\uC774 \uD280\uC5B4\uB098\uC654\uB2E4. \uB9C8\uC744
+    \uC0AC\uB78C\uB4E4\uC740 \uAC71\uC815\uD588\uACE0 \uB300\uC7A5\uC7A5\uC774\uB294
+    \uAE30\uBED0\uD588\uB2E4. \uC9C0\uAE08\uC740 \uBD88\uC744 \uB044\uB294 \uBC95\uC744
+    \uBC30\uC6B0\uB294 \uC911\uC774\uB2E4."
+  Up: 19
+  Down: 17
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
+  - {fileID: 11400000, guid: ca0d1b3be9adbbb4a8e63ca3f3c7ecb7, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair7#C04020
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

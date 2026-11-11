@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: SoulSkillBoneShield
   m_EditorClassIdentifier: 
   SkillName: "\uBF08 \uBC29\uD328"
-  Description: "\uBF08\uB97C \uB458\uB7EC \uB9C9\uACE0, \uB54C\uB9B0 \uC790\uC5D0\uAC8C
-    \uB418\uB3CC\uB824\uC90D\uB2C8\uB2E4."
+  Description: "\uBF08\uB97C \uB458\uB7EC \uD53C\uD574\uB97C \uB9C9\uACE0, \uB54C\uB9B0 \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C \uB418\uB3CC\uB824\uC90D\uB2C8\uB2E4."
   Cooldown: 25
   SoulId: soul_bone_shield
   Trigger: 3
@@ -25,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 6
+  CastTween:
+    Style: 10
+    Strength: 0.97
+    Duration: 0
+    Keys: []
   StartFx: 4
-  ImpactFx: 16
+  ImpactFx: 32
   Costs:
   - Resource: 0
     Amount: 6
@@ -56,6 +60,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: 
   Imbue:
     Kind: 0
     Chance:
@@ -99,6 +104,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 3
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0.5
   Status:
     Kind: 0

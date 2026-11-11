@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_bogdan
+  m_EditorClassIdentifier: 
+  Id: bogdan
+  DisplayName: "\uBCF4\uADF8\uB2E8"
+  Template: {fileID: 11400000, guid: 863cdbde69c195a41b92f1743dd088f5, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uC2DC\uCCB4 \uB3C4\uAD74\uAFBC"
+  Concept: "\uBB34\uB364\uC5D0\uC11C \uBCF4\uBB3C\uACFC \uC77C\uAFBC\uC744 \uD568\uAED8
+    \uCE90\uB0C5\uB2C8\uB2E4."
+  Synopsis: "\uB3C4\uAD74\uAFBC\uC73C\uB85C \uC0B4\uB2E4\uAC00 \uBB34\uB364 \uC8FC\uC778\uC744
+    \uC77C\uC73C\uCF1C \uC138\uC6B0\uB294 \uBC95\uC744 \uC775\uD614\uB2E4. \uB355\uBD84\uC5D0
+    \uC9D0\uAFBC\uC744 \uB530\uB85C \uACE0\uC6A9\uD560 \uD544\uC694\uAC00 \uC5C6\uC5B4\uC84C\uB2E4.
+    \uB9DD\uC790\uC5D0\uAC8C\uB3C4 \uC0AF\uC740 \uAF2C\uBC15\uAF2C\uBC15 \uCE58\uB978\uB2E4\uACE0
+    \uD55C\uB2E4."
+  Up: 21
+  Down: 20
+  Stats:
+  - Stat: 19
+    Value: 5
+  - Stat: 21
+    Value: 5
+  - Stat: 20
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 1
+  - Stat: 21
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: fce49ef64fd2c8f448ee62077da46f6f, type: 2}
+  - {fileID: 11400000, guid: 6568a1d40e7936641897128ee7dc8aa9, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: a5c8db08e973ac341a305a47558847ed, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair7#4A3A2A
+    Horns: 
+    Armor: PirateRobe
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

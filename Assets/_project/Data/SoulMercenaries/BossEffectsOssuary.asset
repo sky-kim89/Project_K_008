@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f428230246207254db5dcc7d020aa2be, type: 3}
+  m_Name: BossEffectsOssuary
+  m_EditorClassIdentifier: 
+  Boulder:
+  - {fileID: -283928611, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: 823208070, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: -509168077, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: -30760141, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  Spikes:
+  - {fileID: -1086212310, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: -199594863, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: -1772553243, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: -1859566695, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  Strip:
+  - {fileID: -1299634306, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: -1768030791, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: 201998049, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: 381222725, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  Shards:
+  - {fileID: 1142553366, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: 785863055, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  Crack:
+  - {fileID: 248256128, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}
+  - {fileID: 1732562096, guid: 10df8bc552664314185fadb9c3965a4c, type: 3}

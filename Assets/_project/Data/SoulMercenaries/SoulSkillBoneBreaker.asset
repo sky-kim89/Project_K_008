@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: SoulSkillBoneBreaker
   m_EditorClassIdentifier: 
   SkillName: "\uBF08 \uBD80\uC218\uAE30"
-  Description: "\uBF08\uC9F8 \uBD80\uC11C\uC9C0\uB77C \uB0B4\uB9AC\uCCD0 \uC801\uC744
-    \uC57D\uD558\uAC8C \uB9CC\uB4ED\uB2C8\uB2E4."
+  Description: "\uBF08\uAC00 \uBD80\uC11C\uC9C0\uB3C4\uB85D \uB0B4\uB9AC\uCCD0 \uC801\uC744 \uC57D\uD558\uAC8C \uB9CC\uB4ED\uB2C8\uB2E4."
   Cooldown: 12
   SoulId: soul_bone_breaker
   Trigger: 3
@@ -25,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 1
+  CastTween:
+    Style: 2
+    Strength: 0.97
+    Duration: 0
+    Keys: []
   StartFx: 1
-  ImpactFx: 1
+  ImpactFx: 26
   Costs:
   - Resource: 0
     Amount: 10
@@ -58,6 +62,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: 
   Imbue:
     Kind: 0
     Chance:
@@ -101,6 +106,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 2
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0.9
   Status:
     Kind: 11

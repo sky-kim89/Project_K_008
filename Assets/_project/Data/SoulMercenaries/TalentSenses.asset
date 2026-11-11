@@ -69,4 +69,5 @@ MonoBehaviour:
     Modifiers: []
     Motions: []
     Skills: []
-    Effects: []
+    Effects:
+    - {fileID: 11400000, guid: b1df14dd935a75a4f82d10eb494cfe8d, type: 2}

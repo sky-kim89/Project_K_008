@@ -22,15 +22,16 @@ MonoBehaviour:
   Title: "\uACB0\uD22C\uAC00"
   Concept: "\uC77C\uB300\uC77C\uC774\uB77C\uBA74 \uB204\uAD6C\uC5D0\uAC8C\uB3C4 \uC9C0\uC9C0
     \uC54A\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uacb0\ud22c\uc7a5\uc5d0\uc11c \ubc31 \ubc88 \ub118\uac8c \uc774\uae34 \ucc54\ud53c\uc5b8. \uad00\uc911\uc758 \ud568\uc131\uc774 \uc9c0\uaca8\uc6cc\uc838 \uc9c4\uc9dc \uc801\uc744 \ucc3e\uc544 \ub098\uc130\ub2e4. \uc5ec\ub7ff\ubcf4\ub2e4 \ud558\ub098\ub97c \uc0c1\ub300\ud560 \ub54c \ub208\ube5b\uc774 \ub2ec\ub77c\uc9c4\ub2e4."
   Up: 18
   Down: 21
   Stats:
   - Stat: 18
-    Value: 3
+    Value: 6
   - Stat: 16
-    Value: 2
+    Value: 4
   - Stat: 21
-    Value: -1
+    Value: -2
   Growth:
   - Stat: 18
     Value: 1

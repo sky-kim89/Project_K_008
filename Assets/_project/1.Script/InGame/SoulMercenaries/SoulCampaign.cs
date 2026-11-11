@@ -57,9 +57,10 @@ namespace SoulMercenaries
     {
         public static SoulCampaign Current;
 
-        // Seats in a party: PartySize (3, more with the guild's 파티 정원); MaxParty is the most it can ever be.
+        // Seats in a party: PartySize (by the guild's level, SoulGuildPerks); MaxParty is the most it can ever be.
         public const int MaxParty = 5;
-        // A new company has the first two of the village's starting roster; everyone else is hired at the guild.
+        // A company made outside 창단 (tests, the village opened with no save) has the first two of the village's
+        // starting roster; a new game draws FoundingSize at the 창단 table. Everyone else is hired at the guild.
         public const int StartingMercenaries = 2;
         // Mercenaries lost in the dungeon (for the village log) — only at 최상; below it the fallen come home hurt.
         public readonly List<string> Fallen = new List<string>();
@@ -93,7 +94,6 @@ namespace SoulMercenaries
         }
         public readonly List<SoulMercenary> Roster = new List<SoulMercenary>();
         public readonly List<SoulItem> Inventory = new List<SoulItem>();
-        public readonly List<SoulItem> ShopStock = new List<SoulItem>();
         public readonly List<SoulData> Vault = new List<SoulData>();
         public readonly Dictionary<SoulBuildingKind, int> Levels = new Dictionary<SoulBuildingKind, int>();
         public readonly List<SoulHireOffer> Offers = new List<SoulHireOffer>();
@@ -106,7 +106,7 @@ namespace SoulMercenaries
         public int HiredCount { get => hired; set => hired = value; }
 
         // A campaign with nothing in it yet (SoulSave fills it from a save).
-        SoulCampaign(SoulVillageData data, int seed, ItemData wallet, bool empty)
+        SoulCampaign(SoulVillageData data, ItemData wallet, int seed)
         {
             Data = data ?? throw new ArgumentNullException(nameof(data));
             random = new System.Random(seed);
@@ -114,9 +114,10 @@ namespace SoulMercenaries
             SyncParties();
         }
 
-        public static SoulCampaign Empty(SoulVillageData data, ItemData wallet = null) => new SoulCampaign(data, System.Environment.TickCount & int.MaxValue, wallet, true);
+        public static SoulCampaign Empty(SoulVillageData data, ItemData wallet = null) => new SoulCampaign(data, wallet, System.Environment.TickCount & int.MaxValue);
 
-        public SoulCampaign(SoulVillageData data, int seed, ItemData wallet = null)
+        // founding: the starting mercenaries are drawn at the 창단 table (SoulCampaignFounding) instead of the founders.
+        public SoulCampaign(SoulVillageData data, int seed, ItemData wallet = null, bool founding = false)
         {
             Data = data ?? throw new ArgumentNullException(nameof(data));
             random = new System.Random(seed);
@@ -128,24 +129,27 @@ namespace SoulMercenaries
             foreach (var supply in SoulSupplies.All) SetAmount(supply.Item, 0);
             Potions = data.StartingPotions;
             foreach (var start in StartingSupplies) SetAmount(SoulSupplies.Get(start.id).Item, start.count);
-            // the founders (창단 멤버) on the roster, else the first of the starting jobs
-            foreach (var founder in data.Recruits)
-                if (founder != null && founder.Founder && founder.Template != null && Roster.Count < StartingMercenaries)
-                {
-                    var offer = SoulHireOffer.Of(founder, 0, 2);
-                    offer.Seed = seed;
-                    Roster.Add(offer.Make(Rules, founder.Id));
-                }
-            for (int i = 0; i < data.StartingRoster.Length && Roster.Count < StartingMercenaries; i++)
-                if (data.StartingRoster[i] != null) Roster.Add(SoulDungeonSession.RecruitOne(data.StartingRoster[i], Rules));
-            for (int i = 0; i < Roster.Count && i / PartySize < Parties.Count; i++) Parties[i / PartySize].Members.Add(Roster[i]);
-            foreach (var hero in Roster) Record(hero);
             foreach (var building in data.Buildings) Levels[building.Kind] = building.StartLevel;
-            AutoFill(Parties[0]);
+            var (front, back) = SoulGuildNames.Roll(new System.Random(seed ^ 0x6d1f));
+            GuildName = SoulGuildNames.Of(front, back);
+            if (founding) BeginFounding();
+            else
+            {
+                // the founders (창단 멤버) on the roster, else the first of the starting jobs
+                foreach (var founder in data.Recruits)
+                    if (founder != null && founder.Founder && founder.Template != null && Roster.Count < StartingMercenaries)
+                    {
+                        var offer = SoulHireOffer.Of(founder, 0, 2);
+                        offer.Seed = seed;
+                        Roster.Add(offer.Make(Rules, founder.Id));
+                    }
+                for (int i = 0; i < data.StartingRoster.Length && Roster.Count < StartingMercenaries; i++)
+                    if (data.StartingRoster[i] != null) Roster.Add(SoulDungeonSession.RecruitOne(data.StartingRoster[i], Rules));
+                SeatStarters();
+            }
             RefreshOffers();
             RefreshBoard();
             Active.Add(StarterQuest());
-            RefreshStock();
         }
 
         void Changed(string message = null)
@@ -190,9 +194,8 @@ namespace SoulMercenaries
             int cost = UpgradeCost(kind);
             if (cost < 0 || UpgradeBlock(kind) != null || !Spend(cost)) return false;
             Levels[kind] = Level(kind) + 1;
-            if (kind == SoulBuildingKind.Guild) RefreshOffers();
+            if (kind == SoulBuildingKind.Guild) { SyncParties(); RefreshOffers(); }
             if (kind == SoulBuildingKind.Board) RefreshBoard();
-            if (kind == SoulBuildingKind.Shop) RefreshStock();
             if (kind == SoulBuildingKind.Church && Level(kind) == 1) RefreshOffers();
             Changed(Level(kind) == 1 ? $"{Building(kind).Name} 건설 완료" : $"{Building(kind).Name} Lv.{Level(kind)}로 강화");
             return true;
@@ -220,7 +223,7 @@ namespace SoulMercenaries
             foreach (var entry in Data.Recruits)
                 if (entry != null && entry.Template != null && !entry.Founder && !taken.Contains(entry.DisplayName) && (church || !IsPriest(entry)) && HireOpen(entry)) pool.Add(entry);
             for (int i = pool.Count - 1; i > 0; i--) { int j = random.Next(i + 1); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-            int count = Mathf.Min(pool.Count, 2 + Level(SoulBuildingKind.Guild));
+            int count = Mathf.Min(pool.Count, 2 + Level(SoulBuildingKind.Guild) + ExtraOffers);
             // a mix of jobs: one of each (in the shuffled order) comes first, then whoever else
             var mixed = new List<SoulRecruitData>();
             var jobs = new HashSet<string>();
@@ -247,10 +250,14 @@ namespace SoulMercenaries
             return true;
         }
 
-        // What the guild asks for someone: the base, a priest's church fee, the grade; 전설 bring a grade better gear.
+        // What the guild asks for someone: the base, a priest's church fee, the grade, then each one's own asking (PriceSwing
+        // either way, the same for that person in this company, to 10 gold); 전설 bring a grade better gear.
+        public const float PriceSwing = .2f;
         public SoulHireOffer OfferFor(SoulRecruitData entry)
         {
-            var offer = SoulHireOffer.Of(entry, Mathf.Max(50, Data.HirePrice + (IsPriest(entry) ? 100 : 0) + SoulHireStyles.Premium(entry.Rarity) + entry.PriceShift),
+            float asked = Data.HirePrice + (IsPriest(entry) ? 100 : 0) + SoulHireStyles.Premium(entry.Rarity) + entry.PriceShift;
+            float swing = 1 + PriceSwing * (float)(new System.Random(WorldSeed ^ SoulMercenary.Hash(entry.DisplayName) ^ 0x2f6b).NextDouble() * 2 - 1);
+            var offer = SoulHireOffer.Of(entry, Mathf.Max(50, Mathf.RoundToInt(asked * swing / 10f) * 10),
                 Mathf.Clamp(Level(SoulBuildingKind.Guild), 1, 3) + SoulHireStyles.GearBonus(entry.Rarity));
             offer.Seed = WorldSeed;
             return offer;
@@ -261,7 +268,7 @@ namespace SoulMercenaries
         // Who comes to the guild grows with it: 정예 from guild level 2, 전설 from level 3.
         public const int SpecialGuildLevel = 2, RareGuildLevel = 4; // 정예 from guild level 2, 전설 from 4
         public bool HireOpen(SoulRecruitData entry)
-            => entry.Rarity == SoulStyleRarity.Normal || Level(SoulBuildingKind.Guild) >= (entry.Rarity == SoulStyleRarity.Rare ? RareGuildLevel : SpecialGuildLevel);
+            => entry.Rarity == SoulStyleRarity.Normal || HireGuildLevel >= (entry.Rarity == SoulStyleRarity.Rare ? RareGuildLevel : SpecialGuildLevel); // 명성: a level early
 
         public bool Hire(SoulHireOffer offer)
         {
@@ -377,7 +384,7 @@ namespace SoulMercenaries
         // its tendencies fully, in its weak ones not at all, others a little; HP, armour, resistances … anyone.
         public static float StatWorth(SoulMercenary hero, StatType stat)
         {
-            bool caster = SoulMercenaryData.IsMageJob(hero.Job) || hero.Job == "성직자" || hero.Job == "소환사";
+            bool caster = SoulMercenaryData.IsMageJob(hero.Job) || hero.Job == "성직자" || hero.Job == "소환사" || hero.Job == "사령술사";
             if (stat == StatType.Luck) return hero.Job == "길잡이" ? 1f : 0f;
             if (stat == StatType.Magic || stat == StatType.MaxMp || stat == StatType.MpRegen || stat == StatType.SpellPower || stat == StatType.ManaRegenRate) return caster ? 1f : 0f;
             if (!HeroStatPipeline.IsUpper(stat)) return .6f;
@@ -469,9 +476,23 @@ namespace SoulMercenaries
         public Dictionary<StatType, float> SwapChanges(SoulMercenary hero, SoulItem item, SoulItem replace = null)
         {
             var changes = new Dictionary<StatType, float>();
+            var (before, after) = SwapCopies(hero, item, replace);
+            if (before == null || after == null) return changes;
+            foreach (StatType stat in System.Enum.GetValues(typeof(StatType)))
+            {
+                float change = after.Stats.Total(stat) - before.Stats.Total(stat);
+                if (Mathf.Abs(change) >= .005f) changes[stat] = change;
+            }
+            return changes;
+        }
+
+        // The two copies SwapChanges compares, rebuilt (null when the mercenary cannot be copied): for numbers that are
+        // worked out from the stats (action speed, move speed …), compare these with SoulDescribe.CombatValue.
+        public (SoulMercenary before, SoulMercenary after) SwapCopies(SoulMercenary hero, SoulItem item, SoulItem replace = null)
+        {
             var before = SoulSave.Clone(hero, Data);
             var after = SoulSave.Clone(hero, Data);
-            if (before == null || after == null) return changes;
+            if (before == null || after == null) return (null, null);
             var gone = new List<int>();
             foreach (var old in Replaced(hero, item, replace)) { int at = hero.Equipment.IndexOf(old); if (at >= 0) gone.Add(at); }
             gone.Sort(); gone.Reverse();
@@ -479,12 +500,7 @@ namespace SoulMercenaries
             after.Equipment.Add(item);
             before.Rebuild(Rules);
             after.Rebuild(Rules);
-            foreach (StatType stat in System.Enum.GetValues(typeof(StatType)))
-            {
-                float change = after.Stats.Total(stat) - before.Stats.Total(stat);
-                if (Mathf.Abs(change) >= .005f) changes[stat] = change;
-            }
-            return changes;
+            return (before, after);
         }
 
         // The helmet's look on or off (like a pattern's lock): its stats count either way.
@@ -499,8 +515,8 @@ namespace SoulMercenaries
         // 전투 스타일: the guild's call on one axis (the job's recommendation: back to following it).
         public void SetStyle(SoulMercenary hero, SoulStyleAxis axis, int value)
         {
-            if (hero == null || !Roster.Contains(hero) || !SoulTemper.Allowed(hero, axis, value)) return;
-            hero.SetStyle(axis, value, Rules);
+            if (hero == null || !InCompany(hero) || !SoulTemper.Allowed(hero, axis, value)) return;
+            KeepRatios(hero, () => hero.SetStyle(axis, value, Rules));
             Changed();
         }
 
@@ -513,24 +529,11 @@ namespace SoulMercenaries
             Inventory.AddRange(lost); // replaced, not destroyed: back to the storehouse
             hero.Equipment.Add(item);
             hero.Rebuild(Rules);
-            Changed($"{hero.Name}: {item.Name} 장착" + (lost.Count > 0 ? $" — {string.Join(", ", lost.ConvertAll(e => e.Name))} 창고로" : ""));
+            Changed($"{hero.Name}: {item.Name} 장착" + (lost.Count > 0 ? $" — {string.Join(", ", lost.ConvertAll(e => e.Name))} 무기고로" : ""));
             return true;
         }
 
         // ── shop ─────────────────────────────────────────────────
-
-        public List<SoulItem> Stock() => ShopStock;
-
-        // New stock every day: each template the shop level allows, at a rolled grade (level 1:
-        // 평범한 only; level 2 some 좋은; level 3 some 정교한). Accessories come blank (enchant-only).
-        public void RefreshStock()
-        {
-            ShopStock.Clear();
-            int level = Level(SoulBuildingKind.Shop);
-            foreach (var data in Data.ShopEquipment)
-                if (data != null && data.ShopTier > 0 && data.ShopTier <= level) ShopStock.Add(new SoulItem(data, SoulItemRules.ShopGrade(level, random)));
-            Changed();
-        }
 
         // 테스트용 금화 수급 배율 — 초반을 빨리 보려고 10배. 밸런스 값이 아니다: 출시 전에 1로 되돌린다.
         // 던전에서 줍는 금화(SoulDungeonSession.FloorGold), 의뢰 보상, 장비·스킬북 판매가에 곱한다 (사는 값은 그대로).
@@ -538,16 +541,7 @@ namespace SoulMercenaries
 
         public static int SellPrice(SoulItem item) => Mathf.RoundToInt(item.SellPrice * GoldRate);
 
-        public bool Buy(SoulItem item)
-        {
-            if (!ShopStock.Contains(item) || StorageFull || !Spend(ItemPrice(item))) return false;
-            ShopStock.Remove(item);
-            Inventory.Add(item);
-            Changed($"{item.Name} 구매 (-{ItemPrice(item)})");
-            return true;
-        }
-
-        // 일괄 판매 (창고): all at once, one line in the log. What sells: what is in the storehouse.
+        // 일괄 판매 (무기고): all at once, one line in the log. What sells: what is in the storehouse.
         public int SellMany(IEnumerable<SoulItem> items)
         {
             if (Level(SoulBuildingKind.Shop) <= 0) return 0;
@@ -564,9 +558,9 @@ namespace SoulMercenaries
         }
 
         // Nobody in the company would put it on (UpgradeGain), and nothing makes it worth keeping for itself (a
-        // unique piece, enchants, special options): what 일괄 판매 picks by itself.
+        // unique piece, special options): what 일괄 판매 picks by itself.
         public bool Surplus(SoulItem item)
-            => !item.Data.Unique && item.Enchants.Count == 0 && item.Specials.Count == 0 && Roster.TrueForAll(hero => UpgradeGain(hero, item, out _) <= 0);
+            => !item.Data.Unique && item.Specials.Count == 0 && Roster.TrueForAll(hero => UpgradeGain(hero, item, out _) <= 0);
 
         public bool Sell(SoulItem item)
         {
@@ -587,8 +581,10 @@ namespace SoulMercenaries
 
         // ── church ───────────────────────────────────────────────
 
-        public int HealCost(SoulMercenary hero)
-            => Mathf.RoundToInt(25 * hero.Wounds * (1 - .2f * Mathf.Max(0, Level(SoulBuildingKind.Church) - 1)) * (Event == SoulVillageEvent.Plague ? 2 : 1));
+        // The church's level takes 20% off its work, a plague doubles it.
+        float ChurchPrice => (1 - .2f * Mathf.Max(0, Level(SoulBuildingKind.Church) - 1)) * (Event == SoulVillageEvent.Plague ? 2 : 1) * ChurchDiscount;
+
+        public int HealCost(SoulMercenary hero) => Mathf.RoundToInt(25 * hero.Wounds * ChurchPrice);
 
         // Treatment takes village time, the longer the deeper the wounds — short beside a trip (six hours): 2 wounds
         // 20 minutes, one carried home fallen (5) an hour. The mercenary stays in the church meanwhile (no trip; no
@@ -654,6 +650,85 @@ namespace SoulMercenaries
                 hero.HealWounds(SoulMercenary.MaxWounds);
                 Changed($"{hero.Name}: 성당 치료를 마쳤습니다");
             }
+        }
+
+        // Wounds gone at once, for gold on top, as a drill is skipped: by the wounds, for the share of the treatment still to run, the whole of it when none is under way. Never for everyone at once: in the church a
+        // treatment under way is cut short, at the portal the mercenaries who keep their party home are healed on its card.
+        public const int RushCostPerWound = 150;
+
+        public int RushCost(SoulMercenary hero)
+        {
+            float share = InTreatment(hero) ? Mathf.Clamp01(TreatmentLeft(hero) / Mathf.Max(1, HealMinutes(hero.Wounds))) : 1;
+            return Mathf.CeilToInt(hero.Wounds * RushCostPerWound * ChurchPrice * share);
+        }
+
+        public int RushCost(List<SoulMercenary> heroes)
+        {
+            int cost = 0;
+            foreach (var hero in heroes) cost += RushCost(hero);
+            return cost;
+        }
+
+        // Who keeps this party at home and could be healed now (none: it is not wounds that hold it back).
+        public List<SoulMercenary> RushList(SoulParty party, bool challenge)
+        {
+            var list = new List<SoulMercenary>();
+            if (Level(SoulBuildingKind.Church) <= 0 || WaveActive || IsAway(party) || challenge && ChallengedToday) return list;
+            list.AddRange(party.Members.FindAll(InTreatment));
+            if (!challenge) foreach (var hero in TurnBack(party)) if (!list.Contains(hero)) list.Add(hero);
+            return list;
+        }
+
+        public bool Rush(List<SoulMercenary> heroes, string who)
+        {
+            if (Level(SoulBuildingKind.Church) <= 0 || heroes.Count == 0 || !Spend(RushCost(heroes))) return false;
+            foreach (var hero in heroes)
+            {
+                Treatments.Remove(hero.Id);
+                hero.HealWounds(SoulMercenary.MaxWounds);
+            }
+            Changed($"{who}: 즉시 치료");
+            return true;
+        }
+
+        // 컨디션 back at once for gold, by the points missing: a trip's worth (25) costs 100 at a level-1 church.
+        public const int RestoreCostPerPoint = 4;
+        public int RestoreCost(SoulMercenary hero) => Mathf.CeilToInt((SoulCondition.Max - hero.Condition) * RestoreCostPerPoint * ChurchPrice);
+
+        List<SoulMercenary> Restorable => Roster.FindAll(hero => hero.Condition < SoulCondition.Max);
+        public int RestoreAllCount => Restorable.Count;
+
+        public int RestoreAllCost()
+        {
+            int cost = 0;
+            foreach (var hero in Restorable) cost += RestoreCost(hero);
+            return cost;
+        }
+
+        // Why this one's 컨디션 cannot be restored now (null: it can).
+        public string RestoreBlock(SoulMercenary hero)
+        {
+            if (Level(SoulBuildingKind.Church) <= 0) return "성당이 없습니다";
+            if (hero.Condition >= SoulCondition.Max) return "컨디션 최상";
+            if (Gold < RestoreCost(hero)) return "금화 부족";
+            return null;
+        }
+
+        public bool RestoreCondition(SoulMercenary hero)
+        {
+            if (RestoreBlock(hero) != null || !Spend(RestoreCost(hero))) return false;
+            hero.Condition = SoulCondition.Max;
+            Changed($"{hero.Name}: 성당에서 컨디션 회복");
+            return true;
+        }
+
+        public bool RestoreAllConditions()
+        {
+            var tired = Restorable;
+            if (Level(SoulBuildingKind.Church) <= 0 || tired.Count == 0 || !Spend(RestoreAllCost())) return false;
+            foreach (var hero in tired) hero.Condition = SoulCondition.Max;
+            Changed($"성당에서 {tired.Count}명 컨디션 회복");
+            return true;
         }
 
         public static readonly SoulBlessing[] Blessings =
@@ -803,6 +878,19 @@ namespace SoulMercenaries
         public const string BlessingKey = "blessing";
 
         public bool Wiped => Roster.Count == 0 && Away.Count == 0; // nobody left: hire at the guild to go on
+
+        // A change to a mercenary down in the dungeon: health, mana and stamina keep their share of the new maximum.
+        static void KeepRatios(SoulMercenary hero, System.Action change)
+        {
+            float hp = hero.Hp / Mathf.Max(1, hero.Stats.Total(StatType.MaxHp));
+            float mp = hero.Mp / Mathf.Max(1, hero.Stats.Total(StatType.MaxMp));
+            float stamina = hero.Stamina / Mathf.Max(1, hero.Stats.Total(StatType.MaxStamina));
+            change();
+            if (hero.Hp <= 0) return; // fallen: stays down
+            hero.Hp = hp * hero.Stats.Total(StatType.MaxHp);
+            hero.Mp = mp * hero.Stats.Total(StatType.MaxMp);
+            hero.Stamina = stamina * hero.Stats.Total(StatType.MaxStamina);
+        }
 
         // In the village everyone is rested (wounds are not: they need a healer).
         static void RestoreAll(SoulMercenary hero)

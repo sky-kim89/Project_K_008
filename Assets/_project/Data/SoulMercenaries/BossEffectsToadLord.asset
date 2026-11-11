@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21d03e37300245fa94b3acd81f888ff6, type: 3}
+  m_Name: BossEffectsToadLord
+  m_EditorClassIdentifier: 
+  Tongue:
+  - {fileID: 1757080117, guid: c1b0c2b234b4e3c40a08db41dd9ec440, type: 3}
+  - {fileID: 1382008442, guid: c1b0c2b234b4e3c40a08db41dd9ec440, type: 3}
+  - {fileID: -1773810729, guid: c1b0c2b234b4e3c40a08db41dd9ec440, type: 3}
+  - {fileID: 1830606718, guid: c1b0c2b234b4e3c40a08db41dd9ec440, type: 3}
+  Acid:
+  - {fileID: 2018665875, guid: c1b0c2b234b4e3c40a08db41dd9ec440, type: 3}
+  - {fileID: -591389501, guid: c1b0c2b234b4e3c40a08db41dd9ec440, type: 3}
+  - {fileID: 556051222, guid: c1b0c2b234b4e3c40a08db41dd9ec440, type: 3}
+  - {fileID: -565496576, guid: c1b0c2b234b4e3c40a08db41dd9ec440, type: 3}
+  Spore:
+  - {fileID: -41731150, guid: 9e1c7464824fa524c8c5faf12946017a, type: 3}
+  - {fileID: 1568956132, guid: 9e1c7464824fa524c8c5faf12946017a, type: 3}
+  - {fileID: 1371961689, guid: 9e1c7464824fa524c8c5faf12946017a, type: 3}
+  - {fileID: -1356874786, guid: 9e1c7464824fa524c8c5faf12946017a, type: 3}
+  Mud:
+  - {fileID: 378782675, guid: 9e1c7464824fa524c8c5faf12946017a, type: 3}
+  - {fileID: -1448937734, guid: 9e1c7464824fa524c8c5faf12946017a, type: 3}
+  - {fileID: 1206881691, guid: 9e1c7464824fa524c8c5faf12946017a, type: 3}
+  - {fileID: 1123406556, guid: 9e1c7464824fa524c8c5faf12946017a, type: 3}
+  SporeBomb:
+  - {fileID: -1227892005, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: -1673215820, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: 2133876860, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: 313954992, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: 1506642609, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: -397817925, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: -1517757034, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: -1392976832, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: 2075081680, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: -926183716, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: 2110199594, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  - {fileID: -1058009910, guid: 5ddf4410233259a48b44f23527bb2c39, type: 3}
+  BombCrops:
+  - serializedVersion: 2
+    x: 0.31640625
+    y: 0.37890625
+    width: 0.36328125
+    height: 0.2421875
+  - serializedVersion: 2
+    x: 0.26171875
+    y: 0.3671875
+    width: 0.4765625
+    height: 0.265625
+  - serializedVersion: 2
+    x: 0.25
+    y: 0.3515625
+    width: 0.49609375
+    height: 0.29296875
+  - serializedVersion: 2
+    x: 0.23828125
+    y: 0.38671875
+    width: 0.5234375
+    height: 0.2265625
+  - serializedVersion: 2
+    x: 0.23828125
+    y: 0.35546875
+    width: 0.51953125
+    height: 0.2890625
+  - serializedVersion: 2
+    x: 0.171875
+    y: 0.30859375
+    width: 0.65625
+    height: 0.375
+  - serializedVersion: 2
+    x: 0.15625
+    y: 0.28515625
+    width: 0.6875
+    height: 0.41796875
+  - serializedVersion: 2
+    x: 0.16015625
+    y: 0.30078125
+    width: 0.6796875
+    height: 0.3984375
+  - serializedVersion: 2
+    x: 0.171875
+    y: 0.30078125
+    width: 0.65234375
+    height: 0.39453125
+  - serializedVersion: 2
+    x: 0.17578125
+    y: 0.3203125
+    width: 0.64453125
+    height: 0.35546875
+  - serializedVersion: 2
+    x: 0.17578125
+    y: 0.32421875
+    width: 0.625
+    height: 0.3515625
+  - serializedVersion: 2
+    x: 0.22265625
+    y: 0.359375
+    width: 0.55078125
+    height: 0.27734375
+  BombFlight: 0.28
+  BombSize: 0.9
+  BombBurstFps: 32
+  Crops:
+  - serializedVersion: 2
+    x: 0.31640625
+    y: 0.3359375
+    width: 0.36328125
+    height: 0.328125
+  - serializedVersion: 2
+    x: 0.234375
+    y: 0.33984375
+    width: 0.53125
+    height: 0.31640625
+  - serializedVersion: 2
+    x: 0.203125
+    y: 0.34375
+    width: 0.59375
+    height: 0.30859375
+  - serializedVersion: 2
+    x: 0.2265625
+    y: 0.34765625
+    width: 0.54296875
+    height: 0.30078125
+  - serializedVersion: 2
+    x: 0.3671875
+    y: 0.375
+    width: 0.265625
+    height: 0.24609375
+  - serializedVersion: 2
+    x: 0.24609375
+    y: 0.37890625
+    width: 0.50390625
+    height: 0.23828125
+  - serializedVersion: 2
+    x: 0.21875
+    y: 0.296875
+    width: 0.5625
+    height: 0.40625
+  - serializedVersion: 2
+    x: 0.24609375
+    y: 0.390625
+    width: 0.5078125
+    height: 0.21484375
+  - serializedVersion: 2
+    x: 0.390625
+    y: 0.23828125
+    width: 0.21484375
+    height: 0.51953125
+  - serializedVersion: 2
+    x: 0.23046875
+    y: 0.20703125
+    width: 0.5390625
+    height: 0.58203125
+  - serializedVersion: 2
+    x: 0.19140625
+    y: 0.21875
+    width: 0.6171875
+    height: 0.5625
+  - serializedVersion: 2
+    x: 0.23828125
+    y: 0.23828125
+    width: 0.54296875
+    height: 0.515625
+  - serializedVersion: 2
+    x: 0.28515625
+    y: 0.30078125
+    width: 0.42578125
+    height: 0.39453125
+  - serializedVersion: 2
+    x: 0.3046875
+    y: 0.234375
+    width: 0.390625
+    height: 0.52734375
+  - serializedVersion: 2
+    x: 0.20703125
+    y: 0.21875
+    width: 0.58203125
+    height: 0.55859375
+  - serializedVersion: 2
+    x: 0.22265625
+    y: 0.22265625
+    width: 0.55078125
+    height: 0.546875
+  - serializedVersion: 2
+    x: 0.19140625
+    y: 0.3515625
+    width: 0.61328125
+    height: 0.296875
+  - serializedVersion: 2
+    x: 0.16015625
+    y: 0.3359375
+    width: 0.6796875
+    height: 0.328125
+  - serializedVersion: 2
+    x: 0.1640625
+    y: 0.359375
+    width: 0.66796875
+    height: 0.28125
+  - serializedVersion: 2
+    x: 0.1796875
+    y: 0.37890625
+    width: 0.640625
+    height: 0.23828125

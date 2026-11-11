@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 618f5400839a2194e950ef86d6bbbb19, type: 3}
+  m_Name: BossActionOssuary_collapse
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: 6652568671646e0459eb3d4787f637fc, type: 2}
+  Frames:
+  - {fileID: 219587587, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: -1773820525, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: 1894419324, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: 1152426086, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: -1969559844, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: -366456181, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: 663380912, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: 1747711274, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: -1669637351, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: -1897036345, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: -513958691, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: 696088972, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: 1384090068, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: -1943303709, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: 1946077613, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  - {fileID: -1093612536, guid: 03ee15ca8862adc43be9ecd9d9c74979, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 6
+  RecoveryFrames: 8
+  ActiveTime: 0.3
+  Recovery: 2.4
+  PulseInterval: 0.15
+  HitAtEnd: 0
+  HitEachTargetOnce: 1
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 2.5
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 1
+  Travel: 4.5
+  JumpHeight: 2

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_otil
+  m_EditorClassIdentifier: 
+  Id: otil
+  DisplayName: "\uC624\uD2F8"
+  Template: {fileID: 11400000, guid: 863cdbde69c195a41b92f1743dd088f5, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Founder: 0
+  Title: 
+  Concept: "\uC870\uC0C1\uC758 \uBF08\uC640 \uC774\uC57C\uAE30\uD569\uB2C8\uB2E4."
+  Synopsis: "\uB4DC\uC6CC\uD504 \uB0A9\uACE8\uB2F9\uC758 \uACAC\uC2B5 \uAD00\uB9AC\uC778.
+    \uC870\uC0C1\uC758 \uBF08\uAC00 \uAC00\uB054 \uB9D0\uC744 \uAC74\uB2E4\uACE0
+    \uD55C\uB2E4. \uB4E4\uC740 \uC774\uC57C\uAE30\uB97C \uC218\uCCA9\uC5D0 \uAF2C\uBC15\uAF2C\uBC15
+    \uC801\uC5B4 \uB454\uB2E4."
+  Up: 20
+  Down: 18
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: fce49ef64fd2c8f448ee62077da46f6f, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair5#4A3A2A
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

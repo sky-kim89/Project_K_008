@@ -21,15 +21,16 @@ MonoBehaviour:
   Founder: 0
   Title: "\uBC14\uB78C\uAC80"
   Concept: "\uBC14\uB78C\uCC98\uB7FC \uCE58\uACE0 \uBE60\uC9D1\uB2C8\uB2E4."
+  Synopsis: "\ucd08\uc6d0\uc758 \ubc14\ub78c\uc744 \ub530\ub77c \ub5a0\ub3c4\ub294 \uc5d8\ud504 \uac80\uac1d. \ud55c\uacf3\uc5d0 \uc624\ub798 \uba38\ubb3c\uc9c0 \uc54a\ub294 \ud0d3\uc5d0 \uc774 \uc6a9\ubcd1\ub2e8\uc774 \uba87 \ubc88\uc9f8 \uc18c\uc18d\uc778\uc9c0 \ubcf8\uc778\ub3c4 \ubaa8\ub978\ub2e4. \uce7c\ub05d\ub9cc\ud07c\uc740 \ub298 \uac00\ubccd\ub2e4."
   Up: 18
   Down: 17
   Stats:
   - Stat: 18
-    Value: 4
+    Value: 8
   - Stat: 21
-    Value: 1
+    Value: 2
   - Stat: 16
-    Value: -1
+    Value: -2
   Growth:
   - Stat: 18
     Value: 2

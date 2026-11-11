@@ -78,6 +78,30 @@ namespace SoulMercenaries
 
         // ── cache ──
         static readonly Dictionary<string, Sprite[]> cache = new Dictionary<string, Sprite[]>();
+        static SoulConeFlowArt flowArt;
+        static SoulConeFlowArt FlowArt
+        {
+            get
+            {
+                if (flowArt == null) flowArt = Resources.Load<SoulConeFlowArt>("SoulConeFlowArt");
+                return flowArt;
+            }
+        }
+
+        public static Rect ConeFlowRegion(Sprite sprite)
+        {
+            var art = FlowArt;
+            if (art != null)
+            {
+                int index = Array.IndexOf(art.Fire, sprite);
+                if (index >= 0 && index < art.FireRegions.Length) return art.FireRegions[index];
+                index = Array.IndexOf(art.Dust, sprite);
+                if (index >= 0 && index < art.DustRegions.Length) return art.DustRegions[index];
+                index = Array.IndexOf(art.Water, sprite);
+                if (index >= 0 && index < art.WaterRegions.Length) return art.WaterRegions[index];
+            }
+            return new Rect(0, 0, 1, 1);
+        }
 
         static Sprite[] Frames(string key, int width, int height, int frames, Vector2 pivot, Func<int, int, int, Color> paint, bool repeat = false)
         {
@@ -258,26 +282,27 @@ namespace SoulMercenaries
             });
         }
 
-        // A breath fanning out to the right from the left edge: tongues of the element rushing outward.
-        public static Sprite[] Cone(SoulFxPalette palette)
+        // A rectangular flow field: the renderer maps its full width/height to distance/angle.
+        public static Sprite[] ConeFlow(SoulFxPalette palette)
         {
-            var pal = Colors(palette);
-            const int w = 72, h = 64, frames = 7;
-            return Frames("cone" + palette, w, h, frames, new Vector2(0, .5f), (x, y, f) =>
+            var art = FlowArt;
+            if (art != null)
             {
-                float t = f / (float)(frames - 1);
-                float dx = x, dy = y - 31.5f, d = Mathf.Sqrt(dx * dx + dy * dy) / w;
-                float angle = Mathf.Abs(Mathf.Atan2(dy, Mathf.Max(.1f, dx)) * Mathf.Rad2Deg);
-                if (angle > 32) return Color.clear;
-                float reach = Ease(Mathf.Min(1, t * 1.6f));
-                if (d > reach) return Color.clear;
-                float flame = Fbm(x * .14f - f * 1.8f, y * .18f, 13);
-                float edge = angle / 32f;                                   // 0 on the axis, 1 at the rim
-                float v = (1 - edge) * .55f + (1 - d) * .45f + (flame - .5f) * .8f;
-                v += Mathf.Clamp01(1 - angle / 9f) * (1 - d) * .45f;        // a white-hot core along the axis
-                v -= edge * edge * .35f;                                    // the rim burns dark
-                if (t > .55f) v -= (t - .55f) * 2f;                         // it dies away
-                return Shade(pal, v, 1 - Mathf.Max(0, t - .7f) * 2.5f);
+                var authored = palette == SoulFxPalette.Fire ? art.Fire : palette == SoulFxPalette.Stone ? art.Dust : palette == SoulFxPalette.Water ? art.Water : null;
+                if (authored != null && authored.Length > 0) return authored;
+            }
+            var pal = Colors(palette);
+            const int w = 128, h = 64, frames = 8;
+            return Frames("cone_flow" + palette, w, h, frames, new Vector2(0, .5f), (x, y, f) =>
+            {
+                float along = (x + .5f) / w, across = (y + .5f) / h * 2 - 1;
+                float cloud = Fbm(along * 13 - f * .85f, across * 5 + f * .12f, 13);
+                float tongues = Mathf.Sin(along * 25 - f * 1.5f + across * 9 + cloud * 4) * .5f + .5f;
+                float core = Mathf.Exp(-across * across * 5) * (1 - along * .45f);
+                float density = .27f + cloud * .5f + core * .35f + tongues * .16f;
+                float ragged = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.12f, .42f, cloud + core * .2f));
+                float fade = f < 5 ? .85f : Mathf.Lerp(.85f, .12f, (f - 4) / 3f);
+                return Shade(pal, density, ragged * fade);
             });
         }
 
@@ -386,6 +411,424 @@ namespace SoulMercenaries
                 return Shade(pal, v, .92f);
             });
         }
+
+        // ── blows by weapon kind ──
+        // A thrust: a narrow streak that shoots forward to a point and flares there in a four-pointed star (points right).
+        public static Sprite[] Pierce(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 64, h = 24, frames = 7;
+            return Frames("pierce" + palette, w, h, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float head = 12 + 44 * Ease(Mathf.Min(1, t * 2.4f));
+                float dy = Mathf.Abs(y - 11.5f), v = 0;
+                if (x <= head)
+                {
+                    float along = x / head;
+                    float thick = .7f + 3.2f * along * (1 - t * .5f);
+                    v = (1 - dy / thick) * (.3f + .8f * along) - t * .3f;
+                    float back = head - x; // the point: a wedge just behind the head
+                    if (back < 8) v = Mathf.Max(v, 1.1f - dy / (back * .45f + .5f) - t * .2f);
+                }
+                if (t > .25f) // it arrives: a star where the point went in
+                {
+                    float flash = (1.15f - t) * 7, fx = Mathf.Abs(x - head);
+                    float star = Mathf.Max(1 - (fx * .22f + dy * 1.1f) / flash * 1.6f, 1 - (fx * 1.1f + dy * .35f) / flash * 1.6f);
+                    v = Mathf.Max(v, star * 1.2f);
+                }
+                return Shade(pal, v, 1 - Mathf.Max(0, t - .7f) * 3f);
+            });
+        }
+
+        // A blunt blow: a jagged starburst that slams out, then breaks open from the middle.
+        public static Sprite[] Impact(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 7;
+            return Frames("impact" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float dx = x - 31.5f, dy = y - 31.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Atan2(dy, dx) + Mathf.PI;
+                int spike = Mathf.FloorToInt(a / (Mathf.PI * 2) * 9);
+                float local = Mathf.Repeat(a / (Mathf.PI * 2) * 9, 1);
+                float point = Mathf.Pow(1 - Mathf.Abs(local - .5f) * 2, 2.2f) * (.55f + .45f * Hash(spike, 1, 61));
+                float reach = 30 * Ease(Mathf.Min(1, t * 2.6f)) * (.42f + .58f * point);
+                float v = (1 - r / Mathf.Max(1, reach)) * 1.5f;
+                if (r < 9 * (1 - t)) v = 1.2f;                                        // a white heart
+                float hollow = 30 * Mathf.Max(0, t - .35f) * 1.5f;
+                if (r < hollow) v *= .15f;                                           // it breaks open
+                return Shade(pal, v, 1 - Mathf.Max(0, t - .7f) * 3f);
+            });
+        }
+
+        // Cracks running out from a blow on the ground (drawn round; the ground squashes it).
+        public static Sprite[] Crack(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 7;
+            return Frames("crack" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float dx = x - 31.5f, dy = y - 31.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Atan2(dy, dx);
+                float v = 0;
+                for (int k = 0; k < 7; k++)
+                {
+                    float ak = k * Mathf.PI * 2 / 7 + Hash(k, 3, 67) * .6f + (Noise(r * .12f, k * 3, 71) - .5f) * .35f;
+                    float length = 30 * Ease(Mathf.Min(1, t * 3)) * (.55f + .45f * Hash(k, 5, 67));
+                    if (r > length) continue;
+                    float turn = Mathf.DeltaAngle(a * Mathf.Rad2Deg, ak * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+                    if (Mathf.Cos(turn) <= 0) continue;                                   // its own side only
+                    float off = r * Mathf.Abs(Mathf.Sin(turn));
+                    float thick = 2.2f * (1 - r / Mathf.Max(1, length)) + .5f;
+                    v = Mathf.Max(v, 1 - off / thick);
+                }
+                if (r < 5) v = Mathf.Max(v, .7f);
+                if (v <= 0) return Color.clear;
+                // dark cracks with a bright edge where they glow (a fire or a holy palette) — read from the darker shades
+                return WithAlpha(v > .6f ? pal[3] : pal[2], (v > .6f ? .95f : .7f) * (1 - Mathf.Max(0, t - .5f) * 2f));
+            });
+        }
+
+        // Three claw gashes torn in turn from top right to bottom left.
+        public static Sprite[] Claw(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 8;
+            var down = new Vector2(-.6f, -.8f).normalized;
+            var across = new Vector2(.8f, -.6f);
+            return Frames("claw" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                var q = new Vector2(x - 31.5f, y - 31.5f);
+                float v = 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    float along = Vector2.Dot(q, down) / 27f;                         // -1 … 1 from the top
+                    if (along < -1 || along > 1) continue;
+                    float progress = Mathf.Clamp01((t - i * .09f) * 3f);
+                    if ((along + 1) * .5f > progress) continue;
+                    float side = Vector2.Dot(q, across) - (i - 1) * 11 - (1 - along * along) * 4;
+                    float thick = 3.4f * Mathf.Sqrt(Mathf.Max(0, 1 - along * along)) * (1 - Mathf.Max(0, t - .55f) * 2f);
+                    float head = 1 - Mathf.Abs((along + 1) * .5f - progress) * 3;
+                    v = Mathf.Max(v, (1 - Mathf.Abs(side) / Mathf.Max(.4f, thick)) * (.75f + .4f * Mathf.Clamp01(head)));
+                }
+                return Shade(pal, v);
+            });
+        }
+
+        // Two rows of fangs that snap shut on the middle, then let go.
+        public static Sprite[] Bite(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 9;
+            return Frames("bite" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float shut = t < .45f ? Ease(t / .45f) : 1 - Mathf.Max(0, t - .7f) * 1.5f;
+                float gap = 26 - 25 * shut;
+                float dx = x - 31.5f;
+                if (Mathf.Abs(dx) > 27) return Color.clear;
+                float side = dx / 28f;
+                float alpha = 1 - Mathf.Max(0, t - .72f) * 3.5f;
+                for (int jaw = -1; jaw <= 1; jaw += 2)
+                {
+                    float gum = 31.5f + jaw * (gap * (1 - side * side) + 2);            // an open mouth: wide in the middle, shut at the corners
+                    float into = (gum - y) * jaw;                                      // >0: toward the middle
+                    if (into < -3 || into > 13) continue;
+                    if (into < 0) return WithAlpha(pal[2], alpha);                     // the jaw
+                    float slot = Mathf.Repeat(dx + (jaw > 0 ? 0 : 4.5f), 9) - 4.5f;
+                    bool canine = Mathf.Abs(dx) > 9 && Mathf.Abs(dx) < 18;
+                    float length = (canine ? 12 : 8) * (1 - side * side * .6f);
+                    float edge = 1 - into / length;
+                    if (Mathf.Abs(slot) <= 4.2f * edge) return WithAlpha(slot < 0 ? pal[0] : pal[1], alpha);
+                }
+                // the snap: a flash across the middle as they meet
+                if (t > .38f && t < .62f && Mathf.Abs(y - 31.5f) < 3 - Mathf.Abs(dx) * .08f) return WithAlpha(pal[0], .9f);
+                return Color.clear;
+            });
+        }
+
+        // ── things that fly ──
+        // A bolt in flight (points right; it loops): a comet of its element, or a crystal shard for ice, bone and stone.
+        public static Sprite[] Missile(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 40, h = 16, frames = 4;
+            bool shard = palette == SoulFxPalette.Ice || palette == SoulFxPalette.Steel || palette == SoulFxPalette.Stone;
+            return Frames("missile" + palette, w, h, frames, new Vector2(.75f, .5f), (x, y, f) =>
+            {
+                float dy = y - 7.5f;
+                if (shard)
+                {
+                    float half = x < 10 ? 0 : x < 27 ? (x - 10) / 17f * 5.2f : (38 - x) / 11f * 5.2f;
+                    if (x >= 10 && x <= 38 && Mathf.Abs(dy) <= half)
+                        return dy > 0 ? (Mathf.Abs(dy) > half - 1 ? pal[0] : pal[1]) : (Mathf.Abs(dy) > half - 1 ? pal[3] : pal[2]);
+                    // glints left behind
+                    if (x < 10 && Mathf.Abs(dy) < 1 && Hash(x, f, 73) > .55f) return WithAlpha(pal[1], .8f);
+                    return Color.clear;
+                }
+                float hx = x - 30, r = Mathf.Sqrt(hx * hx + dy * dy);
+                float v = 1.25f - r / 5.5f;                                            // the head
+                if (x < 30)
+                {
+                    float width = 5.2f * (x / 30f) + .4f;
+                    float flicker = Noise(x * .35f + f * 2.3f, y * .5f, 79);
+                    v = Mathf.Max(v, (1 - Mathf.Abs(dy) / width) * (.35f + .6f * x / 30f) + (flicker - .5f) * .6f);
+                }
+                return Shade(pal, v);
+            });
+        }
+
+        // Spikes bursting up out of the ground (ice, rock, bone), then crumbling (pivot at their base).
+        public static Sprite[] Spikes(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 64, h = 48, frames = 9;
+            float[] at = { 8, 17, 24, 32, 40, 47, 56 }, tall = { 14, 26, 19, 40, 23, 29, 12 }, wide = { 4, 6, 5, 8, 5, 6, 4 }, lean = { -.25f, -.12f, -.05f, 0, .06f, .14f, .26f };
+            return Frames("spikes" + palette, w, h, frames, new Vector2(.5f, .12f), (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float grow = Ease(Mathf.Min(1, t * 3.2f));
+                if (t > .6f && Hash(x, y, 83) < (t - .6f) * 2.6f) return Color.clear; // it crumbles
+                float alpha = 1 - Mathf.Max(0, t - .8f) * 4;
+                for (int i = 3, k = 0; k < at.Length; k++, i = (i + 4) % at.Length)  // the tall middle one in front
+                {
+                    float height = tall[i] * (.85f + .3f * Hash(i, 2, 89)) * grow;
+                    float up = y - 5;
+                    if (up < 0 || up > height) continue;
+                    float half = wide[i] * (1 - up / Mathf.Max(1, height));
+                    float off = x - at[i] - lean[i] * up;
+                    if (Mathf.Abs(off) > half) continue;
+                    if (off < -half + 1.2f) return WithAlpha(pal[0], alpha);            // the lit edge
+                    if (up < 2) return WithAlpha(pal[3], alpha);
+                    return WithAlpha(off < half * .2f ? pal[1] : pal[2], alpha);
+                }
+                return Color.clear;
+            });
+        }
+
+        // A bolt of lightning straight down from the sky, branching on the way (pivot at the ground; three shapes).
+        public static Sprite[] SkyBolt()
+        {
+            var pal = Colors(SoulFxPalette.Lightning);
+            const int w = 40, h = 160, frames = 3;
+            // each shape: a zigzag of straight strokes from the top to the ground, and a fork off one of its kinks
+            var trunks = new Vector2[frames][];
+            var forks = new Vector2[frames][];
+            var rng = new System.Random(19);
+            for (int f = 0; f < frames; f++)
+            {
+                var points = new List<Vector2>();
+                for (int y = h + 4, i = 0; y > 0; y -= 12 + rng.Next(10), i++)
+                    points.Add(new Vector2(20 + (i % 2 == 0 ? -1 : 1) * (2 + (float)rng.NextDouble() * 6), y));
+                points.Add(new Vector2(20, 2));
+                trunks[f] = points.ToArray();
+                var from = trunks[f][Mathf.Min(3 + f, trunks[f].Length - 2)];
+                float way = f % 2 == 0 ? 1 : -1;
+                forks[f] = new[] { from, from + new Vector2(way * 7, -12), from + new Vector2(way * 5, -22), from + new Vector2(way * 13, -34) };
+            }
+            float Near(Vector2[] line, Vector2 p)
+            {
+                float best = 99;
+                for (int i = 0; i + 1 < line.Length; i++) best = Mathf.Min(best, DistanceToSegment(p, line[i], line[i + 1]));
+                return best;
+            }
+            return Frames("skybolt", w, h, frames, new Vector2(.5f, .02f), (x, y, f) =>
+            {
+                var p = new Vector2(x + .5f, y + .5f);
+                float d = Mathf.Min(Near(trunks[f], p), Near(forks[f], p) + 1.2f); // the fork is thinner
+                if (d < .9f) return pal[0];
+                if (d < 2f) return pal[1];
+                if (d < 3.4f) return WithAlpha(pal[2], .8f);
+                if (d < 5.5f) return WithAlpha(pal[3], .4f);
+                return Color.clear;
+            });
+        }
+
+        // An arrow left standing in the ground (head buried).
+        public static Sprite StuckArrow => Bitmap("p_stuck", new[]
+        {
+            "#.#",
+            ".#.",
+            "#.#",
+            ".#.",
+            ".#.",
+            ".#.",
+            ".#.",
+            ".#.",
+        });
+
+        // ── buffs ──
+        // A bubble of force that flashes up round a body: its rim, a lattice inside, then a shimmer as it fades.
+        public static Sprite[] Shield(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 9;
+            var normals = new[] { new Vector2(1, 0), new Vector2(.5f, .866f), new Vector2(-.5f, .866f) };
+            return Frames("shield" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                var q = new Vector2(x - 31.5f, y - 31.5f);
+                float r = q.magnitude, radius = 29 * Ease(Mathf.Min(1, t * 3.5f));
+                if (r > radius + 1.5f) return Color.clear;
+                float alpha = 1 - Mathf.Max(0, t - .55f) * 2.2f;
+                if (Mathf.Abs(r - radius) < 1.6f)
+                {
+                    bool lit = Vector2.Dot(q / Mathf.Max(1, r), new Vector2(-.6f, .8f)) > .55f;  // light catches the top left
+                    return WithAlpha(lit ? pal[0] : pal[1], alpha);
+                }
+                // a sweep of light across it as it settles
+                float sweep = Mathf.Abs(q.x + q.y * .5f - Mathf.Lerp(-40, 40, t));
+                if (sweep < 3) return WithAlpha(pal[0], alpha * .6f);
+                foreach (var normal in normals)
+                {
+                    float d = Mathf.Abs(Mathf.Repeat(Vector2.Dot(q, normal) / 12f + .5f, 1) - .5f) * 12;
+                    if (d < .55f) return WithAlpha(pal[1], alpha * (.2f + .45f * r / Mathf.Max(1, radius)));
+                }
+                return WithAlpha(pal[1], alpha * .1f * r / Mathf.Max(1, radius));     // brighter toward the rim, as a bubble
+            });
+        }
+
+        // Tongues of power licking up round a body, the middle left open for it (loops; pivot at the feet).
+        public static Sprite[] Fury(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 40, h = 56, frames = 6;
+            return Frames("fury" + palette, w, h, frames, new Vector2(.5f, .06f), (x, y, f) =>
+            {
+                float dx = (x - 19.5f) / 19.5f, ty = y / (float)h;
+                float height = (.45f + .55f * Noise(x * .32f, f * 1.1f, 97)) * (1 - dx * dx * .7f);
+                if (ty > height) return Color.clear;
+                float v = (1 - ty / Mathf.Max(.05f, height)) * 1.1f + (Noise(x * .5f, y * .3f - f * 1.7f, 101) - .5f) * .8f;
+                float body = 1 - Mathf.Abs(dx) / .42f;                                // the body stays clear
+                if (body > 0 && ty < .78f) v -= body * 1.6f;
+                return Shade(pal, v, .9f);
+            });
+        }
+
+        // Streaks of wind sweeping past (they run right to left: the body runs right).
+        public static Sprite[] Gust(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 64, h = 24, frames = 7;
+            return Frames("gust" + palette, w, h, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float v = 0;
+                for (int i = 0; i < 3; i++)
+                {
+                    float row = 5 + i * 7 + Mathf.Sin(x * .12f + i * 2) * 1.6f;
+                    float head = 70 - (t * 1.25f + i * .12f) * 80, length = 26 + i * 6;
+                    float along = (x - head) / length;                                 // 0 at the head … 1 at the tail
+                    if (along < 0 || along > 1) continue;
+                    float thick = 1.4f * (1 - along) + .3f;
+                    v = Mathf.Max(v, (1 - Mathf.Abs(y - row) / thick) * (1 - along * .7f));
+                }
+                return Shade(pal, v);
+            });
+        }
+
+        // Three lights circling a body at the waist on a faint ring (an enchanted weapon, a gathered spell; loops).
+        public static Sprite[] Orbit(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 64, h = 32, frames = 8;
+            return Frames("orbit" + palette, w, h, frames, Mid, (x, y, f) =>
+            {
+                float ex = (x - 31.5f) / 29f, ey = (y - 15.5f) / 12f, e = Mathf.Sqrt(ex * ex + ey * ey);
+                if (Mathf.Abs(e - 1) > .14f) return Color.clear;
+                float phi = Mathf.Atan2(ey, ex), v = 0;
+                for (int k = 0; k < 3; k++)
+                {
+                    float head = f * Mathf.PI * 2 / frames + k * Mathf.PI * 2 / 3;
+                    float behind = Mathf.Repeat(head - phi, Mathf.PI * 2);
+                    if (behind < 1.3f) v = Mathf.Max(v, 1.1f - behind / 1.3f);
+                }
+                float far = ey > 0 ? .55f : 1;                                        // the far half behind the body, dimmer
+                v *= 1 - Mathf.Abs(e - 1) / .14f * (v > .7f ? .2f : .8f);
+                if (v <= .16f) return Mathf.Abs(e - 1) < .05f ? WithAlpha(pal[2], .3f * far) : Color.clear; // the faint ring itself
+                return Shade(pal, v, far);
+            });
+        }
+
+        // A rift torn in the ground, glowing from below, that opens and closes (drawn round; the ground squashes it).
+        public static Sprite[] Rift(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 10;
+            return Frames("rift" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float open = t < .3f ? Ease(t / .3f) : t > .75f ? 1 - (t - .75f) / .25f : 1;
+                float dx = (x - 31.5f) / 31.5f, dy = (y - 31.5f) / 31.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Atan2(dy, dx);
+                float edge = .82f * open + (Noise(a * 3 + 10, f * .3f, 103) - .5f) * .22f * open;
+                if (r > edge + .08f) return Color.clear;
+                if (r > edge - .06f) return pal[1];                                   // the torn rim
+                float swirl = Noise(dx * 5 + Mathf.Sin(a * 2 + f * .6f), dy * 5 - f * .4f, 107);
+                return swirl > .62f ? WithAlpha(pal[2], .95f) : WithAlpha(pal[3], .95f);
+            });
+        }
+
+        // ── glyphs (white: tinted by the player) over a cursed head ──
+        public static Sprite GlyphSkull => Bitmap("g_skull", new[]
+        {
+            "..#######..",
+            ".#########.",
+            "###########",
+            "##...#...##",
+            "##...#...##",
+            "###########",
+            ".####.####.",
+            "..#######..",
+            "..#.#.#.#..",
+            "..#######..",
+        });
+        public static Sprite GlyphEye => Bitmap("g_eye", new[]
+        {
+            "....#####....",
+            "..##.....##..",
+            ".#...###...#.",
+            "#...##.##...#",
+            ".#...###...#.",
+            "..##.....##..",
+            "....#####....",
+        });
+        public static Sprite GlyphThorn => Bitmap("g_thorn", new[]
+        {
+            ".....#.....",
+            "....###....",
+            ".#..###..#.",
+            "..#.###.#..",
+            "...#####...",
+            "###########",
+            "...#####...",
+            "..#.###.#..",
+            ".#..###..#.",
+            "....###....",
+            ".....#.....",
+        });
+        public static Sprite GlyphDoll => Bitmap("g_doll", new[]
+        {
+            "#..........",
+            ".#..###....",
+            "..######...",
+            "...#.#.#...",
+            "...#####...",
+            ".#...#.#...",
+            "..#######..",
+            "....###.#..",
+            "....###..#.",
+            "...#...#...",
+            "..#.....#..",
+        });
+
+        // A small picture from rows of '#' (row 0 at the top).
+        static Sprite Bitmap(string key, string[] rows)
+            => Frames(key, rows[0].Length, rows.Length, 1, Mid, (x, y, f) => rows[rows.Length - 1 - y][x] == '#' ? Color.white : Color.clear)[0];
 
         // A soft round glow (not quantized) for auras and flashes.
         public static Sprite Glow => Frames("glow", 32, 32, 1, Mid, (x, y, f) =>

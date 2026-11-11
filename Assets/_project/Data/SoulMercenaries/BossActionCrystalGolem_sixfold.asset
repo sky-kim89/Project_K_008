@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa4494f79caf49e4ad947c84294899cf, type: 3}
+  m_Name: BossActionCrystalGolem_sixfold
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: c3e069a286c752848b025dd43057cb54, type: 2}
+  Frames:
+  - {fileID: -1545114602, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: -763388032, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: -520975994, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: -380364108, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: -1489050388, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 608716846, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: -497216841, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 293443420, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 283860369, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: -1178107607, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: -1799544371, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 1788881323, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: -320659016, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 330117816, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 458782140, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 1662518122, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 916234424, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 1422939798, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: -1931023736, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  - {fileID: 1466629086, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 8
+  RecoveryFrames: 8
+  ActiveTime: 0.18
+  Recovery: 1.2
+  PulseInterval: 0
+  HitAtEnd: 0
+  HitEachTargetOnce: 1
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.3
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 2
+  JumpHeight: 2
+  Kind: 6
+  GrowthSpacing: 2.5
+  CentreRadius: 2.4
+  ProjectileLength: 2.2
+  VolleyAngle: 30
+  EnrageRestScale: 0.75

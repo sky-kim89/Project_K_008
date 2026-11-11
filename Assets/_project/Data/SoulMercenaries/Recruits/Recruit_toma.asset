@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_toma
+  m_EditorClassIdentifier: 
+  Id: toma
+  DisplayName: "\uD1A0\uB9C8"
+  Template: {fileID: 11400000, guid: b8ba7ddcd9fc4834d8eb7640fb5bf7c6, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Founder: 0
+  Title: 
+  Concept: "\uB9C8\uC744 \uC790\uACBD\uB2E8\uC5D0\uC11C \uCC3D\uC744 \uC7A1\uC558\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uB18D\uC0AC\uC9D3\uB2E4 \uC790\uACBD\uB2E8\uC5D0 \uB04C\uB824\uAC00
+    \uCC3D\uC744 \uCC98\uC74C \uC7A1\uC558\uB2E4. \uC0DD\uAC01\uBCF4\uB2E4 \uC7AC\uB2A5\uC774
+    \uC788\uC5C8\uB2E4. \uC9C0\uAE08\uB3C4 \uCC3D\uC73C\uB85C \uAC74\uCD08\uB97C
+    \uB4A4\uC9D1\uB294 \uBC95\uC744 \uC78A\uC9C0 \uC54A\uC558\uB2E4."
+  Up: 16
+  Down: 19
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ab5141719f333754c80cd0ee7a2bafd3, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair7#6A4A2A
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

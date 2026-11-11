@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa4494f79caf49e4ad947c84294899cf, type: 3}
+  m_Name: BossActionCrystalGolem_shove
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: cf9acd9d02fe5c54aa840bc5be852f0e, type: 2}
+  Frames:
+  - {fileID: -1653390126, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -1442817995, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 912246652, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 808489119, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 947632477, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -45523563, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 752144457, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 201516185, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -1729511012, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -1069374717, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: -305283503, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  - {fileID: 110263180, guid: 9b9a16c769e26254fa31a538c88a19c4, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 4
+  RecoveryFrames: 4
+  ActiveTime: 0.3
+  Recovery: 0.65
+  PulseInterval: 0.025
+  HitAtEnd: 0
+  HitEachTargetOnce: 1
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.3
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 1
+  Travel: 2
+  JumpHeight: 2
+  Kind: 4
+  GrowthSpacing: 2.5
+  CentreRadius: 2.4
+  ProjectileLength: 2.2
+  VolleyAngle: 30
+  EnrageRestScale: 0.75

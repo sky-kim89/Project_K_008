@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 618f5400839a2194e950ef86d6bbbb19, type: 3}
+  m_Name: BossActionDragon_tail
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: bcbdf68b2107b2041b7b426428852148, type: 2}
+  Frames:
+  - {fileID: -6254662425824378823, guid: b0ccf6db8ec796e4195c83fa8a2005a6, type: 3}
+  - {fileID: -1803165106741267901, guid: b0ccf6db8ec796e4195c83fa8a2005a6, type: 3}
+  - {fileID: 2169052399172522414, guid: b0ccf6db8ec796e4195c83fa8a2005a6, type: 3}
+  - {fileID: -6586418706412733640, guid: b0ccf6db8ec796e4195c83fa8a2005a6, type: 3}
+  - {fileID: 4621609000708498623, guid: b0ccf6db8ec796e4195c83fa8a2005a6, type: 3}
+  - {fileID: 871606316450007594, guid: b0ccf6db8ec796e4195c83fa8a2005a6, type: 3}
+  - {fileID: 8760256071129913756, guid: b0ccf6db8ec796e4195c83fa8a2005a6, type: 3}
+  - {fileID: -4078867431035850175, guid: b0ccf6db8ec796e4195c83fa8a2005a6, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 3
+  FlightLoopCount: 3
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 3
+  RecoveryFrames: 2
+  ActiveTime: 0.3
+  Recovery: 0.6
+  PulseInterval: 0
+  HitAtEnd: 0
+  HitEachTargetOnce: 0
+  Reverse: 1
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 2.2
+  FlybyTime: 2.4
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 0
+  JumpHeight: 2.5

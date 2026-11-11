@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_vipera
+  m_EditorClassIdentifier: 
+  Id: vipera
+  DisplayName: "\uBE44\uD398\uB77C"
+  Template: {fileID: 11400000, guid: 920e13e9fe06c9c41a3a139487d03af8, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uB3C5\uC0AC\uC758 \uC5EC\uC655"
+  Concept: "\uADF8\uB140\uC758 \uCE7C\uC5D0 \uC2A4\uCE5C \uC790\uB294 \uC0AC\uD758\uC744
+    \uB118\uAE30\uC9C0 \uBABB\uD569\uB2C8\uB2E4."
+  Synopsis: "\uC554\uC0B4\uC790 \uAE38\uB4DC '\uB3C5\uC0AC'\uC758 \uC8FC\uC778. \uAE38\uB4DC\uC6D0\uB4E4\uC774
+    \uBAA8\uB450 \uADF8\uB140\uC758 \uB3C5\uC73C\uB85C \uC4F0\uB7EC\uC9C4 \uB0A0
+    \uAE38\uB4DC\uB294 \uC0AC\uB77C\uC84C\uB2E4. \uC774\uC81C\uB294 \uD63C\uC790
+    \uC77C\uD55C\uB2E4."
+  Up: 18
+  Down: 17
+  Stats:
+  - Stat: 18
+    Value: 10
+  - Stat: 21
+    Value: 5
+  - Stat: 20
+    Value: 4
+  - Stat: 16
+    Value: 3
+  Growth:
+  - Stat: 18
+    Value: 2
+  - Stat: 21
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b715a868160b292489fea32dd679391a, type: 2}
+  - {fileID: 11400000, guid: fc652a8ae3bdd5f4785413794fb2f952, type: 2}
+  - {fileID: 11400000, guid: 88f7f2ab9b49ebc4b9480109ac789e3b, type: 2}
+  - {fileID: 11400000, guid: 3417f596f023f0e40b60d125e51146bf, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 88e2cb12b39503a45af8dd6288111650, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#2A4A2A
+    Horns: 
+    Armor: ShinobuTunic
+    Helmet: 
+    Mask: 
+    Cape: Cape#1A3A1A
+    Weapon: 
+    Shield: 

@@ -1,0 +1,164 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca983fa7459565b4b83405a7444ac430, type: 3}
+  m_Name: SoulConeFlowArt
+  m_EditorClassIdentifier: 
+  Fire:
+  - {fileID: 1415327831, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 1415327831, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: -1012648774, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: -1012648774, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 1950252351, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 1950252351, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 2057110265, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 2057110265, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  Dust:
+  - {fileID: -1017530935, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: -1017530935, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: -1030572487, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: -1030572487, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 147002954, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 147002954, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: -1312828947, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: -1312828947, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  Water:
+  - {fileID: -1405944425, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: -1405944425, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 85616034, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 85616034, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 267298105, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 267298105, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 1589863471, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  - {fileID: 1589863471, guid: aa0e7f4cd4108b542828f170c666eb56, type: 3}
+  FireRegions:
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.23046875
+    width: 0.78125
+    height: 0.53515625
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.23046875
+    width: 0.78125
+    height: 0.53515625
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.234375
+    width: 0.78125
+    height: 0.53125
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.234375
+    width: 0.78125
+    height: 0.53125
+  - serializedVersion: 2
+    x: 0.11328125
+    y: 0.22265625
+    width: 0.7734375
+    height: 0.55078125
+  - serializedVersion: 2
+    x: 0.11328125
+    y: 0.22265625
+    width: 0.7734375
+    height: 0.55078125
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.2265625
+    width: 0.78515625
+    height: 0.546875
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.2265625
+    width: 0.78515625
+    height: 0.546875
+  DustRegions:
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.22265625
+    width: 0.77734375
+    height: 0.55078125
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.22265625
+    width: 0.77734375
+    height: 0.55078125
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.2265625
+    width: 0.7890625
+    height: 0.54296875
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.2265625
+    width: 0.7890625
+    height: 0.54296875
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.23046875
+    width: 0.78125
+    height: 0.5390625
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.23046875
+    width: 0.78125
+    height: 0.5390625
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.23046875
+    width: 0.78515625
+    height: 0.53515625
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.23046875
+    width: 0.78515625
+    height: 0.53515625
+  WaterRegions:
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.23046875
+    width: 0.78515625
+    height: 0.5390625
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.23046875
+    width: 0.78515625
+    height: 0.5390625
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.234375
+    width: 0.78125
+    height: 0.53125
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.234375
+    width: 0.78125
+    height: 0.53125
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.234375
+    width: 0.77734375
+    height: 0.53125
+  - serializedVersion: 2
+    x: 0.109375
+    y: 0.234375
+    width: 0.77734375
+    height: 0.53125
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.234375
+    width: 0.78515625
+    height: 0.52734375
+  - serializedVersion: 2
+    x: 0.10546875
+    y: 0.234375
+    width: 0.78515625
+    height: 0.52734375

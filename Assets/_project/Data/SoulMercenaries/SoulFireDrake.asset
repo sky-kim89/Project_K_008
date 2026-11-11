@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SoulFireDrake
   m_EditorClassIdentifier: 
   Id: fire_drake
-  OriginMonster: "\uD654\uC5FC \uB4DC\uB77C\uCF54"
+  OriginMonster: "\uD654\uAD6C\uC758 \uC544\uADC0"
   Source: {fileID: 11400000, guid: 4ceb229f06ff2224a9a4020287ed14d2, type: 2}
   Grade: 5
   CharacteristicStats:
@@ -42,4 +42,4 @@ MonoBehaviour:
   HeightMultiplier: 1
   WeightMultiplier: 1
   CoreSkill: {fileID: 0}
-  Refined: {fileID: 11400000, guid: 106be9fbae088e049b7826390fbcb95e, type: 2}
+  Refined: {fileID: 0}

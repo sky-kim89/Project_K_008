@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d627c196cdd36604ba4978aa7e6737ba, type: 3}
+  m_Name: BossActionCaldera_ultimate
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: bff3cc50d8f71e54b9162f05d41a38fa, type: 2}
+  Frames:
+  - {fileID: 1322784938, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: -2032702489, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 39587926, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: -1004790001, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: -75228558, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 1123444652, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 1473436610, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 1868097044, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 499496174, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 1938565506, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 1351582090, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: -1275565575, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 329924689, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: -610654102, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 1012173472, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  - {fileID: 1829880343, guid: f329337f5ea24064aae01e25a3bfb98c, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 8
+  RecoveryFrames: 4
+  ActiveTime: 0.15
+  Recovery: 1.2
+  PulseInterval: 0
+  HitAtEnd: 0
+  HitEachTargetOnce: 0
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.4
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 6
+  JumpHeight: 2
+  Kind: 6
+  FarFrames: []
+  RecoilDistance: 2.8
+  RecoilTime: 0.42
+  SecondLead: 1
+  FlightTime: 0.65

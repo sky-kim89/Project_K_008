@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: PassiveSig_asha
   m_EditorClassIdentifier: 
   SkillName: "\uAE09\uC18C \uC0AC\uB0E5"
-  Description: "HP 35% \uBBF8\uB9CC \uC801\uC5D0\uAC8C \uADFC\uC811 \uD53C\uD574\uAC00
-    30%, \uC5D8\uB9AC\uD2B8\xB7\uBCF4\uC2A4\uC5D0\uAC8C \uD53C\uD574\uAC00 10% \uB298\uC5B4\uB0A9\uB2C8\uB2E4."
+  Description: "HP 35% \uBBF8\uB9CC\uC778 \uC801\uC5D0\uAC8C \uADFC\uC811 \uD53C\uD574\uAC00 30%, \uC5D8\uB9AC\uD2B8\u00B7\uBCF4\uC2A4\uC5D0\uAC8C \uC8FC\uB294 \uD53C\uD574\uAC00 10% \uB298\uC5B4\uB0A9\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 00c507b373e4ce74896f79f7bad43977, type: 3}
   SoulId: sig_asha
   SoulEvent: 0

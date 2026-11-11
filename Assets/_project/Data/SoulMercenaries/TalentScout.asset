@@ -28,6 +28,11 @@ MonoBehaviour:
     Skills: []
     Effects:
     - {fileID: 11400000, guid: bd201501ff1dcce46874ea7e536173fa, type: 2}
+  - Bonuses: []
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects:
     - {fileID: 11400000, guid: 55ecf618de93dde429f65b469eabd236, type: 2}
   - Bonuses: []
     Modifiers: []
@@ -42,28 +47,8 @@ MonoBehaviour:
     Effects:
     - {fileID: 11400000, guid: 79ae390b16395c5439834fb87fa65c3b, type: 2}
   - Bonuses: []
-    Modifiers:
-    - Stat: 2
-      Value: 0.15
-      Scope: 0
-      Weapon: 
-      Kind: 0
-      School: 0
-      Skill: {fileID: 0}
+    Modifiers: []
     Motions: []
     Skills: []
-    Effects: []
-  - Bonuses:
-    - Stat: 5
-      Value: 0.1
-    Modifiers:
-    - Stat: 2
-      Value: 0.1
-      Scope: 0
-      Weapon: 
-      Kind: 0
-      School: 0
-      Skill: {fileID: 0}
-    Motions: []
-    Skills: []
-    Effects: []
+    Effects:
+    - {fileID: 11400000, guid: 95518c04a76fad642bd1e3a991ab322d, type: 2}

@@ -30,10 +30,18 @@ namespace SoulMercenaries
         [Tooltip("Enraged for good: each stat grows by this share of its total (.25 = +25%).")]
         public SoulStatBonus[] EnrageBuff = Array.Empty<SoulStatBonus>();
         public bool CanEnrage => EnrageTelegraphs != null && EnrageTelegraphs.Length > 0;
+        [Header("Shedding")]
+        [Tooltip("Struck hard enough, a piece breaks off its body and rises as one of these (the tomb giant's bones become skeletons). Empty: never.")]
+        public SoulMonsterData[] ShedMinions = Array.Empty<SoulMonsterData>();
+        [Tooltip("Share of its max HP lost for each piece it sheds.")]
+        [Range(0, 1)] public float ShedEvery = .12f;
+        [Tooltip("Only for its look: the skill whose effect shows the piece flying off (SoulBossEffects).")]
+        public SoulActiveSkillData ShedFx;
         public string DisplayName;
         public string Name => string.IsNullOrEmpty(DisplayName) ? Id : DisplayName;
 
         [Header("Look")]
+        public SoulBossVisualData BossVisual;
         [Tooltip("Use a complete monster sprite library (EnemyMonsterCatalog) instead of CharacterBuilder parts.")]
         public bool UseMonsterSprite = true;
         public EnemyRace MonsterRace = EnemyRace.Hog;

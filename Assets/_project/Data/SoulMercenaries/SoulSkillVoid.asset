@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: SoulSkillVoid
   m_EditorClassIdentifier: 
   SkillName: "\uACF5\uD5C8"
-  Description: "\uC2EC\uC5F0\uC758 \uAD70\uC8FC\uC758 \uAD8C\uB2A5. \uB300\uC0C1\uC758
-    \uBAA8\uB4E0 \uAC15\uD654\uB97C \uC9C0\uC6B0\uACE0 \uC785\uC744 \uB9C9\uC2B5\uB2C8\uB2E4."
+  Description: "\uC2EC\uC5F0\uC758 \uAD70\uC8FC\uC758 \uAD8C\uB2A5. \uB300\uC0C1\uC5D0\uAC8C \uAC78\uB9B0 \uAC15\uD654\uB97C \uBAA8\uB450 \uC9C0\uC6B0\uACE0 \uCE68\uBB35\uC2DC\uD0B5\uB2C8\uB2E4."
   Cooldown: 15
   SoulId: soul_void
   Trigger: 3
@@ -25,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 1
+  CastTween:
+    Style: 2
+    Strength: 1.03
+    Duration: 0
+    Keys: []
   StartFx: 1
-  ImpactFx: 4
+  ImpactFx: 10
   Costs:
   - Resource: 0
     Amount: 8
@@ -58,6 +62,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   RequiredJob: 
+  OriginJob: 
   Imbue:
     Kind: 0
     Chance:
@@ -101,6 +106,8 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 4
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
   CastTime: 0.8
   Status:
     Kind: 12

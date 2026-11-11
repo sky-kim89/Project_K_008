@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_nox
+  m_EditorClassIdentifier: 
+  Id: nox
+  DisplayName: "\uB179\uC2A4"
+  Template: {fileID: 11400000, guid: 920e13e9fe06c9c41a3a139487d03af8, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uADF8\uB9BC\uC790 \uAD70\uC8FC"
+  Concept: "\uADF8\uB9BC\uC790 \uC18D\uC5D0\uC11C \uB098\uD0C0\uB098 \uD55C\uC21C\uAC04\uC5D0
+    \uB05D\uB0C5\uB2C8\uB2E4. \uBCF8 \uC0AC\uB78C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC774\uB984 \uB9D0\uACE0\uB294 \uC54C\uB824\uC9C4 \uAC83\uC774 \uC5C6\uB2E4.
+    \uC758\uB8B0\uC11C\uB294 \uB298 \uADF8\uB9BC\uC790 \uC18D \uD0C1\uC790 \uC704\uC5D0
+    \uB193\uC5EC \uC788\uACE0, \uC77C\uC740 \uB298 \uB2E4\uC74C \uB0A0 \uC544\uCE68\uC5D0
+    \uB05D\uB098 \uC788\uB2E4. \uC774\uBC88 \uC758\uB8B0\uB294 \uB358\uC804 \uADF8
+    \uC790\uCCB4\uB77C\uACE0 \uD55C\uB2E4."
+  Up: 18
+  Down: 17
+  Stats:
+  - Stat: 18
+    Value: 10
+  - Stat: 21
+    Value: 4
+  - Stat: 16
+    Value: 4
+  - Stat: 20
+    Value: 2
+  Growth:
+  - Stat: 18
+    Value: 2
+  - Stat: 21
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b715a868160b292489fea32dd679391a, type: 2}
+  - {fileID: 11400000, guid: 88f7f2ab9b49ebc4b9480109ac789e3b, type: 2}
+  - {fileID: 11400000, guid: 13ae0b711474acb4b92eec24c8aa7652, type: 2}
+  - {fileID: 11400000, guid: 3417f596f023f0e40b60d125e51146bf, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 949f301bee3dd084c8402552e2ffe2a5, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair1#E6E0C8
+    Horns: 
+    Armor: ShinobuTunic
+    Helmet: 
+    Mask: 
+    Cape: Cape#1A1A1A
+    Weapon: 
+    Shield: 

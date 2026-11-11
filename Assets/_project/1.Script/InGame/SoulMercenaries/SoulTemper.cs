@@ -7,7 +7,7 @@ namespace SoulMercenaries
     public enum SoulNature { Reckless, Eager, Passive, Leader, Calm, Coward, Cautious, Fierce, Devoted, Loner, Cheerful, Cold }
 
     // 전투 스타일: how the guild tells it to fight, one choice an axis (saved as numbers — keep the order).
-    public enum SoulStyleAxis { Defense, Attack, Position, Engage }
+    public enum SoulStyleAxis { Defense, Attack, Position, Engage, Entry }
     public enum SoulDefenseStyle { Evade, Guard }
     public enum SoulAttackStyle { Skill, Balanced, Basic }
     // 전방: first in · 탱커 뒤: in once the front has closed · 측면: around the enemy's side · 중위: between the lines ·
@@ -17,6 +17,10 @@ namespace SoulMercenaries
     // then out of the enemy's reach until it is ready again · 받아치기: waits at the edge of the enemy's reach for it to
     // swing, gets out of the way, then punishes the opening · 견제: circles at the edge, strikes when its back is turned.
     public enum SoulEngageStyle { Press, HitAndRun, Counter, Harass }
+    // 진입: how it goes in on an enemy (the first time, and every time it goes back in). 곧장: walks up · 돌진: from a
+    // few cells out with its 이동 스킬 (돌진기 · 도약), or a dash when it has none · 간 보기: stops at the edge of the
+    // enemy's reach, sways and feints in and out until the enemy swings at nothing or turns away, then goes in.
+    public enum SoulEntryStyle { Straight, Rush, Probe }
 
     // A nature's habits in a fight (SoulTemper.Habit): the same style plays out a little differently for each one.
     public struct SoulHabit
@@ -42,6 +46,7 @@ namespace SoulMercenaries
             public SoulAttackStyle Attack;
             public SoulStance Position;
             public SoulEngageStyle Engage;
+            public SoulEntryStyle Entry;
             public float Resolve;   // its own nerve (crisis call, covering a comrade)
             public float Aura;      // what it does to the rest of the party's nerve
             public SoulHabit Habit;
@@ -52,29 +57,29 @@ namespace SoulMercenaries
 
         static readonly Nature[] Natures =
         {
-            new Nature { Name = "저돌적", Effect = "처음 보는 공격도 웬만하면 버팁니다 · 결의 높음", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Basic, Position = SoulStance.Front, Engage = SoulEngageStyle.Press, Resolve = .15f,
+            new Nature { Name = "저돌적", Effect = "처음 보는 공격도 웬만하면 버팁니다 · 결의 높음", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Basic, Position = SoulStance.Front, Engage = SoulEngageStyle.Press, Entry = SoulEntryStyle.Rush, Resolve = .15f,
                 Habit = Habit("기다리지 못하고 먼저 들어가 길게 몰아침", .4f, 3, .6f, 0, 1f) },
-            new Nature { Name = "적극적", Effect = "행동 속도 +4%", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Flank, Engage = SoulEngageStyle.HitAndRun,
+            new Nature { Name = "적극적", Effect = "행동 속도 +4%", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Flank, Engage = SoulEngageStyle.HitAndRun, Entry = SoulEntryStyle.Rush,
                 Habit = Habit("쉬지 않고 움직이며 금방 다시 들어감", .7f, 2, .7f, .1f, 1.4f) },
-            new Nature { Name = "수동적", Effect = "받는 물리 피해 -5%", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Basic, Position = SoulStance.BehindTank, Engage = SoulEngageStyle.Counter,
+            new Nature { Name = "수동적", Effect = "받는 물리 피해 -5%", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Basic, Position = SoulStance.BehindTank, Engage = SoulEngageStyle.Counter, Entry = SoulEntryStyle.Probe,
                 Habit = Habit("상대가 먼저 움직일 때까지 꿈쩍 않고 버팀", 1.6f, 1, 1.2f, .3f, .5f) },
-            new Nature { Name = "리더십", Effect = "공포 저항 +10% · 파티원 결의 +", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Skill, Position = SoulStance.Middle, Engage = SoulEngageStyle.Press, Aura = .08f,
+            new Nature { Name = "리더십", Effect = "공포 저항 +10% · 파티원 결의 +", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Skill, Position = SoulStance.Middle, Engage = SoulEngageStyle.Press, Entry = SoulEntryStyle.Straight, Aura = .08f,
                 Habit = Habit("동료와 박자를 맞춰 고르게 들고 남", 1f, 2, 1f, .2f, 1f) },
-            new Nature { Name = "침착함", Effect = "공격을 0.08초 빨리 읽음 · 공포 저항 +20%", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Middle, Engage = SoulEngageStyle.Counter, Resolve = .05f,
+            new Nature { Name = "침착함", Effect = "공격을 0.08초 빨리 읽음 · 공포 저항 +20%", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Middle, Engage = SoulEngageStyle.Counter, Entry = SoulEntryStyle.Probe, Resolve = .05f,
                 Habit = Habit("빈틈을 끝까지 지켜보다 정확히 찌름", 1.4f, 2, 1f, .3f, .8f, .1f) },
-            new Nature { Name = "겁쟁이", Effect = "회피 대시 +10% · 처음 보는 공격은 거의 다 피함 · 결의 낮음", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Basic, Position = SoulStance.Back, Engage = SoulEngageStyle.HitAndRun, Resolve = -.15f, Aura = -.03f,
+            new Nature { Name = "겁쟁이", Effect = "회피 대시 +10% · 처음 보는 공격은 거의 다 피함 · 결의 낮음", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Basic, Position = SoulStance.Back, Engage = SoulEngageStyle.HitAndRun, Entry = SoulEntryStyle.Probe, Resolve = -.15f, Aura = -.03f,
                 Habit = Habit("한 번 치고 멀찍이 물러나 한참 망설임", 1.6f, 1, 1.7f, .8f, 1.2f) },
-            new Nature { Name = "신중함", Effect = "몬스터 공격을 1.5배 빨리 익힘 · 위기를 일찍 판단", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Basic, Position = SoulStance.BehindTank, Engage = SoulEngageStyle.Counter, Resolve = -.05f,
+            new Nature { Name = "신중함", Effect = "몬스터 공격을 1.5배 빨리 익힘 · 위기를 일찍 판단", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Basic, Position = SoulStance.BehindTank, Engage = SoulEngageStyle.Counter, Entry = SoulEntryStyle.Probe, Resolve = -.05f,
                 Habit = Habit("충분히 거리를 두고 확실할 때만 들어감", 1.5f, 1, 1.3f, .5f, .8f) },
-            new Nature { Name = "호전적", Effect = "주는 피해 +5% · 결의 높음", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Front, Engage = SoulEngageStyle.Press, Resolve = .1f,
+            new Nature { Name = "호전적", Effect = "주는 피해 +5% · 결의 높음", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Front, Engage = SoulEngageStyle.Press, Entry = SoulEntryStyle.Rush, Resolve = .1f,
                 Habit = Habit("빈틈이 보이면 쉬지 않고 끝까지 몰아침", .5f, 3, .6f, 0, 1.1f, .05f) },
-            new Nature { Name = "헌신적", Effect = "막기 피해 경감 +10% · 파티원 결의 +", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Basic, Position = SoulStance.Escort, Engage = SoulEngageStyle.Press, Aura = .04f,
+            new Nature { Name = "헌신적", Effect = "막기 피해 경감 +10% · 파티원 결의 +", Defense = SoulDefenseStyle.Guard, Attack = SoulAttackStyle.Basic, Position = SoulStance.Escort, Engage = SoulEngageStyle.Press, Entry = SoulEntryStyle.Straight, Aura = .04f,
                 Habit = Habit("멀리 빠지지 않고 늘 가까이서 자리를 지킴", 1f, 2, .8f, 0, .7f) },
-            new Nature { Name = "독불장군", Effect = $"아군과 {LonerGap:0}칸 넘게 떨어지면 주는 피해 +10% · 리더십을 따르지 않음", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Flank, Engage = SoulEngageStyle.Harass, Aura = -.02f,
+            new Nature { Name = "독불장군", Effect = $"아군과 {LonerGap:0}칸 넘게 떨어지면 주는 피해 +10% · 리더십을 따르지 않음", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Flank, Engage = SoulEngageStyle.Harass, Entry = SoulEntryStyle.Rush, Aura = -.02f,
                 Habit = Habit("혼자 크게 돌며 제 박자로 빈틈을 찾음", .8f, 2, .9f, .4f, 1.5f) },
-            new Nature { Name = "낙천적", Effect = "피로 증가 -15% · 파티원 결의 +", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Basic, Position = SoulStance.Middle, Engage = SoulEngageStyle.Harass, Aura = .04f,
+            new Nature { Name = "낙천적", Effect = "피로 증가 -15% · 파티원 결의 +", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Basic, Position = SoulStance.Middle, Engage = SoulEngageStyle.Harass, Entry = SoulEntryStyle.Straight, Aura = .04f,
                 Habit = Habit("가볍게 들락날락하며 툭툭 건드림", .9f, 2, .9f, .2f, 1.2f) },
-            new Nature { Name = "냉철함", Effect = "치명타 확률 +5% · 스킬 소모 -10%", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Back, Engage = SoulEngageStyle.Harass,
+            new Nature { Name = "냉철함", Effect = "치명타 확률 +5% · 스킬 소모 -10%", Defense = SoulDefenseStyle.Evade, Attack = SoulAttackStyle.Skill, Position = SoulStance.Back, Engage = SoulEngageStyle.Harass, Entry = SoulEntryStyle.Probe,
                 Habit = Habit("빈틈에만 단 한 번, 가장 아프게", 1.2f, 1, 1f, .3f, .9f, .15f) },
         };
 
@@ -96,6 +101,7 @@ namespace SoulMercenaries
                 case SoulStyleAxis.Defense: return (int)info.Defense;
                 case SoulStyleAxis.Attack: return (int)info.Attack;
                 case SoulStyleAxis.Position: return (int)info.Position;
+                case SoulStyleAxis.Entry: return (int)info.Entry;
                 default: return (int)info.Engage;
             }
         }
@@ -166,10 +172,10 @@ namespace SoulMercenaries
 
         // ── combat styles ────────────────────────────────────────
 
-        public static readonly int[] OptionCounts = { 2, 3, 6, 4 };
+        public static readonly int[] OptionCounts = { 2, 3, 6, 4, 3 };
 
         public static string AxisName(SoulStyleAxis axis)
-            => axis == SoulStyleAxis.Defense ? "방어" : axis == SoulStyleAxis.Attack ? "공격" : axis == SoulStyleAxis.Position ? "포지션" : "교전";
+            => axis == SoulStyleAxis.Defense ? "방어" : axis == SoulStyleAxis.Attack ? "공격" : axis == SoulStyleAxis.Position ? "포지션" : axis == SoulStyleAxis.Entry ? "진입" : "교전";
 
         public static string OptionName(SoulStyleAxis axis, int value)
         {
@@ -177,6 +183,8 @@ namespace SoulMercenaries
             {
                 case SoulStyleAxis.Defense: return (SoulDefenseStyle)value == SoulDefenseStyle.Guard ? "막기 먼저" : "회피 먼저";
                 case SoulStyleAxis.Attack: return (SoulAttackStyle)value == SoulAttackStyle.Skill ? "스킬 위주" : (SoulAttackStyle)value == SoulAttackStyle.Basic ? "평타 위주" : "균형";
+                case SoulStyleAxis.Entry:
+                    return (SoulEntryStyle)value == SoulEntryStyle.Rush ? "돌진" : (SoulEntryStyle)value == SoulEntryStyle.Probe ? "간 보기" : "곧장";
                 case SoulStyleAxis.Engage:
                     switch ((SoulEngageStyle)value)
                     {
@@ -223,6 +231,13 @@ namespace SoulMercenaries
                     if (hero.Role == SoulRole.Tank || SoulDungeonSession.Backliner(hero, true)) return (int)SoulEngageStyle.Press;
                     if (hero.Role == SoulRole.Ranged || hero.Role == SoulRole.Support || SoulDungeonSession.CasterBehind(hero, true)) return (int)SoulEngageStyle.Harass;
                     return (int)(CanGuard(hero) ? SoulEngageStyle.Counter : SoulEngageStyle.HitAndRun);
+                case SoulStyleAxis.Entry:
+                    // the one who opens the fight, or one with a way to close in (돌진기 · 도약), goes in at speed; the
+                    // other fighters feel the enemy out first; a shooter or the healer never has to go in
+                    if (!SoulDungeonSession.Melee(hero) || SoulDungeonSession.Backliner(hero, true) || SoulDungeonSession.CasterBehind(hero, true))
+                        return (int)SoulEntryStyle.Straight;
+                    if (hero.Role == SoulRole.Tank || hero.ActiveSkills().Exists(SoulDungeonSession.Mobility)) return (int)SoulEntryStyle.Rush;
+                    return (int)SoulEntryStyle.Probe;
                 default:
                     if (hero.Role == SoulRole.Tank) return (int)SoulStance.Front;
                     if (hero.Recruit != null && hero.Recruit.Frontline) return (int)SoulStance.BehindTank;
@@ -255,6 +270,7 @@ namespace SoulMercenaries
         public static SoulStance Stance(SoulMercenary hero) => (SoulStance)Chosen(hero, SoulStyleAxis.Position);
         // (the core checks measure the rules themselves: Steady fights them all as 맞붙기)
         public static SoulEngageStyle Engage(SoulMercenary hero) => Steady ? SoulEngageStyle.Press : (SoulEngageStyle)Chosen(hero, SoulStyleAxis.Engage);
+        public static SoulEntryStyle Entry(SoulMercenary hero) => Steady ? SoulEntryStyle.Straight : (SoulEntryStyle)Chosen(hero, SoulStyleAxis.Entry);
 
         // ── 숙련: how quickly it decides in a style ──────────────
         // A style its nature prefers, or one it has used long enough (능숙), it acts in at once (몰입). Any other it
@@ -297,8 +313,8 @@ namespace SoulMercenaries
 
         // At no practice: 방어 reads an attack this much later, 공격 stops this long before a blow, 포지션 stops this
         // long before it heads somewhere new. Mistakes: a block raised too late (막기 먼저), a swing that goes nowhere.
-        // 교전: before it goes back in.
-        static readonly float[] Pause = { .35f, .45f, .7f, .5f };
+        // 교전: before it goes back in. 진입: before it goes in.
+        static readonly float[] Pause = { .35f, .45f, .7f, .5f, .5f };
         public const float GuardSlip = .3f, SwingSlip = .1f;
 
         // The core checks measure the rules, not hesitation nor the 교전 rhythm: they turn both off.
@@ -312,12 +328,12 @@ namespace SoulMercenaries
         public static float Hesitation(SoulMercenary hero, SoulStyleAxis axis, int value) => Pause[(int)axis] * (1 - Practice(hero, axis, value));
 
         public static float SlipChance(SoulMercenary hero, SoulStyleAxis axis, int value)
-            => axis == SoulStyleAxis.Position || axis == SoulStyleAxis.Engage || axis == SoulStyleAxis.Defense && value != (int)SoulDefenseStyle.Guard ? 0
+            => axis == SoulStyleAxis.Position || axis == SoulStyleAxis.Engage || axis == SoulStyleAxis.Entry || axis == SoulStyleAxis.Defense && value != (int)SoulDefenseStyle.Guard ? 0
                : (axis == SoulStyleAxis.Defense ? GuardSlip : SwingSlip) * (1 - Practice(hero, axis, value));
 
         public static float Slip(SoulCombatant unit, SoulStyleAxis axis)
         {
-            if (!(unit is SoulMercenary hero) || axis == SoulStyleAxis.Position || axis == SoulStyleAxis.Engage || Steady) return 0;
+            if (!(unit is SoulMercenary hero) || axis == SoulStyleAxis.Position || axis == SoulStyleAxis.Engage || axis == SoulStyleAxis.Entry || Steady) return 0;
             return SlipChance(hero, axis, Chosen(hero, axis)); // 회피 먼저 makes no mistake: it just reads late
         }
 
@@ -386,6 +402,26 @@ namespace SoulMercenaries
 
         public static float FatigueScale(SoulMercenary hero) => hero.Nature == SoulNature.Cheerful ? .85f : 1;
 
+        // ── 반응: whether it sees an attack coming at all ────────
+        // Dodging and blocking both start here (SoulDungeonSession.Reacted). Lv.1 20% → max level 40%, then up to +20% each
+        // from trainings, 숙련 against that kind of monster and how at home it is in its 방어 style (its nature's own or
+        // 능숙: all of it · the job's own: half to begin with · one it never used: none); never surely: 95% at most.
+
+        public const float ReactStart = .2f, ReactPart = .2f, ReactCap = .95f;
+
+        public static float ReactLevel(SoulMercenary hero) => ReactStart + ReactPart * (hero.Level - 1f) / (SoulMercenary.MaxLevel - 1);
+        public static float ReactTraining(SoulMercenary hero) => ReactPart * Mathf.Clamp01(hero.Trained / (float)SoulCampaign.MaxTrainings);
+        public static float ReactStyle(SoulMercenary hero, int value) => ReactPart * Practice(hero, SoulStyleAxis.Defense, value);
+        public static float ReactStyle(SoulMercenary hero) => ReactStyle(hero, Chosen(hero, SoulStyleAxis.Defense));
+        public static float ReactMastery(SoulMercenary hero, SoulMonsterData monster) => ReactPart * Mastery(hero, monster) / MasteryPoints.Length;
+
+        // Against a kind it knows nothing of (no monster: what it brings by itself).
+        public static float ReactChance(SoulMercenary hero, SoulMonsterData monster = null)
+            => Mathf.Min(ReactCap, ReactLevel(hero) + ReactTraining(hero) + ReactStyle(hero) + ReactMastery(hero, monster) + hero.GuildReact);
+
+        public static bool Reacts(SoulCombatant unit, SoulCombatant attacker, System.Random random)
+            => !(unit is SoulMercenary hero) || Steady || random.NextDouble() < ReactChance(hero, (attacker as SoulMonster)?.Data);
+
         // ── 숙련 against a monster: one number a kind ────────────
         // What it knows of a kind of monster = how many it has fought down (the codex) + how hard that kind has hit it
         // (HitsTaken: a hit +1, a hit that cost a fifth of its health or more +3; 신중함 +1 more each time). At 익숙 it
@@ -400,7 +436,7 @@ namespace SoulMercenaries
             if (monster == null) return 0;
             hero.Codex.TryGetValue(monster.Id, out var entry);
             hero.HitsTaken.TryGetValue(monster, out int hits);
-            return Mathf.RoundToInt(((entry != null ? entry.Defeated : 0) + hits) * SoulAptitude.GrowthScale(hero));
+            return Mathf.RoundToInt(((entry != null ? entry.Defeated : 0) + hits) * SoulAptitude.GrowthScale(hero) * (1 + hero.GuildMastery));
         }
 
         public static int Mastery(SoulMercenary hero, SoulMonsterData monster)
@@ -488,6 +524,12 @@ namespace SoulMercenaries
                     case SoulEngageStyle.Counter: lines.Add("적의 사거리 끝에서 공격을 기다렸다 빈틈에 반격"); break;
                     case SoulEngageStyle.Harass: lines.Add("주위를 돌며 등을 보이면 공격"); break;
                     default: lines.Add("붙어서 쉬지 않고 공격"); break;
+                }
+            if (!SoulDungeonSession.Backliner(hero) && SoulDungeonSession.Melee(hero))
+                switch (Entry(hero))
+                {
+                    case SoulEntryStyle.Rush: lines.Add(hero.ActiveSkills().Exists(SoulDungeonSession.Mobility) ? "이동 스킬을 아꼈다 진입할 때 사용" : "몇 칸 밖에서 대시로 파고듦"); break;
+                    case SoulEntryStyle.Probe: lines.Add("사거리 끝에서 들어가는 척하며 빈틈을 봄"); break;
                 }
             lines.Add("버릇: " + Habit(hero).Text);
             var attack = Attack(hero);

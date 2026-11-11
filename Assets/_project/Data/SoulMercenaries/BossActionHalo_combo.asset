@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc2fa7147fa93fc48aac7e5ba3fb38c9, type: 3}
+  m_Name: BossActionHalo_combo
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: 55cc0e0d112ae8f459b96f87562d8a9b, type: 2}
+  Frames:
+  - {fileID: 2002740392, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: -1867137025, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: 1349859864, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: -399750818, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: 2080530251, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: -345817727, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: -1696566402, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: -1835883619, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: -1663814962, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: -573732995, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: 1192543421, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  - {fileID: -134507150, guid: 3369d398c0d47d9409bbe2029783e24e, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 3
+  RecoveryFrames: 2
+  ActiveTime: 1.2
+  Recovery: 0.9
+  PulseInterval: 0.6
+  HitAtEnd: 0
+  HitEachTargetOnce: 0
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.4
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 6
+  JumpHeight: 2
+  Steps:
+  - Offset: {x: 0.8, y: 1.5}
+    Angle: 0
+    OverrideArea: 0
+    Shape: 0
+    Anchor: 0
+    Size: 0
+    Width: 0
+    Power: 0
+  - Offset: {x: 0.8, y: -1.5}
+    Angle: 0
+    OverrideArea: 0
+    Shape: 0
+    Anchor: 0
+    Size: 0
+    Width: 0
+    Power: 1.1
+  - Offset: {x: 3.6, y: 0}
+    Angle: 0
+    OverrideArea: 1
+    Shape: 0
+    Anchor: 2
+    Size: 3.6
+    Width: 1
+    Power: 1.6
+  HitTimes:
+  - 0
+  - 0.4
+  - 1.05
+  ActiveFrameTimes:
+  - 0
+  - 0.1
+  - 0.25
+  - 0.4
+  - 0.55
+  - 0.8
+  - 1.05

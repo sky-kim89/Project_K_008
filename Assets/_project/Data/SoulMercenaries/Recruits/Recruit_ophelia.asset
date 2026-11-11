@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_ophelia
+  m_EditorClassIdentifier: 
+  Id: ophelia
+  DisplayName: "\uC624\uD544\uB9AC\uC544"
+  Template: {fileID: 11400000, guid: 1761738f42d4ca940a962b1ced4497e3, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uC778\uD615\uC220\uC0AC"
+  Concept: "\uD5DD\uAC8A \uC778\uD615\uC5D0 \uBC14\uB298\uC744 \uAF42\uC73C\uBA70
+    \uC6C3\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC778\uD615 \uAC00\uAC8C \uC8FC\uC778\uC758 \uB538. \uC190\uB2D8\uC774
+    \uB9E1\uAE34 \uC778\uD615\uC5D0\uC11C \uC774\uC0C1\uD55C \uD798\uC744 \uB290\uB080
+    \uB4A4\uB85C \uC778\uD615\uC744 \uB2E4\uB978 \uC6A9\uB3C4\uB85C \uC4F0\uAE30
+    \uC2DC\uC791\uD588\uB2E4. \uC778\uD615\uB9C8\uB2E4 \uC774\uB984\uC774 \uC788\uB2E4."
+  Up: 19
+  Down: 17
+  Stats:
+  - Stat: 19
+    Value: 6
+  - Stat: 21
+    Value: 4
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 2e92e77b027cb984b96c5b6589fde472, type: 2}
+  - {fileID: 11400000, guid: 5f337c5ce472eca4ea71ab7d93a8c400, type: 2}
+  - {fileID: 11400000, guid: 5e67fe3b31032b04c9056ea4da26c818, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 1c272ad815d41c342b70543ed259c921, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair10#2A1A2A
+    Horns: 
+    Armor: Maid
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

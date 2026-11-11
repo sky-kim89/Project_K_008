@@ -26,8 +26,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 1
+  CastTween:
+    Style: 2
+    Strength: 1.03
+    Duration: 0
+    Keys: []
   StartFx: 1
-  ImpactFx: 21
+  ImpactFx: 36
   Costs:
   - Resource: 0
     Amount: 12

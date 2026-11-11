@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_cecilia
+  m_EditorClassIdentifier: 
+  Id: cecilia
+  DisplayName: "\uC138\uC2E4\uB9AC\uC544"
+  Template: {fileID: 11400000, guid: b8ba7ddcd9fc4834d8eb7640fb5bf7c6, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uBC31\uC740\uC758 \uCC3D\uAE30\uC0AC"
+  Concept: "\uAE30\uC0AC\uB2E8\uC758 \uB9C8\uC9C0\uB9C9 \uCC3D\uAE30\uC0AC\uC785\uB2C8\uB2E4."
+  Synopsis: "\uBC31\uC740 \uAE30\uC0AC\uB2E8\uC774 \uD574\uCCB4\uB41C \uB0A0 \uB2E8\uC7A5\uC5D0\uAC8C\uC11C
+    \uCC3D\uC744 \uBB3C\uB824\uBC1B\uC558\uB2E4. \uAE30\uC0AC\uB2E8\uC758 \uC774\uB984\uC744
+    \uB2E4\uC2DC \uC138\uC6B0\uB294 \uAC83\uC774 \uADF8\uB140\uC758 \uBAA9\uD45C\uB2E4.
+    \uAC11\uC637\uC740 \uB9E4\uC77C \uBC24 \uC9C1\uC811 \uB2E6\uB294\uB2E4."
+  Up: 16
+  Down: 19
+  Stats:
+  - Stat: 16
+    Value: 9
+  - Stat: 17
+    Value: 5
+  - Stat: 18
+    Value: 5
+  - Stat: 20
+    Value: 3
+  Growth:
+  - Stat: 16
+    Value: 2
+  - Stat: 17
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ab5141719f333754c80cd0ee7a2bafd3, type: 2}
+  - {fileID: 11400000, guid: edc3fb52ce6f4f84280286ad6a2585c1, type: 2}
+  - {fileID: 11400000, guid: 5a0de83feaf1bb24a9fb12b34a71be6a, type: 2}
+  - {fileID: 11400000, guid: b5c1bdd24aaf49646b2edfae4a7edd09, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 1afe2edd20752504182783712b5bc9d0, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair10#F0F0E0
+    Horns: 
+    Armor: CrossKnight
+    Helmet: 
+    Mask: 
+    Cape: Cape#D8D8E8
+    Weapon: 
+    Shield: 

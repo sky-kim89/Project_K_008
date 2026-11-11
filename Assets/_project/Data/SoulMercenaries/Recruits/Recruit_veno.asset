@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_veno
+  m_EditorClassIdentifier: 
+  Id: veno
+  DisplayName: "\uBCA0\uB178"
+  Template: {fileID: 11400000, guid: 920e13e9fe06c9c41a3a139487d03af8, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uB3C5\uC220\uC0AC"
+  Concept: "\uB3C5\uC744 \uC9C1\uC811 \uC870\uD569\uD569\uB2C8\uB2E4. \uB9DB\uB3C4
+    \uC9C1\uC811 \uBD05\uB2C8\uB2E4."
+  Synopsis: "\uC57D\uC0AC\uC600\uB2E4\uAC00 \uB3C5\uC744 \uB354 \uC798 \uB9CC\uB4E0\uB2E4\uB294
+    \uAC78 \uC54C\uACE0 \uC5C5\uC744 \uBC14\uAFE8\uB2E4. \uC790\uAE30 \uB3C5\uC5D0
+    \uB0B4\uC131\uC744 \uAE30\uB974\uB824\uACE0 \uB9E4\uC77C \uC870\uAE08\uC529 \uB9C8\uC2E0\uB2E4.
+    \uC5BC\uAD74\uBE5B\uC774 \uB298 \uCC3D\uBC31\uD558\uB2E4."
+  Up: 18
+  Down: 17
+  Stats:
+  - Stat: 18
+    Value: 6
+  - Stat: 21
+    Value: 4
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b715a868160b292489fea32dd679391a, type: 2}
+  - {fileID: 11400000, guid: fc652a8ae3bdd5f4785413794fb2f952, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: aaf42d3895cdfb0418d6f6cbd6a403d2, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair12#3A5A3A
+    Horns: 
+    Armor: PlagueDoctor
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

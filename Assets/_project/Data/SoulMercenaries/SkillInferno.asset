@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: SkillInferno
   m_EditorClassIdentifier: 
   SkillName: "\uC5C5\uD654\uC758 \uD3ED\uD48D"
-  Description: "\uAD11\uC5ED\uD615. \uB113\uC740 \uC9C0\uC5ED\uC744 \uAC70\uC13C
-    \uBD88\uAE38\uB85C \uC0BC\uCF1C \uC624\uB798 \uD0C0\uC624\uB974\uB294 \uD654\uC0C1\uC744
-    \uB0A8\uAE41\uB2C8\uB2E4."
+  Description: "\uB113\uC740 \uC9C0\uC5ED\uC744 \uAC70\uC13C \uBD88\uAE38\uB85C \uC0BC\uCF1C \uC624\uB798 \uD0C0\uB294 \uD654\uC0C1\uC744 \uB0A8\uAE41\uB2C8\uB2E4."
   Cooldown: 22
   SoulId: inferno
   Trigger: 9
@@ -26,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 9
+    Strength: 1.03
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 4
+  ImpactFx: 41
   Costs:
   - Resource: 1
     Amount: 36
@@ -131,7 +134,7 @@ MonoBehaviour:
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
-  Icon: {fileID: 21300000, guid: fb1b4d0a96f6773479e7307f4b16748d, type: 3}
+  Icon: {fileID: 21300000, guid: fa4f892a91054d3e846609d6c816bab7, type: 3}
   SelfBuffs: []
   Technique: 0
   ExecuteBelow: 0

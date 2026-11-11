@@ -3,6 +3,20 @@ using UnityEngine;
 
 namespace SoulMercenaries
 {
+    // 파티 설정: how a party looks after itself down there, set like a mercenary's style (SoulPartyPopup) and kept with
+    // the party. The defaults are the old fixed rules.
+    [System.Serializable]
+    public sealed class SoulPartyOrders
+    {
+        public float PotionHealth = .3f;      // 회복 포션: drunk at this share of HP (a greater one 5 points under it)
+        public bool PotionForWounds = true;   // also between fights, just to close wounds
+        public float CampFatigue = 40;        // 야영 (a camp kit): when someone is this tired (a fatigue tier's start) …
+        public int CampWounds = 2;            // … or this wounded
+
+        // The 야영 lines on offer: where 피곤, 지침 and 탈진 begin.
+        public static readonly float[] CampLines = { SoulFatigue.TierFrom[1], SoulFatigue.TierFrom[2], SoulFatigue.TierFrom[3] };
+    }
+
     // One of the company's parties: who goes, how deep, what it does there, what it takes along. Members stay
     // in their party while it is away (the roster lends them to the expedition) and come back to it.
     public sealed class SoulParty
@@ -13,6 +27,7 @@ namespace SoulMercenaries
         // Down to this floor, then no deeper: hunt (monsters) or farm (boss, chests, hidden stages) there.
         public int TargetFloor = 2;
         public SoulExploreMode TargetMode = SoulExploreMode.Hunt;
+        public SoulPartyOrders Orders = new SoulPartyOrders();
         // Provisions (준비물): kind and count, in the order chosen.
         public readonly List<SoulCarry> Carry = new List<SoulCarry>();
         // What it took down last time: packed again when everyone is home and the store has it all.
@@ -36,7 +51,7 @@ namespace SoulMercenaries
     }
 
     // The parties: formed in the guild, equipped in the storehouse, sent down together through the portal. A new
-    // company has StartingParties; the guild's 파티 편성 opens one more a level, MaxParties in all (PartyLimit).
+    // company has StartingParties; more open with the guild's level, MaxParties in all (PartyLimit).
     // Only the open ones are in Parties.
     public sealed partial class SoulCampaign
     {
@@ -62,6 +77,9 @@ namespace SoulMercenaries
         public SoulExpedition TripOf(SoulParty party) => Away.Find(trip => trip.Squad == party);
         public bool IsAway(SoulParty party) => TripOf(party) != null;
         public bool IsAway(SoulMercenary hero) => Away.Exists(trip => trip.Party.Contains(hero));
+        // Of the company, at home or away: the roster's book shows it, its level-up picks and style can be made.
+        // Gear, souls, wounds and parties stay at home only (Roster.Contains).
+        public bool InCompany(SoulMercenary hero) => hero != null && (Roster.Contains(hero) || IsAway(hero));
         // Mercenaries at home in no party.
         public List<SoulMercenary> Unassigned => Roster.FindAll(hero => PartyOf(hero) == null);
         // A party at home with people in it (sparring at the training ground uses the first one).
@@ -88,6 +106,13 @@ namespace SoulMercenaries
             if (IsAway(party)) return;
             party.TargetFloor = UnityEngine.Mathf.Clamp(floor, 1, SoulDungeonSession.FinalFloor);
             party.TargetMode = mode == SoulExploreMode.Farm ? SoulExploreMode.Farm : SoulExploreMode.Hunt;
+            Changed();
+        }
+
+        // 파티 설정 reach a party down there at once: its session holds the same orders.
+        public void ChangeOrders(SoulParty party, System.Action<SoulPartyOrders> change)
+        {
+            change(party.Orders);
             Changed();
         }
 

@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_elwin
+  m_EditorClassIdentifier: 
+  Id: elwin
+  DisplayName: "\uC5D8\uC708"
+  Template: {fileID: 11400000, guid: 5ce10672b5a1acc4ca1f7d9b19bf6775, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uC232 \uACBD\uBE44\uB300"
+  Concept: "\uC232\uC5D0 \uB4E4\uC5B4\uC628 \uC790\uB97C \uB193\uCE5C \uC801\uC774
+    \uC5C6\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC5D8\uD504 \uC232 \uACBD\uACC4\uB97C \uBC31 \uB144 \uB3D9\uC548 \uC9C0\uD0A8
+    \uACBD\uBE44\uB300\uC6D0. \uC232\uC774 \uC870\uC6A9\uD574\uC9C0\uC790 \uC2EC\uC2EC\uD574\uC11C
+    \uAE38\uB4DC\uC5D0 \uC654\uB2E4. \uC0AC\uB78C \uB098\uC774\uB97C \uBB3B\uB294
+    \uBC84\uB987\uC774 \uC788\uB2E4."
+  Up: 18
+  Down: 16
+  Stats:
+  - Stat: 18
+    Value: 6
+  - Stat: 20
+    Value: 4
+  - Stat: 16
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 1
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 353fe3d7fe4e8874db83f84924815569, type: 2}
+  - {fileID: 11400000, guid: f71ca28904c474e49ac27ab9503aa6c2, type: 2}
+  - {fileID: 11400000, guid: f9e431770af5afc47a3055ea39b8b2a8, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 1c6d9ce3602d7cc4eb945e333f7e45e4, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#3A5A2A
+    Horns: 
+    Armor: GuardianTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

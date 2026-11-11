@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: SkillHailBolt
   m_EditorClassIdentifier: 
   SkillName: "\uBE59\uCC3D \uD22C\uC0AC"
-  Description: "\uACF5\uACA9\uD615. \uCC98\uC74C \uB2FF\uB294 \uC801\uC5D0\uAC8C
-    \uB192\uC740 \uD53C\uD574\uB97C \uC8FC\uB294 \uC5BC\uC74C \uCC3D. \uB0C9\uAE30\uC640
-    12% \uD655\uB960\uC758 \uC9E7\uC740 \uBE59\uACB0\uC744 \uB0A8\uAE41\uB2C8\uB2E4."
+  Description: "\uC5BC\uC74C \uCC3D\uC744 \uB358\uC838 \uCC98\uC74C \uB9DE\uC740 \uC801\uC5D0\uAC8C \uD070 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \uB0C9\uAE30\uB97C \uB0A8\uAE30\uACE0 12% \uD655\uB960\uB85C \uC7A0\uC2DC \uC5BC\uB9BD\uB2C8\uB2E4."
   Cooldown: 10
   SoulId: hail_bolt
   Trigger: 9
@@ -26,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 0}
   Animation: 5
+  CastTween:
+    Style: 4
+    Strength: 0.97
+    Duration: 0
+    Keys: []
   StartFx: 3
-  ImpactFx: 4
+  ImpactFx: 28
   Costs:
   - Resource: 1
     Amount: 18
@@ -129,7 +132,7 @@ MonoBehaviour:
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
-  Icon: {fileID: 21300000, guid: 9bfe71b1205fb384db4646514d3b97d0, type: 3}
+  Icon: {fileID: 21300000, guid: 9421b400ac3c407694bf4cbcf4ead8aa, type: 3}
   SelfBuffs: []
   Technique: 0
   ExecuteBelow: 0

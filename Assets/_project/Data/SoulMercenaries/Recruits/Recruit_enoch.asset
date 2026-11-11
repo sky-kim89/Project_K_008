@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_enoch
+  m_EditorClassIdentifier: 
+  Id: enoch
+  DisplayName: "\uC5D0\uB179"
+  Template: {fileID: 11400000, guid: 1761738f42d4ca940a962b1ced4497e3, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uC7AC\uC559\uC758 \uC608\uC5B8\uC790"
+  Concept: "\uADF8\uAC00 \uC608\uC5B8\uD55C \uC7AC\uC559\uC740 \uBAA8\uB450 \uC77C\uC5B4\uB0AC\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC5D8\uD504 \uC655\uAD6D\uC758 \uBA78\uB9DD\uC744 \uC608\uC5B8\uD588\uB2E4\uAC00
+    \uCD94\uBC29\uB2F9\uD55C \uC608\uC5B8\uC790. \uC608\uC5B8\uB300\uB85C \uC655\uAD6D\uC774
+    \uBB34\uB108\uC9C0\uC790 \uC0AC\uB78C\uB4E4\uC740 \uADF8\uAC00 \uC800\uC8FC\uB97C
+    \uAC78\uC5C8\uB2E4\uACE0 \uBBFF\uC5C8\uB2E4. \uADF8\uB294 \uBD80\uC815\uD558\uC9C0
+    \uC54A\uC558\uB2E4."
+  Up: 19
+  Down: 16
+  Stats:
+  - Stat: 19
+    Value: 10
+  - Stat: 20
+    Value: 6
+  - Stat: 21
+    Value: 4
+  - Stat: 17
+    Value: 2
+  Growth:
+  - Stat: 19
+    Value: 2
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 2e92e77b027cb984b96c5b6589fde472, type: 2}
+  - {fileID: 11400000, guid: 5e67fe3b31032b04c9056ea4da26c818, type: 2}
+  - {fileID: 11400000, guid: d39596bd05139f94da75df235096c30f, type: 2}
+  - {fileID: 11400000, guid: 67b153613c1e79545b48792f9db51ed9, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: b99c5b6ef94e87b42819b7c5f6fa86e7, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair12#D8D0E8
+    Horns: 
+    Armor: Pharaon
+    Helmet: 
+    Mask: 
+    Cape: Cape#3A1A4A
+    Weapon: 
+    Shield: 

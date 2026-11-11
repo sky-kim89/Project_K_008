@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Tilemaps;
@@ -9,9 +9,10 @@ namespace SoulMercenaries
     // Map cell (x, y) with y growing downward maps to world (x, -y): row 0 is the top of the screen.
     //
     // Controls: left click = move order · left drag / right drag = pan · wheel = zoom · arrows/WASD = pan · Space = follow again.
+    // A camera that follows no one goes back to the leader after ReturnDelay seconds without input.
     public sealed class SoulWorldView : MonoBehaviour
     {
-        const float DragThreshold = 12f, MinZoom = 3.5f, DefaultZoom = 6.5f, MaxZoom = 30f;
+        const float DragThreshold = 12f, MinZoom = 3.5f, DefaultZoom = 6.5f, MaxZoom = 30f, ReturnDelay = 2f;
 
         public SoulGameplayController Controller;
         public SoulHudView Hud;
@@ -20,6 +21,16 @@ namespace SoulMercenaries
         public GameObject CharacterPrefab;
         public Sprite Ground;
         public Sprite MagicBolt, Arrow;
+        [Tooltip("0 uses the session floor. Practice can show its selected floor without changing combat strength.")]
+        public int AppearanceFloor;
+        int ArtFloor => AppearanceFloor > 0 ? AppearanceFloor : Controller.Session.Floor;
+        SoulFloorTheme ArtTheme => SoulFloorTheme.For(ArtFloor);
+        public Rect? ScreenArea { get; set; }
+        // Off in the boss practice scene: the camera stays on the boss.
+        public bool ReturnToLeader { get; set; } = true;
+        SpriteRenderer floorFilter;
+
+        public void SetZoom(float value) { zoom = Mathf.Clamp(value, MinZoom, MaxZoom); Camera.orthographicSize = zoom; }
 
         readonly Dictionary<SoulCombatant, SoulUnitView> units = new Dictionary<SoulCombatant, SoulUnitView>();
         // Hidden doors not found yet (they look like rock until then).
@@ -42,8 +53,8 @@ namespace SoulMercenaries
         Texture2D fogTexture;
         Color32[] fogPixels;
         int fogRevision = -1, fogLogged;
-        float zoom = DefaultZoom;
-        bool following = true, dragging, pressed;
+        float zoom = DefaultZoom, lastInput;
+        bool following = true, followLeader, dragging, pressed;
         Vector3 pressPosition, lastMouse, focus;
 
         public static Vector3 ToWorld(Vector2 position) => new Vector3(position.x, -position.y, 0);
@@ -69,9 +80,10 @@ namespace SoulMercenaries
         {
             following = false;
             focus = ToWorld(mapPosition);
+            lastInput = Time.unscaledTime;
         }
 
-        public void Follow() => following = true;
+        public void Follow() { following = true; followLeader = false; }
 
         // Move order on a tile (minimap / map popup): its center.
         public void Command(Vector2Int cell) => Command(Controller.Session.Map.Center(cell));
@@ -83,12 +95,13 @@ namespace SoulMercenaries
             var session = Controller.Session;
             var hero = Controller.SelectedMercenary;
             if (hero == null || !hero.Alive) return;
+            if (session.Duel) return; // the tournament: the mercenaries fight on their own
             var cell = session.Map.Cell(point);
             bool knownExit = session.IsExit(cell) && session.IsExitKnown(cell);
             if (!session.IsExplored(cell) && !knownExit) { Hud?.Toast("탐험하지 않은 지역입니다."); return; }
             if (!Controller.MoveParty)
             {
-                if (!session.SetDestination(hero, point, out Vector2 actual)) Hud?.Toast("도달할 수 없는 위치입니다.");
+                if (!session.Command(hero, point, out Vector2 actual)) Hud?.Toast("도달할 수 없는 위치입니다.");
                 else if (Vector2.Distance(actual, point) > .5f) Hud?.Toast("가장 가까운 이동 가능 위치로 보정했습니다.");
                 return;
             }
@@ -96,7 +109,7 @@ namespace SoulMercenaries
             int slot = 0;
             bool any = false;
             foreach (var member in session.Mercenaries)
-                if (member.Alive) any |= session.SetDestination(member, point + offsets[slot++ % offsets.Length], out Vector2 _);
+                if (member.Alive) any |= session.Command(member, point + offsets[slot++ % offsets.Length], out Vector2 _);
             if (!any) Hud?.Toast("도달할 수 없는 위치입니다.");
         }
 
@@ -107,12 +120,12 @@ namespace SoulMercenaries
             var map = session.Map;
             BuildGround(map);
             BuildFog(map);
-            BuildFilter(session.Wave ? Dusk : session.Theme.Filter);
+            BuildFilter(session.Wave ? Dusk : ArtTheme.Filter);
             effects = new GameObject("Effects").transform;
             effects.SetParent(transform, false);
             fieldFx = effects.gameObject.AddComponent<SoulFieldFx>();
 
-            foreach (var cell in session.Wave ? new List<Vector2Int>() : new List<Vector2Int>(session.Exits)) // (a wave's field has no way out)
+            foreach (var cell in session.Wave || session.Duel ? new List<Vector2Int>() : new List<Vector2Int>(session.Exits)) // (a wave's field and the arena have no way out)
             {
                 // Above the fog: a pathfinder knows where the portals are before the party has been there.
                 var marker = SoulSprites.Renderer("Exit", transform, SoulSprites.Diamond, Color.white, 720);
@@ -141,13 +154,13 @@ namespace SoulMercenaries
 
         void BuildGround(SoulMap map)
         {
-            var theme = Controller.Session.Theme;
+            var theme = ArtTheme;
             var root = new GameObject("Ground").transform;
             root.SetParent(transform, false);
             // a wave: the village's own fields (PaintFields), not the dungeon floor's ground
             var village = Controller.Session.Wave ? SoulCampaign.Current?.Data : null;
             bool fields = village != null && village.Tile('.') != null;
-            var floorGround = fields ? null : SoulSprites.FloorGround(Controller.Session.Floor);
+            var floorGround = fields ? null : SoulSprites.FloorGround(ArtFloor);
             if (fields) { }
             else if (floorGround != null)
             {
@@ -187,7 +200,7 @@ namespace SoulMercenaries
             Tile deepTile = MakeTile(SoulSprites.Pixel, new Color(.09f, .08f, .08f), 1.02f);
             var lavaTile = MakeTile(SoulSprites.Lava, Color.white, 1.01f);
             doorTile = MakeTile(SoulSprites.Door, Color.white, 1f);
-            int floor = Controller.Session.Floor;
+            int floor = ArtFloor;
             bool floorArt = !fields && SoulSprites.FloorWall(floor, 255, 0) != null;
             lava.color = theme.Tint; // the floor's own colour on the dungeon itself
             deep.color = rocks.color = floorArt || fields ? Color.white : theme.Tint; // floor wall art is coloured already
@@ -316,6 +329,9 @@ namespace SoulMercenaries
                 units[monster] = SoulUnitView.Create(monster, CharacterPrefab, unitRoot);
                 unseenMonsters.RemoveAt(i);
             }
+            // 사령술사의 해골: raised beside its master, seen at once
+            foreach (var raised in session.Minions)
+                if (raised.Alive && !units.ContainsKey(raised)) units[raised] = SoulUnitView.Create(raised, CharacterPrefab, unitRoot);
         }
 
         static bool TouchesFloor(SoulMap map, int x, int y)
@@ -356,11 +372,16 @@ namespace SoulMercenaries
         void BuildFilter(Color color)
         {
             var filter = SoulSprites.Renderer("FloorFilter", Camera.transform, SoulSprites.Pixel, color, 690);
+            floorFilter = filter;
             filter.transform.localPosition = new Vector3(0, 0, 2);
             filter.transform.localScale = new Vector3(600, 600, 1); // larger than any zoom level
         }
 
-        void OnDestroy() { if (fogTexture != null) Destroy(fogTexture); }
+        void OnDestroy()
+        {
+            if (fogTexture != null) Destroy(fogTexture);
+            if (floorFilter != null) Destroy(floorFilter.gameObject);
+        }
 
         void UpdateFog(SoulDungeonSession session)
         {
@@ -393,6 +414,7 @@ namespace SoulMercenaries
             if (session == null) return;
             UpdateFog(session);
             DrawTelegraphs(session);
+            DrawCasts(session);
             DrawObjects(session);
             SpawnSeenMonsters(session);
             foreach (var other in session.Shared.Heroes) if (!units.ContainsKey(other)) units[other] = SoulUnitView.Create(other, CharacterPrefab, unitRoot);
@@ -418,15 +440,23 @@ namespace SoulMercenaries
 
         void MoveCamera(SoulMap map)
         {
-            Rect area = Hud != null ? Hud.MapScreenRect : new Rect(0, 0, Screen.width, Screen.height);
+            Rect area = ScreenArea ?? (Hud != null ? Hud.MapScreenRect : new Rect(0, 0, Screen.width, Screen.height));
             if (area.width < 10 || area.height < 10) return;
             Camera.pixelRect = area;
             // Whole map on small dungeons; on large ones a regional view (the map popup shows the whole thing).
             float maxZoom = Mathf.Min(MaxZoom, Mathf.Max(map.Height, map.Width / Camera.aspect) / 2f + 1);
             zoom = Mathf.Clamp(zoom, MinZoom, maxZoom);
             Camera.orthographicSize = Mathf.Lerp(Camera.orthographicSize, zoom, 1 - Mathf.Exp(-12 * Time.unscaledDeltaTime));
-            var selected = Controller.SelectedMercenary;
-            if (following && selected != null && selected.Alive) focus = ToWorld(selected.Position);
+            SoulFloatingText.Zoom = Mathf.Max(1, Camera.orthographicSize / DefaultZoom);
+            var followed = followLeader ? Controller.Session.Leader : Controller.SelectedMercenary;
+            bool tracking = following && followed != null && followed.Alive;
+            if (!tracking && ReturnToLeader && Time.unscaledTime - lastInput > ReturnDelay)
+            {
+                following = followLeader = true;
+                followed = Controller.Session.Leader;
+                tracking = followed != null && followed.Alive;
+            }
+            if (tracking) focus = ToWorld(followed.Position);
             float halfH = Camera.orthographicSize, halfW = halfH * Camera.aspect;
             focus.x = map.Width <= halfW * 2 ? map.Width / 2f : Mathf.Clamp(focus.x, halfW - .5f, map.Width - halfW + .5f);
             focus.y = map.Height <= halfH * 2 ? -map.Height / 2f : Mathf.Clamp(focus.y, -map.Height + halfH - .5f, -halfH + .5f);
@@ -438,6 +468,7 @@ namespace SoulMercenaries
         {
             bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
             bool inside = Camera.pixelRect.Contains(Input.mousePosition);
+            if (Input.anyKey || Input.touchCount > 0 || Mathf.Abs(Input.mouseScrollDelta.y) > .01f) lastInput = Time.unscaledTime;
             if (inside && !overUi && Mathf.Abs(Input.mouseScrollDelta.y) > .01f) zoom *= Input.mouseScrollDelta.y > 0 ? .85f : 1.18f;
             if (Input.GetKeyDown(KeyCode.Space)) Follow();
             Vector2 keys = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
@@ -534,25 +565,40 @@ namespace SoulMercenaries
 
         readonly List<SoulTelegraph> floorTelegraphs = new List<SoulTelegraph>();
 
+        // 장판 표시 (설정): 몬스터 · 보스 · 아군 따로. The attacks land all the same.
+        // The ! and ? over a mercenary go with its attacker's areas: a pattern whose area is hidden marks nothing either.
+        static bool AreaShown(SoulCombatant caster)
+            => caster is SoulMonster monster ? monster.Data.Guardian ? BattleSettingsData.ShowBossAreas : BattleSettingsData.ShowMonsterAreas : BattleSettingsData.ShowAllyAreas;
+
         // Every party's attacks on this floor (the monsters' live with the party that moves them).
         void DrawTelegraphs(SoulDungeonSession session)
         {
             floorTelegraphs.Clear();
             foreach (var party in session.FloorParties) floorTelegraphs.AddRange(party.Telegraphs);
+            floorTelegraphs.AddRange(session.Shared.BossWarnings);
             foreach (var t in floorTelegraphs)
             {
+                var sprite = t.Shape == SoulAreaShape.Ring ? SoulSprites.Annulus(t.Width / t.Size) : t.Shape == SoulAreaShape.Circle ? SoulSprites.Disc : t.Shape == SoulAreaShape.Cone ? SoulSprites.Cone(t.Width) : SoulSprites.Pixel;
                 if (!telegraphs.TryGetValue(t, out var pair))
                 {
-                    var sprite = t.Shape == SoulAreaShape.Circle ? SoulSprites.Disc : t.Shape == SoulAreaShape.Cone ? SoulSprites.Cone(t.Width) : SoulSprites.Pixel;
                     pair = (SoulSprites.Renderer("Telegraph", transform, sprite, Color.clear, -40), SoulSprites.Renderer("TelegraphFill", transform, sprite, Color.clear, -39));
                     telegraphs[t] = pair;
                 }
+                pair.zone.sprite = pair.fill.sprite = sprite;
+                pair.zone.enabled = pair.fill.enabled = AreaShown(t.Caster);
+                if (!pair.zone.enabled) continue;
                 Shape(t, pair.zone, 1);
-                Shape(t, pair.fill, t.Progress);
+                Shape(t, pair.fill, t.Shape == SoulAreaShape.Ring ? 1 : t.Progress);
                 // Enemy areas are the loud red warning; the party's own swings are a quiet blue sweep, so a
                 // screen full of allied attacks never drowns out the one thing the player must step out of.
                 bool threat = t.Hostile;
                 float weight = t.Signature ? 1f : .55f; // a named boss pattern shouts, an ordinary swing does not
+                if (t.Data != null && t.Data.Action != null && t.Elapsed >= t.WindUp)
+                {
+                    pair.zone.color = new Color(1f, .28f, .04f, .24f);
+                    pair.fill.color = new Color(1f, .48f, .08f, .22f);
+                    continue;
+                }
                 if (!t.Struck)
                 {
                     pair.zone.color = threat
@@ -577,6 +623,32 @@ namespace SoulMercenaries
                 Destroy(telegraphs[t].fill.gameObject);
                 telegraphs.Remove(t);
             }
+        }
+
+        // A skill being readied shows its name on a gauge over its caster, filling as its wind-up runs: a skill's or
+        // a spell's warning, a named boss pattern, a spell bolt not yet loosed. Before PlayEvents, so the Skill event
+        // that comes with it finds the name already shown.
+        void DrawCasts(SoulDungeonSession session)
+        {
+            foreach (var t in floorTelegraphs)
+            {
+                if (t.Struck || t.Caster == null || t.Elapsed < 0 || t.Elapsed >= t.WindUp) continue;
+                if (t.Caster is SoulMonster boss && boss.BossCast != null) continue; // its cast below
+                var skill = t.Skill ?? t.FxSkill;
+                if (skill == null && !t.Signature) continue; // an ordinary swing
+                if (units.TryGetValue(t.Caster, out var view)) view.ShowCast(skill != null ? skill.SkillName : t.Name, t.Progress);
+            }
+            foreach (var party in session.FloorParties)
+            {
+                foreach (var shot in party.SkillProjectiles)
+                    if (!shot.Launched && !shot.Finished && shot.WindUp > 0 && units.TryGetValue(shot.Owner, out var caster))
+                        caster.ShowCast(shot.Skill.SkillName, 1 - shot.Delay / shot.WindUp);
+                if (party.ShortcutCast is SoulDungeonSession.SoulShortcutCast way && units.TryGetValue(way.Guide, out var guide))
+                    guide.ShowCast(way.Skill.SkillName, way.Progress);
+            }
+            foreach (var entry in units)
+                if (entry.Key is SoulMonster monster && monster.BossCast != null && monster.BossCast.Elapsed < monster.BossCast.WindUp)
+                    entry.Value.ShowCast(monster.BossCast.Area.Data.SkillName, monster.BossCast.Elapsed / Mathf.Max(.01f, monster.BossCast.WindUp));
         }
 
         SpriteRenderer campfire;
@@ -634,6 +706,7 @@ namespace SoulMercenaries
             var transform = renderer.transform;
             switch (t.Shape)
             {
+                case SoulAreaShape.Ring:
                 case SoulAreaShape.Circle:
                     transform.position = ToWorld(t.CircleCenter);
                     transform.rotation = Quaternion.identity;
@@ -656,7 +729,18 @@ namespace SoulMercenaries
 
         // Ranged patterns (bows, magic) show a projectile from the attacker to the target.
         // The game's sounds (AudioManager keeps each within its budget, so a big fight does not roar).
-        static void Sound(SfxKey key, float volume = 1f) => AudioManager.Instance?.Play(key, volume);
+        // Only the watched party is heard: its heroes' deeds, blows on them, and monsters in its sight.
+        bool audible = true;
+        void Sound(SfxKey key, float volume = 1f) { if (audible) AudioManager.Instance?.Play(key, volume); }
+
+        static bool Audible(SoulDungeonSession mine, SoulCombatEvent evt)
+        {
+            if (evt.Actor is SoulMercenary a && mine.Mercenaries.Contains(a)) return true;
+            if (evt.Target is SoulMercenary t && mine.Mercenaries.Contains(t)) return true;
+            if (evt.Actor is SoulMercenary || evt.Target is SoulMercenary) return false; // another party's
+            var who = evt.Actor ?? evt.Target;
+            return who != null && mine.IsSeen(mine.Map.Cell(who.Position));
+        }
 
         // A swing sounds like its weapon: bow, spell, shove (knockback), or blade.
         static SfxKey AttackSound(SoulCombatEvent evt)
@@ -680,7 +764,14 @@ namespace SoulMercenaries
             if ((pattern == null && !spell) || from == null || to == null) return;
             bool magic = spell || pattern.CastsSkills || pattern.DamageSchool == SoulDamageSchool.Magic;
             if (!magic && pattern.Range < 2.5f) return;
-            SoulProjectileFx.Spawn(effects, magic ? MagicBolt : Arrow, from.BodyPosition, to.BodyPosition);
+            if (magic)
+            {
+                // a mage's own blow: a bolt of its element, bursting on the target
+                var palette = pattern != null ? SoulSkillFx.PaletteOf(pattern.DamageKind, SoulDamageSchool.Magic) : SoulFxPalette.Arcane;
+                SoulProjectileFx.Spell(effects, MagicBolt, from.BodyPosition, to.BodyPosition, palette);
+                return;
+            }
+            SoulProjectileFx.Spawn(effects, Arrow, from.BodyPosition, to.BodyPosition);
         }
 
         // What happened on the floor (every party's feed: a monster's blows are in the feed of the party moving it).
@@ -690,17 +781,19 @@ namespace SoulMercenaries
             foreach (var party in session.FloorParties)
             {
                 if (party != session && !party.Active) { party.CombatEvents.Clear(); continue; }
-                PlayFeed(party);
+                PlayFeed(party, session);
             }
+            audible = true;
         }
 
         // Whose skill already showed its start impact while winding up (its Skill event then skips it).
         readonly Dictionary<SoulUnitView, SoulActiveSkillData> started = new Dictionary<SoulUnitView, SoulActiveSkillData>();
 
-        void PlayFeed(SoulDungeonSession session)
+        void PlayFeed(SoulDungeonSession session, SoulDungeonSession mine)
         {
             foreach (var evt in session.CombatEvents)
             {
+                audible = Audible(mine, evt);
                 SoulUnitView actor = null;
                 var actorKey = evt.Actor ?? evt.Target;
                 if (actorKey != null) units.TryGetValue(actorKey, out actor);
@@ -732,14 +825,13 @@ namespace SoulMercenaries
                             actor?.PlayAttack(evt.Pattern, evt.Target, evt.Magic);
                             if (!evt.Magic) Projectile(evt.Pattern, actor, target); // a spell's bolt flies when its circle lands
                         }
-                        if (actor != null) SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .3f, evt.Label, SoulUi.Accent, 3.2f);
+                        // its name: on the gauge that filled while it wound up, or (an instant one) on the plate, full
+                        if (actor != null && !actor.CastShown(evt.Label)) actor.FlashCast(evt.Label);
                         break;
                     case SoulEventKind.Hit:
                         if (target == null) break;
                         target.PlayHit(actor != null && actor != target ? actor.transform.position : (Vector3?)null);
-                        // A hit that takes a real bite out of the bar is felt, not just counted.
-                        float bite = evt.Amount / Mathf.Max(1, evt.Target.Stats.Total(StatType.MaxHp));
-                        if (bite > .08f) CameraShaker.Impulse(Mathf.Min(.5f, bite * 2.5f), target.transform.position);
+                        // no shake for a plain hit: many at once piled up until the fight could not be followed
                         if (evt.Critical) SoulFloatingText.Spawn(effects, target.HeadPosition, Mathf.CeilToInt(evt.Amount) + "!", new Color(1f, .82f, .2f), 5.5f); // 치명타: bigger, gold
                         else SoulFloatingText.Spawn(effects, target.HeadPosition, Mathf.CeilToInt(evt.Amount).ToString(), evt.Target is SoulMercenary ? SoulUi.Bad : Color.white);
                         break;
@@ -748,8 +840,20 @@ namespace SoulMercenaries
                         target.PlayRoll();
                         SoulFloatingText.Spawn(effects, target.HeadPosition, "구르기", SoulUi.SubText, 3f);
                         break;
+                    case SoulEventKind.Dash:
+                        if (target == null) break;
+                        target.PlayDash();
+                        if (!string.IsNullOrEmpty(evt.Label)) SoulFloatingText.Spawn(effects, target.HeadPosition, evt.Label, SoulUi.SubText, 3f);
+                        break;
                     case SoulEventKind.Flank:
                         if (target != null) SoulFloatingText.Spawn(effects, target.HeadPosition + Vector3.up * .45f, "측면!", SoulUi.Accent, 3f);
+                        break;
+                    case SoulEventKind.Noticed:
+                    case SoulEventKind.Unaware:
+                        if (AreaShown(evt.Actor)) target?.ShowReaction(effects, evt.Kind == SoulEventKind.Noticed);
+                        break;
+                    case SoulEventKind.TooLate:
+                        if (AreaShown(evt.Actor)) target?.FailReaction(effects);
                         break;
                     case SoulEventKind.Miss:
                         if (target != null) SoulFloatingText.Spawn(effects, target.HeadPosition, "빗나감", SoulUi.SubText, 3f);
@@ -787,9 +891,19 @@ namespace SoulMercenaries
                             SoulSkillFx.PlayStart(effects, evt.Started, actor);
                             started[actor] = evt.Started;
                         }
-                        // Named boss patterns announce themselves; an ordinary swing is told by its area alone.
-                        if (actor != null && !string.IsNullOrEmpty(evt.Label))
-                            SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .4f, evt.Label, SoulUi.Bad, 3.8f);
+                        // Named patterns announce themselves on the cast gauge (DrawCasts); an ordinary swing is told by its area alone.
+                        break;
+                    case SoulEventKind.BossDrop:
+                        if (evt.Drop != null) SoulBossDropFx.Spawn(effects, evt.Drop, Camera);
+                        break;
+                    case SoulEventKind.BossLift:
+                        Sound(SfxKey.SKILL_BossEnrage);
+                        SoulBossFx.Lift(effects, evt, actor);
+                        if (evt.Actor != null) Hud?.Toast((evt.Actor as SoulMonster)?.Data.Name + " 공중 진입 · 무적");
+                        break;
+                    case SoulEventKind.BossLand:
+                        Sound(SfxKey.SKILL_BossSlam);
+                        SoulBossFx.Landing(effects, evt, actor);
                         break;
                     case SoulEventKind.Enrage:
                         if (actor == null) break;
@@ -811,6 +925,9 @@ namespace SoulMercenaries
                         break;
                     case SoulEventKind.Trap:
                         if (target != null) SoulFloatingText.Spawn(effects, target.HeadPosition + Vector3.up * .3f, "함정!", SoulUi.Bad, 3.6f);
+                        break;
+                    case SoulEventKind.Blink:
+                        target?.Snap();
                         break;
                     case SoulEventKind.TrapFound:
                         if (actor != null) SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .3f, "함정 해제", SoulUi.Good, 3.2f);

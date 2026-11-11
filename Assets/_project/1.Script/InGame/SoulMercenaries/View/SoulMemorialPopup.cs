@@ -51,7 +51,7 @@ namespace SoulMercenaries
 
             // the codex: everyone who served
             SoulKit.Section(main, "용병 도감", $"{Campaign.Records.Count}명 · 전사 {fallen.Count}");
-            var cards = SoulKit.Grid(main, new Vector2(220, 280), 12);
+            var cards = SoulKit.FitGrid(main, 220, 280, 12);
             var records = new List<SoulMercenaryRecord>(Campaign.Records);
             records.Sort((a, b) => a.Status == b.Status ? b.Level.CompareTo(a.Level) : a.Status.CompareTo(b.Status));
             foreach (var record in records) RecordCard(cards, record);

@@ -7,7 +7,7 @@ using UnityEngine;
 public static partial class SoulMercenariesContentCreator
 {
     // Called after Talentize and the book upgrades, so rebuilding content keeps the same classification.
-    [MenuItem("Tools/Project K/영혼 용병단/직업 스킬 분류 적용")]
+    [MenuItem(ProjectKMenu.SoulDev + "직업 스킬 분류 적용")]
     public static void ApplySkillCatalog()
     {
         SoulActiveSkillData S(string file) => AssetDatabase.LoadAssetAtPath<SoulActiveSkillData>(DataPath + "/" + file + ".asset");
@@ -21,9 +21,8 @@ public static partial class SoulMercenariesContentCreator
             {
                 var skill = S(file);
                 if (skill == null) throw new Exception("Missing job skill: " + file);
-                foreach (var form in new[] { skill, skill.UpgradeTo })
+                foreach (var form in new[] { skill })
                 {
-                    if (form == null) continue;
                     form.OriginJob = job;
                     form.RequiredJob = grade == 1 ? "" : job;
                     form.Grade = grade;
@@ -50,16 +49,17 @@ public static partial class SoulMercenariesContentCreator
         {
             EditorUtility.CopySerialized(S("SkillQuickShot"), item); item.name = "SkillRecoilShot";
             item.SoulId = "recoil_shot"; item.SkillName = "반동 사격";
+            item.Icon = IconSprite("skill:recoil_shot");
             item.Description = "화살로 적을 밀쳐 내며 뒤로 물러나 거리를 벌립니다.";
             item.Knockback = 1.2f; item.Retreat = 1.5f; item.Cooldown = 12; item.CastTime = .6f;
             item.Damage = Value(4, Term(StatType.Agility, .8f));
             item.Costs = new[] { new SoulResourceCost { Resource = SoulResource.Stamina, Amount = 10 } };
-            item.UpgradeTo = null;
         });
         Asset("SkillRallySignal", (SoulActiveSkillData item) =>
         {
             EditorUtility.CopySerialized(S("SkillWarCry"), item); item.name = "SkillRallySignal";
             item.SoulId = "rally_signal"; item.SkillName = "퇴로의 신호";
+            item.Icon = IconSprite("skill:rally_signal");
             item.Description = "주변 동료에게 안전한 길을 알려 잠시 이동 속도와 회피를 높입니다.";
             item.Radius = Value(5); item.Duration = Value(6); item.Cooldown = 24;
             item.SelfBuffs = new[] {
@@ -67,16 +67,15 @@ public static partial class SoulMercenariesContentCreator
                 new SoulBuffEffect { Stat = StatType.Evasion, Amount = Value(.1f) }
             };
             item.RequiredTalent = AssetDatabase.LoadAssetAtPath<SoulTalentData>(DataPath + "/TalentScout.asset");
-            item.UpgradeTo = null;
         });
 
         Skills("검사", 1, "ActionAnkleStrike", "ActionWhirl");
         Skills("검사", 2, "SkillIssen", "SkillExecution");
         Skills("검사", 3, "SkillHeavenBlade");
-        Skills("수호자", 1, "ActionCharge", "ActionTaunt", "SkillTaunt");
+        Skills("수호자", 1, "ActionCharge", "ActionTaunt", "SkillTaunt", "SkillGroundSlam", "SkillLeapShockwave"); // (중병기술: the guardian's)
         Skills("수호자", 2, "SkillGuardianCry", "SkillIronWall");
         Skills("수호자", 3, "SkillBastion");
-        Skills("투사", 1, "ActionKick", "ActionRake", "ActionKihap", "SkillRageCharge", "SkillGroundSlam", "SkillLeapShockwave");
+        Skills("투사", 1, "ActionKick", "ActionRake", "ActionKihap", "SkillRageCharge");
         Skills("투사", 2, "SkillRoar", "SkillFrenzy");
         Skills("투사", 3, "SkillPackCall");
         Skills("궁수", 1, "SkillQuickShot", "SkillPinShot", "SkillAlertShot");
@@ -94,10 +93,11 @@ public static partial class SoulMercenariesContentCreator
         Skills("소환사", 1, "ActionNatureCommunion", "SkillSummonFire");
         Skills("소환사", 2, "SkillSummonFrost", "SkillSummonWind");
         Skills("소환사", 3, "SkillSummonLight");
-        Skills("", 1, "SkillWarCry", "SkillBattleFocus", "ActionEncourage", "ActionFirstAid", "ActionSecondWind", "ActionCatchBreath", "ActionSprint", "ActionApplyPoison");
+        // 공통 스킬: no job, offered on any level-up (SoulCampaign.CommonSkill)
+        Skills("", 1, "SkillWarCry", "SkillBattleFocus", "ActionEncourage", "ActionFirstAid", "ActionSecondWind", "ActionCatchBreath", "ActionSprint", "ActionApplyPoison",
+            "ActionDoubleThrust", "ActionAmbush");
         // A simple trap is transferable; 탐색술 itself is a job-only talent.
         S("SkillTrap").RequiredTalent = null;
-        if (S("SkillTrap").UpgradeTo != null) S("SkillTrap").UpgradeTo.RequiredTalent = null;
         Passives("검사", "PassiveActionComboFinish", "PassiveActionRollSlash");
         Passives("수호자", "PassiveActionGuardThrust");
         Passives("투사", "PassiveActionEvadeFollowup");
@@ -121,20 +121,24 @@ public static partial class SoulMercenariesContentCreator
             village.AllSkills = All<SoulActiveSkillData>(); EditorUtility.SetDirty(village);
         }
         ApplyMageSpecializations();
+        ApplyWeaponJobs();
+        ApplyNecromancer();
+        ApplyRosterExpansion();
         RemoveStyleSkills();
+        ApplyDescriptions();
         ApplyCastTweens();
         AssetDatabase.SaveAssets();
         Debug.Log($"Job skill catalog applied: {actives.Count} active skills, {passives.Count} passive skills.");
     }
 
-    [MenuItem("Tools/Project K/영혼 용병단/직업 스킬 분류 검증")]
+    [MenuItem(ProjectKMenu.SoulDev + "직업 스킬 분류 검증")]
     public static void ValidateSkillCatalog()
     {
         T Load<T>(string file) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(DataPath + "/" + file + ".asset");
         var village = Load<SoulVillageData>("Village");
         var rules = Load<SoulStatRules>("StatRules");
         var skills = All<SoulActiveSkillData>();
-        foreach (string job in new[] { "검사", "수호자", "투사", "궁수", "길잡이", "마법사", "성직자", "소환사", "화염마법사", "빙결마법사", "저주술사" })
+        foreach (string job in new[] { "검사", "수호자", "투사", "궁수", "길잡이", "마법사", "성직자", "소환사", "화염마법사", "빙결마법사", "저주술사", LancerJob, AssassinJob, NecromancerJob })
         {
             int lower = 0, exclusive = 0;
             foreach (var skill in skills)
@@ -144,7 +148,6 @@ public static partial class SoulMercenariesContentCreator
                 else { exclusive++; Require(skill.RequiredJob == job, skill.name + " is exclusive"); }
                 Require(skill.HasEffect() && skill.Icon != null, skill.name + " has an effect and icon");
                 Require(Array.IndexOf(village.TrainingActives, skill) >= 0 && Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0, skill.name + " is obtainable");
-                if (skill.UpgradeTo != null) Require(skill.UpgradeTo.OriginJob == job && skill.UpgradeTo.RequiredJob == skill.RequiredJob, skill.name + " upgrade keeps its access rules");
             }
             Require(lower >= 2 && exclusive >= 3, $"{job}: {lower} lower skills, {exclusive} exclusive skills");
         }
@@ -177,11 +180,11 @@ public static partial class SoulMercenariesContentCreator
             hero.LevelOffer.Clear();
             foreach (var card in campaign.LevelOffer(hero))
             {
-                if (card.Skill != null) { Require(SoulCampaign.OwnJobSkill(hero, card.Skill), "level cards only contain own-job skills"); ownSkillOffered = true; }
-                if (card.Passive != null) Require(SoulCampaign.OwnJobSkill(hero, card.Passive), "level cards only contain own-job passives");
+                if (card.Skill != null) { Require(campaign.LevelSkill(hero, card.Skill), "level cards only contain own-job and common skills"); ownSkillOffered |= SoulCampaign.OwnJobSkill(hero, card.Skill); }
+                if (card.Passive != null) Require(campaign.LevelSkill(hero, card.Passive), "level cards only contain own-job and common passives");
             }
         }
         Require(ownSkillOffered, "own-job skills appear on level-up");
-        Debug.Log("Skill catalog checks passed: eleven jobs, book learning and level-up isolation.");
+        Debug.Log("Skill catalog checks passed: fourteen jobs, book learning and level-up isolation.");
     }
 }

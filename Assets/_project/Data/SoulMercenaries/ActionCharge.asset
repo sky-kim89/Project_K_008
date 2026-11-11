@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ActionCharge
   m_EditorClassIdentifier: 
   SkillName: "\uB3CC\uC9C4"
-  Description: "\uBAB8\uC744 \uB358\uC838 \uB4E4\uC774\uBC1B\uACE0 \uBC00\uCCD0 \uB0C5\uB2C8\uB2E4."
+  Description: "\uBAB8\uC744 \uB358\uC838 \uC801\uC744 \uB4E4\uC774\uBC1B\uACE0 \uBC00\uC5B4\uB0C5\uB2C8\uB2E4."
   Cooldown: 0
   SoulId: act_charge
   Trigger: 3
@@ -24,8 +24,13 @@ MonoBehaviour:
   Basic: 0
   Motion: {fileID: 11400000, guid: adb9fc7e20528e94887f361315f3bdf3, type: 2}
   Animation: 4
+  CastTween:
+    Style: 7
+    Strength: 0.91
+    Duration: 0
+    Keys: []
   StartFx: 2
-  ImpactFx: 1
+  ImpactFx: 26
   Costs: []
   DamageSchool: 0
   DamageKind: 1
@@ -97,6 +102,7 @@ MonoBehaviour:
     Maximum: 1e+9
   Knockback: 0
   Range: 0
+  Advance: 1.1
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 0

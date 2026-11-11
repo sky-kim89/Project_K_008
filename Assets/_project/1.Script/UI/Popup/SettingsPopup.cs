@@ -47,6 +47,10 @@ public sealed class SettingsPopup : PopupBase
     static readonly Color PillOff   = new(0.28f, 0.28f, 0.34f, 1f);
     static readonly Color PillValue = new(0.18f, 0.34f, 0.58f, 1f);
 
+    const float RowStep = 96f, RowBelowLast = 24f, AreaPillWidth = 140f, AreaPillGap = 10f, AreaPillRight = 28f;
+    readonly List<(Image pill, System.Func<bool> shown)> _areaPills = new();
+    RectTransform _areaRow;
+
     protected override void OnBeforeOpen()
     {
         // 언어 이름은 원어 고정 — 지금 언어로 되번역하지 않는다.
@@ -104,8 +108,49 @@ public sealed class SettingsPopup : PopupBase
 
     void SetHeight(float height)
     {
+        if (_areaRow == null) BuildAreaRow();
+        _areaRow.anchoredPosition = new Vector2(_areaRow.anchoredPosition.x, RowBelowLast - height);
+        height += RowStep;
         _panelRect.sizeDelta = new Vector2(_panelRect.sizeDelta.x, height);
         _borderRect.sizeDelta = new Vector2(_borderRect.sizeDelta.x, height + 6f);
+    }
+
+    // 장판 표시: 맨 아래 한 줄에 몬스터 · 보스 · 아군 알약 셋. 줄은 전체 화면 행을 본떠 만든다 (플랫폼마다 그 행이 꺼져 있어도 복제본은 켠다).
+    void BuildAreaRow()
+    {
+        var row = Instantiate(_fullscreenButton, _fullscreenButton.transform.parent);
+        row.name = "AreaRow";
+        row.enabled = false;
+        row.gameObject.SetActive(true);
+        _areaRow = (RectTransform)row.transform;
+        row.transform.Find("Body/Label").GetComponent<TextMeshProUGUI>().text = "장판 표시";
+        var template = (RectTransform)row.transform.Find("Body/StatePill");
+        AreaPill(template, 0, "몬스터", () => BattleSettingsData.ShowMonsterAreas, on => BattleSettingsData.Change(s => s.SetShowMonsterAreas(on)));
+        AreaPill(template, 1, "보스", () => BattleSettingsData.ShowBossAreas, on => BattleSettingsData.Change(s => s.SetShowBossAreas(on)));
+        AreaPill(template, 2, "아군", () => BattleSettingsData.ShowAllyAreas, on => BattleSettingsData.Change(s => s.SetShowAllyAreas(on)));
+        Destroy(template.gameObject);
+    }
+
+    void AreaPill(RectTransform template, int index, string label, System.Func<bool> shown, System.Action<bool> set)
+    {
+        var rect = Instantiate(template, template.parent);
+        rect.name = label;
+        rect.sizeDelta = new Vector2(AreaPillWidth, rect.sizeDelta.y);
+        rect.anchoredPosition = new Vector2(-AreaPillRight - (2 - index) * (AreaPillWidth + AreaPillGap), rect.anchoredPosition.y);
+        rect.GetComponentInChildren<TextMeshProUGUI>().text = label;
+        var pill = rect.GetComponent<Image>();
+        pill.raycastTarget = true;
+        rect.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+        {
+            set(!shown());
+            RefreshAreaPills();
+        });
+        _areaPills.Add((pill, shown));
+    }
+
+    void RefreshAreaPills()
+    {
+        foreach (var (pill, shown) in _areaPills) pill.color = shown() ? PillOn : PillOff;
     }
 
     void SetSfxVolume(float volume)
@@ -143,6 +188,7 @@ public sealed class SettingsPopup : PopupBase
         var localization = LocalizationManager.Instance;
         _languageDropdown.SetValueWithoutNotify(localization.CurrentLanguageIndex);
         _languageDropdown.RefreshShownValue();
+        RefreshAreaPills();
     }
 
     void ToggleNotifications()
@@ -215,6 +261,7 @@ public sealed class SettingsPopup : PopupBase
     static void ApplySteamDisplay()
     {
 #if UNITY_STANDALONE && !UNITY_EDITOR
+        Application.runInBackground = true; // PC: the game keeps playing while another window has focus
         if (!PlayerPrefs.HasKey(ResolutionWidthPrefKey) &&
             !PlayerPrefs.HasKey(FullscreenPrefKey))
             return;

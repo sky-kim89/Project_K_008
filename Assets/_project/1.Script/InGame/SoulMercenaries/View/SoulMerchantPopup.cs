@@ -20,22 +20,23 @@ namespace SoulMercenaries
             var (mainArea, sideArea) = SoulKit.Split(body, 520);
             var main = SoulKit.Scroll(mainArea);
             SoulKit.Section(main, "수레", Campaign.MerchantHere ? $"{Campaign.MerchantStock.Count}" : "떠났습니다");
-            var goods = SoulKit.Grid(main, new Vector2(110, 110), 12);
+            var goods = SoulKit.FitGrid(main, GoodsWidth, GoodsHeight, 10, Mathf.Min(Campaign.MerchantStock.Count, 5));
             foreach (var offer in Campaign.MerchantStock)
             {
                 var chosen = offer;
                 UnityEngine.Events.UnityAction pick = () => { selected = chosen; Refresh(); };
-                if (offer.Item != null) ItemTile(goods, offer.Item, 110, selected == offer, pick, null, $"{offer.Price}", SoulUi.Accent);
+                if (offer.Item != null) AttachItem(GoodsCard(goods, ItemIcon(offer.Item), SoulDescribe.ItemName(offer.Item), offer.Price, offer.Item.GradeColor, selected == offer, pick), offer.Item);
                 else if (offer.Book != null)
                 {
-                    var tile = SoulKit.Tile(goods, offer.Book.Icon != null ? offer.Book.Icon : SoulIconSet.Ui("skill"), 110, Parchment, $"{offer.Price}", SoulUi.Accent, selected == offer, false, pick);
-                    SoulTooltip.Attach(tile, offer.Book.Icon, $"스킬북 '{offer.Book.SkillName}'", () => new List<SoulLine> { new SoulLine(null, offer.Book.Description ?? "") });
+                    var icon = offer.Book.Icon != null ? offer.Book.Icon : SoulIconSet.Ui("skill");
+                    var card = GoodsCard(goods, icon, $"스킬북 '{offer.Book.SkillName}'", offer.Price, Parchment, selected == offer, pick);
+                    SoulTooltip.Attach(card, icon, $"스킬북 '{offer.Book.SkillName}'", () => new List<SoulLine> { new SoulLine(null, offer.Book.Description ?? "") });
                 }
                 else
                 {
                     var supply = SoulSupplies.Get(offer.Supply);
-                    var tile = SoulKit.Tile(goods, SoulIconSet.Ui(supply.Icon), 110, supply.Rare ? SoulUi.Accent : SoulUi.PanelBorder, $"{offer.Price}", SoulUi.Accent, selected == offer, false, pick);
-                    SoulTooltip.Attach(tile, SoulIconSet.Ui(supply.Icon), supply.Name, () => new List<SoulLine> { new SoulLine(null, supply.Description) });
+                    var card = GoodsCard(goods, SoulIconSet.Ui(supply.Icon), supply.Name, offer.Price, supply.Rare ? SoulUi.Accent : SoulUi.PanelBorder, selected == offer, pick);
+                    SoulTooltip.Attach(card, SoulIconSet.Ui(supply.Icon), supply.Name, () => new List<SoulLine> { new SoulLine(null, supply.Description) });
                 }
             }
 

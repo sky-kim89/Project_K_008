@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d627c196cdd36604ba4978aa7e6737ba, type: 3}
+  m_Name: BossActionCaldera_shed
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: b11dcfabb45aae04a93e789d6b4332a1, type: 2}
+  Frames:
+  - {fileID: -483606780, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: 1482934972, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: -1156424310, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: -1503631890, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: 1083647858, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: 1059307813, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: -150420509, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: 1330665121, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: -1594964302, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: 1502171747, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: -844750491, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  - {fileID: 1322856993, guid: 8e1b17dfd88770447ad747ba7c947388, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 6
+  RecoveryFrames: 2
+  ActiveTime: 0.15
+  Recovery: 0.65
+  PulseInterval: 0
+  HitAtEnd: 0
+  HitEachTargetOnce: 0
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.4
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 6
+  JumpHeight: 2
+  Kind: 3
+  FarFrames: []
+  ShedMinion: {fileID: 11400000, guid: 92fecc73cbc3d4048b25683144e6e089, type: 2}
+  MaxShedMinions: 6
+  RecoilDistance: 2
+  RecoilTime: 0.42
+  SecondLead: 1
+  FlightTime: 0.35

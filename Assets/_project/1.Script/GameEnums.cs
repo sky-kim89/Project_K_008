@@ -16,7 +16,6 @@ public enum PopupType
     SoulShop        = 21,  // 마을: 상점
     SoulChurch      = 22,  // 마을: 성당 (부상 치료·축복)
     SoulTraining    = 23,  // 마을: 훈련소
-    SoulBlacksmith  = 24,  // 마을: 대장간 (마법 부여)
     SoulStorage     = 25,  // 마을: 창고 (소모품·벨트·주머니)
     SoulLibrary     = 26,  // 마을: 서고 (스킬북·스킬 습득)
     SoulMemorial    = 27,  // 마을: 추모비 (용병 도감)
@@ -25,7 +24,8 @@ public enum PopupType
     SoulBoard       = 30,  // 마을: 게시판 (의뢰)
     SoulHero        = 31,  // 용병: 간단히 보기 (주요 스탯·장비·스킬)
     SoulHeroDetail  = 32,  // 용병: 자세히 보기 (모든 스탯·장비 교체)
-    SoulHeroEquip   = 33,  // 용병: 장비 장착 (종이 인형·슬롯 교체)
+    // 33: 용병 장비 장착 팝업 — 창고의 장비 탭(SoulStoragePopup)으로 합침
     SoulHeroStyle   = 34,  // 용병: 전투 스타일 (성향·방어·공격·포지션·숙련)
     SoulLevelUp     = 35,  // 용병: 레벨업 선택 (카드 3장)
+    SoulParty       = 36,  // 파티: 파티 설정 (목표·포션·야영)
 }

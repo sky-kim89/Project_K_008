@@ -9,7 +9,7 @@ namespace SoulMercenaries
     {
         sealed class Shown
         {
-            public SpriteRenderer Ground, Glow;
+            public SpriteRenderer Ground, Glow, Boundary;
             public readonly List<SpriteRenderer> Orbit = new List<SpriteRenderer>();
             public Sprite[] Frames;
             public SoulFxPalette Palette;
@@ -51,6 +51,7 @@ namespace SoulMercenaries
                 case SoulFieldKind.Hazard:
                     show.Frames = SoulFxArt.Pool(show.Palette);
                     show.Ground = Make("Pool", show.Frames[0], SoulFx.Ground, false);
+                    if (field.Warning != null) show.Boundary = Make("LavaBoundary", SoulSprites.Ring, SoulFx.Ground + 1, false);
                     break;
                 case SoulFieldKind.Sanctuary:
                     show.Frames = SoulFxArt.Sigil(SoulFxPalette.Holy);
@@ -126,7 +127,7 @@ namespace SoulMercenaries
                     show.Ground.enabled = visible;
                     if (show.Frames != null) show.Ground.sprite = show.Frames[Mathf.FloorToInt(show.Clock * 8) % show.Frames.Length];
                     if (field.Skill.Field == SoulFieldKind.Trap) Size(show.Ground, at, .8f, .8f);
-                    else Size(show.Ground, at, radius * 2, radius * 2 * SoulFx.GroundSquash);
+                    else Size(show.Ground, at, radius * 2, radius * 2 * (field.Warning != null ? 1 : SoulFx.GroundSquash));
                     var c = show.Ground.color; c.a = field.Skill.Field == SoulFieldKind.Aura ? .35f * alpha : alpha; show.Ground.color = c;
                 }
                 if (show.Glow != null)
@@ -134,6 +135,12 @@ namespace SoulMercenaries
                     show.Glow.enabled = visible;
                     Size(show.Glow, at + Vector3.up * .2f, radius * 2.4f, radius * 1.4f);
                     show.Glow.color = new Color(pal[1].r, pal[1].g, pal[1].b, (.3f + .1f * Mathf.Sin(show.Clock * 3)) * alpha);
+                }
+                if (show.Boundary != null)
+                {
+                    show.Boundary.enabled = visible;
+                    Size(show.Boundary, at, radius * 2, radius * 2);
+                    show.Boundary.color = new Color(1, .2f, .03f, .55f * alpha);
                 }
                 for (int i = 0; i < show.Orbit.Count; i++)
                 {
@@ -178,6 +185,7 @@ namespace SoulMercenaries
         {
             if (show.Ground != null) Destroy(show.Ground.gameObject);
             if (show.Glow != null) Destroy(show.Glow.gameObject);
+            if (show.Boundary != null) Destroy(show.Boundary.gameObject);
             foreach (var spirit in show.Orbit) if (spirit != null) Destroy(spirit.gameObject);
         }
     }

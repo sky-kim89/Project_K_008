@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveMagmaScale
   m_EditorClassIdentifier: 
   SkillName: "\uC6A9\uC554 \uBE44\uB298"
-  Description: 
+  Description: "\uB2EC\uC544\uC624\uB978 \uBE44\uB298\uC774 \uB54C\uB9B0 \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C \uB418\uB3CC\uB824\uC8FC\uACE0, \uD654\uC0C1\uC5D0 \uAC15\uD569\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 90ba81138bd7d914ca8b41610593dd8e, type: 3}
   SoulId: magma_scale
   SoulEvent: 0

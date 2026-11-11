@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_iris
+  m_EditorClassIdentifier: 
+  Id: iris
+  DisplayName: "\uC774\uB9AC\uC2A4"
+  Template: {fileID: 11400000, guid: 2b35804c9c67b814f92b04c0bec75e39, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Founder: 0
+  Title: "\uBC88\uAC1C \uC5F0\uAD6C\uAC00"
+  Concept: "\uBC88\uAC1C\uB97C \uBCD1\uC5D0 \uB2F4\uC73C\uB824\uB2E4 \uBA38\uB9AC\uCE74\uB77D\uC774
+    \uB298 \uACE4\uB450\uC11C \uC788\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC655\uB9BD \uD559\uD68C\uC5D0\uC11C \uCAD3\uACA8\uB09C \uBC88\uAC1C
+    \uC5F0\uAD6C\uAC00. \uC2E4\uD5D8\uC2E4 \uC9C0\uBD95\uC744 \uC138 \uBC88 \uB0A0\uB824
+    \uBA39\uC5C8\uB2E4. \uB358\uC804\uC758 \uBC88\uAC1C \uC815\uB839\uC744 \uC7A1\uC544
+    \uC5F0\uAD6C\uD558\uB294 \uAC83\uC774 \uAFC8\uC774\uB2E4."
+  Up: 19
+  Down: 16
+  Stats:
+  - Stat: 19
+    Value: 7
+  - Stat: 21
+    Value: 3
+  - Stat: 16
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: c860d07130ac4004794b4d6d376566a6, type: 2}
+  - {fileID: 11400000, guid: f071b35bc0d97594689dbc4cf868b19b, type: 2}
+  - {fileID: 11400000, guid: 8c8c51dcc54afcd4fb22651eb0dbbf9e, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 847376a48d18b4e4ba191111c46e8c44, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair6#F0E060
+    Horns: 
+    Armor: MusketeerTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

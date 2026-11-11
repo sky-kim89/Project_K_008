@@ -13,7 +13,19 @@ MonoBehaviour:
   m_Name: RaceHuman
   m_EditorClassIdentifier: 
   Id: "\uC778\uAC04"
-  Bonuses: []
+  Bonuses:
+  - Stat: 16
+    Value: 1
+  - Stat: 17
+    Value: 1
+  - Stat: 18
+    Value: 1
+  - Stat: 19
+    Value: 1
+  - Stat: 20
+    Value: 2
+  - Stat: 21
+    Value: 2
   Talents:
   - Talent: {fileID: 11400000, guid: e8f6b351d7a02c24ea7f2f8693bde3e7, type: 2}
     Tier: 1

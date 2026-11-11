@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_valkir
+  m_EditorClassIdentifier: 
+  Id: valkir
+  DisplayName: "\uBC1C\uD0A4\uB974"
+  Template: {fileID: 11400000, guid: b8ba7ddcd9fc4834d8eb7640fb5bf7c6, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uC6A9\uC744 \uAFF0\uB6AB\uC740 \uCC3D"
+  Concept: "\uB2E8 \uD55C \uBC88\uC758 \uCC0C\uB974\uAE30\uB85C \uBE44\uB8E1\uC744
+    \uB5A8\uC5B4\uB728\uB838\uB2E4\uB294 \uCC3D\uC758 \uB2EC\uC778\uC785\uB2C8\uB2E4."
+  Synopsis: "\uBE44\uB8E1\uC758 \uB465\uC9C0\uB97C \uD640\uB85C \uC62C\uB77C \uB2E8
+    \uD55C \uBC88\uC758 \uCC0C\uB974\uAE30\uB85C \uB05D\uB0C8\uB2E4\uB294 \uCC3D\uC758
+    \uB2EC\uC778. \uADF8 \uCC3D\uB05D\uC5D0\uB294 \uC544\uC9C1 \uC6A9\uC758 \uBE44\uB298
+    \uC790\uAD6D\uC774 \uB0A8\uC544 \uC788\uB2E4. \uB354 \uD070 \uC0C1\uB300\uB97C
+    \uCC3E\uC544 \uB358\uC804\uC5D0 \uC654\uB2E4."
+  Up: 16
+  Down: 19
+  Stats:
+  - Stat: 16
+    Value: 8
+  - Stat: 18
+    Value: 5
+  - Stat: 17
+    Value: 4
+  - Stat: 20
+    Value: 3
+  Growth:
+  - Stat: 16
+    Value: 2
+  - Stat: 18
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ab5141719f333754c80cd0ee7a2bafd3, type: 2}
+  - {fileID: 11400000, guid: edc3fb52ce6f4f84280286ad6a2585c1, type: 2}
+  - {fileID: 11400000, guid: 8f8127d2b3f75434b95148f2ab4409d4, type: 2}
+  - {fileID: 11400000, guid: b5c1bdd24aaf49646b2edfae4a7edd09, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: d682f550e56698f49957e75f755b272c, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair3#C64524
+    Horns: 
+    Armor: TournamentArmor
+    Helmet: 
+    Mask: 
+    Cape: Cape#8A1C1C
+    Weapon: 
+    Shield: 

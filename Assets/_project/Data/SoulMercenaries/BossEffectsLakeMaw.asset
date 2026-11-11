@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da8585f288c688543b715d8f707d2472, type: 3}
+  m_Name: BossEffectsLakeMaw
+  m_EditorClassIdentifier: 
+  Flow:
+  - {fileID: 1996470876, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  - {fileID: -1822051477, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  - {fileID: 938759285, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  - {fileID: -1587113081, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  Ice:
+  - {fileID: -1734568610, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  - {fileID: -1106468886, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  - {fileID: 1842481979, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  - {fileID: 1657372473, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  Splash:
+  - {fileID: -1548228414, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  - {fileID: -484030396, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  - {fileID: -1858425588, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  - {fileID: -698279064, guid: 39bba46cc73c38947b7260d62dd5b3f9, type: 3}
+  Ward:
+  - {fileID: -2039749126, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: 695615038, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: 248661239, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: -251266825, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  FlowCrops:
+  - serializedVersion: 2
+    x: 0.15234375
+    y: 0.3828125
+    width: 0.69140625
+    height: 0.234375
+  - serializedVersion: 2
+    x: 0.15234375
+    y: 0.296875
+    width: 0.69140625
+    height: 0.40234375
+  - serializedVersion: 2
+    x: 0.1484375
+    y: 0.2421875
+    width: 0.69921875
+    height: 0.51171875
+  - serializedVersion: 2
+    x: 0.14453125
+    y: 0.20703125
+    width: 0.7109375
+    height: 0.58203125
+  Radial:
+  - {fileID: 2128669323, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: 679831096, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: 1166652415, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: -278929360, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: 69663340, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: -1686251260, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: -1836350935, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  - {fileID: 1231840175, guid: 3d574f88ef42ae245a012c9ba882bc5c, type: 3}
+  RadialWidths:
+  - 0.765625
+  - 0.8125
+  - 0.82421875
+  - 0.83203125
+  - 0.83984375
+  - 0.83984375
+  - 0.8203125
+  - 0.79296875
+  WardWidth: 7.7

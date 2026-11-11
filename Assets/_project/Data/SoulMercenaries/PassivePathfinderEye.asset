@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassivePathfinderEye
   m_EditorClassIdentifier: 
   SkillName: "\uAE38\uC7A1\uC774\uC758 \uB208"
-  Description: 
+  Description: "\uBCBD \uB108\uBA38\uAE4C\uC9C0 \uB113\uAC8C \uC0B4\uD3B4 \uAE38\uC744 \uCC3E\uC2B5\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: d084925e163eb584d8a55288f4e6cc5e, type: 3}
   SoulId: pathfinder_eye
   SoulEvent: 0

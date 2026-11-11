@@ -52,6 +52,7 @@ namespace SoulMercenaries
                 case "meteor": case "miracle": case "resurrection": return SoulTweenStyle.Bless;
                 case "roar": case "frenzy": case "war_cry": case "guardian_cry": return SoulTweenStyle.Pulse;
             }
+            if (skill.Advance > 0 || skill.Motion != null && skill.Motion.Ambush) return SoulTweenStyle.Dash;
             if (skill.LeapToTarget) return SoulTweenStyle.Leap;
             if (skill.Retreat > 0) return SoulTweenStyle.Recoil;
             if (skill.Field == SoulFieldKind.Trap) return SoulTweenStyle.Place;
@@ -67,6 +68,9 @@ namespace SoulMercenaries
                 default: return SoulTweenStyle.Sweep;
             }
         }
+
+        public static bool MovesActor(SoulActiveSkillData skill)
+            => skill != null && (skill.Advance > 0 || skill.LeapToTarget || skill.Retreat > 0 || skill.Motion != null && skill.Motion.Ambush);
 
         static SoulTweenKey K(float time, float forward = 0, float height = 0, float angle = 0, float width = 1, float tall = 1)
             => new SoulTweenKey { Time = time, Offset = new Vector2(forward, 0), Height = height, Angle = angle, Scale = new Vector2(width, tall) };
@@ -122,6 +126,7 @@ namespace SoulMercenaries
         public bool Waiting { get; private set; }
         public Vector2 Direction { get; private set; }
         public float Facing { get; private set; }
+        public Vector2 PreparedOffset { get; private set; }
         public SoulTweenKey Pose { get; private set; } = SoulTweenKey.Rest(0);
 
         public void Begin(SoulCastTween data, SoulActiveSkillData skill, Vector2 direction, float speed, bool wait = false, float prepare = 0)
@@ -133,6 +138,7 @@ namespace SoulMercenaries
             windup = prepare > 0 ? prepare : seconds * SoulCastTween.Release;
             Direction = direction.sqrMagnitude > .0001f ? direction.normalized : Vector2.right;
             Facing = Direction.x < 0 ? -1 : 1;
+            PreparedOffset = SoulCastTween.Sample(keys, SoulCastTween.Release).Offset * strength;
             Active = true; Waiting = wait;
         }
         public void ReleaseNow() { if (!Active || !Waiting) return; Waiting = false; released = true; age = 0; }

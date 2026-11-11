@@ -19,7 +19,8 @@ namespace SoulMercenaries
         static string LegacyPath => System.IO.Path.Combine(Application.persistentDataPath, "soul_mercenaries_save.json");
 
         [Serializable] public sealed class Pair { public string Key; public float Value; }
-        [Serializable] public sealed class Item { public string Data; public int Grade, Rerolls; public bool Dropped; public List<SoulEnchant> Enchants = new List<SoulEnchant>(); public List<string> Specials = new List<string>(); }
+        [Serializable] public sealed class Item { public string Data; public int Grade; public bool Dropped; public List<SoulEnchant> Enchants = new List<SoulEnchant>(); /* read only: old saves' enchants */ public List<string> Specials = new List<string>();
+            public int Material = -1; public float Quality; public string Part, Paint; public List<SoulEnchant> Rolled = new List<SoulEnchant>(); } // (Material -1: a piece from before it could be rolled)
         [Serializable] public sealed class Codex { public string Monster; public int Defeated, Kills, FirstFloor; }
         [Serializable]
         public sealed class Hero
@@ -47,6 +48,7 @@ namespace SoulMercenaries
             public List<Pair> Talents = new List<Pair>(); // talent asset → its own tier
             public List<string> WeakGrowth = new List<string>();
             public List<Pair> SkillLevels = new List<Pair>(); // its own level of each skill (the library's books raise them)
+            public List<Pair> SoulLevels = new List<Pair>();  // the level of each soul it holds (the same soul absorbed again)
             public List<Item> Equipment = new List<Item>();
             public List<Codex> Codex = new List<Codex>();
             public int Nature = -1; // -1: a save from before natures (drawn on load)
@@ -57,21 +59,22 @@ namespace SoulMercenaries
         [Serializable] public sealed class Offer { public string Template, Name, Recruit; public int Price, GearGrade; }
         [Serializable] public sealed class Quest { public int Kind; public string Title, TargetId; public int Goal, Progress, Reward, Grade, Floor, Bonus, BonusCount; public string BonusId; }
         [Serializable] public sealed class Merchant { public Item Item; public string Supply, Book; public int Price; }
+        [Serializable] public sealed class Ware { public int Kind, Price, GearGrade; public bool Sold; public Item Item; public string Book, Recruit, Name; } // 토너먼트 상점
         [Serializable]
         public sealed class Squad
         {
             public List<string> Members = new List<string>(), Belt = new List<string>(), Pouch = new List<string>(); // Belt / Pouch: legacy sockets
             public List<SoulCarry> Carry = new List<SoulCarry>(), Last = new List<SoulCarry>(); // Last: the provisions of its last trip
             public int Target = 2, Mode = (int)SoulExploreMode.Hunt;
+            public SoulPartyOrders Orders = new SoulPartyOrders(); // 파티 설정 (the defaults in an older save)
         }
         [Serializable]
         public sealed class Game
         {
-            public int Version, Expeditions, Renown, Event, Hired;
-            public int PartyBase; // 1: saved since the company starts with one party (older saves started with two)
-            public int AutoScrap; // 자동 분해: up to this grade (0 off)
+            public int Version, Expeditions, Event, Hired;
             public int ChallengedOn = -1; // the day the boss portal was last used
             public int WavesCleared;      // waves the village has held (SoulCampaignWave)
+            public int FloorsCleared;     // the deepest floor the company has cleared (0 in an older save: read off the mercenaries)
             public List<int> ChallengeCleared = new List<int>(); // boss-portal floors whose boss the company has beaten
             public int Gold, Stones; // legacy file only — now in ItemData
             public bool Disgraced, InExpedition;
@@ -88,12 +91,16 @@ namespace SoulMercenaries
             public List<Squad> Parties = new List<Squad>();
             public List<string> Books = new List<string>(), Log = new List<string>(), Fallen = new List<string>();
             public int Difficulty; // SoulDifficulty (0 보통 — saves from before had no choice)
-            public List<Item> Inventory = new List<Item>(), ShopStock = new List<Item>();
+            public string GuildName;
+            public bool Founding; public int FoundingDice; public List<string> Candidates = new List<string>(); // 창단: still at the table
+            public List<Item> Inventory = new List<Item>();
             public List<Hero> Roster = new List<Hero>();
             public List<Offer> Offers = new List<Offer>();
             public List<Quest> Board = new List<Quest>(), Active = new List<Quest>();
             public List<SoulMercenaryRecord> Records = new List<SoulMercenaryRecord>();
             public List<Merchant> Merchant = new List<Merchant>();
+            public int TournamentDay = -1, ShopDay = -1, ShopRefreshes, TournamentTier, TournamentPoints; // 토너먼트: the day last entered; its shop's day and refreshes
+            public List<Ware> Shop = new List<Ware>();
             public bool CarryTaken; // parties' provisions are out of the store (an older save kept them as a plan)
             public List<SoulTripReport> Reports = new List<SoulTripReport>();
         }
@@ -107,8 +114,7 @@ namespace SoulMercenaries
 
         public static Item Write(SoulItem item)
         {
-            var dto = new Item { Data = Key(item.Data), Grade = item.Grade, Dropped = item.Dropped, Rerolls = item.Rerolls };
-            foreach (var e in item.Enchants) dto.Enchants.Add(new SoulEnchant { Option = e.Option, Tier = e.Tier, Locked = e.Locked });
+            var dto = new Item { Data = Key(item.Data), Grade = item.Grade, Dropped = item.Dropped, Material = (int)item.Material, Quality = item.Quality, Part = item.Part, Paint = item.Paint, Rolled = new List<SoulEnchant>(item.Rolled) };
             dto.Specials.AddRange(item.Specials);
             return dto;
         }
@@ -123,6 +129,7 @@ namespace SoulMercenaries
                 Wounds = hero.Wounds, WoundDamage = hero.WoundDamage,
                 BaseStats = Pairs(hero.BaseStats), LevelStats = Pairs(hero.LevelStats), TrainedStats = Pairs(hero.TrainedStats), MentalStats = Pairs(hero.MentalStats),
                 SkillLevels = LevelPairs(hero.SkillLevels),
+                SoulLevels = LevelPairs(hero.SoulLevels),
                 Souls = Keys(hero.Souls),
                 StartingActives = Keys(hero.StartingActives), LearnedActives = Keys(hero.LearnedActives), StartingPassives = Keys(hero.StartingPassives),
                 LearnedPassives = Keys(hero.LearnedPassives),
@@ -146,7 +153,9 @@ namespace SoulMercenaries
         {
             var game = new Game
             {
-                Version = Version, PartyBase = 1, Expeditions = campaign.Expeditions, Renown = campaign.Renown, Difficulty = (int)campaign.Difficulty,
+                Version = Version, Expeditions = campaign.Expeditions, Difficulty = (int)campaign.Difficulty,
+                GuildName = campaign.GuildName, Founding = campaign.Founding, FoundingDice = campaign.DiceLeft,
+                Candidates = campaign.Candidates.ConvertAll(offer => offer.Recruit.Id),
                 Event = (int)campaign.Event, Hired = campaign.HiredCount, Disgraced = campaign.Disgraced, InExpedition = campaign.InExpedition, Clock = campaign.Clock, WorldSeed = campaign.WorldSeed,
                 Blessing = campaign.Blessing?.Id,
                 Vault = Keys(campaign.Vault), Books = Keys(campaign.Books), Log = new List<string>(campaign.Log), Fallen = new List<string>(campaign.Fallen),
@@ -155,30 +164,47 @@ namespace SoulMercenaries
             };
             foreach (var e in campaign.Levels) game.Levels.Add(new Pair { Key = e.Key.ToString(), Value = e.Value });
             foreach (var e in campaign.Library) game.Library.Add(new Pair { Key = Key(e.Key), Value = e.Value });
-            game.AutoScrap = campaign.AutoScrapGrade;
             game.ChallengedOn = campaign.ChallengedOn;
             game.WavesCleared = campaign.WavesCleared;
+            game.FloorsCleared = campaign.FloorsCleared;
             game.ChallengeCleared.AddRange(campaign.ChallengeCleared);
             foreach (var e in campaign.Perks) game.Perks.Add(new Pair { Key = e.Key.ToString(), Value = e.Value });
             foreach (var e in campaign.Treatments) game.Treatments.Add(new Pair { Key = e.Key, Value = e.Value });
             foreach (var e in campaign.Drills)
                 game.Drills.Add(e.Value.IsPaused ? new Pair { Key = e.Key + "|p", Value = e.Value.Paused } : new Pair { Key = e.Key, Value = e.Value.EndsAt });
             foreach (var item in campaign.Inventory) game.Inventory.Add(Write(item));
-            foreach (var item in campaign.ShopStock) game.ShopStock.Add(Write(item));
             foreach (var hero in campaign.Roster) game.Roster.Add(Write(hero));
-            foreach (var trip in campaign.Away) foreach (var hero in trip.Party) game.Roster.Add(Write(hero)); // home again on a reload
+            // home again on a reload — with the 컨디션 the trip costs (it is only taken on the way back: SoulCampaign.Return)
+            foreach (var trip in campaign.Away)
+                foreach (var hero in trip.Party)
+                {
+                    var dto = Write(hero);
+                    dto.Condition = Mathf.Max(0, hero.Condition - (trip.Wave > 0 ? SoulCondition.WaveCost : SoulCondition.TripCost) * campaign.ConditionSpendScale);
+                    game.Roster.Add(dto);
+                }
             foreach (var party in campaign.Parties)
                 game.Parties.Add(new Squad
                 {
                     Members = party.Members.ConvertAll(hero => hero.Id), Carry = party.Carry.ConvertAll(c => new SoulCarry { Id = c.Id, Count = c.Count }),
                     Last = party.LastCarry.ConvertAll(c => new SoulCarry { Id = c.Id, Count = c.Count }),
-                    Target = party.TargetFloor, Mode = (int)party.TargetMode,
+                    Target = party.TargetFloor, Mode = (int)party.TargetMode, Orders = party.Orders,
                 });
             foreach (var offer in campaign.Offers) game.Offers.Add(new Offer { Template = Key(offer.Template), Name = offer.Name, Recruit = offer.Recruit != null ? offer.Recruit.Id : null, Price = offer.Price, GearGrade = offer.GearGrade });
             foreach (var quest in campaign.Board) game.Board.Add(Write(quest));
             foreach (var quest in campaign.Active) game.Active.Add(Write(quest));
             foreach (var offer in campaign.MerchantStock)
                 game.Merchant.Add(new Merchant { Item = offer.Item != null ? Write(offer.Item) : new Item(), Supply = offer.Supply, Book = Key(offer.Book), Price = offer.Price });
+            game.TournamentDay = campaign.TournamentDay;
+            game.TournamentTier = campaign.TournamentTier;
+            game.TournamentPoints = campaign.TournamentPoints;
+            game.ShopDay = campaign.ShopDay;
+            game.ShopRefreshes = campaign.ShopRefreshes;
+            foreach (var offer in campaign.TournamentShop)
+                game.Shop.Add(new Ware
+                {
+                    Kind = (int)offer.Kind, Price = offer.Price, Sold = offer.Sold, Item = offer.Item != null ? Write(offer.Item) : new Item(), Book = Key(offer.Book),
+                    Recruit = offer.Hire?.Recruit != null ? offer.Hire.Recruit.Id : null, Name = offer.Hire?.Name, GearGrade = offer.Hire?.GearGrade ?? 0,
+                });
             return game;
         }
 
@@ -189,7 +215,7 @@ namespace SoulMercenaries
         // immediate: written now, not next frame (the app is going to the background or quitting)
         public static bool Save(SoulCampaign campaign, bool immediate = false)
         {
-            if (campaign == null || campaign.GameOver) return false; // a lost village is not kept (SoulCampaign.EndGame)
+            if (campaign == null) return false;
             Section.Json = JsonUtility.ToJson(Write(campaign));
             if (immediate) UserDataManager.Instance.SaveAll();
             else UserDataManager.Instance.RequestSave();
@@ -248,8 +274,19 @@ namespace SoulMercenaries
         {
             var data = index.Get<SoulEquipmentData>(dto?.Data);
             if (data == null) return null;
-            var item = new SoulItem(data, dto.Grade) { Dropped = dto.Dropped, Rerolls = dto.Rerolls };
-            foreach (var e in dto.Enchants) if (SoulItemRules.Enchant(e.Option) != null) item.Enchants.Add(new SoulEnchant { Option = e.Option, Tier = Mathf.Clamp(e.Tier, 0, 3), Locked = e.Locked });
+            var item = new SoulItem(data, dto.Grade) { Dropped = dto.Dropped };
+            if (dto.Material >= 0)
+            {
+                item.Material = (SoulMaterial)dto.Material;
+                item.Quality = dto.Quality;
+                item.Part = dto.Part;
+                item.Paint = string.IsNullOrEmpty(dto.Paint) ? null : dto.Paint; // (JsonUtility reads no colour back as "")
+                if (dto.Rolled != null) item.Rolled.AddRange(dto.Rolled);
+            }
+            // the smith's enchants of a save from before 마법 부여 was removed: kept, as random options
+            if (dto.Enchants != null)
+                foreach (var e in dto.Enchants)
+                    if (SoulItemRules.Enchant(e.Option) != null && !item.Rolled.Exists(r => r.Option == e.Option)) item.Rolled.Add(new SoulEnchant { Option = e.Option, Tier = Mathf.Clamp(e.Tier, 0, 3) });
             foreach (string id in dto.Specials) if (SoulItemRules.Special(id) != null) item.Specials.Add(id);
             return item;
         }
@@ -268,7 +305,8 @@ namespace SoulMercenaries
             var hero = new SoulMercenary(dto.Id, dto.Name, race, Stats(dto.BaseStats), rules) { Look = dto.Look, Job = dto.Job, Role = (SoulRole)dto.Role, Style = string.IsNullOrEmpty(dto.Style) ? null : dto.Style, ShowHelmet = dto.ShowHelmet };
             foreach (var e in Stats(dto.LevelStats)) hero.LevelStats[e.Key] = e.Value;
             foreach (var e in Stats(dto.TrainedStats)) hero.TrainedStats[e.Key] = e.Value;
-            if (dto.SkillLevels != null) foreach (var pair in dto.SkillLevels) if (!string.IsNullOrEmpty(pair.Key)) hero.SkillLevels[pair.Key] = Mathf.Clamp((int)pair.Value, 1, SoulCampaign.MaxSkillLevel);
+            if (dto.SkillLevels != null) foreach (var pair in dto.SkillLevels) if (!string.IsNullOrEmpty(pair.Key)) hero.SkillLevels[pair.Key] = Mathf.Clamp((int)pair.Value, 1, SoulSkillLevels.Cap);
+            if (dto.SoulLevels != null) foreach (var pair in dto.SoulLevels) if (!string.IsNullOrEmpty(pair.Key)) hero.SoulLevels[pair.Key] = Mathf.Clamp((int)pair.Value, 1, SoulSkillLevels.Cap);
             foreach (var e in Stats(dto.MentalStats)) hero.MentalStats[e.Key] = e.Value;
             var growth = new List<SoulStatBonus>();
             foreach (var e in Stats(dto.GrowthWeights)) growth.Add(new SoulStatBonus { Stat = e.Key, Value = e.Value });
@@ -310,10 +348,9 @@ namespace SoulMercenaries
             if (dto.Growth >= 1) hero.RestoreProgress(dto.Level, dto.Experience, dto.Pending, dto.Wounds, dto.WoundDamage);
             else
             {
-                // a save from the 50-level growth: its level on the 20-level scale, the job's stats made whole, the
-                // rolled level points gone — and a pick waiting for every level it has
+                // a save from the 50-level growth: its level on the 20-level scale, the rolled level points gone — and a
+                // pick waiting for every level it has
                 int level = 1 + Mathf.RoundToInt((Mathf.Clamp(dto.Level, 1, 50) - 1) * (SoulMercenary.MaxLevel - 1) / 49f);
-                foreach (var stat in new List<StatType>(hero.BaseStats.Keys)) hero.BaseStats[stat] *= SoulMercenary.StartScale;
                 hero.LevelStats.Clear();
                 hero.RestoreProgress(level, 0, level - 1, dto.Wounds, dto.WoundDamage);
             }
@@ -397,7 +434,7 @@ namespace SoulMercenaries
                 campaign.SetAmount(eItem.SoulStone, game.Stones); // a supply now: after the reset
                 foreach (var pair in game.Supplies) { var def = SoulSupplies.Get(pair.Key); if (def != null) campaign.SetAmount(def.Item, (int)pair.Value); }
             }
-            campaign.Expeditions = game.Expeditions; campaign.Renown = game.Renown;
+            campaign.Expeditions = game.Expeditions;
             campaign.Difficulty = (SoulDifficulty)Mathf.Clamp(game.Difficulty, 0, (int)SoulDifficulty.Extreme);
             campaign.Clock = game.Clock > 0 ? game.Clock : SoulClock.Start;
             campaign.WorldSeed = game.WorldSeed != 0 ? game.WorldSeed : System.Environment.TickCount & int.MaxValue;
@@ -407,14 +444,14 @@ namespace SoulMercenaries
             // a building the village now starts with (the church) stands in an older save too
             foreach (var building in data.Buildings)
                 if (!campaign.Levels.TryGetValue(building.Kind, out int had) || had < building.StartLevel) campaign.Levels[building.Kind] = building.StartLevel;
-            campaign.AutoScrapGrade = Mathf.Clamp(game.AutoScrap, 0, SoulItemRules.MaxGrade - 1);
+            campaign.GuildName = game.GuildName ?? "";
+            if (game.Founding) campaign.RestoreFounding(game.Candidates ?? new List<string>(), game.FoundingDice);
             campaign.ChallengedOn = game.ChallengedOn;
             campaign.WavesCleared = Mathf.Clamp(game.WavesCleared, 0, SoulCampaign.WaveCount);
+            campaign.FloorsCleared = Mathf.Max(game.FloorsCleared, campaign.WavesCleared);
             if (game.ChallengeCleared != null) foreach (int floor in game.ChallengeCleared) campaign.ChallengeCleared.Add(floor);
             foreach (var pair in game.Perks)
                 if (Enum.TryParse(pair.Key, out SoulPerk perk) && SoulCampaign.PerkDef(perk) != null) campaign.Perks[perk] = Mathf.Clamp((int)pair.Value, 0, SoulCampaign.PerkDef(perk).MaxLevel);
-            if (game.PartyBase == 0) // an older save: it started with two parties, so its 파티 편성 counts one more now
-                campaign.Perks[SoulPerk.PartyCount] = Mathf.Min(campaign.PerkLevel(SoulPerk.PartyCount) + 1, SoulCampaign.PerkDef(SoulPerk.PartyCount).MaxLevel);
             if (game.Treatments != null) foreach (var pair in game.Treatments) campaign.Treatments[pair.Key] = pair.Value;
             foreach (var pair in game.Drills)
             {
@@ -428,8 +465,8 @@ namespace SoulMercenaries
             campaign.Books.AddRange(index.All<SoulActiveSkillData>(game.Books));
             campaign.Log.AddRange(game.Log); campaign.Fallen.AddRange(game.Fallen); campaign.Records.AddRange(game.Records);
             foreach (var dto in game.Inventory) { var item = Read(dto, index); if (item != null) campaign.Inventory.Add(item); }
-            foreach (var dto in game.ShopStock) { var item = Read(dto, index); if (item != null) campaign.ShopStock.Add(item); }
             foreach (var dto in game.Roster) { var hero = Read(dto, index, data.StatRules); if (hero != null) campaign.Roster.Add(hero); }
+            foreach (var hero in campaign.Roster) campaign.FloorsCleared = Mathf.Max(campaign.FloorsCleared, hero.HighestFloorCleared);
             foreach (var hero in campaign.Roster)
             {
                 // who it is on the roster (an older save kept a concept id: found again by name and job)
@@ -447,6 +484,7 @@ namespace SoulMercenaries
                 var party = campaign.Parties[i];
                 party.TargetFloor = Mathf.Clamp(squads[i].Target, 1, SoulDungeonSession.FinalFloor);
                 party.TargetMode = squads[i].Mode == (int)SoulExploreMode.Farm ? SoulExploreMode.Farm : SoulExploreMode.Hunt;
+                if (squads[i].Orders != null) party.Orders = squads[i].Orders;
                 // provisions; an older save had sockets (a full stack each: JsonUtility keeps an empty one as "")
                 var carry = new List<SoulCarry>(squads[i].Carry);
                 foreach (string id in squads[i].Belt) Socket(carry, id);
@@ -475,6 +513,26 @@ namespace SoulMercenaries
             foreach (var dto in game.Merchant)
                 campaign.MerchantStock.Add(new SoulMerchantOffer { Item = Read(dto.Item, index), Supply = string.IsNullOrEmpty(dto.Supply) ? null : dto.Supply, Book = index.Get<SoulActiveSkillData>(dto.Book), Price = dto.Price });
             campaign.MerchantStock.RemoveAll(o => o.Item == null && o.Book == null && o.Supply == null);
+            campaign.TournamentDay = game.TournamentDay;
+            campaign.TournamentTier = Mathf.Clamp(game.TournamentTier, 0, SoulCampaign.TopTier);
+            campaign.TournamentPoints = Mathf.Max(0, game.TournamentPoints);
+            campaign.ShopDay = game.ShopDay;
+            campaign.ShopRefreshes = game.ShopRefreshes;
+            if (game.Shop != null)
+                foreach (var dto in game.Shop)
+                {
+                    var offer = new SoulTournamentOffer { Kind = (SoulTournamentWare)dto.Kind, Price = dto.Price, Sold = dto.Sold };
+                    if (offer.Kind == SoulTournamentWare.Gear && (offer.Item = Read(dto.Item, index)) == null) continue;
+                    if (offer.Kind == SoulTournamentWare.Book && (offer.Book = index.Get<SoulActiveSkillData>(dto.Book)) == null) continue;
+                    if (offer.Kind == SoulTournamentWare.Mercenary)
+                    {
+                        var recruit = Array.Find(data.Recruits, r => r != null && r.Id == dto.Recruit);
+                        if (recruit == null || recruit.Template == null) continue;
+                        offer.Hire = SoulHireOffer.Of(recruit, 0, Mathf.Clamp(dto.GearGrade, 1, 4));
+                        offer.Hire.Seed = campaign.WorldSeed;
+                    }
+                    campaign.TournamentShop.Add(offer);
+                }
             campaign.MoveShelfOntoMercenaries(); // an older save's shared shelf levels onto the mercenaries
             campaign.ApplyGuildStats();
             // older saves left every socket "automatic" (all empty)
@@ -483,7 +541,17 @@ namespace SoulMercenaries
             foreach (var party in campaign.Parties)
                 if (!campaign.IsAway(party) && (party.Carry.Count > campaign.CarryKinds || party.Carry.Exists(c => c.Count > campaign.CarryLimit)))
                     campaign.SetCarry(party, new List<SoulCarry>(party.Carry));
-            campaign.Reports.AddRange(game.Reports);
+            foreach (var report in game.Reports)
+            {
+                if (campaign.Reports.Exists(r => r.Party == report.Party)) continue; // one a party (newest first)
+                foreach (var find in report.Found)
+                {
+                    if (find.Kind == SoulFindKind.Item) find.Item = Read(find.Gear, index);
+                    else if (find.Kind == SoulFindKind.Book) find.Book = index.Get<SoulActiveSkillData>(find.Key);
+                    else if (find.Kind == SoulFindKind.Soul) find.Soul = index.Get<SoulData>(find.Key);
+                }
+                campaign.Reports.Add(report);
+            }
             // quit in the dungeon: nobody dies, but what was taken down (and anything found) is gone
             if (game.InExpedition) campaign.Log.Insert(0, "지난 출정은 끝까지 기록되지 않았습니다 — 가져간 소모품은 잃었습니다");
             return campaign;
@@ -544,6 +612,7 @@ namespace SoulMercenaries
             var copy = Read(Write(hero), new Index(data), data.StatRules);
             if (copy == null) return null;
             foreach (var entry in hero.SkillLevels) copy.SkillLevels[entry.Key] = entry.Value;
+            foreach (var entry in hero.SoulLevels) copy.SoulLevels[entry.Key] = entry.Value;
             return copy;
         }
     }

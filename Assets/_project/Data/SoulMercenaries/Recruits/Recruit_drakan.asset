@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_drakan
+  m_EditorClassIdentifier: 
+  Id: drakan
+  DisplayName: "\uB4DC\uB77C\uCE78"
+  Template: {fileID: 11400000, guid: b8ba7ddcd9fc4834d8eb7640fb5bf7c6, type: 2}
+  Race: {fileID: 11400000, guid: 8adb698eb1918454887fa5719c2fdbb6, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uC6A9\uAE30\uBCD1"
+  Concept: "\uBE44\uB8E1\uC744 \uD0C0\uB358 \uC2DC\uC808\uC758 \uB3CC\uACA9\uC744
+    \uB545\uC5D0\uC11C\uB3C4 \uD574\uB0C5\uB2C8\uB2E4."
+  Synopsis: "\uBE44\uB8E1\uC744 \uD0C0\uACE0 \uD558\uB298\uC744 \uB204\uBE44\uB358
+    \uC6A9\uAE30\uBCD1. \uBE44\uB8E1\uC744 \uC783\uC740 \uB4A4\uC5D0\uB3C4 \uD558\uB298\uC5D0\uC11C
+    \uB0B4\uB9AC\uAF42\uB4EF \uB3CC\uACA9\uD558\uB294 \uBC95\uC740 \uBAB8\uC774 \uAE30\uC5B5\uD55C\uB2E4.
+    \uC5B8\uC820\uAC00 \uC0C8 \uBE44\uB8E1\uC744 \uCC3E\uC744 \uC0DD\uAC01\uC774\uB2E4."
+  Up: 18
+  Down: 19
+  Stats:
+  - Stat: 16
+    Value: 8
+  - Stat: 18
+    Value: 7
+  - Stat: 17
+    Value: 4
+  - Stat: 21
+    Value: 3
+  Growth:
+  - Stat: 16
+    Value: 1
+  - Stat: 18
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ab5141719f333754c80cd0ee7a2bafd3, type: 2}
+  - {fileID: 11400000, guid: edc3fb52ce6f4f84280286ad6a2585c1, type: 2}
+  - {fileID: 11400000, guid: 8f8127d2b3f75434b95148f2ab4409d4, type: 2}
+  - {fileID: 11400000, guid: b5c1bdd24aaf49646b2edfae4a7edd09, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: cc49e9ca92525c5478152451fb6a26c8, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair3#8A2A1A
+    Horns: 
+    Armor: HornsKnight
+    Helmet: 
+    Mask: 
+    Cape: Cape#6A1A1A
+    Weapon: 
+    Shield: 

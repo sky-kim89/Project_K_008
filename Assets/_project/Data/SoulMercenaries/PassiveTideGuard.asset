@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveTideGuard
   m_EditorClassIdentifier: 
   SkillName: "\uC870\uB958\uC758 \uAC00\uD638"
-  Description: 
+  Description: "\uBB3C\uACB0\uC758 \uAC00\uD638\uAC00 \uBD88\xB7\uB0C9\uAE30\xB7\uBC88\uAC1C\uB97C \uB9C9\uC544 \uC90D\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: 14fdebbd88b01af4eab5a9633aaa827e, type: 3}
   SoulId: tide_guard
   SoulEvent: 0

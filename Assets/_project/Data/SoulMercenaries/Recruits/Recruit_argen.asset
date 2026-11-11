@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_argen
+  m_EditorClassIdentifier: 
+  Id: argen
+  DisplayName: "\uC544\uB974\uC820"
+  Template: {fileID: 11400000, guid: 5ce10672b5a1acc4ca1f7d9b19bf6775, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Founder: 0
+  Title: "\uD3ED\uD48D\uC758 \uC0AC\uC218"
+  Concept: "\uADF8\uAC00 \uC2DC\uC704\uB97C \uB2F9\uAE30\uBA74 \uBC14\uB78C\uC774
+    \uBC29\uD5A5\uC744 \uBC14\uAFC9\uB2C8\uB2E4."
+  Synopsis: "\uD3ED\uD48D \uC18D\uC5D0\uC11C \uB0A0\uC544\uC624\uB358 \uBE44\uB8E1\uC744
+    \uD654\uC0B4 \uD55C \uB300\uB85C \uB5A8\uC5B4\uB728\uB9B0 \uC0AC\uC218. \uADF8\uB0A0
+    \uBC14\uB78C\uC774 \uADF8\uC758 \uD654\uC0B4\uC744 \uB530\uB77C \uD718\uC5C8\uB2E4\uACE0
+    \uC0AC\uB78C\uB4E4\uC740 \uB9D0\uD55C\uB2E4. \uBCF8\uC778\uC740 \uC6B4\uC774
+    \uC88B\uC558\uC744 \uBFD0\uC774\uB77C\uACE0 \uD55C\uB2E4."
+  Up: 18
+  Down: 19
+  Stats:
+  - Stat: 18
+    Value: 10
+  - Stat: 16
+    Value: 5
+  - Stat: 21
+    Value: 4
+  - Stat: 20
+    Value: 3
+  Growth:
+  - Stat: 18
+    Value: 2
+  - Stat: 21
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 353fe3d7fe4e8874db83f84924815569, type: 2}
+  - {fileID: 11400000, guid: f71ca28904c474e49ac27ab9503aa6c2, type: 2}
+  - {fileID: 11400000, guid: 66158842a10b6c8498e733ab00540ab8, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: bdd58c69a6acaf145a5f176d746eaddf, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair4#D0D0D8
+    Horns: 
+    Armor: CaptainArmor
+    Helmet: 
+    Mask: 
+    Cape: Cape#2A4A7A
+    Weapon: 
+    Shield: 

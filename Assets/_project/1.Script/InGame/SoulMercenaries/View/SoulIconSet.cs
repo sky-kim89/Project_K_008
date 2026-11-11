@@ -38,10 +38,16 @@ namespace SoulMercenaries
                 case "수호자": return "guardian";
                 case "투사": return "fighter";
                 case "길잡이": return "pathfinder";
-                case "마법사": case "화염마법사": case "빙결마법사": case "저주술사": return "mage";
+                case "마법사": return "mage";
+                case "화염마법사": return "fire_mage";
+                case "빙결마법사": return "frost_mage";
+                case "저주술사": return "hex_mage";
                 case "성직자": return "priest";
                 case "궁수": return "archer";
                 case "소환사": return "summoner";
+                case "창기사": return "lancer";
+                case "암살자": return "assassin";
+                case "사령술사": return "necromancer";
                 default: return null;
             }
         }

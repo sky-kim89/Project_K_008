@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PassiveFrogLegs
   m_EditorClassIdentifier: 
   SkillName: "\uAC1C\uAD6C\uB9AC \uB2E4\uB9AC"
-  Description: 
+  Description: "\uD0C4\uB825 \uC788\uB294 \uB2E4\uB9AC\uB85C \uC798 \uD53C\uD558\uACE0, \uC9C0\uCCD0\uB3C4 \uAC78\uC74C\uC774 \uB35C \uB290\uB824\uC9D1\uB2C8\uB2E4."
   Icon: {fileID: 21300000, guid: ff7b5237fadbb2a4597f5f320d151209, type: 3}
   SoulId: frog_legs
   SoulEvent: 0

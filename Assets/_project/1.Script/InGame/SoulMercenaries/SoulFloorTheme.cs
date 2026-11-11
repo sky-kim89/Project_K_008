@@ -29,7 +29,7 @@ namespace SoulMercenaries
             new SoulFloorTheme(4, "지하 호수", "맑은 지하수가 빛을 반사해 멀리까지 보인다",
                 new Color(.25f, .80f, .80f, .15f), new Color(.80f, 1f, 1f), 1.10f),
             new SoulFloorTheme(5, "용암 지대", "갈라진 바닥 사이로 용암이 흐르고 열기가 오른다",
-                new Color(1f, .40f, .15f, .20f), new Color(1f, .82f, .70f), 1f),
+                new Color(1f, .40f, .15f, .08f), new Color(1f, .82f, .70f), 1f),
             new SoulFloorTheme(6, "뼈 무덤", "쌓인 뼈와 마른 공기, 소리가 울린다",
                 new Color(.85f, .82f, .70f, .17f), new Color(.92f, .90f, .84f), .90f),
             new SoulFloorTheme(7, "영혼 성소", "보랏빛 마력이 떠다니는 봉인된 성소",

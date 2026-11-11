@@ -119,7 +119,7 @@ namespace SoulMercenaries
 
         // A wave (SoulCampaignWave): the fields outside the village. The guild at the west end with the defenders before
         // it; the floor's horde spread over the east half in packs facing them (an elite leading every tenth), and the
-        // boss of the floor's boss portal at the back.
+        // floor's remade boss at the back (WaveBoss).
         public const int SiegeWidth = 84, SiegeHeight = 46;
 
         // The floor's horde in packs over the area from (xFrom, yFrom) to (xTo, yTo), facing west (an elite leading every tenth).
@@ -149,6 +149,17 @@ namespace SoulMercenaries
             }
         }
 
+        // A wave's boss: the floor's remade boss (one on the boss action engine, BossVisual) — the portal's full one
+        // where that is remade, else the dungeon's; a floor not remade yet keeps its old portal boss.
+        public static SoulMonsterData WaveBoss(SoulDungeonData data, int floor)
+        {
+            var portal = data.ChallengeBoss(floor);
+            var keeper = data.Roster(floor).Boss;
+            if (portal != null && portal.BossVisual != null) return portal;
+            if (keeper != null && keeper.BossVisual != null) return keeper;
+            return portal ?? keeper;
+        }
+
         public static SoulLayout Siege(SoulDungeonData data, int floor, SoulWavePlan plan, int seed)
         {
             var random = new System.Random(seed);
@@ -168,7 +179,7 @@ namespace SoulMercenaries
             };
             layout.Halls.Add(field);
             var roster = data.Roster(floor);
-            var boss = data.ChallengeBoss(floor) ?? roster.Boss;
+            var boss = WaveBoss(data, floor);
             if (boss != null) layout.Spawns.Add(new SoulMonsterSpawn { Monster = boss, Cell = new Vector2Int(field.xMax - 6, middle), Group = 1, Facing = Vector2.left });
             Horde(layout, roster, plan, random, field.xMin + field.width * .45f, field.xMax - 10, field.yMin + 3, field.yMax - 3);
             return layout;
