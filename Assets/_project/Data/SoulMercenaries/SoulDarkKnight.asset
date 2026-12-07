@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5aadbafc5825f9e49915df67c981ef9c, type: 3}
+  m_Name: SoulDarkKnight
+  m_EditorClassIdentifier: 
+  Id: dark_knight
+  OriginMonster: "\uC5B4\uB460 \uAE30\uC0AC"
+  Source: {fileID: 11400000, guid: 4a48bba6c0cae814e8dda6acc0d8e6dd, type: 2}
+  Grade: 10
+  CharacteristicStats:
+  - Stat: 17
+    Value: 2
+  - Stat: 23
+    Value: 2
+  ActiveSkills: []
+  Passives:
+  - {fileID: 11400000, guid: 8c666cb65da94164c8d4627bd8eddb44, type: 2}
+  Talents: []
+  Appearance:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: 
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 
+  HeightMultiplier: 1
+  WeightMultiplier: 1
+  CoreSkill: {fileID: 0}

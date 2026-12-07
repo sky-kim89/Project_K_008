@@ -91,14 +91,16 @@ namespace SoulMercenaries
             resting.Add(new Entry { Go = go, Frame = Time.frameCount });
         }
 
-        // Released a frame ago or more: free to hand out.
+        // Released two frames ago or more: free to hand out. (One is not always enough: a release made after a frame's
+        // rendering — a coroutine past WaitForEndOfFrame — has its stripped components destroyed only at the end of the
+        // next frame's Update, so a layout group could still be there when the object is taken in that Update.)
         static void Wake()
         {
             int frame = Time.frameCount;
             for (int i = resting.Count - 1; i >= 0; i--)
             {
                 var entry = resting[i];
-                if (entry.Frame >= frame) continue;
+                if (entry.Frame >= frame - 1) continue;
                 resting.RemoveAt(i);
                 if (entry.Go == null) continue;
                 var mark = entry.Go.GetComponent<SoulPooled>();

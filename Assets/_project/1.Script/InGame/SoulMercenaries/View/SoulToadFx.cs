@@ -15,21 +15,128 @@ namespace SoulMercenaries
         public float BombLife => 8 / BombBurstFps;
         public Rect[] Crops = Array.Empty<Rect>();
 
+        static readonly Color MudTint = new Color(.52f, .48f, .25f), Bile = new Color(.7f, .85f, .25f), Moss = new Color(.3f, .45f, .12f);
+        static readonly Color SporeTint = new Color(.75f, .66f, .25f);
+
+        // the legs bunch and the swamp floor trembles before a leap or a kick; venom and spores well up first
+        public override void PlayWindup(Transform fx, SoulCombatEvent evt, SoulUnitView actor)
+        {
+            if (!(actor?.Unit is SoulMonster boss) || !(boss.BossCast?.Action is SoulToadActionData action)) return;
+            switch (action.Kind)
+            {
+                case SoulToadMove.Leap: case SoulToadMove.Kick: SoulBossChargeFx.Rumble(fx, actor, MudTint); break;
+                case SoulToadMove.Spit: SoulBossChargeFx.Gather(fx, actor, "mouth", Bile, SoulFxArt.Drop); break;
+                case SoulToadMove.Spores: SoulBossChargeFx.Gather(fx, actor, "back", SporeTint, SoulFxArt.Mote, false); break;
+                case SoulToadMove.Bloom:
+                    SoulBossChargeFx.Gather(fx, actor, "back", Bile, SoulFxArt.Mote);
+                    SoulBossChargeFx.Rumble(fx, actor, MudTint);
+                    break;
+                default: SoulBossChargeFx.Gather(fx, actor, "mouth", new Color(1, .55f, .6f), SoulFxArt.Mote, false); break;
+            }
+        }
+
         public override bool PlaySkill(Transform fx, SoulCombatEvent evt, SoulUnitView actor, SoulUnitView target)
         {
             if (!(evt.BossAction is SoulToadActionData action)) return false;
             if (evt.Phase == SoulFxPhase.Link && actor != null) SoulToadSequenceFx.Spawn(fx, actor, this);
+            if (evt.Phase == SoulFxPhase.Victim)
+            {
+                Vector3 point = target != null ? target.BodyPosition : SoulWorldView.ToWorld(evt.Point);
+                bool mud = action.Kind == SoulToadMove.Leap || action.Kind == SoulToadMove.Kick;
+                bool lash = action.Kind == SoulToadMove.Harpoon || action.Kind == SoulToadMove.Sweep;
+                SoulBossHitFx.Victim(fx, point, mud || lash ? SoulFxPalette.Stone : SoulFxPalette.Poison, mud ? SoulFxArt.Rock : SoulFxArt.Drop,
+                    mud ? MudTint : Bile, Moss, mud || lash || action.Kind == SoulToadMove.Bloom);
+            }
             if (evt.Phase == SoulFxPhase.Land)
             {
                 var point = SoulWorldView.ToWorld(evt.Point);
-                bool spores = action.Kind == SoulToadMove.Spores || action.Kind == SoulToadMove.Bloom;
-                if (spores && evt.BossPulse == 0 && actor != null) { actor.SyncBossPose(); point = actor.SocketPosition("back"); }
-                CameraShaker.Impulse(action.Kind == SoulToadMove.Bloom ? .45f : action.Kind == SoulToadMove.Leap ? .25f : .12f, point);
-                SoulFx.Particles(fx, spores ? SoulSprites.Disc : SoulFxArt.Rock, point, spores ? 36 : 12,
-                    spores ? 2.2f : 4, new Color(.75f, .66f, .25f), new Color(.4f, .45f, .18f),
-                    spores ? .65f : .4f, spores ? -.5f : 5, spores ? .04f : .12f, glow: false);
+                Vector3 way = new Vector3(evt.Direction.x, -evt.Direction.y).normalized;
+                Vector3 feet = actor != null ? SoulWorldView.ToWorld(actor.Unit.Position) : point;
+                switch (action.Kind)
+                {
+                    case SoulToadMove.Leap:
+                        // the whole body comes down: mud thrown up in a ring, the floor split, muddy water splashed wide
+                        SoulBossFx.GroundImpact(fx, point, evt.Amount * 1.1f, MudTint, 1.4f);
+                        SoulBossHitFx.Ring(fx, point, evt.Amount, new Color(.75f, .7f, .4f, .8f), .3f);
+                        SoulBossHitFx.Scorch(fx, point, evt.Amount * 2.2f, SoulFxPalette.Stone);
+                        Splash(fx, point, evt.Amount, MudTint);
+                        SoulFx.Particles(fx, SoulFxArt.Drop, point + Vector3.up * .2f, 22, 5, new Color(.6f, .6f, .35f), MudTint * .6f, .6f, 7, .13f,
+                            90, 150, glow: false);
+                        CameraShaker.Impulse(.55f, point);
+                        break;
+                    case SoulToadMove.Kick:
+                        // the hind leg flings a wall of mud ahead
+                        point += way * evt.Amount * .65f;
+                        float rotation = Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg;
+                        SoulBossFx.GroundImpact(fx, point, 2f, MudTint, 1.1f);
+                        SoulFx.Anim(fx, SoulFxArt.Gust(SoulFxPalette.Smoke), point, evt.Amount * .9f, 22, SoulFx.Air, new Color(.75f, .68f, .45f, .8f), angle: rotation);
+                        SoulFx.Particles(fx, SoulFxArt.Rock, point, 16, 6, MudTint, MudTint * .5f, .5f, 6, .13f, rotation, 80, spin: true);
+                        CameraShaker.Impulse(.32f, point);
+                        break;
+                    case SoulToadMove.Spit:
+                        // the venom glob bursts: a sickly flash, splashed drops, a cloud hanging over the pool
+                        SoulFx.Anim(fx, SoulFxArt.Blast(SoulFxPalette.Poison), point, evt.Amount * 2f, 24, SoulFx.Air, null, true);
+                        SoulBossHitFx.Ring(fx, point, evt.Amount, new Color(.7f, .9f, .3f, .75f));
+                        SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Poison), point + Vector3.up * .3f, evt.Amount * 1.8f, 12, SoulFx.Air, new Color(1, 1, 1, .7f));
+                        SoulFx.Particles(fx, SoulFxArt.Drop, point + Vector3.up * .2f, 20, 4, Bile, Moss, .5f, 6, .13f, 90, 160, glow: false);
+                        CameraShaker.Impulse(.18f, point);
+                        break;
+                    case SoulToadMove.Spores:
+                        // the spore sacs burst: a cloud rolls out round the body to the warned edge
+                        Cloud(fx, feet, evt.Amount, 10, SporeTint);
+                        SoulBossHitFx.Ring(fx, feet, evt.Amount, new Color(.85f, .8f, .4f, .7f), .3f);
+                        SoulFx.Particles(fx, SoulSprites.Disc, feet + Vector3.up, 36, 2.6f, SporeTint, new Color(.4f, .45f, .18f), .7f, -.5f, .045f, glow: false);
+                        CameraShaker.Impulse(.22f, feet);
+                        break;
+                    case SoulToadMove.Bloom:
+                        if (evt.BossPulse == 0)
+                        {
+                            // the whole back blooms open: a sickly flash and a cloud rolling over the warned disc
+                            Vector3 back = point;
+                            if (actor != null) { actor.SyncBossPose(); back = actor.SocketPosition("back"); }
+                            SoulFx.Anim(fx, SoulFxArt.Rays(SoulFxPalette.Poison), back, 5, 22, SoulFx.High, null, true);
+                            SoulFx.Anim(fx, SoulFxArt.Nova(SoulFxPalette.Poison), back, 4.5f, 22, SoulFx.High, new Color(1, 1, 1, .9f), true);
+                            Cloud(fx, feet, evt.Amount, 14, Bile);
+                            SoulBossHitFx.Ring(fx, feet, evt.Amount, new Color(.75f, .95f, .3f, .85f), .35f);
+                            SoulFx.Particles(fx, SoulSprites.Disc, back, 50, 3.5f, SporeTint, Moss, .8f, -.4f, .05f, glow: false);
+                            CameraShaker.Impulse(.55f, feet);
+                        }
+                        else
+                        {
+                            // a spore bomb bursts where it lands
+                            SoulFx.Anim(fx, SoulFxArt.Blast(SoulFxPalette.Poison), point, evt.Amount * 2.2f, 24, SoulFx.Air, null, true);
+                            SoulBossHitFx.Scorch(fx, point, evt.Amount * 2, SoulFxPalette.Poison, .9f);
+                            Splash(fx, point, evt.Amount, Bile);
+                            SoulFx.Particles(fx, SoulFxArt.Drop, point + Vector3.up * .2f, 16, 4.5f, Bile, Moss, .5f, 6, .12f, 90, 160, glow: false);
+                            CameraShaker.Impulse(.3f, point);
+                        }
+                        break;
+                }
             }
             return true;
+        }
+
+        // muck thrown up all round a landing
+        static void Splash(Transform fx, Vector3 point, float radius, Color tint)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                float angle = i * Mathf.PI / 4;
+                SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), point + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * radius * .75f,
+                    1.5f, 14, SoulFx.Air, new Color(tint.r, tint.g, tint.b, .6f));
+            }
+        }
+
+        // a cloud rolling out to `radius`: puffs on two rings round the point
+        static void Cloud(Transform fx, Vector3 point, float radius, int puffs, Color tint)
+        {
+            for (int i = 0; i < puffs; i++)
+            {
+                float angle = (i + .5f) * Mathf.PI * 2 / puffs;
+                float reach = radius * (i % 2 == 0 ? .8f : .45f);
+                SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Poison), point + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * reach,
+                    radius * .55f, 10, SoulFx.Air, new Color(tint.r, tint.g, tint.b, .55f))?.Rise(.3f);
+            }
         }
     }
 

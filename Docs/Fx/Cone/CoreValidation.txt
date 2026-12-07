@@ -1,0 +1,2 @@
+PASSED
+16 direction/angle cases / complete safe atlas frame and authored crop / no adjacent cell bleed / exact range and angle / linear texture distance / feathered edges / all palettes retain visible flow / normal and instant skill angle propagation.

@@ -1,0 +1,221 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0f20b8e9f122e64993b922e75eb9293, type: 3}
+  m_Name: SkillUltShadowDance
+  m_EditorClassIdentifier: 
+  SkillName: "\uADF8\uB9BC\uC790 \uB09C\uBB34"
+  Description: "\uADF8\uB9BC\uC790\uCC98\uB7FC \uC801\uC758 \uB4F1 \uB4A4\uB85C \uD30C\uACE0\uB4E4\uC5B4
+    \uCE7C\uB0A0\uC744 \uC274 \uC0C8 \uC5C6\uC774 \uD718\uB450\uB985\uB2C8\uB2E4.
+    \uC8FC\uBCC0\uC758 \uC801\uC5D0\uAC8C \uD070 \uD53C\uD574\uB97C \uC8FC\uACE0
+    \uAE4A\uC740 \uCD9C\uD608\uC744 \uB0A8\uAE41\uB2C8\uB2E4."
+  Cooldown: 40
+  SoulId: ult_shadow_dance
+  Trigger: 3
+  Grade: 3
+  Ultimate: 1
+  RequiredTalent: {fileID: 11400000, guid: f6a8e5f30179a064dac6620a16e5efe1, type: 2}
+  TalentTier: 1
+  Weapons:
+  - dagger
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 4
+  CastTween:
+    Style: 0
+    Strength: 1
+    Duration: 0
+    Keys: []
+  StartFx: 2
+  ImpactFx: 40
+  Costs:
+  - Resource: 0
+    Amount: 28
+  DamageSchool: 0
+  DamageKind: 0
+  Damage:
+    Flat: 40
+    Terms:
+    - Stat: 18
+      Factor: 3.2
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  HealsWounds: 0
+  Barrier:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  SpiritLook: 
+  Minions: []
+  SpiritInterval: 1.2
+  WoundChance:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  RequiredJob: "\uC554\uC0B4\uC790"
+  OriginJob: "\uC554\uC0B4\uC790"
+  Imbue:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  ReviveRatio: 0
+  BookTier: 3
+  MasterLevel: 0
+  Chance:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Radius:
+    Flat: 1.6
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Duration:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
+  Range: 5
+  Advance: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
+  CastTime: 0.3
+  Status:
+    Kind: 1
+    Chance:
+      Flat: 0.8
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 5
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 3
+      Terms:
+      - Stat: 18
+        Factor: 0.3
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 3
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Icon: {fileID: 21300000, guid: e1d5ecc670846624bbb8206e4db54f57, type: 3}
+  SelfBuffs: []
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Technique: 0
+  ExecuteBelow: 0
+  DrainMana: 0
+  Line: 0
+  Chain: 0
+  Field: 0
+  GuardShare: 0
+  Cleanse: 0
+  HpCost: 0
+  Shortcut: 0
+  Instant: 1
+  AtTarget: 0
+  Width: 0
+  Pull: 0
+  Drain: 0
+  Sap: 0
+  Steal: 0
+  Dispel: 0
+  Behind: 1
+  Retreat: 0
+  Extra:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Burst: 0
+  Mass: 0
+  OncePerFloor: 0
+  LeapToTarget: 1
+  WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

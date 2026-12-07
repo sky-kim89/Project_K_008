@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
+  m_Name: PassiveSig_eivind
+  m_EditorClassIdentifier: 
+  SkillName: "\uC6A9\uC758 \uBAA9\uCCAD"
+  Description: "\uACF5\uD3EC \uB0B4\uC131\uC774 30% \uC624\uB974\uACE0, \uACC1\uC758
+    \uC801\uC774 \uAC81\uC5D0 \uC9C8\uB9AC\uAE30 \uC26C\uC6CC\uC9D1\uB2C8\uB2E4."
+  Icon: {fileID: 21300000, guid: e5fded3646e92d94bb155c936180c52e, type: 3}
+  SoulId: sig_eivind
+  SoulEvent: 0
+  Every: 1
+  AlwaysBonuses:
+  - Stat: 44
+    Value: 0.3
+  - Stat: 89
+    Value: 0.1
+  Damage:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Stamina: 0
+  MapTraits: 0
+  ControlTaken: 1
+  Immune: 
+  Unshaken: 0
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  OriginJob: 
+  MasterLevel: 0
+  Motions: []
+  Growth: 0

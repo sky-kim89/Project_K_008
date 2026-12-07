@@ -23,10 +23,8 @@ MonoBehaviour:
       Maximum: 1e+9
   - Output: 30
     Formula:
-      Flat: 35
-      Terms:
-      - Stat: 17
-        Factor: 9
+      Flat: 100
+      Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
   - Output: 29
@@ -35,14 +33,6 @@ MonoBehaviour:
       Terms:
       - Stat: 19
         Factor: 6
-      Minimum: -1e+9
-      Maximum: 1e+9
-  - Output: 82
-    Formula:
-      Flat: 0
-      Terms:
-      - Stat: 19
-        Factor: 0.04
       Minimum: -1e+9
       Maximum: 1e+9
   - Output: 2
@@ -87,10 +77,10 @@ MonoBehaviour:
       Maximum: 1e+9
   - Output: 35
     Formula:
-      Flat: 0.1
+      Flat: 0.15
       Terms:
       - Stat: 25
-        Factor: 0.03
+        Factor: 0.045
       - Stat: 19
         Factor: 0.01
       Minimum: -1e+9
@@ -99,10 +89,10 @@ MonoBehaviour:
     Formula:
       Flat: 2
       Terms:
+      - Stat: 22
+        Factor: 0.5
       - Stat: 17
-        Factor: 0.45
-      - Stat: 25
-        Factor: 0.15
+        Factor: 0.2
       Minimum: -1e+9
       Maximum: 1e+9
   - Output: 39
@@ -135,6 +125,24 @@ MonoBehaviour:
       Terms:
       - Stat: 18
         Factor: 0.01
+      Minimum: -1e+9
+      Maximum: 1e+9
+  - Output: 6
+    Formula:
+      Flat: 0
+      Terms:
+      - Stat: 18
+        Factor: 0.002
+      - Stat: 21
+        Factor: 0.003
+      Minimum: -1e+9
+      Maximum: 1e+9
+  - Output: 7
+    Formula:
+      Flat: 0
+      Terms:
+      - Stat: 18
+        Factor: 0.008
       Minimum: -1e+9
       Maximum: 1e+9
   - Output: 40
@@ -224,8 +232,7 @@ MonoBehaviour:
     Color: {r: 0.4, g: 0.85, b: 0.4, a: 1}
   - Id: 18
     DisplayName: "\uBBFC\uCCA9"
-    Description: "\uD589\uB3D9 \uC18D\uB3C4, \uC774\uB3D9 \uC18D\uB3C4, \uBA85\uC911\uACFC
-      \uD68C\uD53C\uB97C \uC62C\uB9BD\uB2C8\uB2E4. \uB454\uD654\uC5D0 \uBC84\uD301\uB2C8\uB2E4."
+    Description: "\ud589\ub3d9 \uc18d\ub3c4, \uc774\ub3d9 \uc18d\ub3c4, \uba85\uc911\uacfc \ud68c\ud53c, \uce58\uba85\ud0c0 \ud655\ub960\uacfc \uce58\uba85\ud0c0 \ud53c\ud574\ub97c \uc62c\ub9bd\ub2c8\ub2e4. \ub454\ud654\uc5d0 \ubc84\ud301\ub2c8\ub2e4."
     Icon: {fileID: 21300000, guid: 3efb50d6018b47241b6c7ccb781d6481, type: 3}
     Color: {r: 0.5, g: 0.8, b: 0.9, a: 1}
   - Id: 19
@@ -252,7 +259,7 @@ MonoBehaviour:
     Color: {r: 1, g: 0.85, b: 0.3, a: 1}
   - Id: 22
     DisplayName: "\uC7AC\uC0DD\uB825"
-    Description: "\uCD08\uB2F9 HP\uB97C \uC7AC\uC0DD\uD569\uB2C8\uB2E4."
+    Description: "HP\uC640 \uC2A4\uD0DC\uBBF8\uB098 \uC7AC\uC0DD\uC744 \uC62C\uB9BD\uB2C8\uB2E4."
     Icon: {fileID: 21300000, guid: 352bbb23f43da464bbd521259396d8ab, type: 3}
     Color: {r: 0.45, g: 0.9, b: 0.55, a: 1}
   - Id: 23
@@ -269,8 +276,7 @@ MonoBehaviour:
     Color: {r: 0.9, g: 0.45, b: 0.85, a: 1}
   - Id: 25
     DisplayName: "\uD68C\uBCF5\uB825"
-    Description: "MP \uD68C\uBCF5 \uC18D\uB3C4\uB97C \uD06C\uAC8C, \uC2A4\uD0DC\uBBF8\uB098
-      \uD68C\uBCF5 \uC18D\uB3C4\uB97C \uC870\uAE08 \uC62C\uB9BD\uB2C8\uB2E4."
+    Description: "MP \uD68C\uBCF5 \uC18D\uB3C4\uB97C \uD06C\uAC8C \uC62C\uB9BD\uB2C8\uB2E4."
     Icon: {fileID: 21300000, guid: cd137da7b1675044487de167b580e078, type: 3}
     Color: {r: 0.35, g: 0.85, b: 0.85, a: 1}
   StatPointsPerLevel: 3

@@ -1,0 +1,230 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0f20b8e9f122e64993b922e75eb9293, type: 3}
+  m_Name: SkillPalGuardianRush
+  m_EditorClassIdentifier: 
+  SkillName: "\uC218\uD638\uC758 \uB3CC\uC9C4"
+  Description: "\uC704\uD5D8\uD55C \uB3D9\uB8CC \uACC1\uC73C\uB85C \uB6F0\uC5B4\uB4E4\uC5B4
+    \uBC29\uD328\uB85C \uAC10\uC2F8\uACE0, \uC801\uC758 \uC2DC\uC120\uC744 \uC790\uC2E0\uC5D0\uAC8C
+    \uB04C\uC5B4\uC635\uB2C8\uB2E4."
+  Cooldown: 14
+  SoulId: pal_guardian_rush
+  Trigger: 10
+  Grade: 2
+  RequiredTalent: {fileID: 11400000, guid: ffd9ebd4cc1d77c4d9ffaf328c2a0df6, type: 2}
+  TalentTier: 1
+  Weapons: []
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 6
+  CastTween:
+    Style: 8
+    Strength: 1.6
+    Duration: 0.72
+    Keys: []
+  StartFx: 4
+  ImpactFx: 19
+  Costs:
+  - Resource: 0
+    Amount: 10
+  DamageSchool: 0
+  DamageKind: 1
+  Damage:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  HealsWounds: 0
+  Barrier:
+    Flat: 8
+    Terms:
+    - Stat: 17
+      Factor: 1
+    - Stat: 20
+      Factor: 1
+    Minimum: -1e+9
+    Maximum: 1e+9
+  SpiritLook: 
+  Minions: []
+  SpiritInterval: 1.2
+  WoundChance:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  RequiredJob: "\uC131\uAE30\uC0AC"
+  OriginJob: "\uC131\uAE30\uC0AC"
+  Imbue:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  ReviveRatio: 0
+  BookTier: 2
+  MasterLevel: 0
+  Chance:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Radius:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Duration:
+    Flat: 6
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
+  Range: 5
+  Advance: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
+  CastTime: 0.4
+  Status:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Icon: {fileID: 21300000, guid: e67f42392e5a97b4fb123e9fff5967a8, type: 3}
+  SelfBuffs:
+  - Stat: 49
+    Amount:
+      Flat: 0.8
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  - Stat: 31
+    Amount:
+      Flat: 4
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Technique: 0
+  ExecuteBelow: 0
+  DrainMana: 0
+  Line: 0
+  Chain: 0
+  Field: 0
+  GuardShare: 0
+  Cleanse: 0
+  HpCost: 0
+  Shortcut: 0
+  Instant: 0
+  AtTarget: 0
+  Width: 0
+  Pull: 0
+  Drain: 0
+  Sap: 0
+  Steal: 0
+  Dispel: 0
+  Behind: 0
+  Retreat: 0
+  Extra:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Burst: 0
+  Mass: 0
+  OncePerFloor: 0
+  LeapToTarget: 1
+  WeightThreshold: 9999
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

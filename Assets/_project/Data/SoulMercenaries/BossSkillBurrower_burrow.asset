@@ -110,7 +110,7 @@ MonoBehaviour:
   Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
-  CastTime: 3.55
+  CastTime: 2.6
   Status:
     Kind: 0
     Chance:

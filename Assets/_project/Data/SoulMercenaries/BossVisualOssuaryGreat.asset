@@ -43,6 +43,7 @@ MonoBehaviour:
   - {fileID: 523281313, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
   WorldWidth: 10
   Fps: 9
+  ShadowSize: {x: 0, y: 0}
   Effects: {fileID: 11400000, guid: d60721d0326e8ae43a8cb37c708c22a4, type: 2}
   CollisionRadius: 1.15
   RepositionDistance: 3.5
@@ -53,3 +54,5 @@ MonoBehaviour:
   Mouth: {x: 2.8, y: 4.7}
   Mouths: []
   Sockets: []
+  ArtFrames: []
+  SharedArtwork: {fileID: 11400000, guid: 5825a9fad8023c84b80fe225af3ffaaa, type: 2}

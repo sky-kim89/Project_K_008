@@ -47,10 +47,13 @@ namespace SoulMercenaries
         public SoulBossSocket[] Sockets = Array.Empty<SoulBossSocket>();
         [Tooltip("Presentation replacements; shared actions retain their original animation and combat data.")]
         public SoulBossArtFrame[] ArtFrames = Array.Empty<SoulBossArtFrame>();
+        [Tooltip("Use this boss's artwork, anchors and effects while retaining local size and movement settings.")]
+        public SoulBossVisualData SharedArtwork;
+        public SoulBossVisualData ArtworkSource => SharedArtwork != null ? SharedArtwork : this;
 
         public Sprite Artwork(Sprite source)
         {
-            foreach (var frame in ArtFrames) if (frame.Source == source && frame.Artwork != null) return frame.Artwork;
+            foreach (var frame in ArtworkSource.ArtFrames) if (frame.Source == source && frame.Artwork != null) return frame.Artwork;
             return source;
         }
 

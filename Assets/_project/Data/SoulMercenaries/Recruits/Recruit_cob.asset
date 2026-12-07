@@ -21,7 +21,11 @@ MonoBehaviour:
   Founder: 0
   Title: "\uB3C4\uC801"
   Concept: "\uC8FC\uBA38\uB2C8\uC640 \uC0C1\uC790\uB77C\uBA74 \uBB50\uB4E0 \uC5FD\uB2C8\uB2E4."
-  Synopsis: "\ub4b7\uace8\ubaa9\uc5d0\uc11c \uc790\ub780 \uc18c\ub9e4\uce58\uae30 \ucd9c\uc2e0. \uc790\ubb3c\uc1e0\uc640 \uc0c1\uc790\ub77c\uba74 \ub208 \uac10\uace0\ub3c4 \uc5f0\ub2e4. \uc6a9\ubcd1\ub2e8\uc5d0 \ub4e4\uc5b4\uc628 \ub4a4\ub85c\ub294 \ub3d9\ub8cc\uc758 \uc8fc\uba38\ub2c8\ub294 \ud138\uc9c0 \uc54a\uaca0\ub2e4\uace0 \uc57d\uc18d\ud588\ub2e4."
+  Synopsis: "\uB4B7\uACE8\uBAA9\uC5D0\uC11C \uC790\uB780 \uC18C\uB9E4\uCE58\uAE30
+    \uCD9C\uC2E0. \uC790\uBB3C\uC1E0\uC640 \uC0C1\uC790\uB77C\uBA74 \uB208 \uAC10\uACE0\uB3C4
+    \uC5F0\uB2E4. \uC6A9\uBCD1\uB2E8\uC5D0 \uB4E4\uC5B4\uC628 \uB4A4\uB85C\uB294
+    \uB3D9\uB8CC\uC758 \uC8FC\uBA38\uB2C8\uB294 \uD138\uC9C0 \uC54A\uACA0\uB2E4\uACE0
+    \uC57D\uC18D\uD588\uB2E4."
   Up: 21
   Down: 20
   Stats:
@@ -34,7 +38,9 @@ MonoBehaviour:
   Growth:
   - Stat: 21
     Value: 2
-  Talents: []
+  Talents:
+  - Talent: {fileID: 11400000, guid: cebfa9997228f814daeb8c8d3c662cb1, type: 2}
+    Tier: 1
   Actives:
   - {fileID: 11400000, guid: f9e431770af5afc47a3055ea39b8b2a8, type: 2}
   - {fileID: 11400000, guid: 8d95a10bf5e9c6446a38f6962be03d88, type: 2}

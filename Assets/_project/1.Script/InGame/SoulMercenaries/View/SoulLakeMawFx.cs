@@ -33,47 +33,102 @@ namespace SoulMercenaries
             {
                 if (actor != null && action.Kind == SoulLakeMawMove.Ultimate) SoulLakeSurge.Spawn(fx, actor, this, evt, true);
                 else if (action.Inhales && actor != null) SoulLakeStream.Spawn(fx, actor, this, evt, true);
+                else if (actor != null && action.Kind == SoulLakeMawMove.Whisker) SoulLakeTether.Spawn(fx, actor, evt);
                 return true;
             }
             if (evt.Phase == SoulFxPhase.Victim)
             {
-                SoulFx.Anim(fx, SoulFxArt.Nova(action.Kind == SoulLakeMawMove.Frost ? SoulFxPalette.Ice : SoulFxPalette.Water), point, 1.1f, 24, SoulFx.High);
+                bool frost = action.Kind == SoulLakeMawMove.Frost;
+                bool heavy = action.Kind == SoulLakeMawMove.Roll || action.Kind == SoulLakeMawMove.Ultimate || action.Kind == SoulLakeMawMove.Jet;
+                SoulBossHitFx.Victim(fx, target != null ? target.BodyPosition : point, frost ? SoulFxPalette.Ice : SoulFxPalette.Water,
+                    frost ? SoulFxArt.Shard : SoulFxArt.Drop, Spray, Deep, heavy);
                 return true;
             }
             if (evt.Phase != SoulFxPhase.Land) return true;
             actor?.SyncBossPose();
+            Vector3 way = new Vector3(evt.Direction.x, -evt.Direction.y).normalized;
             if (action.Kind == SoulLakeMawMove.Ward)
             {
-                if (actor != null) SoulLakeWard.Spawn(fx, actor, Ward, action.Skill, WardWidth);
+                if (actor != null)
+                {
+                    SoulLakeWard.Spawn(fx, actor, Ward, action.Skill, WardWidth);
+                    SoulFx.Anim(fx, SoulFxArt.Nova(SoulFxPalette.Water), actor.SocketPosition("ward"), WardWidth, 24, SoulFx.High, new Color(1, 1, 1, .8f), true);
+                    SoulFx.Particles(fx, SoulFxArt.Drop, actor.SocketPosition("ward"), 16, 4, Spray, Deep, .5f, 3, .12f, glow: false);
+                }
                 return true;
             }
             if (action.Kind == SoulLakeMawMove.Ultimate)
             {
+                // each tidal wave: the crest, spray thrown up all round its rim, a shock ring over the floor
                 if (actor != null) SoulLakeSurge.Spawn(fx, actor, this, evt, false);
-                CameraShaker.Impulse(.45f + evt.BossPulse * .13f, point);
+                SoulBossHitFx.Ring(fx, point, evt.Amount * .9f, new Color(.6f, .95f, 1, .8f), .3f);
+                for (int i = 0; i < 12; i++)
+                {
+                    float angle = (i + .5f) * Mathf.PI / 6;
+                    var rim = point + new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * evt.Amount * .9f;
+                    SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), rim, 1.6f, 14, SoulFx.Air, new Color(.85f, .97f, 1, .55f));
+                    SoulFx.Particles(fx, SoulFxArt.Drop, rim, 3, 4, Spray, Deep, .45f, 7, .11f, 90, 70, glow: false);
+                }
+                CameraShaker.Impulse(.5f + evt.BossPulse * .13f, point);
                 return true;
             }
             if (action.Kind == SoulLakeMawMove.Jet)
             {
+                // the pressure jet bursts where it ends: a burst of water, a ring, mist hanging over the spot
                 if (actor != null) SoulLakeStream.Spawn(fx, actor, this, evt, false);
-                CameraShaker.Impulse(.3f, point);
+                Vector3 end = point + way * evt.Amount;
+                SoulFx.Anim(fx, SoulFxArt.Impact(SoulFxPalette.Water), end, 2.6f, 24, SoulFx.High, null, true);
+                SoulFx.Anim(fx, Splash, end + Vector3.up * .35f, 3, 14, SoulFx.Air);
+                SoulBossHitFx.Ring(fx, end, 1.4f, new Color(.6f, .95f, 1, .8f));
+                SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), end, 2.6f, 10, SoulFx.Air, new Color(.85f, .97f, 1, .5f))?.Rise(.3f);
+                SoulFx.Particles(fx, SoulFxArt.Drop, end, 18, 5, Spray, Deep, .5f, 6, .12f, 90, 140, glow: false);
+                CameraShaker.Impulse(.38f, point);
                 return true;
             }
             if (action.Kind == SoulLakeMawMove.Frost)
             {
+                // ice bursts up from the lake bed: a frost flash, splinters, the floor frozen and cracked a moment
                 if (actor != null) SoulLakeIceColumn.Spawn(fx, actor, Ice, evt, action);
-                SoulFx.Particles(fx, SoulFxArt.Shard, point + Vector3.up, 18, 4, Color.cyan, Color.white, .6f, 5, .13f);
-                CameraShaker.Impulse(.2f, point);
+                SoulFx.Particles(fx, SoulFxArt.Shard, point + Vector3.up, 22, 5, Color.cyan, Color.white, .6f, 5, .13f);
+                SoulFx.Anim(fx, SoulFxArt.Nova(SoulFxPalette.Ice), point, evt.Amount * 2, 24, SoulFx.Ground, glow: true);
+                SoulFx.Anim(fx, SoulFxArt.Rays(SoulFxPalette.Ice), point + Vector3.up * .6f, evt.Amount * 2.2f, 24, SoulFx.High, null, true);
+                SoulBossHitFx.Scorch(fx, point, evt.Amount * 2.2f, SoulFxPalette.Ice);
+                CameraShaker.Impulse(.3f, point);
                 return true;
             }
-            if (action.Kind == SoulLakeMawMove.Whisker && actor != null)
-                SoulLakeTether.Spawn(fx, actor, evt);
             Vector3 centre = action.Kind == SoulLakeMawMove.Intake
-                ? point + new Vector3(evt.Direction.x, -evt.Direction.y) * evt.Amount * .4f
+                ? point + way * evt.Amount * .4f
                 : actor != null && action.Kind == SoulLakeMawMove.Roll ? SoulWorldView.ToWorld(actor.Unit.Position) : point;
-            SoulFx.Anim(fx, Splash, centre + Vector3.up * .35f, action.Kind == SoulLakeMawMove.Roll ? 3.6f : 2.4f, 14, SoulFx.Air);
-            CameraShaker.Impulse(.2f, centre);
+            bool roll = action.Kind == SoulLakeMawMove.Roll;
+            SoulFx.Anim(fx, Splash, centre + Vector3.up * .35f, roll ? 4.2f : 2.8f, 14, SoulFx.Air);
+            SoulFx.Anim(fx, SoulFxArt.Impact(SoulFxPalette.Water), centre + Vector3.up * .3f, roll ? 3 : 2, 24, SoulFx.High, null, true);
+            SoulFx.Particles(fx, SoulFxArt.Drop, centre + Vector3.up * .2f, roll ? 24 : 16, 4.5f, Spray, Deep, .5f, 6, .12f, 90, 150, glow: false);
+            if (roll)
+            {
+                SoulBossFx.GroundImpact(fx, centre, 2.4f, new Color(.45f, .65f, .7f), 1.1f);
+                SoulBossHitFx.Ring(fx, centre, 2.2f, new Color(.6f, .95f, 1, .8f), .3f);
+            }
+            CameraShaker.Impulse(roll ? .4f : .22f, centre);
             return true;
+        }
+
+        static readonly Color Spray = new Color(.7f, .95f, 1), Deep = new Color(.2f, .55f, .7f);
+
+        // the lake heaves before its heavy moves; water and frost gather in the mouth and gills first
+        public override void PlayWindup(Transform fx, SoulCombatEvent evt, SoulUnitView actor)
+        {
+            if (!(actor?.Unit is SoulMonster boss) || !(boss.BossCast?.Action is SoulLakeMawActionData action)) return;
+            switch (action.Kind)
+            {
+                case SoulLakeMawMove.Jet: case SoulLakeMawMove.Intake: SoulBossChargeFx.Gather(fx, actor, "mouth", Spray, SoulFxArt.Drop); break;
+                case SoulLakeMawMove.Frost: SoulBossChargeFx.Gather(fx, actor, "gill", new Color(.75f, .95f, 1), SoulFxArt.Shard); break;
+                case SoulLakeMawMove.Ward: SoulBossChargeFx.Gather(fx, actor, "ward", Spray, SoulFxArt.Drop, false); break;
+                case SoulLakeMawMove.Roll: SoulBossChargeFx.Rumble(fx, actor, new Color(.55f, .7f, .75f)); break;
+                case SoulLakeMawMove.Ultimate:
+                    SoulBossChargeFx.Gather(fx, actor, "ward", Spray, SoulFxArt.Drop);
+                    SoulBossChargeFx.Rumble(fx, actor, new Color(.55f, .7f, .75f));
+                    break;
+            }
         }
     }
 
@@ -250,7 +305,8 @@ namespace SoulMercenaries
             { Destroy(gameObject); return; }
             var from = actor.SocketPosition("barbel");
             float age = Mathf.Clamp01((cast.Elapsed - cast.WindUp) / cast.Action.ActiveTime);
-            var tip = Vector3.Lerp(end, from, age * age);
+            float extend = Mathf.InverseLerp(cast.WindUp * .65f, cast.WindUp, cast.Elapsed);
+            var tip = Vector3.Lerp(from, end, extend * (1 - age * age));
             for (int i = 0; i < line.positionCount; i++)
             {
                 float t = i / (float)(line.positionCount - 1);

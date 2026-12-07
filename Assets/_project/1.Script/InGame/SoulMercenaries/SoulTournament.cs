@@ -42,6 +42,12 @@ namespace SoulMercenaries
         public bool Over => Winner != null;
         public bool OnPoints => By != SoulVerdict.None && By != SoulVerdict.Knockout;
         public bool Has(SoulTournamentTeam team) => team != null && (A == team || B == team);
+        // the 작전 a team went in with (only a match that is fought has one)
+        public SoulDuelPlan? PlanOf(SoulTournamentTeam team)
+        {
+            var side = team == (HeroesAreA ? A : B) ? Session : Away;
+            return side?.DuelPlan;
+        }
         public SoulTournamentTeam Other(SoulTournamentTeam team) => A == team ? B : A;
         public float Left => Mathf.Max(0, SoulTournament.TimeLimit - Elapsed);
     }
@@ -70,6 +76,7 @@ namespace SoulMercenaries
         // bonus tokens that pays, and whether that took it up a league.
         public bool Settled, Promoted;
         public int Place = -1, PointsWon, BonusTokens; // Place: 0 우승, 1 준우승, 2 4강, 3 8강, 4 16강
+        public int PointsBefore = -1; // the league points before this one's were added (-1: they did not count)
         public readonly List<SoulTournamentTeam> Slots = new List<SoulTournamentTeam>(); // the draw, in bracket order
         public readonly List<List<SoulTournamentMatch>> Bracket = new List<List<SoulTournamentMatch>>();
         public int Round;    // the round being fought (Rounds: over)
@@ -242,7 +249,7 @@ namespace SoulMercenaries
             var best = strong ? (tier >= 3 ? SoulStyleRarity.Rare : SoulStyleRarity.Special) : tier >= 2 ? SoulStyleRarity.Special : SoulStyleRarity.Normal;
             var pool = new List<SoulRecruitData>();
             foreach (var entry in Data.Recruits)
-                if (entry != null && entry.Template != null && !entry.Founder && entry.Rarity <= best) pool.Add(entry);
+                if (entry != null && entry.Template != null && entry.Rarity <= best) pool.Add(entry);
             if (pool.Count == 0) return team;
             int level = Mathf.Min(SoulMercenary.MaxLevel, (strong ? StrongLevel : dice.Next(WeakLevelMin, WeakLevelMax + 1)) + tier * TierLevels);
             int gear = Mathf.Min(5, (strong ? StrongGear : WeakGear) + tier / 2);
@@ -270,18 +277,7 @@ namespace SoulMercenaries
         void Grow(SoulMercenary hero, int level)
         {
             while (hero.Level < level && hero.ExperienceToNext > 0) hero.AddExperience(hero.ExperienceToNext, Rules);
-            for (int guard = 0; hero.PendingLevels > 0 && guard < 40; guard++)
-            {
-                DrawLevelOffer(hero);
-                var offer = new List<SoulLevelOption>(hero.LevelOffer);
-                SoulLevelOption First(SoulLevelPick kind) => offer.Find(option => option.Kind == kind);
-                var order = new[] { First(SoulLevelPick.Skill), First(SoulLevelPick.SkillLevel), First(SoulLevelPick.Passive), First(SoulLevelPick.Talent), First(SoulLevelPick.Stat) };
-                foreach (var option in order) if (option != null && Apply(hero, option)) break;
-                hero.SpendLevel();
-                hero.Rebuild(Rules);
-            }
-            hero.Rebuild(Rules);
-            RestoreAll(hero);
+            AutoPick(hero);
         }
 
         // Copies to fight with (SoulSave.Clone), with the guild's stats and blessings they have.
@@ -335,12 +331,14 @@ namespace SoulMercenaries
         {
             var home = match.HeroesAreA ? match.A : match.B;
             var away = match.HeroesAreA ? match.B : match.A;
+            var dice = new System.Random(seed);
             var arena = ScriptableObject.CreateInstance<SoulDungeonData>();
             arena.name = "TournamentArena";
+            var cells = ArenaLayout(dice.Next(ArenaLayouts));
             var rows = new System.Text.StringBuilder();
             for (int y = 0; y < ArenaHeight; y++)
             {
-                rows.Append(y == 0 || y == ArenaHeight - 1 ? new string('#', ArenaWidth) : "#" + new string('.', ArenaWidth - 2) + "#");
+                for (int x = 0; x < ArenaWidth; x++) rows.Append(x == 0 || y == 0 || x == ArenaWidth - 1 || y == ArenaHeight - 1 || cells.Contains(new Vector2Int(x, y)) ? '#' : '.');
                 if (y < ArenaHeight - 1) rows.Append('\n');
             }
             arena.MapRows = rows.ToString();
@@ -353,26 +351,57 @@ namespace SoulMercenaries
             var first = new SoulDungeonSession(arena, Rules, Copies(home.Members), seed, 1, 0, floor) { AutoExplore = false };
             var second = new SoulDungeonSession(arena, Rules, Copies(away.Members), seed ^ 0x5D17, 1, 0, floor) { AutoExplore = false };
             if (home.Player) first.Orders = home.Party.Orders;
-            Line(first, 8, Vector2.right);
-            Line(second, ArenaWidth - 9, Vector2.left);
+            // each team's 작전, never the same for both (SoulDuelPlans): the plan decides the opening and the line-up
+            first.DuelPlan = SoulDuelPlans.Draw(first.Mercenaries, second.Mercenaries, dice);
+            second.DuelPlan = SoulDuelPlans.Draw(second.Mercenaries, first.Mercenaries, dice, first.DuelPlan);
             first.BeginDuel(second, false);
             second.BeginDuel(first, true);
+            Line(first, 8, Vector2.right, dice);
+            Line(second, ArenaWidth - 9, Vector2.left, dice);
             match.Session = first;
             match.Away = second;
         }
 
-        static void Line(SoulDungeonSession side, int x, Vector2 facing)
+        static void Line(SoulDungeonSession side, int x, Vector2 facing, System.Random dice)
         {
+            int dir = facing.x > 0 ? 1 : -1;
             for (int i = 0; i < side.Mercenaries.Count; i++)
             {
                 var hero = side.Mercenaries[i];
-                hero.Position = side.Map.Center(Lane(x, i));
+                var cell = SoulDuelPlans.Slot(side, i, x, dir, ArenaHeight, dice);
+                cell.x = Mathf.Clamp(cell.x, 2, ArenaWidth - 3);
+                hero.Position = side.Map.Center(cell);
                 hero.Facing = facing;
                 side.SetDestination(hero, hero.Position, out Vector2 _, playerOrder: false);
             }
         }
 
-        static Vector2Int Lane(int x, int i) => new Vector2Int(x, ArenaHeight / 2 + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 3);
+        // The arena's ground, drawn for each match: open, four pillars, a rock in the middle, two staggered walls, or
+        // scattered stones. Every layout looks the same from either end (point-symmetric), and the ends where the
+        // teams line up (x <= 11 and x >= 22) stay open.
+        public const int ArenaLayouts = 5;
+
+        static HashSet<Vector2Int> ArenaLayout(int layout)
+        {
+            var cells = new HashSet<Vector2Int>();
+            void Block(int x0, int y0, int x1, int y1)
+            {
+                for (int x = x0; x <= x1; x++)
+                    for (int y = y0; y <= y1; y++)
+                    {
+                        cells.Add(new Vector2Int(x, y));
+                        cells.Add(new Vector2Int(ArenaWidth - 1 - x, ArenaHeight - 1 - y));
+                    }
+            }
+            switch (layout)
+            {
+                case 1: Block(12, 5, 13, 6); Block(12, 13, 13, 14); break; // four pillars
+                case 2: Block(15, 8, 16, 11); break;                       // a rock in the middle (with its mirror: 4x4)
+                case 3: Block(14, 3, 14, 7); break;                        // two staggered walls
+                case 4: Block(12, 9, 12, 9); Block(16, 4, 16, 4); Block(15, 14, 15, 14); Block(13, 16, 13, 16); break; // stones
+            }
+            return cells;
+        }
 
         // ── the clock: every match of the round, then the break, then the next round ──
 
@@ -493,9 +522,12 @@ namespace SoulMercenaries
             tournament.TokensWon += tournament.BonusTokens;
             if (TournamentTier == tournament.Tier && TournamentTier < TopTier)
             {
+                tournament.PointsBefore = TournamentPoints;
                 TournamentPoints += tournament.PointsWon;
                 if (TournamentPoints >= PromoteAt(TournamentTier)) { TournamentTier++; TournamentPoints = 0; tournament.Promoted = true; }
             }
+            if (place == 0) LeaguesWon.Add(tournament.Tier); // 길드 깃발
+            SoulHall.Tournament(this, place, tournament.Tier, tournament.Trip);
         }
 
         // Where both sides stand: the living, the health they have left (HP %, added up), the damage each side dealt.

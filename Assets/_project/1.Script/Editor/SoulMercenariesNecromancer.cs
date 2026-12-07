@@ -34,7 +34,7 @@ public static partial class SoulMercenariesContentCreator
         const SoulSkillStat Dmg = SoulSkillStat.Damage, Spd = SoulSkillStat.CastSpeed, Cd = SoulSkillStat.Cooldown, Cost = SoulSkillStat.Cost,
             Dur = SoulSkillStat.Duration, Sup = SoulSkillStat.Support;
         var necromancy = Talent("TalentNecromancy", "necromancy", "사령술", SoulTalentKind.Magic, "망자의 뼈와 영혼을 부리는 재능.", IconSprite("job:necromancer"), null,
-            Tier(keepDistance, Bonus(StatType.StaffBound, bound)), Tier(Mod(Dmg, .1f)), Tier(Mod(Dur, .15f), Mod(Cd, .1f)), Tier(Mod(Sup, .15f), Mod(Spd, .1f)), Tier(Mod(Dmg, .15f), Mod(Cost, .1f)));
+            Tier(keepDistance, Bonus(StatType.StaffBound, bound)), Tier(Mod(Dmg, .1f)), Tier(Mod(Dur, .15f), Mod(Cd, .1f), Bonus(StatType.MaxStamina, 10)), Tier(Mod(Sup, .15f), Mod(Spd, .1f)), Tier(Mod(Dmg, .15f), Mod(Cost, .1f)));
         Mastery(necromancy, "망자의 양식", "적을 쓰러뜨리면 최대 MP의 10%를 되찾습니다.", Bonus(StatType.KillMana, .1f));
         EditorUtility.SetDirty(necromancy);
 
@@ -130,7 +130,7 @@ public static partial class SoulMercenariesContentCreator
             StatType up, StatType down, SoulStatBonus[] stats, SoulStatBonus[] growth, SoulActiveSkillData[] actives, SoulPassiveSkillData trait, SoulAppearancePatch look)
             => Asset("Recruits/Recruit_" + id, (SoulRecruitData r) =>
             {
-                r.Id = id; r.DisplayName = name; r.Template = necromancer; r.Race = Load<SoulRaceData>(race); r.Rarity = rarity; r.Founder = false; r.PriceShift = 0;
+                r.Id = id; r.DisplayName = name; r.Template = necromancer; r.Race = Load<SoulRaceData>(race); r.Rarity = rarity; r.PriceShift = 0;
                 r.Title = title; r.Concept = concept; r.Synopsis = synopsis; r.Up = up; r.Down = down;
                 r.Stats = stats ?? Array.Empty<SoulStatBonus>(); r.Growth = growth ?? Array.Empty<SoulStatBonus>();
                 r.Talents = Array.Empty<SoulTalentGrant>(); r.Actives = actives;
@@ -222,11 +222,11 @@ public static partial class SoulMercenariesContentCreator
         {
             if (skill.OriginJob != NecromancerJob) continue;
             if (skill.Grade == 1) lower++; else own++;
-            Require(skill.Icon != null && skill.HasEffect() && Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0, skill.name + ": an icon, an effect and a book");
+            Require(skill.Icon != null && skill.HasEffect() && (skill.Ultimate || Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0), skill.name + ": an icon, an effect and a book");
             Require(skill.Grade == 1 ? !skill.JobOnly : skill.RequiredJob == NecromancerJob, skill.name + " access rules");
             Require(hero.SkillBlock(skill) == null, "사령술사 can use " + skill.name);
         }
-        Require(lower == 2 && own == 6, $"사령술사: {lower} lower, {own} own skills");
+        Require(lower == 2 && own >= 6, $"사령술사: {lower} lower, {own} own skills");
         Require(Load<SoulActiveSkillData>("SkillRaiseSkeleton") == null, "해골 일으키기 (a spirit) is gone");
 
         // 생명 흡수 gives back life; a raised skeleton follows, fights the foe and crumbles in time

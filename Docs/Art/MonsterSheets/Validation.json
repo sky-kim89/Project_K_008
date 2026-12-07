@@ -1,0 +1,107 @@
+﻿[
+    {
+        "key":  "wraith",
+        "body":  "Slug",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "soul_hound",
+        "body":  "Wolf",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "ash_slime",
+        "body":  "Slug",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "soul_reaper",
+        "body":  "Troll",
+        "width":  344,
+        "height":  300,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "shadow",
+        "body":  "Slug",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "night_beast",
+        "body":  "Wolf",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "void_eye",
+        "body":  "Slug",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "void_slime",
+        "body":  "Slug",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "boar",
+        "body":  "Hog",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "frost_slime",
+        "body":  "Slug",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "fire_slime",
+        "body":  "Slug",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "plague_slime",
+        "body":  "Slug",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "blood_slime",
+        "body":  "Slug",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "lava_troll",
+        "body":  "Troll",
+        "width":  344,
+        "height":  300,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    },
+    {
+        "key":  "shadow_wolf",
+        "body":  "Wolf",
+        "width":  160,
+        "height":  160,
+        "check":  "PASS: 15 frames, 5 empty cells, 1px margins, binary alpha, fixed baseline, different idle, 4 unique run and attack silhouettes"
+    }
+]

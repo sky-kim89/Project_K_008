@@ -156,7 +156,9 @@ namespace SoulMercenaries
 
         void Emit(SoulBossActionContext context, SoulFxPhase phase, SoulTelegraph area)
             => context.Session.CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.SkillFx, Actor = context.Caster,
-                Target = area.Target, Skill = Skill, BossAction = this, Phase = phase, Point = area.CircleCenter,
+                Target = area.Target, Skill = Skill, BossAction = this, Phase = phase,
+                Point = area.Shape == SoulAreaShape.Circle ? area.CircleCenter
+                    : Kind == SoulCrystalMove.Sixfold ? area.Origin + area.Direction * area.Size * .5f : area.Origin,
                 Direction = area.Direction, Amount = area.Size, AreaWidth = area.Width });
     }
 }

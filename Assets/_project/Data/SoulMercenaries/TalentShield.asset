@@ -44,6 +44,8 @@ MonoBehaviour:
   - Bonuses:
     - Stat: 23
       Value: 2
+    - Stat: 30
+      Value: 10
     Modifiers:
     - Stat: 2
       Value: 0.1

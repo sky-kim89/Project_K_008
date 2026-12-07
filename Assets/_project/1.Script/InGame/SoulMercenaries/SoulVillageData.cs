@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SoulMercenaries
 {
-    public enum SoulBuildingKind { Guild, Shop, Church, Training, Blacksmith, Storage, Library, Memorial, SoulAltar, Merchant, Board }
+    public enum SoulBuildingKind { Guild, Shop, Church, Training, Blacksmith, Storage, Library, Memorial, SoulAltar, Merchant, Board, Alchemy, FlagStand }
 
     // A building on the village grid: fixed place and size, levels 0 (empty plot) to 3.
     [Serializable]
@@ -24,6 +24,16 @@ namespace SoulMercenaries
         public string[] LevelNotes;
         [Tooltip("Full-screen backdrop of its popup: the inside of the building.")]
         public Sprite Interior;
+    }
+
+    // A gate on the square: the stone frame, and the swirl that turns behind it.
+    [Serializable]
+    public struct SoulGateArt
+    {
+        public Sprite Frame, Swirl;
+        [Tooltip("The swirl's centre and width in the frame's pixels, from its top-left.")]
+        public Vector2 SwirlCenter;
+        public float SwirlSize;
     }
 
     // Everything the village needs: the party it starts with, what can be hired, sold and trained, and the map.
@@ -80,6 +90,9 @@ namespace SoulMercenaries
         public string TileKeys = "";
         public Sprite[] TileSprites = Array.Empty<Sprite>();
         public Sprite DoorLeft, DoorRight;
+
+        [Header("Gates (stone frame, the swirl turning inside it)")]
+        public SoulGateArt DungeonGate, BossGate, WaveGate, TournamentGate;
 
         public Sprite Tile(char key)
         {

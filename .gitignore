@@ -1,13 +1,25 @@
+# 루트는 아래 화이트리스트만 커밋한다
+# 나머지(output · tmp · prototype · apk · Burst 디버그 · .validate · .claude 등)는 전부 로컬 전용
+/*
+!/.gitignore
+!/Assets/
+!/Packages/
+!/ProjectSettings/
+# 기획 · 작업 문서 · 도구
+!/README.md
+!/GAME_DESIGN.md
+!/DESIGN_*.md
+!/Docs/
+!/Tools/
+__pycache__/
+
 # Unity 자동 생성 폴더
 /Library/
 /Temp/
 /Logs/
 /UserSettings/
 /.utmp/
-/.assetgen/
-/.unity_generate/
-/.validate/
-/prototype/
+
 # Visual Studio 자동 생성 파일
 *.slnx
 *.sln

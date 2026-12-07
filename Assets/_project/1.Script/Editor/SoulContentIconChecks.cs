@@ -27,6 +27,8 @@ public static class SoulContentIconChecks
             keys.Add("job_" + SoulIconSet.JobKey(job));
         foreach (string tier in new[] { "bronze", "silver", "gold", "platinum", "master", "champion" })
             keys.Add("ui_tier_" + tier);
+        foreach (string key in new[] { "trophy", "token", "gear_box", "spell_box", "soul_stone" })
+            keys.Add("ui_" + key);
 
         var hashes = new HashSet<string>();
         foreach (string key in keys)

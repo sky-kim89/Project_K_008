@@ -24,6 +24,12 @@ namespace SoulMercenaries
         public float[] ActiveFrameTimes = Array.Empty<float>();
         [Tooltip("Every step warned together from the start, each striking at its own HitTime (a boulder's landing and the path it rolls on).")]
         public bool WarnAll;
+        [Tooltip("Each later strike turns to where the target stands now (2026-11-23, 10층 삼연참).")]
+        public bool Track;
+        [Tooltip("With Track: the caster steps this far toward the target before each later strike.")]
+        [Min(0)] public float Lunge;
+
+        sealed class Step { public Vector2 From, To; public float Begin, End; }
 
         public float HitAt(int index) => HitTimes.Length == Steps.Length ? HitTimes[index] : index * PulseInterval;
         public override float NextPulseAfter(SoulBossCast cast)
@@ -68,6 +74,30 @@ namespace SoulMercenaries
                     Origin = start + facing * step.Offset.x + left * step.Offset.y,
                     Direction = new Vector2(facing.x * Mathf.Cos(radians) - facing.y * Mathf.Sin(radians), facing.x * Mathf.Sin(radians) + facing.y * Mathf.Cos(radians)) });
             }
+        }
+
+        // turn to the target and plan the step toward it; the area is laid from where the step ends
+        void Aim(SoulBossActionContext context, int index)
+        {
+            var cast = context.Cast; var boss = context.Caster; var target = cast.Area.Target;
+            Vector2 facing = target != null && target.Alive ? target.Position - boss.Position : cast.Facing;
+            facing = facing.sqrMagnitude > .0001f ? facing.normalized : cast.Facing;
+            boss.Facing = cast.Facing = facing;
+            Vector2 to = Lunge > 0 ? context.Reach(boss.Position + facing * Lunge) : boss.Position;
+            cast.Start = to;
+            float begin = HitAt(index - 1), gap = HitAt(index) - begin;
+            context.State = new Step { From = boss.Position, To = to, Begin = begin, End = begin + gap * .6f };
+        }
+
+        public override void OnTick(SoulBossActionContext context, float delta)
+        {
+            if (!(context.State is Step step)) return;
+            var cast = context.Cast;
+            float age = cast.Elapsed - cast.WindUp;
+            if (age < step.Begin) return;
+            context.MoveTo(Vector2.Lerp(step.From, step.To, Mathf.InverseLerp(step.Begin, step.End, age)));
+            context.Caster.Facing = cast.Facing = (step.To - step.From).sqrMagnitude > .0001f ? (step.To - step.From).normalized : cast.Facing;
+            if (age >= step.End) context.State = null;
         }
 
         public override void OnStart(SoulBossActionContext context)
@@ -119,11 +149,18 @@ namespace SoulMercenaries
             }
             if (cast.Pulses + 1 < Steps.Length)
             {
+                if (Track) Aim(context, cast.Pulses + 1);
                 Place(context, cast.Pulses + 1);
                 area.Elapsed = Mathf.Max(0, cast.Elapsed - cast.WindUp - cast.NextPulse);
                 area.WindUp = HitAt(cast.Pulses + 1) - HitAt(cast.Pulses);
                 area.Seen.Clear(); area.Missed.Clear(); area.Caught.Clear();
             }
+            else
+                foreach (var warning in cast.Areas)
+                {
+                    warning.Struck = true;
+                    context.Session.Shared.BossWarnings.Remove(warning);
+                }
             return true;
         }
     }

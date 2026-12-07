@@ -1,0 +1,2 @@
+PASSED
+All floor bosses protected / lethal-hit survival and continued combat / boss and hero HP preservation / three distinct-seed live runs / real-AI toggle / manual enrage / selected observation / source isolation.

@@ -1,0 +1,17 @@
+PASSED
+Unity: 6000.0.71f1, isolated .unity_generate/LakeMawCheck project.
+Entry: SoulMercenariesContentCreator.BuildAndCheckCrystalGolem
+Log: .unity_generate/LakeMawCheck/CrystalGolem.log
+Exit code: 0
+
+Core: seven grounded actions in normal and enraged states; 120 dedicated body frames; unchanged original identity, stats, soul and rewards; other floor and challenge monster assets preserved. Normal 0.02s and coarse 0.2s ticks execute all skills. Reassembly really increases armor and expires. Swept projectiles hit the far end without tunnelling, overlapping sixfold areas hit each target once. Lateral shove reaches its destination and its wall-clipped warning matches the reachable path. All six rays and centre register AI warnings; the existing SafeSpot query finds an uncovered point. Control pauses the clock; death and interruption remove warnings.
+
+Installed: Visual True, Patterns 7, Floors 1,2,3,4,5,6,7,8. The native Unity-saved original monster asset was copied with its existing meta/GUID, including the BossVisual field in the ordinary serialized appearance section.
+
+Play: all seven authored body/effect sequences rendered, constant body transform scale, reassembly fragments persist with the actual buff and disappear after expiry. Near, far and enraged five-person practice fights exercised all seven skills; boss moved and all participants stayed alive. Captures inspected for chest lance origin, heavy hammer impact, reassembly and sixfold crystal ridges.
+
+Integration: 25 data assets (24 new plus existing monster), six atlases and six import specifications; 120 body and 24 effect frames; 39 unique referenced GUIDs resolve. Root dedicated scripts/data match the tested clone. All other root monster assets and DungeonRuins.asset retained their prior hashes. The shared practice scene, unrelated scripts and other bosses were not copied from the validation clone.
+
+The early wall fixture started partly inside the boundary and later placed its target beyond the shove's trigger range; the fixture was corrected. The wall test also prompted clipping the shove's contact extent and using sight-checked swept contact rather than allowing the trailing hitbox to reach beyond a wall. The final complete core/Play run passed after these changes.
+
+Scope: boss presentation, selected simulation checks and shared practice fights. Full campaign progression and every generated room/party combination were not tested. No full balance retuning or soul/reward redesign was performed.

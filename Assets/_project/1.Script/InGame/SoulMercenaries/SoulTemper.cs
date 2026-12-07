@@ -218,6 +218,17 @@ namespace SoulMercenaries
         // What the job would do (추천): how it fought before styles could be set.
         public static int Recommended(SoulMercenary hero, SoulStyleAxis axis)
         {
+            int a = (int)axis;
+            if (a >= 0 && a < hero.RecommendCache.Length)
+            {
+                if (hero.RecommendCache[a] < 0) hero.RecommendCache[a] = WorkOutRecommended(hero, axis);
+                return hero.RecommendCache[a];
+            }
+            return WorkOutRecommended(hero, axis);
+        }
+
+        static int WorkOutRecommended(SoulMercenary hero, SoulStyleAxis axis)
+        {
             switch (axis)
             {
                 case SoulStyleAxis.Defense:
@@ -281,7 +292,27 @@ namespace SoulMercenaries
         public const float ProficientTime = 1200f; // seconds of fighting in that style
         public const float JobPractice = .5f;      // the job's recommendation: trained in it before it was hired
 
-        static string UseKey(SoulStyleAxis axis, int value) => $"{axis}:{value}";
+        // "Defense:1" …: made once (an enum's name is slow to make, and this is asked on every decision in a fight)
+        static string UseKey(SoulStyleAxis axis, int value)
+        {
+            int a = (int)axis;
+            return a >= 0 && a < useKeys.Length && value >= 0 && value < useKeys[a].Length ? useKeys[a][value] : $"{axis}:{value}";
+        }
+        static readonly SoulStyleAxis[] Axes = (SoulStyleAxis[])System.Enum.GetValues(typeof(SoulStyleAxis));
+        static readonly string[][] useKeys = BuildUseKeys();
+        static string[][] BuildUseKeys()
+        {
+            int top = 0;
+            foreach (var axis in Axes) top = Mathf.Max(top, (int)axis);
+            var keys = new string[top + 1][];
+            for (int a = 0; a <= top; a++) keys[a] = new string[0];
+            foreach (var axis in Axes)
+            {
+                var row = keys[(int)axis] = new string[16];
+                for (int v = 0; v < row.Length; v++) row[v] = $"{axis}:{v}";
+            }
+            return keys;
+        }
 
         public static float Practice(SoulMercenary hero, SoulStyleAxis axis, int value)
         {
@@ -296,7 +327,7 @@ namespace SoulMercenaries
         public static List<string> Train(SoulMercenary hero, float seconds)
         {
             List<string> learned = null;
-            foreach (SoulStyleAxis axis in System.Enum.GetValues(typeof(SoulStyleAxis)))
+            foreach (var axis in Axes)
             {
                 int value = Chosen(hero, axis);
                 if (Proficient(hero, axis, value)) continue;

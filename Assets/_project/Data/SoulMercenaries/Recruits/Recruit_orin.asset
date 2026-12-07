@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_orin
+  m_EditorClassIdentifier: 
+  Id: orin
+  DisplayName: "\uC624\uB9B0"
+  Template: {fileID: 11400000, guid: 3470d4a371bb357468992d8290eeb298, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Title: 
+  Concept: "\uB4DC\uC6CC\uD504\uCE58\uACE0\uB294 \uB700\uBC15\uC9C8\uC774 \uC88B\uC740
+    \uCC3D\uBCD1\uC785\uB2C8\uB2E4."
+  Synopsis: "\uB4DC\uC6CC\uD504 \uB9C8\uC744 \uCD5C\uCD08\uB85C \uCC3D\uC744 \uB4E0
+    \uC0AC\uB78C. \uB2E4\uB4E4 \uB3C4\uB07C\uB97C \uAD8C\uD588\uC9C0\uB9CC \uCC3D\uC774
+    \uB354 \uBA40\uB9AC \uB2FF\uB294\uB2E4\uACE0 \uACE0\uC9D1\uD588\uB2E4. \uB6F0\uC5B4\uC624\uB97C
+    \uB54C \uC218\uC5FC\uC774 \uD718\uB0A0\uB9AC\uB294 \uAC8C \uC790\uB791\uC774\uB2E4."
+  Up: 16
+  Down: 18
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 3b5bcdc3e66657540bb5949a3a40dba8, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair5#A05A30
+    Horns: 
+    Armor: DwarfTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

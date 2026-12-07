@@ -42,5 +42,7 @@ namespace SoulMercenaries
         public int MaxLevel => SoulSkillLevels.Master(this);
         [Tooltip("Actions it adds to the way its owner fights (회피 반격, 치고 빠지기, 받아치기 …).")]
         public SoulPatternData[] Motions = Array.Empty<SoulPatternData>();
+        [Tooltip("영구 성장: stacks this passive keeps piling up (SoulJobGrowth — 영혼 포식, 용혈); its stats come from them.")]
+        public SoulGrowthKind Growth;
     }
 }

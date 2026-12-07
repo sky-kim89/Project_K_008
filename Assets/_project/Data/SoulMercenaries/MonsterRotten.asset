@@ -29,7 +29,7 @@ MonoBehaviour:
   Passives: []
   Height: 1.75
   Weight: 85
-  Experience: 8
+  Experience: 7
   Gold: 5
   DroppedSoul: {fileID: 11400000, guid: fd5ec49074e59d5459e8913310e30b1b, type: 2}
   Guardian: 0
@@ -39,9 +39,15 @@ MonoBehaviour:
   Telegraphs: []
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uC369\uC740 \uC2DC\uCCB4"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: ZombieB
     Head: ZombieB

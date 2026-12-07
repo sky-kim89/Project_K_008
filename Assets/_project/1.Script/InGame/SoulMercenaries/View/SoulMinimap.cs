@@ -129,7 +129,7 @@ namespace SoulMercenaries
             foreach (var monster in session.Monsters)
                 if (monster.Alive && !monster.Data.Guardian && session.Knows(monster)) Marker(ref used, monster.Position, null, SoulUi.Bad, 7, size);
             foreach (var monster in session.Monsters)
-                if (monster.Alive && monster.Data.Guardian && session.Knows(monster)) // guardians show through the fog for a pathfinder
+                if (monster.Alive && monster.Data.Guardian && (session.Knows(monster) || session.ShowsBoss(monster)))
                     Marker(ref used, monster.Position, SoulIconSet.Ui("kills"), Color.white, 24, size);
             var selected = controller.SelectedMercenary;
             foreach (var hero in session.Mercenaries)

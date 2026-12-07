@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_sven
+  m_EditorClassIdentifier: 
+  Id: sven
+  DisplayName: "\uC2A4\uBCA4"
+  Template: {fileID: 11400000, guid: 3470d4a371bb357468992d8290eeb298, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uD53C\uB97C \uB9C8\uC2DC\uB294 \uC790"
+  Concept: "\uB2E4\uCE60\uC218\uB85D \uAC70\uC138\uC9D1\uB2C8\uB2E4. \uB9C8\uB825\uC740
+    \uC5C6\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uAD11\uC0B0\uC744 \uC2B5\uACA9\uD55C \uBE44\uB8E1\uACFC \uC2F8\uC6B0\uB2E4
+    \uADF8 \uD53C\uB97C \uB4A4\uC9D1\uC5B4\uC37C\uB2E4. \uADF8\uB0A0\uBD80\uD130
+    \uC0C1\uCC98\uAC00 \uAE4A\uC744\uC218\uB85D \uD798\uC774 \uC19F\uB294\uB2E4.
+    \uBCF8\uC778\uC740 \uC800\uC8FC\uB77C\uACE0 \uBD80\uB978\uB2E4."
+  Up: 16
+  Down: 19
+  Stats:
+  - Stat: 16
+    Value: 5
+  - Stat: 17
+    Value: 5
+  - Stat: 19
+    Value: -2
+  Growth:
+  - Stat: 16
+    Value: 1
+  - Stat: 17
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b7b4c07c802ec904b97e95d493e7ead5, type: 2}
+  - {fileID: 11400000, guid: 175c753d40b8427468162cf82967397f, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 2062122759b73984fa3d9fcfdd2477c2, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair5#6A2A1A
+    Horns: 
+    Armor: Gladiator
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

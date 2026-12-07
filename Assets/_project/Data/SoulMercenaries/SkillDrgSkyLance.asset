@@ -1,0 +1,218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0f20b8e9f122e64993b922e75eb9293, type: 3}
+  m_Name: SkillDrgSkyLance
+  m_EditorClassIdentifier: 
+  SkillName: "\uCC9C\uB8E1\uCC3D"
+  Description: "\uCC3D\uC5D0 \uBC14\uB78C\uC744 \uD718\uAC10\uC544 \uAE38\uAC8C \uB0B4\uC9C0\uB985\uB2C8\uB2E4.
+    \uC77C\uC9C1\uC120 \uC704\uC758 \uC801\uC744 \uBAA8\uB450 \uAFF0\uB6AB\uC2B5\uB2C8\uB2E4."
+  Cooldown: 14
+  SoulId: drg_sky_lance
+  Trigger: 3
+  Grade: 2
+  RequiredTalent: {fileID: 11400000, guid: 86056421356961f44a7e5da35e211660, type: 2}
+  TalentTier: 1
+  Weapons:
+  - spear
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 1
+  CastTween:
+    Style: 2
+    Strength: 0.97
+    Duration: 0
+    Keys: []
+  StartFx: 1
+  ImpactFx: 57
+  Costs:
+  - Resource: 0
+    Amount: 14
+  DamageSchool: 0
+  DamageKind: 3
+  Damage:
+    Flat: 12
+    Terms:
+    - Stat: 16
+      Factor: 1.3
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  HealsWounds: 0
+  Barrier:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  SpiritLook: 
+  Minions: []
+  SpiritInterval: 1.2
+  WoundChance:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  RequiredJob: "\uC6A9\uAE30\uC0AC"
+  OriginJob: "\uC6A9\uAE30\uC0AC"
+  Imbue:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  ReviveRatio: 0
+  BookTier: 2
+  MasterLevel: 0
+  Chance:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Radius:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Duration:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
+  Range: 5.5
+  Advance: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
+  CastTime: 0.7
+  Status:
+    Kind: 1
+    Chance:
+      Flat: 0.5
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 4
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 2
+      Terms:
+      - Stat: 16
+        Factor: 0.15
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Icon: {fileID: 21300000, guid: 877c8516e9e544042936630f58c94c11, type: 3}
+  SelfBuffs: []
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Technique: 0
+  ExecuteBelow: 0
+  DrainMana: 0
+  Line: 1
+  Chain: 0
+  Field: 0
+  GuardShare: 0
+  Cleanse: 0
+  HpCost: 0
+  Shortcut: 0
+  Instant: 0
+  AtTarget: 0
+  Width: 0.7
+  Pull: 0
+  Drain: 0
+  Sap: 0
+  Steal: 0
+  Dispel: 0
+  Behind: 0
+  Retreat: 0
+  Extra:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Burst: 0
+  Mass: 0
+  OncePerFloor: 0
+  LeapToTarget: 0
+  WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

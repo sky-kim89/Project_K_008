@@ -1,0 +1,118 @@
+﻿[
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_decorations.png",
+        "SHA256":  "C6112A45AB1464DF7347CD5C73F7797AAF6BFF51C3E1D52DC386E64B629D828F"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_decorations.png.meta",
+        "SHA256":  "AA97C7C5C7667A59CA9465D79EC0E670A476F73838B4FCD86975164659D92BFD"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_ground.png",
+        "SHA256":  "9CD2AAAFB430BDF8E76B4974EF84C6A91C151447F64D97CCE7EDDF5870D63A67"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_ground.png.meta",
+        "SHA256":  "6D7DFBD898DD8ADC3F5EBDA8A0ADC52A04362CFAD56A35498EE4BD3365C4B3E6"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_ground_b.png",
+        "SHA256":  "26AC2C0CBA88EA126C7202A6156DB1382E0F7820012046320B24F9D4C94B6575"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_ground_b.png.meta",
+        "SHA256":  "3955481F296F943C5DF2B04949CD5B91019318CA7C227B65EDD1AC66D7D44B9E"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_ground_c.png",
+        "SHA256":  "74A5BDE25F226AB8C81F45564836B9A50AD12CDB996472BF7D3BB7ADAA116C0F"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_ground_c.png.meta",
+        "SHA256":  "456F3DEFA77205A5775883FEA52AF131F7CF2B8AD201B3742AC54284BC61E52B"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_ground_d.png",
+        "SHA256":  "BF11A6ABA077D21BC51062A9DAE34B215EEB082398F0BF6674D29DE44712E855"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_ground_d.png.meta",
+        "SHA256":  "4A4AE2CC93C381577C5E94F0F03E8C250BAFEA7B42B338087A42431242C64A70"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_walls.png",
+        "SHA256":  "5A287CCA17E392FBD123735E757EA3E871F3BA251C4B00C294BDCD9FF04FDF78"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor10_walls.png.meta",
+        "SHA256":  "C25E79B2A4522F2D8794C379B35A046ADBA2754C46F5B7FF3FA8190CFA28573C"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_decorations.png",
+        "SHA256":  "92D649C8580BD1177A830B0AA991F3489669B4C15BFD29371E0A2E42692C0482"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_decorations.png.meta",
+        "SHA256":  "E8883B6D2126F287CDAF034A8AFC7F2426A58C365C3B96061CF801435015E27C"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_ground.png",
+        "SHA256":  "E6C0D033202CD9D4B356416B2B99879070EF68B8BA222136F8E54114005EEAE4"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_ground.png.meta",
+        "SHA256":  "89B3F03270355E2F51388D474B6A31AE3D8C913646D9AEDD0FB77ABE98F042C7"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_ground_b.png",
+        "SHA256":  "C26E105989289EEF9E1D800DAD34E382E2C811EBA84593455AE068D37FD567A0"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_ground_b.png.meta",
+        "SHA256":  "57518F9705DDEDF581FA81F75B727AE69B48C43A386D75B62B8A9D84C50B332C"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_ground_c.png",
+        "SHA256":  "159287D1B6405368B68305382C3B7556F86DC0EB5B8770359D31D21FCB544AD8"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_ground_c.png.meta",
+        "SHA256":  "665D9C5BEF567AD615B4588E3FA25AE707B14F120687F26D1812935254997B08"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_ground_d.png",
+        "SHA256":  "FCF46231EC0E4CDBA7681C952D97D4CA0B5D9E38E75ADD1584DD1241A38915EB"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_ground_d.png.meta",
+        "SHA256":  "57FAACC2E89021ECF389CA679B19A2A6B0C13D58336080024FBA1208D6173D0B"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_walls.png",
+        "SHA256":  "50612D9A88DD58C1D0B789DE4ED4E1E4DB7BA28F830F5F1E1A491CBD514F400D"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\SoulFloors\\floor9_walls.png.meta",
+        "SHA256":  "0465D7A36CAF91BEA964F5DF5BB8A6C191D394391D7B6D24D900B90505CC8774"
+    },
+    {
+        "Path":  "Assets\\Resources\\SoulFloorArt.asset",
+        "SHA256":  "1FEFFAB7A6B021248DC94C2636C85E3E394BD3FF81FBE96E778DE7AE4F5D8E91"
+    },
+    {
+        "Path":  "Assets\\Resources\\SoulFloorArt.asset.meta",
+        "SHA256":  "0BBB687FCBD017857D1F5CF6EC1F7B8FCA7FD279E63D5207E7B306E891E71D4B"
+    },
+    {
+        "Path":  "Assets\\_project\\1.Script\\Editor\\SoulDeepFloorArtCreator.cs.meta",
+        "SHA256":  "3E08B3F0FD2A741872E4EA7F0A23E5230D2F8D642F0E1AA38BF808BD72E9DCF8"
+    },
+    {
+        "Path":  "Assets\\_project\\1.Script\\Editor\\SoulDeepFloorArtChecks.cs.meta",
+        "SHA256":  "E3D653C6F17DD79A8763190A3B68007D129DB20348B065191842FF96E9652D02"
+    },
+    {
+        "Path":  "Assets\\_project\\1.Script\\InGame\\SoulMercenaries\\View\\SoulPalaceAtmosphere.cs.meta",
+        "SHA256":  "03EAC893DB8CB06F3747D63BE3DE0AAB032EC955C553A04C4215EF3DCB341BA7"
+    }
+]

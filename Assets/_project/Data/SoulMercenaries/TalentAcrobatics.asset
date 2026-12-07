@@ -44,6 +44,8 @@ MonoBehaviour:
   - Bonuses:
     - Stat: 5
       Value: 0.1
+    - Stat: 36
+      Value: 1
     Modifiers: []
     Motions: []
     Skills: []

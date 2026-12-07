@@ -145,6 +145,7 @@ namespace SoulMercenaries
                 SoulUi.Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(AboutPadX, AboutPadY), new Vector2(-AboutPadX, -AboutPadY));
             }
             foreach (var line in lines) Line(content, under, line, fit, width);
+            if (option.Skill != null && option.Kind != SoulLevelPick.Passive) Boosters(content, option.Skill, fit);
             under.fontSize = SoulUi.ReadableSize(26);
 
             card.gameObject.AddComponent<SoulCardMotion>().Begin(new Vector2(x, CardsY), delay, band, Tint(shade, .32f), Tint(shade, .48f));
@@ -213,6 +214,30 @@ namespace SoulMercenaries
             SoulUi.Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(left, 0), Vector2.zero);
         }
 
+        // The talents that change this skill, as their icons (the tooltip's 재능 line, spelled out, filled the card).
+        void Boosters(Transform parent, SoulActiveSkillData skill, float size)
+        {
+            var talents = new List<KeyValuePair<SoulTalentData, int>>();
+            foreach (var entry in hero.EffectiveTalents())
+            {
+                var boost = SoulTalentBoost.None;
+                entry.Key.AddBoost(entry.Value, skill, ref boost);
+                if (SoulDescribe.BoostText(boost) != null) talents.Add(entry);
+            }
+            if (talents.Count == 0) return;
+            float tile = size + 22;
+            var row = SoulUi.Rect("Talents", parent);
+            SoulUi.Layout(row.gameObject, -1, tile);
+            var layout = SoulUi.Horizontal(row.gameObject, 8);
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            var label = SoulUi.Text(row, "재능", size / 1.15f, SoulUi.SubText);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            SoulUi.Layout(label.gameObject, size * 2.2f, tile);
+            foreach (var entry in talents)
+                SoulUi.Layout(SoulSheetKit.TalentTile(row, hero, entry.Key, entry.Value, false, Campaign.Rules).gameObject, tile, tile);
+        }
+
         void Foot()
         {
             var row = SoulUi.Rect("Foot", stage);
@@ -250,7 +275,7 @@ namespace SoulMercenaries
                             foreach (var term in rule.Formula.Terms)
                                 if (term.Stat == option.Stat)
                                     lines.Add(new SoulLine(SoulIconSet.Stat(rule.Output), $"{SoulStatRules.CombatName(rule.Output)} "
-                                        + SoulUi.Colored($"+{SoulDescribe.Value(rule.Output, term.Factor * Campaign.StatCard)}", SoulUi.Good)));
+                                        + SoulUi.Colored(SoulDescribe.FineSigned(rule.Output, term.Factor * Campaign.StatCard), SoulUi.Good)));
                     if (lines.Count == 0) lines.Add(new SoulLine(null, rules.Info(option.Stat).Description));
                     break;
                 case SoulLevelPick.Talent:
@@ -288,10 +313,14 @@ namespace SoulMercenaries
                     sub = known ? $"Lv.{level} → {level + 1}" : option.Skill.GradeName;
                     Warn(lines, hero.SkillBlock(option.Skill));
                     var brief = Brief(SoulDescribe.SkillLines(hero, option.Skill, rules));
+                    brief.RemoveAll(line => line.Icon == SoulIconSet.Ui("level") && line.Text.StartsWith("재능 ")); // drawn as icons (Boosters)
                     if (known)
                     {
                         bool strikes = option.Skill.Motion == null || option.Skill.Motion.Category == SoulPatternCategory.Attack;
-                        string gain = (strikes ? $"위력 +{SoulSkillUsePolicy.PowerPerLevel * 100:0}% · " : "") + $"소모 −{SoulSkillUsePolicy.CostCutPerLevel * 100:0}%";
+                        // a spell: harder and dearer (MP +20% a level) · anything else: harder and cheaper
+                        bool spell = SoulSkillUsePolicy.Magical(option.Skill);
+                        string gain = (strikes ? $"위력 +{SoulSkillUsePolicy.LevelStep(option.Skill, !SoulSkillUsePolicy.NeedsTarget(option.Skill)) * 100:0}% · " : "")
+                            + (spell ? $"MP 소모 +{SoulSkillUsePolicy.SpellCostPerLevel * 100:0}%" : $"소모 −{SoulSkillUsePolicy.CostCutPerLevel * 100:0}%");
                         lines.Add(new SoulLine(SoulIconSet.Ui("level"), SoulUi.Colored(gain, SoulUi.Good)));
                     }
                     lines.AddRange(brief);

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Tilemaps;
@@ -12,7 +12,7 @@ namespace SoulMercenaries
     // A camera that follows no one goes back to the leader after ReturnDelay seconds without input.
     public sealed class SoulWorldView : MonoBehaviour
     {
-        const float DragThreshold = 12f, MinZoom = 3.5f, DefaultZoom = 6.5f, MaxZoom = 30f, ReturnDelay = 2f;
+        const float DragThreshold = 12f, MinZoom = 2f, DefaultZoom = 6.5f, MaxZoom = 30f, ReturnDelay = 2f;
 
         public SoulGameplayController Controller;
         public SoulHudView Hud;
@@ -43,6 +43,11 @@ namespace SoulMercenaries
         SpriteRenderer destination;
         readonly List<(Vector2Int cell, SpriteRenderer marker)> exitMarkers = new List<(Vector2Int, SpriteRenderer)>();
         readonly Dictionary<SoulChest, SpriteRenderer> chests = new Dictionary<SoulChest, SpriteRenderer>();
+        // found gear lying on the floor (the watched party's): a light each (SoulLootLight)
+        readonly Dictionary<SoulGroundLoot, SoulLootLight> lootLights = new Dictionary<SoulGroundLoot, SoulLootLight>();
+        readonly List<SoulGroundLoot> lootGone = new List<SoulGroundLoot>();
+        // finds the guild's 장비 자동 습득 took as they fell (this frame): their flight waits for the fall to show
+        readonly HashSet<SoulItem> autoTaken = new HashSet<SoulItem>();
         readonly Dictionary<SoulInteractable, (SpriteRenderer body, TMPro.TextMeshPro label)> objects = new Dictionary<SoulInteractable, (SpriteRenderer, TMPro.TextMeshPro)>();
         readonly Dictionary<SoulTrap, SpriteRenderer> traps = new Dictionary<SoulTrap, SpriteRenderer>();
         int knownMonsters;
@@ -115,8 +120,8 @@ namespace SoulMercenaries
 
         void Start()
         {
-            AudioManager.Instance?.PlayBgm(BgmKey.InGame);
             var session = Controller.Session;
+            Music(session);
             var map = session.Map;
             BuildGround(map);
             BuildFog(map);
@@ -124,6 +129,8 @@ namespace SoulMercenaries
             effects = new GameObject("Effects").transform;
             effects.SetParent(transform, false);
             fieldFx = effects.gameObject.AddComponent<SoulFieldFx>();
+            if (!session.Wave && !session.Duel && SoulFloorArt.For(ArtFloor)?.PalaceAtmosphere == true)
+                gameObject.AddComponent<SoulPalaceAtmosphere>().Setup(session, Camera);
 
             foreach (var cell in session.Wave || session.Duel ? new List<Vector2Int>() : new List<Vector2Int>(session.Exits)) // (a wave's field and the arena have no way out)
             {
@@ -161,7 +168,12 @@ namespace SoulMercenaries
             var village = Controller.Session.Wave ? SoulCampaign.Current?.Data : null;
             bool fields = village != null && village.Tile('.') != null;
             var floorGround = fields ? null : SoulSprites.FloorGround(ArtFloor);
+            var floorVariants = fields ? null : SoulSprites.FloorGroundVariants(ArtFloor);
+            var grid = new GameObject("Grid", typeof(Grid)).transform;
+            grid.SetParent(root, false);
             if (fields) { }
+            else if (floorVariants != null && floorVariants.Length > 0)
+                PaintFloor(grid, map, floorVariants, SoulSprites.FloorDecorations(ArtFloor));
             else if (floorGround != null)
             {
                 // the floor's own ground, tiled over the whole map in one renderer
@@ -191,8 +203,6 @@ namespace SoulMercenaries
             }
             // Walls, lava and deep rock go into tilemaps: one renderer per layer instead of a GameObject per
             // cell (a 100× map has hundreds of thousands of wall cells).
-            var grid = new GameObject("Grid", typeof(Grid)).transform;
-            grid.SetParent(root, false);
             var deep = Layer(grid, "Deep", -90, TilemapRenderer.Mode.Chunk);
             var lava = Layer(grid, "Lava", -95, TilemapRenderer.Mode.Chunk);
             // Boulders sort one by one with the units (custom Y axis), so characters walk in front of/behind them.
@@ -232,6 +242,35 @@ namespace SoulMercenaries
             deep.SetTiles(deepCells.ToArray(), Fill(deepTile, deepCells.Count));
             lava.SetTiles(lavaCells.ToArray(), Fill(lavaTile, lavaCells.Count));
             rocks.SetTiles(rockCells.ToArray(), rockList.ToArray());
+        }
+
+        void PaintFloor(Transform grid, SoulMap map, Sprite[] variants, Sprite[] decorations)
+        {
+            var ground = Layer(grid, "GroundMaterials", -100, TilemapRenderer.Mode.Chunk);
+            var dressing = Layer(grid, "GroundDecorations", -80, TilemapRenderer.Mode.Chunk);
+            var materials = new Tile[variants.Length];
+            for (int i = 0; i < variants.Length; i++) materials[i] = MakeTile(variants[i], Color.white, 1f);
+            var props = new Tile[decorations.Length];
+            for (int i = 0; i < decorations.Length; i++)
+            {
+                props[i] = MakeTile(decorations[i], Color.white, 1f);
+                props[i].flags = TileFlags.LockColor;
+            }
+            var random = new System.Random(unchecked(Controller.Seed ^ ArtFloor * 73856093 ^ map.Width * 19349663 ^ map.Height * 83492791));
+            var cells = new Vector3Int[(map.Width + 2) * (map.Height + 2)];
+            var tiles = new TileBase[cells.Length];
+            for (int y = -1, index = 0; y <= map.Height; y++)
+                for (int x = -1; x <= map.Width; x++, index++)
+                {
+                    var cell = TileCell(x, y);
+                    cells[index] = cell;
+                    tiles[index] = materials[random.Next(materials.Length)];
+                    if (props.Length == 0 || map.Tile(x, y) != SoulTile.Floor || random.Next(32) != 0) continue;
+                    dressing.SetTile(cell, props[random.Next(props.Length)]);
+                    var offset = new Vector3((float)random.NextDouble() * .36f - .18f, (float)random.NextDouble() * .36f - .18f, 0);
+                    dressing.SetTransformMatrix(cell, Matrix4x4.Translate(offset));
+                }
+            ground.SetTiles(cells, tiles);
         }
 
         // A wave's field (SoulCampaignWave): the village's grass with a flower here and there, its road coming in from the
@@ -408,10 +447,21 @@ namespace SoulMercenaries
             SpawnSeenMonsters(session);
         }
 
+        // The music of what is on screen: a wave or the arena, a boss met and still standing, else the dungeon.
+        // Asked every frame — PlayBgm keeps a tune already playing, so it changes only when the answer does.
+        static void Music(SoulDungeonSession session)
+        {
+            if (session == null) return;
+            AudioManager.Instance?.PlayBgm(session.Wave || session.Duel ? BgmKey.Battle
+                                         : session.BossFight ? BgmKey.Boss
+                                         : BgmKey.InGame);
+        }
+
         void Update()
         {
             var session = Controller.Session;
             if (session == null) return;
+            Music(session);
             UpdateFog(session);
             DrawTelegraphs(session);
             DrawCasts(session);
@@ -422,6 +472,7 @@ namespace SoulMercenaries
             MoveCamera(session.Map);
             DrawMarkers(session);
             PlayEvents(session);
+            FlushHealTrickle();
             fieldFx.Sync(session.FloorParties, point => session.IsSeen(session.Map.Cell(point)));
             var selected = Controller.SelectedMercenary;
             foreach (var entry in units)
@@ -446,8 +497,6 @@ namespace SoulMercenaries
             // Whole map on small dungeons; on large ones a regional view (the map popup shows the whole thing).
             float maxZoom = Mathf.Min(MaxZoom, Mathf.Max(map.Height, map.Width / Camera.aspect) / 2f + 1);
             zoom = Mathf.Clamp(zoom, MinZoom, maxZoom);
-            Camera.orthographicSize = Mathf.Lerp(Camera.orthographicSize, zoom, 1 - Mathf.Exp(-12 * Time.unscaledDeltaTime));
-            SoulFloatingText.Zoom = Mathf.Max(1, Camera.orthographicSize / DefaultZoom);
             var followed = followLeader ? Controller.Session.Leader : Controller.SelectedMercenary;
             bool tracking = following && followed != null && followed.Alive;
             if (!tracking && ReturnToLeader && Time.unscaledTime - lastInput > ReturnDelay)
@@ -456,12 +505,46 @@ namespace SoulMercenaries
                 followed = Controller.Session.Leader;
                 tracking = followed != null && followed.Alive;
             }
-            if (tracking) focus = ToWorld(followed.Position);
+            // the tournament: both teams in view (a team waiting at its end of the arena — 진지 수비 — is otherwise off
+            // the screen), the middle of everyone still standing; the player's own pan or zoom still wins
+            float size = zoom;
+            if (following && followLeader && DuelFrame(Controller.Session, out var middle, out float fit)) // (the leader down: still framed)
+            {
+                focus = middle;
+                size = Mathf.Clamp(Mathf.Max(zoom, fit), MinZoom, maxZoom);
+            }
+            else if (tracking) focus = ToWorld(followed.Position);
+            Camera.orthographicSize = Mathf.Lerp(Camera.orthographicSize, size, 1 - Mathf.Exp(-12 * Time.unscaledDeltaTime));
+            SoulFloatingText.Zoom = Mathf.Max(1, Camera.orthographicSize / DefaultZoom);
             float halfH = Camera.orthographicSize, halfW = halfH * Camera.aspect;
             focus.x = map.Width <= halfW * 2 ? map.Width / 2f : Mathf.Clamp(focus.x, halfW - .5f, map.Width - halfW + .5f);
             focus.y = map.Height <= halfH * 2 ? -map.Height / 2f : Mathf.Clamp(focus.y, -map.Height + halfH - .5f, -halfH + .5f);
             var target = new Vector3(focus.x, focus.y, -10);
             Camera.transform.position = Vector3.Lerp(Camera.transform.position, target, 1 - Mathf.Exp(-8 * Time.unscaledDeltaTime));
+        }
+
+        // A duel's frame: the middle of every living fighter of both teams, and the size that holds them all (a margin
+        // of a few cells round them).
+        bool DuelFrame(SoulDungeonSession session, out Vector3 middle, out float size)
+        {
+            middle = Vector3.zero;
+            size = 0;
+            if (session == null || !session.Duel || session.Rival == null) return false;
+            float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
+            int count = 0;
+            foreach (var team in new[] { session.Mercenaries, session.Rival.Mercenaries })
+                foreach (var hero in team)
+                {
+                    if (!hero.Alive) continue;
+                    var at = ToWorld(hero.Position);
+                    minX = Mathf.Min(minX, at.x); maxX = Mathf.Max(maxX, at.x);
+                    minY = Mathf.Min(minY, at.y); maxY = Mathf.Max(maxY, at.y);
+                    count++;
+                }
+            if (count == 0) return false;
+            middle = new Vector3((minX + maxX) / 2, (minY + maxY) / 2, 0);
+            size = Mathf.Max((maxY - minY) / 2 + 2.5f, ((maxX - minX) / 2 + 3f) / Mathf.Max(.1f, Camera.aspect));
+            return true;
         }
 
         void HandleInput(SoulDungeonSession session)
@@ -504,6 +587,15 @@ namespace SoulMercenaries
         void Click(SoulDungeonSession session, Vector3 screen)
         {
             Vector2 point = ToMap(Camera.ScreenToWorldPoint(screen));
+            // a find on the floor: tapped, it is the party's at once
+            SoulGroundLoot tapped = null;
+            float closest = 1.1f;
+            foreach (var loot in session.Ground)
+            {
+                float d = Vector2.Distance(loot.Position, point);
+                if (d < closest && session.IsSeen(session.Map.Cell(loot.Position))) { closest = d; tapped = loot; }
+            }
+            if (tapped != null && session.PickUp(tapped)) return;
             SoulInteractable clicked = null;
             float nearest = 1.8f; // generous: at high speed the party walks past quickly
             foreach (var thing in session.Interactables)
@@ -553,6 +645,18 @@ namespace SoulMercenaries
                 box.sprite = chest.Opened ? SoulSprites.ChestOpen : SoulSprites.Chest;
                 box.transform.localScale = Vector3.one * (chest.Opened ? 1f : 1f + .08f * pulse);
                 box.enabled = session.IsSeen(session.Map.Cell(chest.Position));
+            }
+            foreach (var loot in session.Ground)
+            {
+                if (!lootLights.TryGetValue(loot, out var light)) lootLights[loot] = light = SoulLootLight.Spawn(effects, ToWorld(loot.Position), loot.Item.Grade, loot.Item.Name);
+                light.Show(session.IsSeen(session.Map.Cell(loot.Position)));
+            }
+            lootGone.Clear();
+            foreach (var entry in lootLights) if (!session.Ground.Contains(entry.Key)) lootGone.Add(entry.Key);
+            foreach (var loot in lootGone)
+            {
+                if (lootLights[loot] != null) lootLights[loot].Vanish();
+                lootLights.Remove(loot);
             }
 
             var hero = Controller.SelectedMercenary;
@@ -786,6 +890,37 @@ namespace SoulMercenaries
             audible = true;
         }
 
+        // Heals: a big one (a skill, a potion) shows at once with its green impact; the small trickle (regeneration
+        // laid by a buff) adds up per unit and shows as one number now and then.
+        const float HealShowShare = .04f, HealTrickleTime = 1f;
+        readonly Dictionary<SoulUnitView, float> healTrickle = new Dictionary<SoulUnitView, float>();
+        float healTrickleAt;
+
+        void ShowHeal(SoulCombatEvent evt, SoulUnitView target)
+        {
+            if (target == null || target.Dead || target.Hidden || evt.Target == null) return;
+            if (evt.Label != null && evt.Label == (evt.Target.BarrierSource ?? "신성한 방패")) return; // a barrier soaking a blow: no HP came back
+            float max = Mathf.Max(1, evt.Target.Stats.Total(StatType.MaxHp));
+            if (evt.Amount < max * HealShowShare)
+            {
+                healTrickle[target] = (healTrickle.TryGetValue(target, out float sum) ? sum : 0) + evt.Amount;
+                return;
+            }
+            float share = evt.Amount / max;
+            SoulHealFx.Spawn(effects, target.transform.position, target.BodyHeight, share * 2.5f);
+            target.Flash(SoulFloatingText.HealColor);
+            SoulFloatingText.Heal(effects, target.HeadPosition, evt.Amount);
+        }
+
+        void FlushHealTrickle()
+        {
+            if (Time.time < healTrickleAt) return;
+            healTrickleAt = Time.time + HealTrickleTime;
+            foreach (var entry in healTrickle)
+                if (entry.Key != null && !entry.Key.Dead && !entry.Key.Hidden) SoulFloatingText.Heal(effects, entry.Key.HeadPosition, entry.Value);
+            healTrickle.Clear();
+        }
+
         // Whose skill already showed its start impact while winding up (its Skill event then skips it).
         readonly Dictionary<SoulUnitView, SoulActiveSkillData> started = new Dictionary<SoulUnitView, SoulActiveSkillData>();
 
@@ -801,6 +936,9 @@ namespace SoulMercenaries
                 if (evt.Target != null) units.TryGetValue(evt.Target, out target);
                 switch (evt.Kind)
                 {
+                    case SoulEventKind.Heal:
+                        ShowHeal(evt, target);
+                        break;
                     case SoulEventKind.Projectile:
                         actor?.ReleaseCastTween(evt.Skill);
                         SoulProjectileFx.Spawn(effects, MagicBolt, evt.Projectile);
@@ -832,8 +970,7 @@ namespace SoulMercenaries
                         if (target == null) break;
                         target.PlayHit(actor != null && actor != target ? actor.transform.position : (Vector3?)null);
                         // no shake for a plain hit: many at once piled up until the fight could not be followed
-                        if (evt.Critical) SoulFloatingText.Spawn(effects, target.HeadPosition, Mathf.CeilToInt(evt.Amount) + "!", new Color(1f, .82f, .2f), 5.5f); // 치명타: bigger, gold
-                        else SoulFloatingText.Spawn(effects, target.HeadPosition, Mathf.CeilToInt(evt.Amount).ToString(), evt.Target is SoulMercenary ? SoulUi.Bad : Color.white);
+                        SoulFloatingText.Damage(effects, target.HeadPosition, evt.Amount, evt.Critical, evt.Target is SoulMercenary);
                         break;
                     case SoulEventKind.Roll:
                         if (target == null) break;
@@ -874,7 +1011,7 @@ namespace SoulMercenaries
                         break;
                     case SoulEventKind.Counter:
                         if (actor != null) SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .3f, "받아치기", SoulUi.Accent, 3.2f);
-                        if (target != null) { target.PlayHit(); SoulFloatingText.Spawn(effects, target.HeadPosition, Mathf.CeilToInt(evt.Amount).ToString(), Color.white); }
+                        if (target != null) { target.PlayHit(); SoulFloatingText.Damage(effects, target.HeadPosition, evt.Amount, false, evt.Target is SoulMercenary); }
                         break;
                     case SoulEventKind.SkillFx:
                         if (evt.Phase == SoulFxPhase.Land) actor?.ReleaseCastTween(evt.Skill);
@@ -885,6 +1022,7 @@ namespace SoulMercenaries
                         break;
                     case SoulEventKind.Telegraph:
                         actor?.BeginCastTween(evt.Started, evt.Pattern, evt.Target, evt.Amount);
+                        SoulBossFx.Windup(effects, evt, actor);
                         // a skill shows its start impact as it winds up (and not again when it lands)
                         if (evt.Started != null && actor != null && evt.Started.StartFx != SoulStartFx.None)
                         {
@@ -897,9 +1035,10 @@ namespace SoulMercenaries
                         if (evt.Drop != null) SoulBossDropFx.Spawn(effects, evt.Drop, Camera);
                         break;
                     case SoulEventKind.BossLift:
-                        Sound(SfxKey.SKILL_BossEnrage);
+                        Sound(evt.BossAction != null && evt.BossAction.Airborne ? SfxKey.SKILL_BossEnrage : SfxKey.SKILL_BossJumpShockwave);
                         SoulBossFx.Lift(effects, evt, actor);
-                        if (evt.Actor != null) Hud?.Toast((evt.Actor as SoulMonster)?.Data.Name + " 공중 진입 · 무적");
+                        if (evt.Actor != null && evt.BossAction != null && evt.BossAction.Airborne)
+                            Hud?.Toast((evt.Actor as SoulMonster)?.Data.Name + " 공중 진입 · 무적");
                         break;
                     case SoulEventKind.BossLand:
                         Sound(SfxKey.SKILL_BossSlam);
@@ -954,19 +1093,58 @@ namespace SoulMercenaries
                     {
                         // A soul is rare enough that it gets the whole screen for a moment: three rings pulsing
                         // out of the body, a shake, and the name of what was just torn loose.
+                        // The higher its grade (the deeper floor), the more rings, the bigger the burst and the shake.
                         var where = target != null ? target.HeadPosition : transform.position;
-                        for (int ring = 1; ring <= 3; ring++) SoulRingFx.Spawn(effects, where, ring * 1.1f);
-                        CameraShaker.Impulse(.55f + .1f * evt.Amount, where);
-                        SoulFloatingText.Spawn(effects, where + Vector3.up * .5f, evt.Label, SoulUi.Soul, 6f);
+                        int grade = Mathf.Max(1, Mathf.RoundToInt(evt.Amount));
+                        float power = SoulLootFx.SoulPower(grade);
+                        int rings = 2 + grade / 3;
+                        for (int ring = 1; ring <= rings; ring++) SoulRingFx.Spawn(effects, where, ring * (.9f + .25f * power));
+                        SoulLootFx.Burst(effects, where, SoulUi.Soul, power);
+                        CameraShaker.Impulse(.35f + .6f * power, where);
+                        if (power >= SoulLootFx.BeamAt) Sound(SfxKey.SKILL_BossEnrage, .5f + .4f * power);
+                        if (BattleSettingsData.ShowLootNames) SoulFloatingText.Spawn(effects, where + Vector3.up * .5f, evt.Label, SoulUi.Soul, 5f + 2.5f * power, 3.2f);
                         Hud?.Toast(SoulUi.Colored(evt.Label + " 획득!", SoulUi.Soul));
                         break;
                     }
                     case SoulEventKind.Absorb:
+                    {
                         if (actor == null) break;
                         actor.ApplyLook();
                         actor.Flash(new Color(.75f, .45f, 1f));
-                        SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .3f, "영혼 흡수", SoulUi.Soul, 3.4f);
+                        SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .3f, evt.Support ? "영혼 포식" : "영혼 흡수", SoulUi.Soul, 3.4f); // (Support: eaten, SoulDungeonSession.Feast)
+                        if (session != mine || !(evt.Actor is SoulMercenary absorber) || Hud == null) break;
+                        // the soul flies from where it was torn loose (on this floor) to the card of the one who took it in
+                        float power = SoulLootFx.SoulPower(Mathf.RoundToInt(evt.Amount));
+                        var from = evt.AtPoint ? ToWorld(evt.Point) + Vector3.up * .5f : actor.HeadPosition;
+                        if (evt.AtPoint) SoulLootFlash.Spawn(effects, from, SoulFxArt.Glow, SoulUi.Soul, 1.2f + power, .4f, 870);
+                        Hud.FlyToHero(absorber, from, SoulKit.SoulIcon(evt.Soul), SoulUi.Soul, power, 0);
                         break;
+                    }
+                    case SoulEventKind.GearDrop:
+                    {
+                        if (session != mine || evt.Item == null) break;
+                        // the fall: bigger by grade (the light that stays is SoulLootLight, kept in DrawMarkers)
+                        var at = ToWorld(evt.Point) + Vector3.up * .25f;
+                        if (evt.Critical) autoTaken.Add(evt.Item);
+                        if (!mine.IsSeen(mine.Map.Cell(evt.Point))) break;
+                        float power = SoulLootFx.GearPower(evt.Item.Grade);
+                        audible = true;
+                        if (SoulLootFx.Burst(effects, at, evt.Item.GradeColor, power) > 0) Sound(SfxKey.SKILL_WarBanner, .6f + .4f * power);
+                        if (evt.Critical && BattleSettingsData.ShowLootNames) SoulFloatingText.Spawn(effects, at + Vector3.up * .6f, evt.Item.Name, evt.Item.GradeColor, 3.6f + 1.6f * power, 2.6f); // taken at once: no light stays to carry its name
+                        break;
+                    }
+                    case SoulEventKind.GearPick:
+                    {
+                        if (session != mine || evt.Item == null || Hud == null) break;
+                        // picked up: to the card of the one who put it on, else to the bag
+                        var from = ToWorld(evt.Point) + Vector3.up * .3f;
+                        float power = SoulLootFx.GearPower(evt.Item.Grade);
+                        float wait = autoTaken.Remove(evt.Item) ? .45f : 0;
+                        var icon = SoulDescribe.ItemIcon(evt.Item);
+                        if (evt.Actor is SoulMercenary wearer) Hud.FlyToHero(wearer, from, icon, evt.Item.GradeColor, power, wait);
+                        else Hud.FlyToBag(from, icon, evt.Item.GradeColor, power, wait);
+                        break;
+                    }
                     case SoulEventKind.LevelUp:
                     {
                         if (actor == null) break;

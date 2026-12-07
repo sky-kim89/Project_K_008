@@ -41,11 +41,17 @@ namespace SoulMercenaries
     public sealed partial class SoulCampaign
     {
         public const int LevelChoices = 3;
+        // 필살기 (user 2026-12-04): Lv.20 reached, the pick of Lv.21 on brings the job's ultimate, on every offer until taken.
+        public const int UltimateLevel = SoulMercenary.MaxLevel + 1;
         public const float StatPick = 3;          // a stat card: one main stat +3, for good (layer "mercenary:level")
-        public const int LevelRerollCost = 100;   // a reroll: 100, 200, 300 … for the same pick
+        public const int LevelRerollCost = 100;   // a reroll: 100, 200, 300 … for the same pick, more the higher the level
+        // Late gold only (2026-12-05): up to Lv.10 the old price; then +19% a level (Lv.20 ×2.9, Lv.30 ×4.8).
+        // User 2026-12-06: early costs must not go up — the start is slow enough already.
+        public const int RerollPriceFrom = 10;
+        public const float RerollPerLevel = .19f;
 
         public int RerollCost(SoulMercenary hero) => FirstRerollFree && hero.LevelRerolls == 0 ? 0 // 두 번째 기회
-            : Mathf.RoundToInt(LevelRerollCost * (1 + hero.LevelRerolls) * RerollScale); // 성장 상담
+            : Mathf.RoundToInt(LevelRerollCost * (1 + hero.LevelRerolls) * (1 + RerollPerLevel * Mathf.Max(0, hero.Level - RerollPriceFrom)) * RerollScale); // 성장 상담
 
         // The three cards for the mercenary's next pick (null: nothing to pick, or not of the company). A party away
         // can pick too: the growth lands in the dungeon without healing it (KeepRatios).
@@ -82,6 +88,8 @@ namespace SoulMercenaries
             hero.SpendLevel();
             if (IsAway(hero)) KeepRatios(hero, () => hero.Rebuild(Rules));
             else { hero.Rebuild(Rules); RestoreAll(hero); }
+            UpdateRecord(hero);
+            SoulHall.Levelled(this, hero);
             Changed(); // (no message: its banner would cover the next cards)
             return true;
         }
@@ -111,7 +119,8 @@ namespace SoulMercenaries
         }
 
         public static bool OwnJobSkill(SoulMercenary hero, SoulActiveSkillData skill)
-            => hero != null && skill != null && !string.IsNullOrEmpty(hero.Job) && (string.IsNullOrEmpty(skill.OriginJob) ? skill.RequiredJob : skill.OriginJob) == hero.Job;
+            => hero != null && skill != null && !string.IsNullOrEmpty(hero.Job) && ((string.IsNullOrEmpty(skill.OriginJob) ? skill.RequiredJob : skill.OriginJob) == hero.Job
+               || skill.SharedJobs != null && System.Array.IndexOf(skill.SharedJobs, hero.Job) >= 0); // 성직자의 신성 스킬 → 성기사
 
         public static bool OwnJobSkill(SoulMercenary hero, SoulPassiveSkillData skill)
             => hero != null && skill != null && !string.IsNullOrEmpty(hero.Job) && (string.IsNullOrEmpty(skill.OriginJob) ? skill.RequiredJob : skill.OriginJob) == hero.Job;
@@ -143,10 +152,29 @@ namespace SoulMercenaries
             }
         }
 
+        // Every pick waiting, taken at once (a hire's levels, a rival's): a new skill first, then a skill's level, a
+        // passive, a talent, a stat. `roll`: the cards drawn from it (the same roll, the same picks).
+        public void AutoPick(SoulMercenary hero, System.Random roll = null)
+        {
+            for (int guard = 0; hero.PendingLevels > 0 && guard < 40; guard++)
+            {
+                DrawLevelOffer(hero, roll);
+                var offer = new List<SoulLevelOption>(hero.LevelOffer);
+                SoulLevelOption First(SoulLevelPick kind) => offer.Find(option => option.Kind == kind);
+                var order = new[] { First(SoulLevelPick.Skill), First(SoulLevelPick.SkillLevel), First(SoulLevelPick.Passive), First(SoulLevelPick.Talent), First(SoulLevelPick.Stat) };
+                foreach (var option in order) if (option != null && Apply(hero, option)) break;
+                hero.SpendLevel();
+                hero.Rebuild(Rules);
+            }
+            hero.Rebuild(Rules);
+            RestoreAll(hero);
+        }
+
         // Three cards: each from a kind (스탯 · 재능 · 스킬) drawn by weight, a kind's weight halved once it has given a
         // card (so the three are mostly mixed); never the same card twice. Stats lean to its race and job (RollGrowth).
-        void DrawLevelOffer(SoulMercenary hero)
+        void DrawLevelOffer(SoulMercenary hero, System.Random dice = null)
         {
+            var random = dice ?? this.random;
             hero.LevelOffer.Clear();
             var talents = new List<SoulLevelOption>();
             foreach (var talent in hero.Talents.Keys)
@@ -155,6 +183,11 @@ namespace SoulMercenaries
             foreach (var learnable in Learnable(hero))
             {
                 if (learnable is SoulActiveSkillData s ? !LevelSkill(hero, s) : !LevelSkill(hero, (SoulPassiveSkillData)learnable)) continue;
+                if (learnable is SoulActiveSkillData ultimate && ultimate.Ultimate)
+                {
+                    hero.LevelOffer.Add(new SoulLevelOption { Kind = SoulLevelPick.Skill, Skill = ultimate }); // always one of the three
+                    continue;
+                }
                 skills.Add(learnable is SoulActiveSkillData active ? new SoulLevelOption { Kind = SoulLevelPick.Skill, Skill = active }
                     : new SoulLevelOption { Kind = SoulLevelPick.Passive, Passive = (SoulPassiveSkillData)learnable });
             }
@@ -189,14 +222,12 @@ namespace SoulMercenaries
         }
     }
 
-    // 컨디션 (SoulMercenary.Condition): a trip takes TripCost (a wave WaveCost), time at home gives it back minute by
-    // minute, empty to full in FullRestHours (DrillShare of that in a drill; the church's beds rest in full) — three trips in a row with no rest in between
-    // bring it under SlumpFrom. Below that it fights sluggishly: every decision waits longer (SoulTemper.Hesitation),
-    // even in a style it has mastered. The church sells it back at once (SoulCampaign.RestoreCondition).
+    // Dungeon condition drains with time spent exploring, across floors and trips. Waves keep their defence cost.
+    // Rest at home helps during the day; every morning restores the whole company.
     public static class SoulCondition
     {
         public const float Max = 100;
-        public const float TripCost = 25, WaveCost = 10, PerHour = 2, FullRestHours = Max / PerHour, DrillShare = .5f;
+        public const float PerDungeonHour = 1, WaveCost = 10, PerHour = 2, FullRestHours = Max / PerHour, DrillShare = .5f;
         public const float SlumpFrom = 40;
         // Share of the full hesitation added: SlumpStart just under SlumpFrom, everything at 0.
         public const float SlumpStart = .4f;
@@ -208,7 +239,9 @@ namespace SoulMercenaries
         public static string Name(float condition) => names[Mathf.Clamp(Mathf.FloorToInt(condition / 20), 0, names.Length - 1)];
         public static bool Slumping(SoulMercenary hero) => hero.Condition < SlumpFrom;
 
-        public static void Spend(SoulMercenary hero, bool wave, float scale = 1) => hero.Condition = Mathf.Max(0, hero.Condition - (wave ? WaveCost : TripCost) * scale);
+        public static void Explore(SoulMercenary hero, float dungeonMinutes, float scale = 1)
+            => hero.Condition = Mathf.Max(0, hero.Condition - PerDungeonHour * Mathf.Max(0, dungeonMinutes) / 60f * scale);
+        public static void SpendWave(SoulMercenary hero, float scale = 1) => hero.Condition = Mathf.Max(0, hero.Condition - WaveCost * scale);
         public static void Rest(SoulMercenary hero, float hours) => hero.Condition = Mathf.Min(Max, hero.Condition + PerHour * hours);
     }
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SoulAbyssLord
   m_EditorClassIdentifier: 
   Id: abyss_lord
-  OriginMonster: "\uC2EC\uC5F0\uC758 \uAD70\uC8FC"
+  OriginMonster: "\uC2EC\uC5F0\uC758 \uACE0\uB8E1"
   Source: {fileID: 11400000, guid: dc338641b9945be4580acc8161a5ae22, type: 2}
   Grade: 8
   CharacteristicStats:
@@ -43,4 +43,3 @@ MonoBehaviour:
   HeightMultiplier: 1.1
   WeightMultiplier: 1.2
   CoreSkill: {fileID: 0}
-  Refined: {fileID: 0}

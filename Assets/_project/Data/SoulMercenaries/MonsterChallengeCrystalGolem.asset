@@ -33,7 +33,7 @@ MonoBehaviour:
   Passives: []
   Height: 2.1
   Weight: 180
-  Experience: 30
+  Experience: 28
   Gold: 40
   DroppedSoul: {fileID: 11400000, guid: 9aeb7ff0af6ac9a4dbc081a9137191a9, type: 2}
   Guardian: 1
@@ -62,10 +62,12 @@ MonoBehaviour:
   ShedMinions: []
   ShedEvery: 0.12
   ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uACB0\uC815 \uAC70\uC0C1"
   BossVisual: {fileID: 11400000, guid: 67fdb5ee6631ff04e9de544f17a96a08, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 18
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Goblin
     Head: Goblin
@@ -82,4 +84,4 @@ MonoBehaviour:
     Back: LargeBackpack
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: 1523642083, guid: f326d1fd0f973fe40be58c3247495724, type: 3}
+  Portrait: {fileID: -472283807753458992, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

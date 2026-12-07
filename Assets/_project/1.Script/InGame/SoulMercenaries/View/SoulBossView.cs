@@ -9,6 +9,8 @@ namespace SoulMercenaries
         string bossPose;
         SoulBossCast visualCast;
         int bossGroundOrder;
+        SoulBossCast trailCast;
+        Vector3 trailPoint;
         internal void SyncBossPose() { if (HasBossVisual && !hidden && !dead) DrawBoss(false); }
         public bool HasBossVisual => Unit is SoulMonster monster && monster.Data.BossVisual != null;
         SoulBossVisualData BossVisual => ((SoulMonster)Unit).Data.BossVisual;
@@ -16,9 +18,9 @@ namespace SoulMercenaries
         {
             get
             {
-                var own = BossVisual;
+                var own = BossVisual.ArtworkSource;
                 if (own.ArtFrames.Length > 0) return own;
-                var parent = ((SoulMonster)Unit).Summoner?.Data.BossVisual;
+                var parent = ((SoulMonster)Unit).Summoner?.Data.BossVisual?.ArtworkSource;
                 return parent != null && parent.ArtFrames.Length > 0 ? parent : own;
             }
         }
@@ -53,7 +55,7 @@ namespace SoulMercenaries
                 renderers[i].enabled = renderers[i] == body;
                 baseColors[i] = data.Tint;
             }
-            body.sprite = BossArtwork.Artwork(data.BossVisual.Idle[0]);
+            body.sprite = BossArtwork.Artwork(BossArtwork.Idle[0]);
             bossGroundOrder = body.sortingOrder;
             float scale = data.BossVisual.WorldWidth / body.sprite.bounds.size.x;
             visual.localScale = new Vector3(scale * facing, scale, 1);
@@ -87,15 +89,23 @@ namespace SoulMercenaries
                     ? Vector3.up * cast.Action.LeapHeightAt(cast.Progress) : Vector3.zero;
                 // Authored actions use the simulation's position and clock, including pauses and every speed.
                 transform.position = SoulWorldView.ToWorld(Unit.Position);
+                if (trailCast != cast) { trailCast = cast; trailPoint = transform.position; }
+                if (cast.Action.Move != SoulBossMove.Leap && Vector3.Distance(trailPoint, transform.position) >= .8f)
+                {
+                    SoulFx.Anim(transform.parent, SoulFxArt.Puff(SoulFxPalette.Smoke), transform.position, 1.8f, 22,
+                        SoulFx.Ground + 1, new Color(.7f, .65f, .55f, .35f));
+                    trailPoint = transform.position;
+                }
                 bossPose = null;
                 return;
             }
             castRoot.localPosition = Vector3.zero;
+            trailCast = null;
             string pose = Unit.Disabled ? "ready" : moving || monster.BossMoveRemaining > 0 ? "run" : bossClock < bossAttackUntil ? "attack" : Unit.Cooldown > 0 ? "ready" : "idle";
             if (pose != bossPose) { bossPose = pose; bossClock = 0; bossAttackUntil = pose == "attack" ? .65f : 0; }
             float dt = Mathf.Min(Time.unscaledDeltaTime, .1f) * Mathf.Max(0, SoulExpeditionRunner.GameSpeed * SoulExpeditionRunner.Speed);
             if (!Unit.Disabled) bossClock += dt;
-            var art = BossVisual;
+            var art = BossArtwork;
             var frames = pose == "run" ? art.Run : pose == "attack" ? art.Attack : pose == "ready" ? art.Ready : art.Idle;
             if (frames.Length > 0)
             {
@@ -178,7 +188,7 @@ namespace SoulMercenaries
             body.sortingOrder = bossGroundOrder;
             castRoot.localScale = Vector3.one;
             castRoot.localPosition = Vector3.zero;
-            var frames = BossVisual.Death;
+            var frames = BossArtwork.Death;
             if (frames.Length > 0) body.sprite = BossArtwork.Artwork(frames[Mathf.Min(frames.Length - 1, Mathf.FloorToInt(deadTime / 1.2f * frames.Length))]);
         }
     }

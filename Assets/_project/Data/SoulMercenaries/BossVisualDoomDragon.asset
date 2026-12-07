@@ -67,6 +67,7 @@ MonoBehaviour:
   - {fileID: -4147321062969920389, guid: e82622fa099f68e4f8062ff6423ffd37, type: 3}
   WorldWidth: 12
   Fps: 16
+  ShadowSize: {x: 0, y: 0}
   Effects: {fileID: 11400000, guid: ac0ba45c76c9a7a4c8758093572948c9, type: 2}
   CollisionRadius: 1.25
   RepositionDistance: 6.5
@@ -124,3 +125,6 @@ MonoBehaviour:
     Point: {x: 1.2125001, y: 1.375}
   - Sprite: {fileID: 1015665769, guid: d86857d3c1bf9c44f8173e18af5eeab7, type: 3}
     Point: {x: 0.8812499, y: 0.71875}
+  Sockets: []
+  ArtFrames: []
+  SharedArtwork: {fileID: 11400000, guid: 46eef083ece4354458e5a65dd4262be7, type: 2}

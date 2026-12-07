@@ -21,7 +21,7 @@ namespace SoulMercenaries
         static readonly SoulFloorTheme[] Floors =
         {
             new SoulFloorTheme(1, "광산", "푸른 결정 광맥이 영롱하게 빛나지만 갱도는 어둡다",
-                new Color(.30f, .52f, .95f, .20f), new Color(.72f, .84f, 1f), .85f),
+                new Color(.30f, .52f, .95f, .06f), new Color(.72f, .84f, 1f), .85f),
             new SoulFloorTheme(2, "이끼 동굴", "축축한 이끼와 포자, 발밑이 물러 습하다",
                 new Color(.35f, .75f, .40f, .16f), new Color(.80f, .95f, .78f), .95f),
             new SoulFloorTheme(3, "무너진 갱도", "무너진 지주와 흙먼지가 시야를 흐린다",
@@ -36,6 +36,10 @@ namespace SoulMercenaries
                 new Color(.60f, .35f, 1f, .20f), new Color(.86f, .78f, 1f), .95f),
             new SoulFloorTheme(8, "심연의 왕좌", "검붉은 심연, 빛이 거의 닿지 않는다",
                 new Color(.55f, .08f, .20f, .26f), new Color(.70f, .58f, .62f), .75f),
+            new SoulFloorTheme(9, "망자의 강", "잿빛 바위 사이로 연보라 영혼의 강이 흐른다",
+                new Color(.18f, .28f, .38f, .10f), new Color(.78f, .76f, .88f), .80f),
+            new SoulFloorTheme(10, "어둠의 궁전", "검은 돌의 궁전, 기둥 사이에 보라 불꽃만 흔들린다",
+                new Color(.10f, .06f, .18f, .16f), new Color(.60f, .56f, .70f), .70f),
         };
 
         public static int Count => Floors.Length;

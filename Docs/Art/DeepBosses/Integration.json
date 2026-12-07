@@ -1,0 +1,894 @@
+﻿[
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_march.asset",
+        "SHA256":  "79302D133C6B47566968B43ECDE9034F6E6D0A4B6A8BFB94812829492B493D5E"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_pool.asset",
+        "SHA256":  "4EF90BA1086925B9146AB66955EBC787230A72F14FEF967198599A311B2CFABE"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_spin.asset",
+        "SHA256":  "2F0E4EDEA3BD527CBB53AADC3A33B9D888354B161EB35CAF662D5A84A7D392ED"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_rain.asset",
+        "SHA256":  "419CBA90369A9373A121FA786EEA21FDEE01B8FF7E5E695F3682395A383EDE25"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossVisualDeadFerryman.asset",
+        "SHA256":  "4EFF26D4387D7AE118959C1D32F053A978C7A06C23E0B711E0823664CE73024B"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_crossing.asset",
+        "SHA256":  "96BCA802F8C3C86BC4B7E6AE9324A38EE4C4F14C12F400A25B79588826E39ECF"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_dance.asset",
+        "SHA256":  "BD18F18E71B80C1EB490D867C86D3951E99CEA8E3F2C956E30FFDA2D6C213259"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_pool.asset",
+        "SHA256":  "5E6CD6B2FCE15751D6F59D787620563B1C7E8E2AE8A01310539B032339FB6BAB"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossEffectsDeadFerryman.asset.meta",
+        "SHA256":  "59EE310175374C13EE110CCEDC7F09F9FE37192B8B8E662065A87282309A33F6"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_call.asset",
+        "SHA256":  "02A5096EC5E05161794ADA27E9989F71CC593EA14A456E511A510BAD9731C608"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_blades.asset",
+        "SHA256":  "BD6109A22F2CE4CCF28369E5B2CA2650A0CB69CBC554E8CA6FA0485C7DEC8E68"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossVisualDeadFerryman.asset.meta",
+        "SHA256":  "0C6F6178EFEE11B9662FD11B76501115F30EC6CD2D47C757FB90F8D527523A57"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_rain.asset",
+        "SHA256":  "8DC17BBA301C79889975BF4EF6B1EEBFA7D3BFA05DFAC439B8CA77416D1917F0"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossEffectsDarkKing.asset.meta",
+        "SHA256":  "6EBE1BE57996015F96D5542181170CCE89DBC25ACEF9BB6DC7229F21A45721EB"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_rain.asset",
+        "SHA256":  "E012C687157603686CABDC8C3FA252711FFB0875D29247E9AD68AA928EFCA43A"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossVisualDarkKing.asset.meta",
+        "SHA256":  "A8C1B07AB467E1709B7BAA50B6F995AD2BFBDB23F119BED96B9265D4A45C42C9"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_spin.asset",
+        "SHA256":  "55310CDAB15788B38EFBA2258B71CCA5E8DEEC9E9E3D8B35DFB848D6AFEB381C"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_pool.asset.meta",
+        "SHA256":  "53F2B81BC3EAE7006A3E2251EC28A099770D3420DB547C029E76EF8918898679"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_wave.asset",
+        "SHA256":  "5389E8ABB069AB804ED839997DE7E8F43F193161778A102F8B0DD315A640DE55"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_pool.asset.meta",
+        "SHA256":  "DD60C98D182B32EF2682C88B25678EFCE8C117E9DAB76A69DDD081DE597BAC83"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_hook.asset",
+        "SHA256":  "71E2654BEDEB7640786763A20C1B17F13DC8645B3B6E6F83DBA6DA69E33C194C"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_oar.asset.meta",
+        "SHA256":  "3662236F6CC43AC996AA7EDD732AE12EEB6F2F69A84955CCB258C95143A40FA1"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_wave.asset",
+        "SHA256":  "7FEC83EE0D1F629B46D9770E82219854BAACA1C7161B70CB964DB96D6626016B"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_oar.asset.meta",
+        "SHA256":  "D50E72F7C094A89DEAD7711CFE2BC640E666061616584E9D20F2508A1A00C4D9"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_oar.asset",
+        "SHA256":  "85F0EE2C4CC5F26E15EE9AC3C7574CD053B6EEB2E394591E9D238080BE535A5F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_oar.asset.meta",
+        "SHA256":  "C7DE5B3A295B90EB532D114A4F48F627E654E598A5F17163706BE9C91E516A13"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_oar.asset",
+        "SHA256":  "F39390A895F9F645DA67B4F82BF6858B29CDCF9DD09C072F37A990910BF11574"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_hook.asset.meta",
+        "SHA256":  "269EF681B0C79C5A80C26868BCB702D77122FD304563E1E3A3035F4C2B3092F3"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_hook.asset.meta",
+        "SHA256":  "28E6D1B5A1DA01F8B9614EAD914D3A6EE7A62814D9F8FEC700A7CB2E07899E57"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_call.asset",
+        "SHA256":  "7B842A219264FC69C3DC18EB83D4FB465C5B2921B09156BB5AF361360CD917C8"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_hook.asset.meta",
+        "SHA256":  "031CF02E81E9A10920E4DC447453C6B837CC48A13CEB1D47B3B7641E64B4D20B"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_lantern.asset.meta",
+        "SHA256":  "B30E6FCADEDC3AF4569B97BE2FFC7255E083DA5B415B5CCF9DDA46FC3EFAEBD5"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_flood.asset.meta",
+        "SHA256":  "4EB3FC676D7AC6AB00D9988ED49F8EE97803CC6C7C97E640088D30F115C88928"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_eclipse.asset",
+        "SHA256":  "4DD171AD65C60B7E65B780B34697F5AEE8E9BAD9AD5B63EDC83828CA83B95676"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_flood.asset.meta",
+        "SHA256":  "127D7D1431FC2BEAC6BE45554A15D286D7C48595200A7AF450890C6DAF42676B"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_whirlpool.asset",
+        "SHA256":  "0FC2E495DBB66500F949C13F112DBE1BB7BD87674770E6D43EB0962339F1660F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_flood.asset.meta",
+        "SHA256":  "8860D303C6C0378515857FE5EC85CDAB9D17DF17073209043586DEE481BF3128"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossEffectsDeadFerryman.asset",
+        "SHA256":  "DADEE79A78F1C3ADBEA877CC84B27532F0D925E58839AA2471CE3D7E8EB77E93"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_wisps.asset.meta",
+        "SHA256":  "D5AD21719C2A52F83D25CDC7D41657538094791E971DE17F3406A4B677272CF7"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_march.asset",
+        "SHA256":  "4EEC2777BB322D3972445D375806CFCA9B5716DFCC5E2ED4C44A401825FF86D2"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_wisps.asset.meta",
+        "SHA256":  "77436B63E6FEFADFF366AB5B4EFA588ACCF3C7C69ABFBAB87EA6A25CE382AFDD"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_wisps.asset",
+        "SHA256":  "25A7CFBE5375B51048468242781E02B7C91E51A26CD5C2A96FB8F3B2D4EAA004"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_wisps.asset.meta",
+        "SHA256":  "1AF40D3C7C6BD4C857F308B1CD451AD3640C31314974991B599908FDE972B8E2"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_slam.asset",
+        "SHA256":  "145F38554BB57809515903E4224EB88E4F632905DB5A832AFC970EDEB3859B39"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_rain.asset.meta",
+        "SHA256":  "18B8437576EB7FB88453627349D9271EC3D8263778D0598C64059D01B91D10AA"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_cleave.asset",
+        "SHA256":  "239DEEA72065359E3B76C5C415554587D1A831EE3C805EB9D9FA418A72F5A7F4"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_rain.asset.meta",
+        "SHA256":  "5D60178B39407E5EFC1BB96BFCB95787D6AA5158888E877D999CFAD523040D0C"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_slam.asset",
+        "SHA256":  "AAEE60E60806F0E26CF3811D7E449FBC3B50701AF85108A68CB4913EA5C6A461"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_rain.asset.meta",
+        "SHA256":  "0217924A0CD7704AC9834C7603AD6E42CDA1A3BEC0B934B672DDA6A347B1BCBA"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_call.asset",
+        "SHA256":  "837A42AD880E8BE9E27EDF3BE7B0F86EE81B897D8F45BFC0791E36F3F12F676A"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_surge.asset.meta",
+        "SHA256":  "90F1EA6308B8DE6680612157A65D60C1546094C1325848ECF8757A08F49FB7F3"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_call.asset",
+        "SHA256":  "7C114F31AE3F336EF665517CC7E25057D72F407E9AB0A9CB8098E64260F5ED0E"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_surge.asset.meta",
+        "SHA256":  "5507941B788C28A4C1A112300E7495B02791F19273EAFAC35135310207D3781D"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_surge.asset.meta",
+        "SHA256":  "5F8787E3842AF525C9A4BD737FF67E82F0A25B9D3DB75F5BCC3DAF12ED47B7AB"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_sword_wave.asset",
+        "SHA256":  "7451B7E35A31C6B0B6F1C77FA7C0F70B5EB80CC315DCEFF3A743A320D355C2CC"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_crossing.asset.meta",
+        "SHA256":  "933C570193D18BCF17D2A67B3D8B2E6D9F688D1F439F136B257689BA15D15740"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_call.asset",
+        "SHA256":  "FDE55615D65A13AB2599EB68E787D56E27B0ED620691995C0CB7375521999870"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_crossing.asset.meta",
+        "SHA256":  "28384983203237F5DF15DD8613948FC80ECB4E1453F8BA2460FD643E4014B790"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_slam.asset",
+        "SHA256":  "DF31BDB03603093E2A9D61741FCD8D8FB5F7B0022E1E7D40A1CF5C367E7E2B75"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_crossing.asset.meta",
+        "SHA256":  "2A3D992122CBE6AAA2CAF771F7A8E70EB9CF3D5D9E065198A1D02F53E279E9C4"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_call.asset.meta",
+        "SHA256":  "D460BD3A1ABD7DA9B61BA4122F9F4273DE29F61A46C606E069E4839AF8E83270"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossVisualDarkKing.asset",
+        "SHA256":  "F716038F3215EBAAA1FDAB1B024DB212854E848E853AAAEFA6EFEB82E02E8C49"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_call.asset.meta",
+        "SHA256":  "6628B723D8BD44C01E843066EC4C81264158D555120EB305DCA2E029E9BDF68C"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_hook.asset",
+        "SHA256":  "FCD1A932795DB0C66CEB8319803F6056D8759DB1A02C11109345DC714F190C11"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_call.asset.meta",
+        "SHA256":  "F0A936F9D65381264C8B5D93DDC03601AD4B973020DE17A0AA5EDE6F4D615D1D"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_surge.asset",
+        "SHA256":  "94D6178EF36BF728FFB63C21AF69130DBF3D5B5A6255D3BAB7817F8A278F6B34"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_cleave.asset.meta",
+        "SHA256":  "9985DF47ED0CB14DC8E38A4D4F298395B34B96756324D322C31489A2A5320B5F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_crown.asset",
+        "SHA256":  "E0D5A657018710C3B6ADD3F11C6252BD7CDDF152CC96BE482A451F92E0E4E759"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_cleave.asset.meta",
+        "SHA256":  "1B6F947ACA4C81479CA9F699EA311B551F629A707D7E7C795BCAACB4BCFA16F5"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_eclipse.asset",
+        "SHA256":  "97A222C5D2C45F3FD00DEC36DE0D974B3F56707AF9DDAB278846D8141FD1AD4B"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_cleave.asset.meta",
+        "SHA256":  "9769CB96BB3BAB155824A149FDC608C7C81B7EA6BD29EC4865CF9F38AD9D8637"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_rain.asset",
+        "SHA256":  "6D136D87171C6D2F36A18451454A787B2E878DABA43F124144EE54C5D16B3FEA"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_spears.asset.meta",
+        "SHA256":  "0AED2D99A7AD0718CAE5498B2CD5EFEF339AC3D2922BFE7502D2A7209DB4A7F2"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_oar.asset",
+        "SHA256":  "CC32E13DAD3A0D193894161268FA6E514088D874C624BC882A7EE7839A66A5C6"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_spears.asset.meta",
+        "SHA256":  "13FB2128D21015D4F794EA9913149D5A54CB8E1D0CF5C5D75872AA70EAAA611F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_surge.asset",
+        "SHA256":  "361C6A515BD30D118E2C66FE350EA3AB3C527B3076108EB9941A3A0A5D161855"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_spears.asset.meta",
+        "SHA256":  "E4DEB6C2C7EA9008168E727D25FAE518793044FF669E341B13C50C2413CC88C6"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_slam.asset.meta",
+        "SHA256":  "28ABE2846AF9802B498BAEEF79634B4627032DF094652A3342093B2AD4EDCC14"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossEffectsDarkKing.asset",
+        "SHA256":  "8CB5C10E73F001692ADBCAF0F9C1930C0B4C2D7686B113DB13A2918F1DA5B953"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_slam.asset.meta",
+        "SHA256":  "B114F50B0E5E410B4E2AE8C12AB0CC4208872FE52FB831EB6C58F75559E5EA3F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_wave.asset",
+        "SHA256":  "5B8D459554C61744CD58014AD8822827917962018901544E8E2BC27F6797E63C"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_slam.asset.meta",
+        "SHA256":  "8D2214F2CDF63B5965AC30D44A05E47AB85D7BCD4DFDCBDCC4F75E4B80106346"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_rain.asset.meta",
+        "SHA256":  "9A14869385CBE445DB88B3AA02AFD2FE0363277EC24871DDABE7F849297B72D0"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_rain.asset.meta",
+        "SHA256":  "0B060C636996D631E8D56A82E53474F45E127E693DC0E450F2B431A0F5F9E5A4"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_rain.asset.meta",
+        "SHA256":  "D4F30C9B9F4CA6E69F16F53ACB42FEF45E8354035C61DEBBB34F61B582445CC4"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_blades.asset.meta",
+        "SHA256":  "995DD3DFEDB8D05D2FC2A0FC3498A2496CB2B5FB69145C10464A481237216C23"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_blades.asset.meta",
+        "SHA256":  "3EBAD4C095F2A77889A044FB4414E1AB5B63DBF35C878DF43FA11D7F61F00361"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_cleave.asset",
+        "SHA256":  "E913745D5DE6F981FA6218669B3D568551794F223C6FDE5C52D09DCCD9101090"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_blades.asset.meta",
+        "SHA256":  "630F1EBEC9CB6FC64FE8C526A3DA95319258D94ADAAF2CC9C6B460AA4C7DFEAB"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_dance.asset",
+        "SHA256":  "3E5AA866CD6960F463C78D2EA62E86754A9219285AB649C1A314B46CBC6CA4AE"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_call.asset.meta",
+        "SHA256":  "2D796A038840ADD8390DA77FB5A817C71725BBAD32880E2F190DA0601033DD1E"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_march.asset",
+        "SHA256":  "0BBFFDA98F2C33BDB51AA6DF5ACB31687A058C8E7D51AC8118FD5B4ADEEB8A43"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_call.asset.meta",
+        "SHA256":  "9C9D41AE8D730D0FF6E899A9F053E5992977737A71ED01F46373B731F9AA6614"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_call.asset.meta",
+        "SHA256":  "00BFB8762502B1392B06AAAABCF9107F5FA2A9C96B74003459C8EAB626F6E509"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_spin.asset",
+        "SHA256":  "684F78592881DDE54BB0BE1E6A43861D6904B9A031743B0B33089943C4F4C430"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_wave.asset.meta",
+        "SHA256":  "29F95F6ED613C5D650C28E7FC5799D11B9AE4E3CAB4244AF66EA74EB9F00A08D"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_wave.asset.meta",
+        "SHA256":  "CDDD11A83895FDE5C9FF6CD8CE440CDE9D47F8BF7C03EC361848D616166B670C"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_crown.asset",
+        "SHA256":  "68FDA72E543610A9D7AE0EFCE42EB1B5817891F0B668A9D839F78B3F0199A54F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_wave.asset.meta",
+        "SHA256":  "C71E436F093E7D30E828E0D845475C979F7E05BEFBF3A4D757AD42F15B138CB9"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_rain.asset",
+        "SHA256":  "05599E64A84213CADAF0156B5A3B652BD2535D967531CA3FAD00F3F6462E5006"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_march.asset.meta",
+        "SHA256":  "4A038C731A7A247C6E546E0C8880BC6167751A7C0B3AAAE91287A4B193AB99BA"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_reaping.asset",
+        "SHA256":  "C662323C353E0BA84802951C345BC48B0663BA82484B990F9B5436A45B020DF0"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_march.asset.meta",
+        "SHA256":  "57FA0D89249CD94A61FF3139A8BE773347BEF2946CA459F4C24971EA52B72F96"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_march.asset.meta",
+        "SHA256":  "1E2CBE5DCB7AA8EBC1443DFDDD170A4AC4EBE68A56063CD935709D331E15FBF0"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_surge.asset",
+        "SHA256":  "902134A0032593B0F327162942AE58BC743CEB8E272725F33B2EEE7D134C65B8"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_eclipse.asset.meta",
+        "SHA256":  "BFB93B8E444BF323C147E858A4020553EA7405FC9DDD258929DA200F5C725297"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_cleave.asset",
+        "SHA256":  "DF2D903E187C087DE20536077EB330AA2542D34F9D35026D97BDA89DC19B5E00"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_eclipse.asset.meta",
+        "SHA256":  "B8EDD9C38846BED09B117300C6CA572E242CD24786F006BFD03EA32EA900F2A2"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_dance.asset",
+        "SHA256":  "EB9415D5321225152A44B41EC1FEF3B1F06339A05D08CE352C05877FC81E56C4"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_eclipse.asset.meta",
+        "SHA256":  "0B17087CE5CEDBE0D92742EFE0AB050E3952522D4EC77B92FC3DC8F45640CE9C"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_spears.asset",
+        "SHA256":  "AFE3163AF58D6BAEDB061552EA1E34586E888EE3C35E38393D16DE945850BAB8"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_reaping.asset",
+        "SHA256":  "6A13F3108E094F41228F224620461BCD9957AE8AA29D045B5F3233B42BAFF8EF"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_sword_rain.asset",
+        "SHA256":  "25DA6C1F0812EF09CAC4599FB829F9D589BDF9810B3A76512A966128921A6C23"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_crown.asset",
+        "SHA256":  "60312F04A0571703BAA9AD4F61FD04E46A44AB719CC1FC4A8ACA566DD7F8B692"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_rain.asset",
+        "SHA256":  "73F1041C01E98818B93EA74BBC89E25B38F4CE3F5FD245E9A8144B89200E3029"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_flood.asset",
+        "SHA256":  "23913D2304272835C5572FA48E9B732044016CF183754F725E12F3D9B10D9234"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_execution.asset",
+        "SHA256":  "E8A26D5DEBE9CA24D58266366262C12776DD04BA00006CF666894B34178A394A"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_blades.asset",
+        "SHA256":  "880B8AC6B34A0CE80D2863538AC4485EFD1B564B839F7CE6A63A863FDB98152E"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_spears.asset",
+        "SHA256":  "7DB79381755F52B42BF2AC4641B6D96CE353EF9749636CD6E04E743BCD35DB05"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_lantern.asset.meta",
+        "SHA256":  "1FC68DF1AD3FFF54B89A03389750AB155BF2B773E765DC549E34B6112F25BCE8"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_lantern.asset",
+        "SHA256":  "313203D3774B6A529D0AAC9E7A6141DE37F2CCDAED9EF019213D60127E70301F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_lantern.asset.meta",
+        "SHA256":  "63AF12E69F37CC02FBA26A58210B358C67041B0DE9FED7855F642D9EC50C50DD"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_wisps.asset",
+        "SHA256":  "A1B62571B7D64252F19FC45F5C858445BF529CEAD5BB0825DDC376B70DF39DC3"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_whirlpool.asset.meta",
+        "SHA256":  "6A531DD3A0DDE1493D9227E29C26DC552D9D6F1C050BA7F9933C0D63D1D61A89"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_execution.asset",
+        "SHA256":  "A1B6A482E5D6A721FD1D2971A30B05B70032E1639FAA5E1B864DA7D9ADA6A60F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_whirlpool.asset.meta",
+        "SHA256":  "777EC0753D574D4A2EC539F6857CC83303879B2517A95AD6D87CCA8966FF8EDF"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_whirlpool.asset",
+        "SHA256":  "E2704BAB9965A13BBA1A587F59312C224F9E17ED2BCB5723A6B6A29A0288B6F3"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_whirlpool.asset.meta",
+        "SHA256":  "F9C44A59C7163EE0F401FBD4BB3A16E834CB65D579B8E57D4D92E2F0AD4B0472"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_deluge.asset",
+        "SHA256":  "906F05E7BC74409619541BB5323CE8BACF5B4D563B1F02846DD6161B23BD4207"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_reaping.asset.meta",
+        "SHA256":  "ABEC15CB343513D7F90EDA692D9E1B0A9B02EBE2950B2DDB5EAA445C1FF50E04"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_lantern.asset",
+        "SHA256":  "8FFF973AD82F48B21DAC152E5BC85E5F90C0268268788426DBEFBD16BA531F4E"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_reaping.asset.meta",
+        "SHA256":  "D720787E6A475ECD7DE6E2BBA213CAD3283A3AA3AB0A513966A4BD6CC47A7522"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_reaping.asset",
+        "SHA256":  "719F24FD9007CBCB3DD4C3025C7DEA6AF6B64CC302586B145B126ADF7D02D83F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_reaping.asset.meta",
+        "SHA256":  "9706FC941E841969BCB0D8AF15824C1B5EE97DD1AC36F7C625F66A0EF11A4DBA"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_crossing.asset",
+        "SHA256":  "0ADF3B4648ADA02CA7F974F9DAD4593AEDCD7864BEBE92F866700AE437928479"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_gates.asset.meta",
+        "SHA256":  "61EFF495252F4535424370960D723DB097B47DF91F99E7A5CD42F02E91A216D7"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_sword_rain.asset",
+        "SHA256":  "268861FD8449A2C887BB2A55577CACEDB4265482B1D0A6D626ED2A0D0B3B7A83"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_gates.asset.meta",
+        "SHA256":  "4EF2578225599A00576ADD4036D39E71D42275DC6642691942D5C74D9DB4365A"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_gates.asset",
+        "SHA256":  "05F6C7B5BE2801514022BE855368948DF36D514F41038397B8F2A4E86FD7EE14"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_gates.asset.meta",
+        "SHA256":  "C0D8BD7B7D865412D3F8FFB2BFD216E672D7C2B3648929FE023C1B2560B947CD"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_deluge.asset",
+        "SHA256":  "BDE28616926491DA9247055C4C76BEDD3057B0DE965836B761A5D97D89B247F9"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_deluge.asset.meta",
+        "SHA256":  "855DAEB30BC361EE35575211626269FAB4E207D5E80B6ED50FAB4010158B3AA9"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_blades.asset",
+        "SHA256":  "5498E1CE65A80951AF2D7B74305D8868F4219483D048C7C17BA7EB371C8EFDBB"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_deluge.asset.meta",
+        "SHA256":  "50ABCE847CD236B931C28716263119E0B0BD6D96005CD687871749FA6D91C304"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_deluge.asset",
+        "SHA256":  "5E74DDD46546E976D30FC66BECE18B0ED9BFCDD500300289E0A24207918EC6CF"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_ferry_deluge.asset.meta",
+        "SHA256":  "A6E2A0ABE09B8415F4F4D01E59E3013B3548D74A15BAC67A6BE5252E14ECD093"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_dance.asset.meta",
+        "SHA256":  "06F53B48ADFB0ABA2B8D1707729441BF7D8391A96D604FEEF2D9803A22DB1907"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_gates.asset",
+        "SHA256":  "F9CA5B9FDD3198C2753ABFFF2BB814853410AC685A8CFF1E4D93ADDF0A3B4FAF"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_dance.asset.meta",
+        "SHA256":  "E5E1B6900A3C321CCFCEBACFADC08098094069E43FDE18A8ACEE0D83384AFDFE"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_dance.asset.meta",
+        "SHA256":  "2F797ADD8C45BC84E6E0B1C7DE0838F65B3CAA54B2C336A7EDE513D40DAE8AD2"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_spin.asset.meta",
+        "SHA256":  "32C4E004E222338D7E23E3B2F14B255556D64BA55701696B67A9E892ADD6D656"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_spin.asset.meta",
+        "SHA256":  "F63F2C10FF7EF8936EEDE09C852669FB0B2B1D983D4B4C1BBA2336DA48D8DF1E"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_spin.asset.meta",
+        "SHA256":  "D54067368E7F39A111EE56298ED57B363B86BC50E2C3A590EF3BD8295DB2DAE2"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_spears.asset",
+        "SHA256":  "696F2F09D0177B67F743E86801C71851B6638D8C07C46FB365C16A6DA2BC893E"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_execution.asset.meta",
+        "SHA256":  "E7D6FA22D0CDE822EB848B92B86DA7A6B53814A38C8A16002DA36AE0CF175B93"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_whirlpool.asset",
+        "SHA256":  "C641E62160FF1361D3AEEF3C390B543A70E843178E8929AB15857087AC59CEA1"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_execution.asset.meta",
+        "SHA256":  "8B9377439AC21728DCF7FD508771E14E2933BD3FDC60CF0E36ED7CAB347CF0CF"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_execution.asset",
+        "SHA256":  "95E6FD69417C50DFF969A7EF374107F3A2AC103B33A34E054C1867328143E32A"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_execution.asset.meta",
+        "SHA256":  "C06525FD7403A3C85FBED2DC6E33BE5036A04663E635B66177C2892EAE9CF896"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_lantern.asset",
+        "SHA256":  "BF01CD8E502E347538EA9BB99521204F81FAAA08D19F9CE7CA68DF9FA7ABFEB8"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_sword_rain.asset.meta",
+        "SHA256":  "4B801E6265420BE81E670971E26D5034D191AB1610071C83C0DC830A82BC1586"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_sword_rain.asset.meta",
+        "SHA256":  "AF1B5E9C60323E234EF513B3DBBA4CE9A34DD38995DEC6A6D04C05A723EE04EE"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_sword_rain.asset",
+        "SHA256":  "01D798CE42F85AEB3FD3B8B46C385C2E290F5B118264E100E253E3D60777B377"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_sword_rain.asset.meta",
+        "SHA256":  "3B7DB0359623B1BC009B03263A35721E5FE344142D3BD7E9BF16AAC1A6E4050F"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_hook.asset",
+        "SHA256":  "CF568C6E8449C697E0AA8AF13B939BF6C2552AC2FA001C219E03C8DA528F1A25"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_sword_wave.asset.meta",
+        "SHA256":  "2A3377824E38DDD5AD4DAD6EDF358AB178B89DE34A331FD83CE1C66FD9368277"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_flood.asset",
+        "SHA256":  "0DF5163AB90FD2ECEC9D4B4E808E957F2069041588F70D84BA2726CC5CEFB2BF"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_sword_wave.asset.meta",
+        "SHA256":  "B3152B738843A6DB06B6C3EBE5365D5FF644656553BE461A59EC4BB479CEE7BE"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_sword_wave.asset",
+        "SHA256":  "C9FC59CE0B4A12F73628A717E9503E90BE1D32ADC9EAD044AE916C700CA1118C"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_sword_wave.asset.meta",
+        "SHA256":  "7E53E0D35417C6FDE59C7DE1A39ECC55A4942CD31BD0A6AF167FF6070EE41140"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_crown.asset.meta",
+        "SHA256":  "45BB5FFF2CF35E3527A40CD042C2402FC4DC8FA070AD3B33749E7ABEACB79BCF"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_crossing.asset",
+        "SHA256":  "32BFA4AD6102D3964982F15D650582D4D0E62BDED75D03778A8897B804ECBE42"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_crown.asset.meta",
+        "SHA256":  "5E226162979A5C28EF4A0734CFDB07F12C7B0FB45881E120EEE5A042DC2681A1"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_crown.asset.meta",
+        "SHA256":  "9D990D81B4E29D3CC880A8277242AD56396B816686AF6B375DC75747D7DDFE2D"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_flood.asset",
+        "SHA256":  "9A77CCC5B43A762E319540C6FA5BAAB293ECE46B68A729A5958490D3CCA800F0"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_finale.asset.meta",
+        "SHA256":  "BBB4FE04A8DE49AB786E69AE9E2755411EC509A0A36B7DB9B528885AA898C032"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_ferry_wisps.asset",
+        "SHA256":  "E520E36E20E4B3F950E616FCDE6817DFDE8A0DE6B68DE3B934DCD7DBA7ED3403"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_finale.asset.meta",
+        "SHA256":  "A6F2DFB0629252A928BA863BB973AB4EDD4A9CA99D956EBEABDB9FACF44F3B5C"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_finale.asset",
+        "SHA256":  "6AEEC62C3D4198633AB14A2DD3D557BFA43FA51FCA5C647A004F6F9B5119481B"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\TelegraphDeep_king_finale.asset.meta",
+        "SHA256":  "C74489690F89695F3AAEF31DBD4AE30651628717FF96C0415042B1A74231B0B7"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_call.asset",
+        "SHA256":  "61597781F8400A45A39F15F42892CCF28C567B2E1B4A873D1CBE2CE6CE2F93B4"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_finale.asset",
+        "SHA256":  "124BA7E51488214D402191806E0F18E517B4BF3FB298396E4C9E850A98293DE3"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_king_finale.asset",
+        "SHA256":  "2F4B4C685A8BB493E779550E470F702A23B8DC301A2A067CADAA4A1FDBAE5100"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_sword_wave.asset",
+        "SHA256":  "BA2B2890AE53111C501FD55C07148F52BB06C1775D621F71E2EE5DADF0BC7489"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossSkillDeep_king_eclipse.asset",
+        "SHA256":  "E4EA7C7220C3E2272ADDB16186DCFD4FD70ADECAA7C44B8A9AFCECDE27D8CC96"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\BossActionDeep_ferry_gates.asset",
+        "SHA256":  "1824558C38E98996C533A2961C78D7FA83E54363BFF4E993E6529B2D856DD5F3"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\MonsterDeadFerryman.asset",
+        "SHA256":  "029699215582D7E1499DEDDA22314E2859954B986ACEC12D8A20D1E705223A13"
+    },
+    {
+        "Path":  "Assets\\_project\\Data\\SoulMercenaries\\MonsterDarkKing.asset",
+        "SHA256":  "FCD473492E006CB2D8D2B8926FA36EB353245B368FB568008A9DC83A311E2909"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeadFerryman\\Base.png",
+        "SHA256":  "1E5D5EFA0CA514E8FA86569469DB79478DC67687F837EF9D0944079A3501E56F"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeadFerryman\\Base.png.meta",
+        "SHA256":  "481AE4AE0F7C8B5602DD9342F9BB6E42CCCE68FAD77DBA0F29DA0E9CAFAA55B5"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeadFerryman\\Boat.png",
+        "SHA256":  "B727C43611DCE5F81B700A5DE5502A7622E46C52B1A2C1BF5AF9A1B628753270"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeadFerryman\\Boat.png.meta",
+        "SHA256":  "EBF9B40F1F294BABE0BC087D7B5BE05A99FA82F28B651019DA8479179D6D0CBD"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeadFerryman\\Combat.png",
+        "SHA256":  "179A1FDEE3C6DDE8619F501910D6435F845685A7E7C9300536A423E967BEB3DA"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeadFerryman\\Combat.png.meta",
+        "SHA256":  "28A26D9C1F71854BA8A6FD1B72E9BE95DEE300A34AF79C345ED5BB715E826582"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeadFerryman.meta",
+        "SHA256":  "D74915098726975838330385A3CCDCAF88D29FDFB0620A06A5FF4DDB39ED8698"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DarkKing\\Base.png",
+        "SHA256":  "C35353552666A652C6B867AF828519E0B455CC7D70E7BA9899BBAB71A9624075"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DarkKing\\Base.png.meta",
+        "SHA256":  "36EF52A1747080316346CF181B9095AAA520B43466C96E11E524C9171C8524E3"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DarkKing\\Combat.png",
+        "SHA256":  "B7550BADD13F141142BEC69B6F4C233E360B689BF9652DBE78B6EE43A5D9A513"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DarkKing\\Combat.png.meta",
+        "SHA256":  "E7026D902DC456371D3EB744411B24D9399D04D210A2ABB06FC574AA0AF7AC2E"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DarkKing.meta",
+        "SHA256":  "08D91AE04BA690C393F07D99B1F5D2B2994CE87AE3087871CA348DF771B42E9C"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeepBosses\\Effects.png",
+        "SHA256":  "5574676D80990A3B60B25771C3233EF13A852A6C0C7671FC42FE90FFF5DA144F"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeepBosses\\Effects.png.meta",
+        "SHA256":  "A6CE240FA370ED4CC72D20B3E5F3DAE5C3926199B05DB48A6DAAB0B9232C0E44"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Bosses\\DeepBosses.meta",
+        "SHA256":  "72E268407262EDAF4F9BC433CC13CECD1C0F10BEE658ED04D437922E40784D85"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DeadFerrymanBase.asset",
+        "SHA256":  "822BA2CEE443B38680C47B136C08963A68E952C68AD0B98F6BB1BD8CAA26CEC5"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DeadFerrymanBase.asset.meta",
+        "SHA256":  "00B8AED5666D15BDE10C0568B2CCCED43C52AAF0A14B23605E9DE539CAA03194"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DeadFerrymanBoat.asset",
+        "SHA256":  "C93534F4AD4FD7343C73CE1F02A16108A455CC818776AA8398A19F825E2260DD"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DeadFerrymanBoat.asset.meta",
+        "SHA256":  "B2FDF837AE8D597BBD8B58A993FFDC376BD852A7E8BE0F2B6B65B4A715802F47"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DarkKingBase.asset",
+        "SHA256":  "8031ACB23C30BF6F7624F2E0ABCCA2C96C98EEA5F73749AEC1045EDD35265C76"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DarkKingBase.asset.meta",
+        "SHA256":  "337CE53768540C2AAF1D408BA8A3FB6E9AF9CEB4A02A21DF61C5E2ED7EAABA07"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DeadFerrymanCombat.asset",
+        "SHA256":  "F1998D41F3ED19A4AD83BC0253AD07137A86C87CF26CB2DB31301DDA9EDFD779"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DeadFerrymanCombat.asset.meta",
+        "SHA256":  "069CE6C703C87005E514F77F68D98427D7B4D5858042501EE70A943B6D2C95A0"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DarkKingCombat.asset",
+        "SHA256":  "0962A009A228B646EF7812B8705B628A7915F4FD952F817831588D86F212C648"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DarkKingCombat.asset.meta",
+        "SHA256":  "48FA4BAD21543A266BD33F3BD7FD4FA4292E041F267BE0F7CE91C6E3498072DB"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DeepBossEffects.asset",
+        "SHA256":  "EFAEA7C5E9EE74B52A3692822F0F395665035AAE3CE7B58EF9850714EA83563E"
+    },
+    {
+        "Path":  "Assets\\_project\\Editor\\BossSprites\\DeepBossEffects.asset.meta",
+        "SHA256":  "B212FC4D81D762D4878A4F1852F007212ECC25309EF98C88DD9B75EFCEF34DDD"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Icons\\SoulMonsterPortraits.png",
+        "SHA256":  "B446EB9E269B33F31D26D6742FB7FB36417218886B127770342DA28992F51840"
+    },
+    {
+        "Path":  "Assets\\_project\\3.Textures\\Icons\\SoulMonsterPortraits.png.meta",
+        "SHA256":  "84108F88D7BDC1F1B2711CDDBD9E827478C4CA9E18D6077FB736D7750060BADD"
+    },
+    {
+        "Path":  "Assets\\_project\\1.Script\\Editor\\SoulMercenariesDeepBosses.cs.meta",
+        "SHA256":  "46D967488229B3B13E82F2DEA4A5EB5445E16EF1B1C2CFCDC7F4A13D0AC2AADA"
+    },
+    {
+        "Path":  "Assets\\_project\\1.Script\\Editor\\SoulDeepBossChecks.cs.meta",
+        "SHA256":  "24967EA35C9EA272C7382F094646D1FC16CD3C93EB917D07743F73B2EF72E759"
+    },
+    {
+        "Path":  "Assets\\_project\\1.Script\\InGame\\SoulMercenaries\\SoulDeepBossActionData.cs.meta",
+        "SHA256":  "FBEAD361782AF28D277A9EE304122317CD664B2D0EF78388F3320EFCDFE14BA0"
+    },
+    {
+        "Path":  "Assets\\_project\\1.Script\\InGame\\SoulMercenaries\\SoulBossSwordDanceActionData.cs.meta",
+        "SHA256":  "C618B824848A381C6C0CF18BFBDD748D4E5372CB2396D524877CFDA328098FCA"
+    },
+    {
+        "Path":  "Assets\\_project\\1.Script\\InGame\\SoulMercenaries\\View\\SoulDeepBossFx.cs.meta",
+        "SHA256":  "B04163BC43D23B400475CB2847926ED6242A453E76474E24E518E79BA5772666"
+    },
+    {
+        "Path":  "Assets\\_project\\1.Script\\InGame\\SoulMercenaries\\View\\SoulDeepBossSignatureFx.cs.meta",
+        "SHA256":  "BD61BE1A16AB8C5ED4956CD891208A31E55BF88977AF62FD275E6D89BDA77A42"
+    }
+]

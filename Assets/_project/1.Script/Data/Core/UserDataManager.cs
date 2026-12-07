@@ -82,6 +82,8 @@ public class UserDataManager : PureSingleton<UserDataManager>
         RegisterSection(new BattleSettingsData());  // 설정 (확인 창 "다시 묻지 않기" 등)
         RegisterSection(new TutorialData());        // 튜토리얼 노출 기록
         RegisterSection(new SoulMercenaries.SoulCampaignData()); // 마을·용병·장비·의뢰
+        RegisterSection(new SoulMercenaries.SoulLegacyData());   // 회차 해금 (새 게임에도 남는다)
+        RegisterSection(new SoulMercenaries.SoulHallData());     // 업적·기록·명예의 전당 (새 게임에도 남는다)
         LoadAll();
     }
 

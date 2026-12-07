@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace SoulMercenaries
 {
     // The village scene: a tiled grid with buildings on fixed plots, fitted under a one-row top bar (the day, the news,
-    // parties ready, gold, storehouse, 출정). Clicking a building swings the doors shut and open onto its popup
+    // parties ready, gold, storehouse, 설정 — 새로 시작 lives in 설정; the dungeon gate sends parties down). Clicking a building swings the doors shut and open onto its popup
     // (SoulDoorTransition); the gates on the square send parties down; the parties away are listed bottom left, each
     // one can be watched.
     public sealed class SoulVillageView : MonoBehaviour
@@ -17,15 +17,14 @@ namespace SoulMercenaries
         const float Cell = 64, TopBar = 96;
 
         RectTransform map;
-        TextMeshProUGUI goldText, storageText, partyText, eventText, clockText, portalLabel;
-        Button departButton, newGameButton;
+        TextMeshProUGUI goldText, storageText, partyText, eventText, clockText, portalLabel, guildText;
+        RectTransform guildFill;
         RectTransform portal, bossPortal, wavePortal, tournamentPortal, tripPanel, tripRows;
         Button foldButton;
         static bool TripsFolded => BattleSettingsData.TripsFolded; // the panel of parties away, folded down to its title bar
-        Image portalGate, bossGate, waveGate, tournamentGate;
+        GateView portalGate, bossGate, waveGate, tournamentGate;
         TextMeshProUGUI waveLabel;
         string shownTrips;
-        float newGameArmed; // a second press within this time starts over
         RectTransform uiRoot;
         readonly Dictionary<SoulBuildingKind, (Image picture, TextMeshProUGUI label)> buildings = new Dictionary<SoulBuildingKind, (Image, TextMeshProUGUI)>();
         readonly Dictionary<SoulBuildingKind, (GameObject root, TextMeshProUGUI text)> badges = new Dictionary<SoulBuildingKind, (GameObject, TextMeshProUGUI)>();
@@ -55,6 +54,31 @@ namespace SoulMercenaries
             // a new company: its 창단 table first; the village counts as shown (tutorials) only after it
             if (Campaign.Founding) founding = SoulFoundingPanel.Show(uiRoot, Campaign, () => { founding = null; Shown(); });
             else Shown();
+            started = true;
+        }
+
+        // Watching a party, the village is parked (hidden, still loaded — SoulLoading) and shows again on the way back:
+        // as if just come back — nobody watched, its music, the lists that sent the party down closed.
+        bool started;
+
+        void OnEnable()
+        {
+            if (!started) return;
+            Campaign.Watching = null;
+            entering = false;
+            dispatch.Hide();
+            wavePanel.Hide();
+            reports.Hide();
+            tournament.Hide();
+            AudioManager.Instance?.PlayBgm(BgmKey.Lobby);
+            if (founding == null) Shown();
+        }
+
+        void OnDisable()
+        {
+            if (Current != this) return;
+            Current = null;
+            OnHidden?.Invoke();
         }
 
         SoulFoundingPanel founding;
@@ -104,13 +128,13 @@ namespace SoulMercenaries
             SoulUi.Stretch(walkerRoot);
             walkSpots = WalkSpots(rows, width, height);
             foreach (var def in Data.Buildings) if (Campaign.HasBuilding(def.Kind)) BuildBuilding(def);
-            // the gates: dungeon and boss side by side on the square, the tournament up the north road, the waves at the south gate
-            portal = Gate("Portal", DungeonCell, DungeonTint, PortalClicked, out portalGate, out portalLabel);
+            // the gates round the square: dungeon and boss on it, the tournament above, the waves below
+            portal = Gate("Portal", DungeonCell, Data.DungeonGate, DungeonTint, PortalClicked, out portalGate, out portalLabel);
             portalLabel.text = "던전 포탈";
-            bossPortal = Gate("BossPortal", BossPortalCell, BossTint, BossPortalClicked, out bossGate, out var bossLabel);
-            bossLabel.text = "보스 포탈";
-            wavePortal = Gate("WavePortal", WavePortalCell, WaveTint, WaveClicked, out waveGate, out waveLabel);
-            tournamentPortal = Gate("TournamentGate", TournamentCell, TournamentTint, TournamentClicked, out tournamentGate, out tournamentLabel);
+            bossPortal = Gate("BossPortal", BossPortalCell, Data.BossGate, BossTint, BossPortalClicked, out bossGate, out var bossLabel);
+            bossLabel.text = "보스 훈련소";
+            wavePortal = Gate("WavePortal", WavePortalCell, Data.WaveGate, WaveTint, WaveClicked, out waveGate, out waveLabel);
+            tournamentPortal = Gate("TournamentGate", TournamentCell, Data.TournamentGate, TournamentTint, TournamentClicked, out tournamentGate, out tournamentLabel);
             // the league's badge on the gate (top right), its name nowhere in text
             tournamentTier = SoulUi.Icon(tournamentPortal, SoulTournamentPanel.TierSprite(0), 56, "Tier");
             SoulUi.Place(tournamentTier.rectTransform, Vector2.one, Vector2.one, new Vector2(-44, -44), new Vector2(12, 12));
@@ -118,7 +142,7 @@ namespace SoulMercenaries
             BuildTrips(root);
             dispatch = new SoulDispatchPanel(root, Sent, OpenReports, OpenResult, Watch);
             wavePanel = new SoulWavePanel(root, BeginWave);
-            waveResult = new SoulWaveResultPanel(root, report => returned.Show(report, OpenReports, null));
+            waveResult = new SoulWaveResultPanel(root, OpenReports);
             returned = new SoulReturnPanel(root);
             reports = new SoulReportPanel(root);
             tournament = new SoulTournamentPanel(root, Watch);
@@ -172,20 +196,47 @@ namespace SoulMercenaries
             SoulUi.FitLine(eventText, 14);
             eventText.overflowMode = TextOverflowModes.Ellipsis;
             SoulUi.Place(eventText.rectTransform, Vector2.zero, new Vector2(1, .5f), Vector2.zero, Vector2.zero);
+            GuildChip(row);
             partyText = Stat(row, "party", "출정 준비", 210, () => partyNote);
-            goldText = Stat(row, "gold", "금화", 210, () => $"보유 금화 {Campaign.Gold}");
+            goldText = Stat(row, "gold", "금화", 210, () => $"보유 금화 {Campaign.Gold:N0}");
             storageText = Stat(row, "vault", "무기고", 170, () => $"장비 {Campaign.Inventory.Count}/{Campaign.StorageCapacity}");
             SoulUi.Clickable(storageText.transform.parent.gameObject).onClick.AddListener(() => SoulStoragePopup.OpenGear()); // straight to the armoury
             var settings = SoulUi.Button(row, "", SoulUi.TabInactive, () => PopupManager.Instance?.Open(PopupType.Settings), 28, SoulIconSet.Ui("gear"));
             SoulUi.Layout(settings.gameObject, 80, 80);
             SoulTooltip.Attach(settings, SoulIconSet.Ui("gear"), "설정", () => new List<SoulLine>());
-            newGameButton = SoulUi.Button(row, "새로 시작", SoulUi.TabInactive, NewGame, 24);
-            SoulUi.Layout(newGameButton.gameObject, 180, 80);
-            departButton = SoulUi.Button(row, "출정", DepartColor, PortalClicked, 28, SoulIconSet.Ui("exit"));
-            SoulUi.Layout(departButton.gameObject, 170, 80);
         }
 
-        static readonly Color DepartColor = new Color(.2f, .5f, .28f);
+        // 길드 레벨: its level and a thin bar to the next one (the mercenaries' levels added up: SoulCampaign.GuildLevelSum).
+        void GuildChip(Transform parent)
+        {
+            var icon = SoulIconSet.Get("guild:renown");
+            var chip = SoulUi.Chip(parent, icon, "", SoulUi.Accent, 56);
+            SoulUi.Layout(chip.gameObject, 150, 56);
+            guildText = chip.GetComponentInChildren<TextMeshProUGUI>();
+            guildText.fontStyle = FontStyles.Bold;
+            SoulUi.FitLine(guildText, 16);
+            var bar = SoulUi.Bar(chip, SoulUi.Accent, 5);
+            bar.parent.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            SoulUi.Place((RectTransform)bar.parent, Vector2.zero, new Vector2(1, 0), new Vector2(8, 5), new Vector2(-8, 10));
+            guildFill = bar;
+            chip.GetComponent<Image>().raycastTarget = true;
+            SoulTooltip.Attach(chip, icon, "길드 레벨", () =>
+            {
+                int sum = Campaign.GuildLevelSum, next = Campaign.GuildLevelNext;
+                var lines = new List<SoulLine> { new SoulLine(null, $"길드 Lv.{Campaign.GuildLevel}" + (next < 0 ? " (최대)" : "")) };
+                lines.Add(new SoulLine(null, next < 0 ? $"용병 레벨 합 {sum}" : $"용병 레벨 합 {sum} / {next}"));
+                return lines;
+            });
+        }
+
+        void RefreshGuildChip()
+        {
+            int level = Campaign.GuildLevel, next = Campaign.GuildLevelNext;
+            guildText.text = $"Lv.{level}";
+            if (next < 0) { SoulUi.SetRatio(guildFill, 1); return; }
+            int from = SoulCampaign.GuildLevelSums[level - 1];
+            SoulUi.SetRatio(guildFill, (Campaign.GuildLevelSum - from) / (float)Mathf.Max(1, next - from));
+        }
 
         static TextMeshProUGUI Stat(Transform parent, string key, string title, float width, System.Func<string> describe)
         {
@@ -200,42 +251,77 @@ namespace SoulMercenaries
 
         // ── name plates ──
 
-        static readonly Color PlateBg = new Color(.06f, .06f, .09f, .88f), PlateBorder = new Color(.62f, .52f, .32f, .9f);
+        static readonly Color PlateBg = new Color(SoulUi.HeaderBg.r, SoulUi.HeaderBg.g, SoulUi.HeaderBg.b, .92f), PlateBorder = SoulUi.PanelBorder;
 
-        // A plate across the bottom edge of a building or gate, its border in the place's colour.
+        // A plate just under a building or gate (on the road in front of its door, the picture left whole), its border in
+        // the place's colour.
         static TextMeshProUGUI Plate(RectTransform holder, float width, Color border)
         {
             var plate = SoulUi.Framed("Plate", holder, PlateBg, border);
             plate.GetComponent<Image>().raycastTarget = false;
-            SoulUi.Place(plate, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-width / 2, -18), new Vector2(width / 2, 26));
+            SoulUi.Place(plate, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-width / 2, -42), new Vector2(width / 2, 2));
             var label = SoulUi.Text(plate, "", 18, Color.white, TextAlignmentOptions.Center);
             SoulUi.FitLine(label, 16);
             SoulUi.Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(10, 0), new Vector2(-10, 0));
             return label;
         }
 
-        // ── the gates (2 × 2 cells): dungeon and boss portals on the square, the tournament up the north road, the
-        // waves at the south gate (a cleared floor opens the next; a click calls it out, WaveClicked) ──
+        // ── the gates (2 × 2 cells), all four round the square: dungeon and boss side by side on it, the tournament
+        // just above where the north road comes in, the waves just below at the south road (a cleared floor opens the
+        // next; a click calls it out, WaveClicked) ──
 
         static readonly Vector2Int DungeonCell = new Vector2Int(12, 7), BossPortalCell = new Vector2Int(16, 7),
-            TournamentCell = new Vector2Int(14, 2), WavePortalCell = new Vector2Int(14, 13);
+            TournamentCell = new Vector2Int(14, 4), WavePortalCell = new Vector2Int(14, 11);
         static readonly Vector2Int[] GateCells = { DungeonCell, BossPortalCell, TournamentCell, WavePortalCell };
         static readonly Color DungeonTint = new Color(.7f, .78f, 1f), BossTint = new Color(1f, .45f, .42f), WaveTint = new Color(1f, .68f, .28f);
         static readonly Color TournamentTint = SoulTournamentPanel.Gold;
         TextMeshProUGUI tournamentLabel;
         Image tournamentTier;
 
-        RectTransform Gate(string name, Vector2Int cell, Color tint, UnityEngine.Events.UnityAction onClick, out Image gate, out TextMeshProUGUI label)
+        // A gate's pictures: the stone frame, and the swirl behind it that turns while the gate is open. With no art in the
+        // data, the old drawn gate (SoulSprites) tinted in the gate's colour.
+        sealed class GateView
+        {
+            public Image Frame, Swirl;
+            public bool Tinted;
+        }
+
+        static readonly Color GateShut = new Color(.5f, .5f, .55f);
+        const float SwirlSpeed = 70; // degrees a second
+
+        RectTransform Gate(string name, Vector2Int cell, SoulGateArt art, Color tint, UnityEngine.Events.UnityAction onClick, out GateView gate, out TextMeshProUGUI label)
         {
             var holder = SoulUi.Rect(name, map);
             Place(holder, cell.x, cell.y, 2, 2);
-            gate = SoulUi.Icon(holder, SoulSprites.Object(SoulObjectKind.Escape), 10, "Gate");
-            SoulUi.Stretch(gate.rectTransform);
-            gate.raycastTarget = true;
-            SoulUi.Clickable(gate.gameObject).onClick.AddListener(onClick);
-            label = Plate(holder, 230, tint);
+            gate = new GateView { Tinted = art.Frame == null };
+            if (art.Frame != null && art.Swirl != null)
+            {
+                float scale = 2 * Cell / art.Frame.rect.width; // the frame's pixels → the map's units
+                gate.Swirl = SoulUi.Icon(holder, art.Swirl, art.SwirlSize * scale, "Swirl");
+                var swirl = gate.Swirl.rectTransform;
+                swirl.anchorMin = swirl.anchorMax = new Vector2(0, 1);
+                swirl.pivot = new Vector2(.5f, .5f);
+                swirl.anchoredPosition = new Vector2(art.SwirlCenter.x, -art.SwirlCenter.y) * scale;
+                swirl.localRotation = Quaternion.identity;
+            }
+            gate.Frame = SoulUi.Icon(holder, art.Frame != null ? art.Frame : SoulSprites.Object(SoulObjectKind.Escape), 10, "Gate");
+            gate.Frame.preserveAspect = false;
+            SoulUi.Stretch(gate.Frame.rectTransform);
+            gate.Frame.raycastTarget = true;
+            SoulUi.Clickable(gate.Frame.gameObject).onClick.AddListener(onClick);
+            label = Plate(holder, 200, tint);
             label.color = tint;
             return holder;
+        }
+
+        // Open: in its own colours, the swirl turning; shut: greyed and still.
+        static void ShowGate(GateView gate, bool open, Color tint, Color shutTint)
+        {
+            var colour = gate.Tinted ? (open ? tint : shutTint) : open ? Color.white : GateShut;
+            gate.Frame.color = colour;
+            if (gate.Swirl == null) return;
+            gate.Swirl.color = colour;
+            if (open) gate.Swirl.rectTransform.localEulerAngles = new Vector3(0, 0, -(Time.unscaledTime * SwirlSpeed % 360));
         }
 
         // A party back and its report unread: a tag over the portal it went through (dungeon, boss, wave).
@@ -244,7 +330,7 @@ namespace SoulMercenaries
         TextMeshProUGUI ReturnBadge(RectTransform gate)
         {
             if (returnBadges.TryGetValue(gate, out var text)) return text;
-            var badge = SoulUi.Panel("Returned", gate, new Color(.2f, .55f, .3f, .95f), true);
+            var badge = SoulUi.Panel("Returned", gate, new Color(SoulUi.Confirm.r, SoulUi.Confirm.g, SoulUi.Confirm.b, .97f), true);
             badge.raycastTarget = false;
             SoulUi.Place(badge.rectTransform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-110, -6), new Vector2(110, 38));
             text = SoulUi.Text(badge.transform, "", 22, Color.white, TextAlignmentOptions.Center);
@@ -318,25 +404,22 @@ namespace SoulMercenaries
             foreach (var line in tripLines) line.Refresh(Campaign);
         }
 
-        // Clock, portal and depart button.
+        // Clock and gates.
         void RefreshClock()
         {
             clockText.text = string.IsNullOrEmpty(Campaign.GuildName) ? SoulClock.Text(Campaign.Clock) : $"<color=#FFFFFF>{Campaign.GuildName}</color>  {SoulClock.Text(Campaign.Clock)}";
             bool ready = Campaign.CanDepart;
-            portalGate.color = ready ? Color.white : new Color(.55f, .55f, .65f, .7f);
-            portal.localScale = Vector3.one * (ready ? 1 + .05f * Mathf.Sin(Time.unscaledTime * 3) : 1);
-            departButton.GetComponent<Image>().color = ready ? DepartColor : SoulUi.TabInactive; // still clickable: the next morning
+            ShowGate(portalGate, ready, Color.white, new Color(.55f, .55f, .65f, .7f));
             bool challenge = Campaign.Parties.Exists(party => Campaign.ChallengeBlock(party) == null);
-            bossGate.color = challenge ? BossTint : new Color(.45f, .35f, .38f, .7f);
-            bossPortal.localScale = Vector3.one * (challenge ? 1 + .05f * Mathf.Sin(Time.unscaledTime * 3 + 1.5f) : 1);
-            wavePortal.gameObject.SetActive(!Campaign.Victory);
+            ShowGate(bossGate, challenge, BossTint, new Color(.45f, .35f, .38f, .7f));
+            // the wave gate appears once floor 1 is cleared, the tournament's once it opens
+            wavePortal.gameObject.SetActive(!Campaign.Victory && (Campaign.FloorsCleared >= 1 || Campaign.WaveActive || Campaign.WavesCleared > 0));
+            tournamentPortal.gameObject.SetActive(Campaign.TournamentLock == null || Campaign.TournamentRunning);
             bool wave = Campaign.WaveActive || Campaign.WaveBlock() == null;
             waveLabel.text = $"{Campaign.NextWave}차 웨이브";
-            waveGate.color = wave ? WaveTint : new Color(.45f, .4f, .35f, .7f);
-            wavePortal.localScale = Vector3.one * (wave ? 1 + .05f * Mathf.Sin(Time.unscaledTime * 3 + 3f) : 1);
-            bool open = Campaign.TournamentLock == null, calling = open && (Campaign.TournamentRunning || Campaign.TournamentDay != SoulClock.Day(Campaign.Clock));
-            tournamentGate.color = open ? TournamentTint : new Color(.45f, .42f, .35f, .7f);
-            tournamentPortal.localScale = Vector3.one * (calling ? 1 + .05f * Mathf.Sin(Time.unscaledTime * 3 + 4.5f) : 1);
+            ShowGate(waveGate, wave, WaveTint, new Color(.45f, .4f, .35f, .7f));
+            bool open = Campaign.TournamentLock == null;
+            ShowGate(tournamentGate, open, TournamentTint, new Color(.45f, .42f, .35f, .7f));
             tournamentLabel.text = "토너먼트";
             tournamentTier.enabled = open;
             tournamentTier.sprite = SoulTournamentPanel.TierSprite(Campaign.TournamentRunning ? Campaign.Tournament.Tier : Campaign.TournamentTier);
@@ -345,31 +428,37 @@ namespace SoulMercenaries
 
         // ── the end: every wave held (승리) ──
 
-        GameObject ending;
+        SoulEndingPanel ending;
+        bool wipeAsked; // the 전멸 question, once a visit to the village
 
+        // The ending (SoulEndingPanel): once the last wave's result is closed and nothing else is up.
         void ShowEnding()
         {
             if (ending != null) return;
+            ClearForEnding();
+            ending = SoulEndingPanel.Show(uiRoot, Campaign,
+                () => { ending = null; Campaign.EndingSeen = true; Campaign.Touch(); },
+                () => { ending = null; Campaign.EndingSeen = true; ToTitle(); });
+        }
+
+        // Cheat (SoulCheatWindow): the ending of a difficulty as a preview. The panel reads the company when it is
+        // built, so the difficulty is swapped only for that moment; nothing is saved and both buttons just close it.
+        public void PreviewEnding(SoulDifficulty difficulty)
+        {
+            if (ending != null || Campaign == null) return;
+            ClearForEnding();
+            var real = Campaign.Difficulty;
+            Campaign.Difficulty = difficulty;
+            try { ending = SoulEndingPanel.Show(uiRoot, Campaign, () => ending = null, () => ending = null); }
+            finally { Campaign.Difficulty = real; }
+        }
+
+        void ClearForEnding()
+        {
             PopupManager.Instance?.CloseAll();
             SoulTooltip.Hide();
             dispatch.Hide();
             reports.Hide();
-            var shade = SoulUi.Panel("Ending", uiRoot, new Color(0, 0, 0, .8f));
-            SoulUi.Stretch(shade.rectTransform);
-            shade.raycastTarget = true;
-            ending = shade.gameObject;
-            var window = SoulUi.Framed("Window", shade.transform, SoulUi.PanelBg, SoulUi.Accent, 3);
-            window.anchorMin = window.anchorMax = new Vector2(.5f, .5f);
-            window.sizeDelta = new Vector2(720, 300);
-            var head = SoulUi.Text(window, "승리", 44, SoulUi.Accent, TextAlignmentOptions.Center);
-            head.fontStyle = FontStyles.Bold;
-            SoulUi.Place(head.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(0, -96), new Vector2(0, -22));
-            var reason = SoulUi.Text(window, Campaign.Log.Count > 0 ? Campaign.Log[0] : "", 22, SoulUi.SubText, TextAlignmentOptions.Center);
-            SoulUi.Place(reason.rectTransform, new Vector2(0, .5f), new Vector2(1, .5f), new Vector2(30, -40), new Vector2(-30, 30));
-            var stay = SoulUi.Button(window, "계속", SoulUi.TabInactive, () => { Destroy(shade.gameObject); ending = null; }, 24);
-            SoulUi.Place((RectTransform)stay.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-250, 26), new Vector2(-10, 90));
-            var title = SoulUi.Button(window, "처음으로", SoulUi.TabActive, ToTitle, 24);
-            SoulUi.Place((RectTransform)title.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(10, 26), new Vector2(250, 90));
         }
 
         // Back to the title (SoulTitleView).
@@ -455,10 +544,10 @@ namespace SoulMercenaries
             var kind = def.Kind;
             button.onClick.AddListener(() => Enter(kind, holder));
 
-            var label = Plate(holder, Mathf.Clamp(def.Size.x * Cell, 200, 260), PlateBorder);
+            var label = Plate(holder, Mathf.Clamp(def.Size.x * Cell, 180, 260), PlateBorder);
             buildings[kind] = (picture, label);
             // something waiting inside (books to register, wounds to heal, a reward to claim …): a red tag on the plate
-            var badge = SoulUi.Panel("Badge", holder, new Color(.82f, .22f, .2f, .95f), true);
+            var badge = SoulUi.Panel("Badge", holder, new Color(.80f, .25f, .23f, .97f), true);
             badge.raycastTarget = false;
             SoulUi.Place(badge.rectTransform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-115, 30), new Vector2(115, 68));
             var badgeText = SoulUi.Text(badge.transform, "", 16, Color.white, TextAlignmentOptions.Center);
@@ -466,6 +555,44 @@ namespace SoulMercenaries
             SoulUi.FitLine(badgeText, 14);
             SoulUi.Place(badgeText.rectTransform, Vector2.zero, Vector2.one, new Vector2(8, 0), new Vector2(-8, 0));
             badges[kind] = (badge.gameObject, badgeText);
+        }
+
+        // The flags raised on the 깃발대, each on its pole (SoulFlagArt.Poles), swaying. Redrawn only when they change.
+        string shownPoles;
+
+        void ShowPoles(RectTransform picture, SoulBuildingDef def)
+        {
+            string key = string.Join(",", Campaign.FlagsRaised) + "/" + Campaign.FlagSlotsOpen;
+            var poles = picture.Find("Poles") as RectTransform;
+            if (key == shownPoles && poles != null) return;
+            shownPoles = key;
+            if (poles == null)
+            {
+                poles = SoulUi.Rect("Poles", picture);
+                SoulUi.Stretch(poles);
+            }
+            else SoulUi.Clear(poles);
+            float scale = def.Size.x * Cell / SoulFlagArt.StandWidth; // UI units an art pixel
+            foreach (int slot in SoulFlagArt.PoleOrder)
+            {
+                if (slot >= Campaign.FlagSlotsOpen) continue;
+                var flag = SoulFlags.Get(Campaign.FlagsRaised[slot]);
+                if (flag == null) continue;
+                var banner = SoulFlagArt.Banner(poles, flag, scale, true);
+                banner.anchorMin = banner.anchorMax = new Vector2(0, 1);
+                banner.anchoredPosition = new Vector2(SoulFlagArt.Poles[slot].x, -(SoulFlagArt.Poles[slot].y - SoulFlagArt.Hang)) * scale;
+            }
+        }
+
+        // How far up its picture a sprite is drawn (0 bottom … 1 top), from its tight outline mesh.
+        static float ArtTop(Sprite sprite)
+        {
+            if (sprite == null) return 1;
+            var points = sprite.vertices;
+            if (points == null || points.Length == 0) return 1;
+            float top = float.MinValue;
+            foreach (var point in points) top = Mathf.Max(top, point.y);
+            return Mathf.Clamp01((top * sprite.pixelsPerUnit + sprite.pivot.y) / sprite.rect.height);
         }
 
         void Enter(SoulBuildingKind kind, RectTransform holder)
@@ -480,9 +607,9 @@ namespace SoulMercenaries
         IEnumerator EnterRoutine(SoulBuildingKind kind, RectTransform holder)
         {
             holder.SetAsLastSibling();
-            if (kind == SoulBuildingKind.Board)
+            if (kind == SoulBuildingKind.Board || kind == SoulBuildingKind.FlagStand)
             {
-                // a notice board in the open: lean in to read it (no doors)
+                // a notice board, the flag terrace: out in the open — lean in (no doors)
                 entering = true;
                 holder.pivot = new Vector2(.5f, .5f);
                 holder.anchoredPosition += new Vector2(holder.sizeDelta.x * .5f, -holder.sizeDelta.y * .5f);
@@ -510,29 +637,6 @@ namespace SoulMercenaries
             SoulDoorTransition.Play(Data.DoorLeft, Data.DoorRight, () => SoulBuildingPopup.Open(kind));
         }
 
-        // Starting over wipes the save: the first press arms it, a second within 3 seconds does it.
-        void NewGame()
-        {
-            if (Time.unscaledTime > newGameArmed)
-            {
-                newGameArmed = Time.unscaledTime + 3;
-                SoulUi.SetLabel(newGameButton, "한 번 더 누르면 삭제");
-                newGameButton.GetComponent<Image>().color = SoulUi.Bad;
-                return;
-            }
-            newGameArmed = 0;
-            SoulUi.SetLabel(newGameButton, "새로 시작");
-            newGameButton.GetComponent<Image>().color = SoulUi.TabInactive;
-            PickDifficulty();
-        }
-
-        // The new company's difficulty (SoulDifficultyPicker), then a fresh start.
-        void PickDifficulty() => SoulDifficultyPicker.Show(uiRoot, difficulty =>
-        {
-            PopupManager.Instance?.CloseAll();
-            SoulTooltip.Hide();
-            SoulTitleView.StartNew(Data, difficulty);
-        });
 
         // What a building has waiting (null: nothing).
         string Badge(SoulBuildingKind kind)
@@ -557,6 +661,12 @@ namespace SoulMercenaries
                     return better > 0 ? $"더 좋은 장비 {better}명" : null;
                 case SoulBuildingKind.Shop:
                     return Campaign.Event == SoulVillageEvent.Festival ? "축제 할인" : null;
+                case SoulBuildingKind.Alchemy:
+                    if (Campaign.Brewing != null) return "영약 제조 중";
+                    return Campaign.Parties.Exists(p => !Campaign.IsAway(p) && p.Members.Count > 0 && Campaign.ElixirShort(p)) ? "영약 부족" : null;
+                case SoulBuildingKind.FlagStand:
+                    int idle = Campaign.FlagsToRaise;
+                    return idle > 0 ? $"세울 깃발 {idle}" : null;
                 default: return null;
             }
         }
@@ -606,7 +716,7 @@ namespace SoulMercenaries
             if (Campaign == null || Campaign.WaveBlock() != null || SoulLoading.Busy || SoulDoorTransition.Busy) return;
             PopupManager.Instance?.CloseAll();
             SoulTooltip.Hide();
-            SoulLoading.Go(Data.DungeonScene, () =>
+            SoulLoading.Go(Data.DungeonScene, keep: true, prepare: () =>
             {
                 if (!Campaign.StartWave(hold: true)) return;
                 Campaign.WaveAlarm = false; // (no second scene change from Update)
@@ -644,6 +754,17 @@ namespace SoulMercenaries
         {
             if (report == null) return;
             if (report.Wave > 0) { ShowWaveResult(report.Wave); return; } // a wave: the whole defence at once
+            if (report.Challenge && report.ChallengeDay >= 0 && Campaign.ChallengeReports(report.ChallengeDay).Exists(r => r.ChallengeCompleted))
+            {
+                PopupManager.Instance?.CloseAll();
+                SoulTooltip.Hide();
+                waveResult.ShowChallenge(report.ChallengeDay, done =>
+                {
+                    levelQueue.Clear();
+                    foreach (var result in done) foreach (var hero in result.Heroes) levelQueue.Add(hero.Id);
+                });
+                return;
+            }
             PopupManager.Instance?.CloseAll();
             SoulTooltip.Hide();
             returned.Show(report, OpenReports, done =>
@@ -668,24 +789,28 @@ namespace SoulMercenaries
 
         void Watch(SoulExpedition trip)
         {
-            if (trip == null || trip.Settled || SoulDoorTransition.Busy) return;
+            if (trip == null || trip.Settled || SoulDoorTransition.Busy || SoulLoading.Busy) return;
             PopupManager.Instance?.CloseAll();
             SoulTooltip.Hide();
-            Campaign.Watching = trip;
-            SceneManager.LoadScene(Data.DungeonScene);
+            SoulLoading.Go(Data.DungeonScene, () => Campaign.Watching = trip, keep: true); // (back by then: its end and summary from there)
         }
 
         void Update()
         {
-            if (newGameArmed > 0 && Time.unscaledTime > newGameArmed)
-            {
-                newGameArmed = 0;
-                SoulUi.SetLabel(newGameButton, "새로 시작");
-                newGameButton.GetComponent<Image>().color = SoulUi.TabInactive;
-            }
             FitMap();
             if (Campaign == null) return;
-            if (Campaign.WonNow) { Campaign.WonNow = false; ShowEnding(); }
+            Campaign.WonNow = false;
+            if (Campaign.Victory && !Campaign.EndingSeen && ending == null && Campaign.WaveResultPending == 0 && !waveResult.Visible && !returned.Visible
+                && !SoulDoorTransition.Busy && !SoulLoading.Busy && (PopupManager.Instance == null || !PopupManager.Instance.HasAnyOpen))
+                ShowEnding();
+            // every mercenary dead (최상): asked once a visit whether to go back to the title
+            if (Campaign.Wiped && !Campaign.Founding && !wipeAsked && ending == null && Campaign.WaveResultPending == 0 && !waveResult.Visible && !returned.Visible
+                && !SoulDoorTransition.Busy && !SoulLoading.Busy && (PopupManager.Instance == null || !PopupManager.Instance.HasAnyOpen))
+            {
+                wipeAsked = true;
+                ConfirmPopup.AskAlways("<b>용병단 전멸</b>\n\n모든 용병이 전사했습니다.\n메인으로 돌아가시겠습니까?", ToTitle);
+            }
+            ending?.Tick();
             // a wave was called: its fight on screen
             if (Campaign.WaveAlarm && ending == null && !SoulDoorTransition.Busy && !SoulLoading.Busy)
             {
@@ -699,6 +824,13 @@ namespace SoulMercenaries
                 Campaign.WaveResultPending = 0;
                 ShowWaveResult(wave);
             }
+            // the watched party's trip just ended on screen: its return summary at once, its level-ups after it
+            if (Campaign.ReturnResultPending > 0 && ending == null && !SoulDoorTransition.Busy && !SoulLoading.Busy)
+            {
+                var report = Campaign.LastReport(Campaign.ReturnResultPending);
+                Campaign.ReturnResultPending = 0;
+                if (report != null && !report.Seen) OpenResult(report);
+            }
             RefreshClock();
             RefreshTrips();
             if (dispatch.Visible) dispatch.Tick();
@@ -709,7 +841,7 @@ namespace SoulMercenaries
             RefreshWalkers();
             // the company's tournament match settled on points while in the village: its verdict (a knockout: the banner)
             var played = Campaign.Tournament?.PlayerMatch;
-            if (played != null && played.Over && !played.Seen && ending == null && !SoulDoorTransition.Busy && !SoulTournamentVerdict.Showing
+            if (played != null && played.Over && !played.Seen && ending == null && !SoulDoorTransition.Busy && !SoulLoading.Busy && !SoulTournamentVerdict.Showing
                 && (PopupManager.Instance == null || !PopupManager.Instance.HasAnyOpen))
             {
                 if (played.OnPoints) SoulTournamentVerdict.Show(uiRoot, played, Campaign.Tournament.PlayerTeam);
@@ -738,10 +870,11 @@ namespace SoulMercenaries
             if (reports.Visible) reports.Refresh();
             if (tournament.Visible) tournament.Refresh();
             wavePanel.Refresh();
-            goldText.text = $"{Campaign.Gold}";
+            goldText.text = $"{Campaign.Gold:N0}";
+            RefreshGuildChip();
             storageText.text = $"{Campaign.Inventory.Count}/{Campaign.StorageCapacity}";
             var news = new List<string>();
-            if (Campaign.EventText != null && Campaign.Event != SoulVillageEvent.Thief) news.Add(Campaign.EventText);
+            if (Campaign.EventText != null) news.Add(Campaign.EventText);
             if (Campaign.MerchantHere) news.Add("떠돌이 상인이 광장에 와 있습니다");
             if (Campaign.Books.Count > 0) news.Add($"서고의 스킬북 {Campaign.Books.Count}권");
             // the day alone fills the info, or sits above the news
@@ -757,13 +890,26 @@ namespace SoulMercenaries
                 if (!buildings.TryGetValue(def.Kind, out var view)) continue;
                 // the merchant's wagon is only there while the merchant is
                 if (def.Kind == SoulBuildingKind.Merchant) view.picture.transform.parent.gameObject.SetActive(Campaign.MerchantHere);
+                // the alchemy workshop: not even open ground until it opens (a built one stays)
+                if (def.Kind == SoulBuildingKind.Alchemy) view.picture.transform.parent.gameObject.SetActive(Campaign.AlchemyShown);
                 int level = Campaign.Level(def.Kind);
                 view.picture.sprite = def.Sprites != null && level < def.Sprites.Length ? def.Sprites[level] : null;
                 view.picture.enabled = true; // created without a sprite (SoulUi.Icon disables it then)
-                view.picture.color = view.picture.sprite != null ? Color.white : new Color(1, 1, 1, .15f);
+                view.picture.color = view.picture.sprite != null ? Color.white : Color.clear; // an empty plot: open ground (still clickable)
+                // its tag just over the roof (each level stands a different height), the building left in view
+                if (badges.TryGetValue(def.Kind, out var tag))
+                {
+                    float roof = def.Size.y * Cell * ArtTop(view.picture.sprite);
+                    // on the map's top row (the 깃발대) there is no room over the roof: the tag sits low on the picture instead
+                    if (roof > (def.Cell.y + def.Size.y) * Cell - 36) roof = 14;
+                    // kept on the map: a building at the edge pulls its tag inward
+                    float centre = (def.Cell.x + def.Size.x / 2f) * Cell, shift = Mathf.Clamp(centre, 115, map.sizeDelta.x - 115) - centre;
+                    SoulUi.Place((RectTransform)tag.root.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(shift - 115, roof - 6), new Vector2(shift + 115, roof + 32));
+                }
+                if (def.Kind == SoulBuildingKind.FlagStand) ShowPoles(view.picture.rectTransform, def);
                 bool fixedLevel = def.UpgradeCosts == null || def.UpgradeCosts.Length <= 1;
-                view.label.text = level == 0 ? $"{def.Name} <size=80%>{SoulUi.Colored("건설 가능", SoulUi.Good)}</size>"
-                    : fixedLevel ? def.Name : $"{def.Name} <size=80%>{SoulUi.Colored($"Lv.{level}", SoulUi.Accent)}</size>";
+                view.label.transform.parent.gameObject.SetActive(level > 0); // an empty plot: no name plate
+                view.label.text = fixedLevel ? def.Name : $"{def.Name} <size=80%>{SoulUi.Colored($"Lv.{level}", SoulUi.Accent)}</size>";
             }
             foreach (var entry in badges)
             {

@@ -47,9 +47,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8ad9c26930dbc624ebf2eb5f6d327f8e, type: 2}
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uC624\uD06C \uC6B0\uB450\uBA38\uB9AC"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Orc
     Head: Orc

@@ -86,6 +86,21 @@ public class PopupManager : Singleton<PopupManager>
     public T Open<T>(PopupType type, Action onClose = null, bool noBlocker = false) where T : PopupBase
         => RegisterAndOpen(type, onClose, noBlocker) as T;
 
+    /// <summary>
+    /// 프리팹 없이 코드로만 그리는 팝업: 등록된 프리팹이 없으면 빈 틀(RectTransform + CanvasGroup + T)을 만들어 등록한다.
+    /// 씬마다 PopupManager 의 Prefabs 배열을 고치지 않아도 된다. 틀은 꺼진 채 PopupManager 아래에 둔다.
+    /// </summary>
+    public void EnsureBuilt<T>(PopupType type) where T : PopupBase
+    {
+        if (_prefabMap.TryGetValue(type, out var had) && had != null) return;
+        var go = new GameObject(typeof(T).Name, typeof(RectTransform), typeof(CanvasGroup));
+        go.SetActive(false);
+        go.transform.SetParent(transform, false);
+        var popup = go.AddComponent<T>();
+        popup.SetPopupType(type);
+        _prefabMap[type] = popup;
+    }
+
     // ── 공개 API — 닫기 ──────────────────────────────────────
 
     public void Close(PopupType type, Action onComplete = null)
@@ -160,6 +175,7 @@ public class PopupManager : Singleton<PopupManager>
         {
             _pool.Remove(type); // 파괴된 항목이 있으면 제거
             var go = Instantiate(prefab.gameObject, _popupRoot);
+            if (!go.activeSelf) go.SetActive(true); // 코드로 만든 틀(EnsureBuilt)은 꺼진 채 보관된다 — 켜서 Awake 를 먼저 돌린다
             popup = go.GetComponent<PopupBase>();
             if (popup == null)
             {

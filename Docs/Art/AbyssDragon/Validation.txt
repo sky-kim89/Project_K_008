@@ -1,0 +1,16 @@
+dragon_bite: 2 pulses; timing/recovery/movement passed
+dragon_claw: 1 pulses; timing/recovery/movement passed
+dragon_breath: 8 pulses; timing/recovery/movement passed
+dragon_sky_flame: 2 pulses; timing/recovery/movement passed
+dragon_tail: 1 pulses; timing/recovery/movement passed
+dragon_charge: 32 pulses; timing/recovery/movement passed
+dragon_hammer: 1 pulses; timing/recovery/movement passed
+dragon_gust: 1 pulses; timing/recovery/movement passed
+dragon_meteors: 3 pulses; timing/recovery/movement passed
+dragon_pools: 1 pulses; timing/recovery/movement passed
+dragon_sky_bomb: 2 pulses; timing/recovery/movement passed
+dragon_leap: 1 pulses; timing/recovery/movement passed
+dragon_cataclysm: 1 pulses; timing/recovery/movement passed
+dragon_sweep: 12 pulses; timing/recovery/movement passed
+ring safety / control / death / walls / AI warning / view synchronization passed
+live normal rotation and enrage transition passed

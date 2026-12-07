@@ -105,6 +105,61 @@ namespace SoulMercenaries
                     Point = drop.Warning.Origin, Amount = drop.Warning.Size });
             }
             bossDrops.RemoveAll(d => d.Landed || d.Canceled);
+            if (swarm.Count > 0)
+                foreach (var gone in new List<SoulMonster>(swarm.Keys)) if (!gone.Alive) swarm.Remove(gone);
+        }
+
+        // 성환 파편기: an airdropped drone does not march straight at the party. It flits about its boss from one spot to
+        // the next; now and then it darts at a mercenary near the boss, strikes for a moment, and flits off again.
+        sealed class SwarmFlight { public bool Diving, HasSpot; public float Timer, Dive; public Vector2 Spot; }
+        readonly Dictionary<SoulMonster, SwarmFlight> swarm = new Dictionary<SoulMonster, SwarmFlight>();
+        float FlitTime(float min, float max) => min + (float)random.NextDouble() * (max - min);
+
+        // true: the drone flitted this tick; false: it fights `target` as usual (diving in)
+        bool Flit(SoulMonster drone, SoulCombatant target, float dt)
+        {
+            float range = drone.Hover;
+            var boss = drone.Summoner;
+            if (range <= 0 || boss == null || !boss.Alive) { swarm.Remove(drone); return false; }
+            if (!swarm.TryGetValue(drone, out var flight)) swarm[drone] = flight = new SwarmFlight { Timer = FlitTime(.3f, 1.2f) };
+            if (flight.Diving)
+            {
+                // the strike time runs only once it is at the mercenary; a dive that never gets there gives up
+                flight.Dive -= dt;
+                if (target != null && Vector2.Distance(drone.Position, target.Position) <= AttackReach(drone) + target.Stats.Radius + .4f) flight.Timer -= dt;
+                if (target != null && target.Alive && flight.Timer > 0 && flight.Dive > 0) return false;
+                flight.Diving = false; flight.HasSpot = false; flight.Timer = FlitTime(1.2f, 3f);
+            }
+            if (drone.Cooldown > 0 && drone.MoveTime <= 0) return true; // finishing a blow before it flies off
+            flight.Timer -= dt;
+            if (flight.Timer <= 0)
+            {
+                if (target != null && target.Alive && Vector2.Distance(target.Position, boss.Position) <= range + 4)
+                {
+                    flight.Diving = true; flight.Timer = FlitTime(1.2f, 2.6f); flight.Dive = 5;
+                    return false;
+                }
+                flight.Timer = FlitTime(.4f, 1f); // nobody near the boss: flit on, look again soon
+            }
+            if (!flight.HasSpot || Vector2.Distance(drone.Position, flight.Spot) < .3f || Vector2.Distance(flight.Spot, boss.Position) > range + 1.5f)
+            { flight.Spot = FlitSpot(drone, boss, range); flight.HasSpot = true; }
+            drone.CurrentTarget = null;
+            Navigate(drone, flight.Spot, dt, 1f, "배회", true);
+            return true;
+        }
+
+        // a spot around the boss, clear of walls and of its body, a real hop away from where the drone is
+        Vector2 FlitSpot(SoulMonster drone, SoulMonster boss, float range)
+        {
+            float inner = boss.Stats.Radius + drone.Stats.Radius + .6f;
+            for (int attempt = 0; attempt < 12; attempt++)
+            {
+                float radians = (float)random.NextDouble() * Mathf.PI * 2;
+                float radius = Mathf.Lerp(inner, Mathf.Max(inner + .5f, range), Mathf.Sqrt((float)random.NextDouble()));
+                var spot = boss.Position + new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * radius;
+                if (Vector2.Distance(spot, drone.Position) >= 1.2f && Map.Clear(spot, drone.Stats.Radius + .05f)) return spot;
+            }
+            return drone.Position;
         }
     }
 }

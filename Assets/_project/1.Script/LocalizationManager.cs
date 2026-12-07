@@ -305,6 +305,7 @@ public class LocalizationManager : SingletonPure<LocalizationManager>
     public event Action LanguageChanged;
 
     public GameLanguage CurrentLanguage => _language;
+    public GameLanguage SplashLanguage => _hadSavedLanguageAtStartup ? _language : GameLanguage.English;
     public int CurrentLanguageIndex
     {
         get
@@ -382,7 +383,7 @@ public class LocalizationManager : SingletonPure<LocalizationManager>
     }
 
     public string GetForSplash(string key)
-        => GetAndRemember(key, _hadSavedLanguageAtStartup ? _language : GameLanguage.English);
+        => GetAndRemember(key, SplashLanguage);
 
     /// <summary>이미 번역되어 TMP 에 들어온 문자열에서 원래 한국어 키 문구를 복원한다.</summary>
     public string SourceForRendered(string rendered)

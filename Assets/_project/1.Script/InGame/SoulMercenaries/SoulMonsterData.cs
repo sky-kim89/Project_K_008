@@ -1,5 +1,6 @@
 ﻿using System;
 using UnityEngine;
+using UnityEngine.U2D.Animation;
 
 namespace SoulMercenaries
 {
@@ -37,6 +38,9 @@ namespace SoulMercenaries
         [Range(0, 1)] public float ShedEvery = .12f;
         [Tooltip("Only for its look: the skill whose effect shows the piece flying off (SoulBossEffects).")]
         public SoulActiveSkillData ShedFx;
+        [Header("Swarm")]
+        [Tooltip("A boss's summon flits about its boss within this radius, darts at a mercenary now and then, strikes a few times and flits off again (성환 파편기). 0: fights as usual.")]
+        [Min(0)] public float HoverRadius;
         public string DisplayName;
         public string Name => string.IsNullOrEmpty(DisplayName) ? Id : DisplayName;
 
@@ -45,6 +49,9 @@ namespace SoulMercenaries
         [Tooltip("Use a complete monster sprite library (EnemyMonsterCatalog) instead of CharacterBuilder parts.")]
         public bool UseMonsterSprite = true;
         public EnemyRace MonsterRace = EnemyRace.Hog;
+        [Tooltip("Optional authored full-body animation library; otherwise uses the race's default library.")]
+        public SpriteLibraryAsset MonsterLibrary;
+        public SpriteLibraryAsset SpriteLibrary => MonsterLibrary != null ? MonsterLibrary : EnemyMonsterCatalog.Current.Get(MonsterRace);
         public UnitAppearanceData Appearance = new UnitAppearanceData();
         public Color Tint = Color.white;
         [Tooltip("Baked idle frame (a CharacterBuilder monster), for its picture where none is on screen — a soul's card.")]

@@ -28,7 +28,15 @@ namespace SoulMercenaries
                     Skill = Skill, BossAction = this, Phase = SoulFxPhase.Land, Point = line.Origin, Direction = line.Direction,
                     Amount = line.Size, AreaWidth = line.Width, BossPulse = cast.Pulses });
             }
-            if (cast.Pulses + 1 >= Volleys) return true;
+            if (cast.Pulses + 1 >= Volleys)
+            {
+                foreach (var line in cast.Areas)
+                {
+                    line.Struck = true;
+                    context.Session.Shared.BossWarnings.Remove(line);
+                }
+                return true;
+            }
             // the next volley: each line turned, between where the last ones were, warned anew
             float radians = VolleyTurn * Mathf.Deg2Rad;
             foreach (var line in cast.Areas)

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_bern
+  m_EditorClassIdentifier: 
+  Id: bern
+  DisplayName: "\uBCA0\uB978"
+  Template: {fileID: 11400000, guid: 6a22dc06edf939a4897609a81e33dedc, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Title: 
+  Concept: "\uB290\uB9AC\uC9C0\uB9CC \uD55C \uBC88 \uBC84\uD2F0\uBA74 \uBB3C\uB7EC\uC11C\uC9C0
+    \uC54A\uB294 \uB4DC\uC6CC\uD504 \uAE30\uC0AC\uC785\uB2C8\uB2E4."
+  Synopsis: "\uB4DC\uC6CC\uD504 \uAD11\uC0B0 \uC608\uBC30\uB2F9\uC758 \uC218\uD638
+    \uAE30\uC0AC. \uAC31\uB3C4\uAC00 \uBB34\uB108\uC9C8 \uB54C \uB3D9\uB8CC\uB4E4
+    \uC55E\uC5D0\uC11C \uBC29\uD328\uB97C \uC138\uC6E0\uB2E4. \uADF8\uB54C \uC0DD\uAE34
+    \uD749\uD130\uB97C \uD6C8\uC7A5\uCC98\uB7FC \uC5EC\uAE34\uB2E4."
+  Up: 17
+  Down: 18
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: c610ea7cd1a0d0849afc9c05e477fec4, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair5#6A3A20
+    Horns: 
+    Armor: DwarfTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

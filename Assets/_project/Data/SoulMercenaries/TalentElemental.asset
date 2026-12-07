@@ -30,7 +30,9 @@ MonoBehaviour:
     - {fileID: 11400000, guid: fea607a9c839ff34385b79282a55f86b, type: 2}
     Skills: []
     Effects: []
-  - Bonuses: []
+  - Bonuses:
+    - Stat: 30
+      Value: 10
     Modifiers:
     - Stat: 0
       Value: 0.1

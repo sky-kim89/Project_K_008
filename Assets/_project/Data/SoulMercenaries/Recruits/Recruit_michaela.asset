@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_michaela
+  m_EditorClassIdentifier: 
+  Id: michaela
+  DisplayName: "\uBBF8\uCE74\uC5D8\uB77C"
+  Template: {fileID: 11400000, guid: 6a22dc06edf939a4897609a81e33dedc, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Title: "\uC2EC\uD310\uC758 \uB0A0\uAC1C"
+  Concept: "\uBE5B\uC758 \uB0A0\uAC1C\uB97C \uD3BC\uCE58\uBA74 \uC801\uC740 \uADF8
+    \uC790\uB9AC\uC5D0\uC11C \uBB34\uB98E\uC744 \uAFC7\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC5D8\uD504 \uC804\uC124 \uC18D \uC2EC\uD310\uC758 \uAE30\uC0AC\uC640
+    \uAC19\uC740 \uC774\uB984\uC744 \uAC00\uC84C\uB2E4. \uC0AC\uB78C\uB4E4\uC740
+    \uC6B0\uC5F0\uC774\uB77C \uD558\uC9C0\uB9CC, \uADF8\uB140\uC758 \uB9DD\uCE58\uAC00
+    \uB5A8\uC5B4\uC9C4 \uC790\uB9AC\uC5D0\uB294 \uB298 \uBE5B\uC758 \uAE43\uD138\uC774
+    \uB0A8\uB294\uB2E4."
+  Up: 20
+  Down: 16
+  Stats:
+  - Stat: 20
+    Value: 9
+  - Stat: 19
+    Value: 6
+  - Stat: 18
+    Value: 3
+  - Stat: 17
+    Value: 2
+  Growth:
+  - Stat: 20
+    Value: 2
+  - Stat: 19
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 11ee15e1b9af662448886b3eb5475178, type: 2}
+  - {fileID: 11400000, guid: 94d9c17f5eef1994f8cfea385b490ab0, type: 2}
+  - {fileID: 11400000, guid: 26a0f2a049745754488ecb97bb458beb, type: 2}
+  - {fileID: 11400000, guid: 3f547e239a46dd74290f6eb5dae540d8, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 72b0bf240d5f30f4ea1f6ef2a1de6e4b, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#FFFFFF
+    Horns: 
+    Armor: BlueKnight
+    Helmet: 
+    Mask: 
+    Cape: Cape#E0E8FF
+    Weapon: 
+    Shield: 

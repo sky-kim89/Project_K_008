@@ -1,0 +1,10 @@
+PASSED
+Unity 6000.0.71f1; .unity_generate/LakeMawCheck/BurrowerLatest.log; process exit 0.
+Latest root shared code and mercenary data included in the verification snapshot.
+120 body frames, 16 effect frames, seven skills in both phases.
+Core checks: real sequential impacts, independent warnings, fine/coarse step equivalence, swept charge, wall-safe targetable burrow, actual petrification, authored release mouth points, control pause and death cleanup.
+Play Mode: all seven selected animations/effects; near, far and enraged five-person battles; all seven skills seen; movement and death protection verified.
+Regression: dragon pressure, common boss framework and fourteen dragon actions passed.
+Delivery: 24 data assets, six runtime atlases, six import specifications; floor-three boss fields patched while preserving unrelated fields.
+Final source hashes matched compiled snapshot; all 39 referenced asset GUIDs resolved.
+Screenshots reviewed: combo, burrow, throw, dust and ceiling collapse. See Practice/Validation.txt and Practice/RenderTrace.txt.

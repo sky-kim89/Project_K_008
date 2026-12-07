@@ -24,6 +24,8 @@ namespace SoulMercenaries
 
         public void SetSourceRegion(Rect region) => sourceRegion = region;
 
+        public void SetDirection(Vector2 heading) => direction = new Vector3(heading.x, -heading.y, 0).normalized;
+
         public void Setup(SoulUnitView source, Vector3 groundOrigin, Vector2 heading, float length, float degrees, string fromSocket = null)
         {
             properties = new MaterialPropertyBlock();

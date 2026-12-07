@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -29,7 +29,7 @@ namespace SoulMercenaries
             SoulUi.Place(row, new Vector2(0, 1), Vector2.one, new Vector2(0, -HeadingHeight), Vector2.zero);
             var face = SoulUi.Portrait(row, SoulPortraits.For(hero), 136, SoulIconSet.Ui("race"), 2.6f, .38f);
             SoulUi.Place(face, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -136), new Vector2(136, 0));
-            SoulKit.JobBadge(face, hero, 44, new Vector2(1, 0));
+            SoulKit.JobBadge(face, hero, 44);
             var texts = SoulUi.Rect("Identity", row);
             SoulUi.Place(texts, new Vector2(0, 1), Vector2.one, new Vector2(160, -HeadingHeight + 8), new Vector2(-200, 0));
             SoulUi.Vertical(texts.gameObject, 6);
@@ -65,13 +65,15 @@ namespace SoulMercenaries
             return SoulCondition.Slumping(hero) ? SoulUi.Colored(text, SoulUi.Bad) : text;
         }
 
-        // A column under the heading: from left (width 0: to the right edge).
-        protected RectTransform HeroColumn(RectTransform parent, float left, float width)
+        // A column under the heading: from left (width 0: to the right edge). fixed: no scroll, laid out to fit.
+        protected RectTransform HeroColumn(RectTransform parent, float left, float width, bool fixedHeight = false)
         {
             var column = SoulUi.Rect("Column", parent);
             SoulUi.Place(column, Vector2.zero, width > 0 ? new Vector2(0, 1) : Vector2.one,
                 new Vector2(left, 0), new Vector2(width > 0 ? left + width : 0, -HeadingHeight - 16));
-            return SoulKit.Scroll(column);
+            if (!fixedHeight) return SoulKit.Scroll(column);
+            SoulUi.Vertical(column.gameObject, 10).padding = new RectOffset(4, 12, 4, 4); // the scroll list's spacing and padding
+            return column;
         }
 
         // ── gear ─────────────────────────────────────────────────
@@ -80,7 +82,7 @@ namespace SoulMercenaries
         protected Button AutoEquipButton(Transform parent, SoulMercenary hero)
         {
             bool better = Campaign.NextUpgrade(hero, out _) != null;
-            var auto = SoulUi.Button(parent, "자동 장착", better ? new Color(.2f, .45f, .6f) : SoulUi.TabInactive,
+            var auto = SoulUi.Button(parent, "자동 장착", better ? SoulUi.TabActive : SoulUi.TabInactive,
                 () => Confirm("autoequip", $"무기고에서 더 나은 장비를 장착할까요?\n<size=24><color=#{SoulUi.Hex(SoulUi.Accent)}>{hero.Name}</color> · 교체되는 장비는 무기고로 돌아갑니다</size>",
                     () => { var worn = Campaign.AutoEquip(hero); Message = worn.Count > 0 ? null : "더 나은 장비가 없습니다"; }), 18);
             auto.interactable = better;
@@ -121,6 +123,51 @@ namespace SoulMercenaries
             return box.rectTransform;
         }
 
+        // The numbers 무기고 and 영혼 제단 compare: the six main stats, then these combat numbers, three to a line.
+        protected static readonly StatType[] CompareStats = { StatType.MaxHp, StatType.MaxStamina, StatType.MaxMp, StatType.Attack, StatType.Armor, StatType.SpellPower,
+                                                              StatType.Accuracy, StatType.Evasion, StatType.ActionSpeed };
+        protected const float CompareHeight = 52;
+
+        // The boxes, numbers left out: ShowStatChange writes them.
+        protected List<(StatType stat, TextMeshProUGUI text, Image box)> CompareBoxes(Transform column, SoulMercenary hero, float minWidth = 180)
+        {
+            var rules = StatRules;
+            var numbers = new List<(StatType, TextMeshProUGUI, Image)>();
+            var main = SoulKit.FitGrid(column, minWidth, CompareHeight, 8, 3);
+            foreach (var stat in SoulSheetKit.MainStats)
+            {
+                var id = stat;
+                var box = StatBox(main, SoulIconSet.Stat(stat), "", SoulDescribe.StatColor(rules, stat), CompareHeight);
+                numbers.Add((stat, box.GetComponentInChildren<TextMeshProUGUI>(), box.GetComponent<Image>()));
+                SoulTooltip.Attach(box, SoulIconSet.Stat(id), SoulDescribe.StatName(rules, id), () => SoulDescribe.UpperTooltip(hero, id, rules));
+            }
+            var combat = SoulKit.FitGrid(column, minWidth, CompareHeight, 8, 3);
+            foreach (var stat in CompareStats)
+            {
+                var id = stat;
+                var box = StatBox(combat, SoulIconSet.Stat(stat), "", Color.white, CompareHeight);
+                numbers.Add((stat, box.GetComponentInChildren<TextMeshProUGUI>(), box.GetComponent<Image>()));
+                SoulTooltip.Attach(box, SoulIconSet.Stat(id), SoulStatRules.CombatName(id), () => SoulDescribe.CombatTooltip(hero, id, rules));
+            }
+            return numbers;
+        }
+
+        // The numbers as they are — or, given the two copies, as they would be: the change beside them and the box tinted.
+        protected static void ShowStatChange(List<(StatType stat, TextMeshProUGUI text, Image box)> numbers, SoulMercenary hero, SoulMercenary before, SoulMercenary after)
+        {
+            foreach (var (stat, text, box) in numbers)
+            {
+                if (text == null) continue;
+                float moved = before != null && after != null ? SoulDescribe.CombatValue(after, stat) - SoulDescribe.CombatValue(before, stat) : 0;
+                if (!SoulDescribe.Visible(stat, moved)) moved = 0;
+                float value = SoulDescribe.CombatValue(hero, stat) + moved; // the value it would become
+                string line = $"<b>{SoulDescribe.Value(stat, value)}</b>";
+                if (moved != 0) line += " " + SoulUi.Colored($"<b>{SoulDescribe.Signed(stat, moved)}</b>", SoulDescribe.DeltaColor(stat, moved));
+                text.text = line;
+                if (box != null) box.color = moved != 0 ? Color.Lerp(SoulUi.SlotBg, SoulDescribe.DeltaColor(stat, moved), .3f) : SoulUi.SlotBg;
+            }
+        }
+
         // ── patterns, skills, passives, souls ────────────────────
 
         protected static readonly Vector2 KitCell = new Vector2(270, 88);
@@ -149,10 +196,101 @@ namespace SoulMercenaries
             return box;
         }
 
+        // ── cards and columns ────────────────────────────────────
+
+        protected const float CardGap = 16;
+        const float CardPadding = 16, CardFrame = 2;
+        static readonly Color CardFill = new Color(SoulKit.PaneDark.r, SoulKit.PaneDark.g, SoulKit.PaneDark.b, 1);
+
+        // A framed box whose children stack as a column: inside a scroll column it grows with what it holds (at least
+        // `least` tall, so cards side by side end on one line); placed by anchors it keeps its size, its content at the top.
+        protected static RectTransform Card(Transform parent, float least = 0)
+        {
+            var card = SoulUi.Framed("Card", parent, CardFill, SoulUi.PanelBorder, CardFrame);
+            SoulUi.Layout(card.GetChild(0).gameObject, -1, -1).ignoreLayout = true; // the fill stays stretched under the column
+            var layout = SoulUi.Vertical(card.gameObject, 6);
+            layout.padding = new RectOffset((int)CardPadding, (int)CardPadding, 4, (int)CardPadding);
+            // min only: taller content still grows it. The pooled object's own element (pool objects keep one; a second
+            // added here would ride along to whatever the object becomes next)
+            if (least > 0) SoulUi.Layout(card.gameObject, -1, -1).minHeight = least;
+            return card;
+        }
+
+        // The room a card leaves its content inside a scroll column `width` wide (the scroll's padding, the card's).
+        protected static float CardInner(float width) => width - 16 - CardPadding * 2 - CardFrame * 2;
+
+        // How tall a card fills a scroll column from `top` to the parent's foot (the scroll's padding left out).
+        protected static float CardHeight(RectTransform parent, float top) => parent.rect.height - top - 8;
+
+        // A scrolling column from `left` (width 0: to the right edge), `top` to `bottom` down from the parent's top (0: its foot).
+        protected static RectTransform ScrollColumn(RectTransform parent, float left, float width, float top, float bottom = 0)
+        {
+            var area = SoulUi.Rect("Column", parent);
+            SoulUi.Place(area, new Vector2(0, bottom > 0 ? 1 : 0), new Vector2(width > 0 ? 0 : 1, 1),
+                new Vector2(left, bottom > 0 ? -bottom : 0), new Vector2(width > 0 ? left + width : 0, -top));
+            return SoulKit.Scroll(area);
+        }
+
+        // ── 전투 스타일 ──────────────────────────────────────────
+
+        static readonly Color StyleChosenFill = SoulUi.SelectedBg;
+        const float StyleChipMin = 175;
+        static readonly SoulStyleAxis[] StyleFirst = { SoulStyleAxis.Defense, SoulStyleAxis.Attack, SoulStyleAxis.Entry };
+        static readonly SoulStyleAxis[] StyleSecond = { SoulStyleAxis.Position, SoulStyleAxis.Engage };
+
+        // Every style axis as two cards side by side, from `left` to the parent's right edge and `top` down: 방어 · 공격 ·
+        // 진입 | 포지션 · 교전. The style window and 파티 설정 share it.
+        protected void StyleBoard(RectTransform parent, float left, float top, SoulMercenary hero, bool owned)
+        {
+            float each = (parent.rect.width - left - CardGap) / 2;
+            var first = Card(ScrollColumn(parent, left, each, top), CardHeight(parent, top));
+            var second = Card(ScrollColumn(parent, left + each + CardGap, 0, top), CardHeight(parent, top));
+            foreach (var axis in StyleFirst) StyleAxis(first, hero, axis, owned, CardInner(each));
+            foreach (var axis in StyleSecond) StyleAxis(second, hero, axis, owned, CardInner(each));
+        }
+
+        // A style axis under its title, 몰입 beside it when the mercenary acts without hesitating, and its options as chips
+        // to pick (owned: it may change, down in the dungeon too): one line when they fit `width`, else even lines.
+        protected void StyleAxis(Transform column, SoulMercenary hero, SoulStyleAxis axis, bool owned, float width)
+        {
+            SoulKit.Section(column, SoulTemper.AxisName(axis), SoulTemper.Fits(hero, axis) ? SoulUi.Colored("<b>몰입</b>", SoulUi.Good) : null);
+            int count = SoulTemper.OptionCounts[(int)axis];
+            var grid = SoulKit.FitGrid(column, StyleChipMin, KitCell.y, 8, EvenColumns(count, width, StyleChipMin, 8));
+            for (int value = 0; value < count; value++) StyleOption(grid, hero, axis, value, owned);
+        }
+
+        // As many to a line as fit at `min`, spread so every line holds the same (6 → 3 + 3, never 4 + 2).
+        protected static int EvenColumns(int count, float width, float min, float spacing)
+        {
+            for (int rows = 1; ; rows++)
+            {
+                int columns = Mathf.CeilToInt(count / (float)rows);
+                if (columns <= 1 || (width - spacing * (columns - 1)) / columns >= min) return columns;
+            }
+        }
+
+        // One option as a kit chip: its name, and 추천 / 선호 / 능숙 (or how far along) under it; the chosen one filled.
+        void StyleOption(Transform grid, SoulMercenary hero, SoulStyleAxis axis, int value, bool owned)
+        {
+            bool chosen = SoulTemper.Chosen(hero, axis) == value;
+            bool allowed = SoulTemper.Allowed(hero, axis, value);
+            var marks = new List<string>();
+            if (SoulTemper.Recommended(hero, axis) == value) marks.Add(SoulUi.Colored("추천", SoulUi.Accent));
+            float practice = SoulTemper.Practice(hero, axis, value);
+            if (SoulTemper.Preferred(hero.Nature, axis) == value) marks.Add(SoulUi.Colored("선호", SoulKit.NatureColor));
+            else if (practice >= 1) marks.Add(SoulUi.Colored("능숙", SoulUi.Good));
+            else marks.Add($"{practice * 100:0}%");
+            var chip = KitChip(grid, SoulDescribe.StyleIcon(axis, value), $"<b>{SoulTemper.OptionName(axis, value)}</b>\n<size=24>{string.Join(" · ", marks)}</size>",
+                chosen ? SoulUi.TabActive : SoulUi.PanelBorder, !allowed, 0, chosen ? StyleChosenFill : (Color?)null);
+            SoulTooltip.Attach(chip, SoulDescribe.StyleIcon(axis, value), $"{SoulTemper.AxisName(axis)} · {SoulTemper.OptionName(axis, value)}", () => SoulDescribe.StyleLines(hero, axis, value));
+            if (owned && allowed && !chosen)
+                SoulUi.Clickable(chip.gameObject).onClick.AddListener(() => Campaign.SetStyle(hero, axis, value));
+        }
+
         // Its 고유 특성 first, as one of them.
         protected void HeroTalents(Transform column, SoulMercenary hero, bool named, int columns = 0)
         {
-            var rules = Campaign.Rules;
+            var rules = StatRules;
             var talents = hero.EffectiveTalents();
             var trait = hero.Trait;
             SoulKit.Section(column, "재능", $"{talents.Count + (trait != null ? 1 : 0)}");
@@ -177,7 +315,7 @@ namespace SoulMercenaries
         // with as icons beside that number.
         protected void HeroSkills(Transform column, SoulMercenary hero, int columns = 0)
         {
-            var rules = Campaign.Rules;
+            var rules = StatRules;
             var skills = hero.AllActiveSkills();
             SoulKit.Section(column, "스킬", $"{skills.Count}");
             var grid = columns > 0 ? KitGrid(column, columns) : SoulKit.FitGrid(column, 330, KitCell.y); // (room for the number and its stats)
@@ -220,7 +358,7 @@ namespace SoulMercenaries
 
         protected void HeroPassives(Transform column, SoulMercenary hero, int columns = 0)
         {
-            var rules = Campaign.Rules;
+            var rules = StatRules;
             var passives = hero.ShownPassives();
             if (columns > 0 && passives.Count == 0) return;
             SoulKit.Section(column, "패시브", $"{passives.Count}");
@@ -247,7 +385,7 @@ namespace SoulMercenaries
                 if (columns > 0) chip = MonsterTile(grid, soul.Source, soul.OriginMonster, soul.Grade);
                 else if (named) chip = MonsterChip(grid, soul.Source, $"{soul.OriginMonster} <size=24>Lv.{hero.SoulLevel(soul)} · {soul.Grade}등급</size>", SoulUi.Soul);
                 else chip = SoulKit.SoulTile(grid, soul, 64, SoulUi.Soul, $"Lv{hero.SoulLevel(soul)}");
-                SoulTooltip.Attach(chip, SoulKit.SoulIcon(kept), $"{kept.OriginMonster}의 영혼", () => SoulLinesFor(kept));
+                SoulTooltip.Attach(chip, SoulKit.SoulIcon(kept), $"{kept.OriginMonster}의 영혼", () => SoulLinesFor(kept, hero.SoulLevel(kept)));
             }
         }
 
@@ -350,12 +488,12 @@ namespace SoulMercenaries
             SoulUi.Place(bar.rectTransform, Vector2.zero, new Vector2(Mathf.Clamp01(hero.Condition / SoulCondition.Max), 1), Vector2.zero, Vector2.zero);
         }
 
-        // The level in a portrait's top corner, where the figure leaves room (gold: a pick is waiting).
+        // The level in a portrait's top-right corner, where the figure leaves room (gold: a pick is waiting).
         protected static void LevelBadge(RectTransform face, SoulMercenary hero)
         {
             var level = SoulUi.Panel("Level", face, new Color(0, 0, 0, .78f), true);
             level.raycastTarget = false;
-            SoulUi.Place(level.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(4, -42), new Vector2(hero.Trained > 0 ? 106 : 86, -4));
+            SoulUi.Place(level.rectTransform, Vector2.one, Vector2.one, new Vector2(hero.Trained > 0 ? -106 : -86, -42), new Vector2(-4, -4)); // top right: the job has the top left
             var text = SoulUi.Text(level.transform, hero.LevelText, 16, hero.PendingLevels > 0 ? SoulUi.Accent : Color.white, TextAlignmentOptions.Center);
             text.fontStyle = FontStyles.Bold;
             SoulUi.FitLine(text, 18);
@@ -368,16 +506,16 @@ namespace SoulMercenaries
         protected RectTransform RosterCard(Transform parent, SoulMercenary hero, bool selected, UnityAction onClick, string tag = null, Color? tagColor = null,
             UnityAction onDetail = null, bool veiled = false)
         {
-            var rules = Campaign.Rules;
-            var card = SoulUi.Framed("Card", parent, selected ? new Color(.12f, .14f, .23f, 1f) : SoulKit.CardBg,
-                selected ? SoulUi.Good : SoulUi.PanelBorder, selected ? 4 : 2);
+            var rules = StatRules;
+            var card = SoulUi.Framed("Card", parent, selected ? SoulUi.SelectedBg : SoulKit.CardBg,
+                selected ? SoulUi.TabActive : SoulUi.PanelBorder, selected ? 3 : 2);
 
             float faceSize = 144;
             var face = SoulUi.Portrait(card, SoulPortraits.For(hero), faceSize, SoulIconSet.Ui("race"), 2.4f, .34f);
             face.anchorMin = face.anchorMax = face.pivot = new Vector2(0, .5f);
             face.anchoredPosition = new Vector2(10, 0);
             face.sizeDelta = new Vector2(faceSize, faceSize);
-            SoulKit.JobBadge(face, hero, 32, Vector2.one);
+            SoulKit.JobBadge(face, hero, 32);
             HeroVitals(face, hero);
             LevelBadge(face, hero);
 

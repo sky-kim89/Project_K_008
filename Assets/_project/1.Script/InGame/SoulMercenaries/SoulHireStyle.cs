@@ -24,6 +24,9 @@ namespace SoulMercenaries
         // A 전설 brings better gear than the guild's level gives.
         public static int GearBonus(SoulStyleRarity rarity) => rarity == SoulStyleRarity.Rare ? 1 : 0;
 
+        // Levels a hire of this grade comes with on top of the rest (SoulCampaign.HireLevel).
+        public static int LevelBonus(SoulStyleRarity rarity) => rarity == SoulStyleRarity.Rare ? 2 : rarity == SoulStyleRarity.Special ? 1 : 0;
+
         // What a recruit's 성향 moves (Up up, Down down).
         public const float LeanStep = 3;
 

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
+  m_Name: PassiveJobWeakShot
+  m_EditorClassIdentifier: 
+  SkillName: "\uC57D\uC810 \uC0AC\uACA9"
+  Description: "\uC0C1\uD0DC\uC774\uC0C1\uC5D0 \uAC78\uB9B0 \uC801\uC5D0\uAC8C \uC8FC\uB294
+    \uD53C\uD574\uAC00 20% \uC624\uB985\uB2C8\uB2E4."
+  Icon: {fileID: 21300000, guid: 09b8ffd522ed6a648a73829b9f51d8fb, type: 3}
+  SoulId: job_weak_shot
+  SoulEvent: 0
+  Every: 1
+  AlwaysBonuses:
+  - Stat: 106
+    Value: 0.2
+  Damage:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Stamina: 0
+  MapTraits: 0
+  ControlTaken: 1
+  Immune: 
+  Unshaken: 0
+  Grade: 2
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: "\uAD81\uC218"
+  OriginJob: "\uAD81\uC218"
+  MasterLevel: 1
+  Motions: []
+  Growth: 0

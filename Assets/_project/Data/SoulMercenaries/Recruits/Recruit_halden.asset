@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_halden
+  m_EditorClassIdentifier: 
+  Id: halden
+  DisplayName: "\uD560\uB4E0"
+  Template: {fileID: 11400000, guid: 6a22dc06edf939a4897609a81e33dedc, type: 2}
+  Race: {fileID: 11400000, guid: 4d72c16d2aa18cc42867cf8eb6602758, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uB9DD\uCE58 \uC21C\uB840\uC790"
+  Concept: "\uB9DD\uCE58\uB97C \uB358\uC838 \uC801\uC744 \uC4F0\uB7EC\uB728\uB9BD\uB2C8\uB2E4.
+    \uB9C8\uB825\uC740 \uC801\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC131\uC9C0\uB97C \uCC3E\uC544 \uB300\uB959\uC744 \uAC78\uC5B4\uC11C
+    \uB3CC\uC558\uB2E4\uB294 \uB4DC\uC6CC\uD504 \uC21C\uB840\uC790. \uAE38\uC5D0\uC11C
+    \uB9CC\uB09C \uB3C4\uC801\uC740 \uBAA8\uB450 \uB9DD\uCE58 \uD55C \uBC88\uC5D0
+    \uC815\uC2E0\uC744 \uC783\uC5C8\uB2E4. \uC21C\uB840\uB294 \uC544\uC9C1 \uB05D\uB098\uC9C0
+    \uC54A\uC558\uB2E4."
+  Up: 16
+  Down: 19
+  Stats:
+  - Stat: 16
+    Value: 5
+  - Stat: 17
+    Value: 4
+  - Stat: 19
+    Value: -2
+  Growth:
+  - Stat: 16
+    Value: 1
+  - Stat: 17
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 11ee15e1b9af662448886b3eb5475178, type: 2}
+  - {fileID: 11400000, guid: 94d9c17f5eef1994f8cfea385b490ab0, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: d7cca866e12cf3344a6b935fe225b4ac, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair5#B05A30
+    Horns: 
+    Armor: GuardianTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

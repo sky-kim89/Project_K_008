@@ -31,6 +31,7 @@ public static partial class SoulMercenariesContentCreator
         string file = small.name + "Great";
         var look = Asset(file, (SoulBossVisualData v) => {
             EditorUtility.CopySerialized(small, v); v.name = file;
+            v.SharedArtwork = small; v.ArtFrames = Array.Empty<SoulBossArtFrame>();
             v.WorldWidth *= PortalBossScale; v.CollisionRadius *= PortalBossScale; v.Mouth *= PortalBossScale;
             v.ShadowSize *= PortalBossScale; v.WalkPushRadius *= PortalBossScale;
         });
@@ -41,7 +42,7 @@ public static partial class SoulMercenariesContentCreator
         target.Telegraphs = source.Telegraphs.Concat(source.EnrageTelegraphs.Except(source.Telegraphs)).ToArray();
         target.EnrageTelegraphs = source.EnrageTelegraphs.ToArray();
         target.EnrageBuff = new[] { Bonus(StatType.Attack, PortalBossEnrageAttack) };
-        target.Portrait = look.Idle.Length > 0 ? look.Idle[0] : source.Portrait;
+        target.Portrait = look.Idle.Length > 0 ? look.Artwork(look.Idle[0]) : source.Portrait;
         EditorUtility.SetDirty(target);
         if (save) AssetDatabase.SaveAssets();
     }

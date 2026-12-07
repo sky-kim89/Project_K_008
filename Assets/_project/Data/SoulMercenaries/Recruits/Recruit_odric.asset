@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_odric
+  m_EditorClassIdentifier: 
+  Id: odric
+  DisplayName: "\uC624\uB4DC\uB9AD"
+  Template: {fileID: 11400000, guid: 6a22dc06edf939a4897609a81e33dedc, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uC751\uC9D5\uC758 \uAE30\uC0AC"
+  Concept: "\uB54C\uB9AC\uB294 \uC801\uC5D0\uAC8C \uACE0\uC2A4\uB780\uD788 \uB418\uB3CC\uB824\uC90D\uB2C8\uB2E4."
+  Synopsis: "\uC774\uB2E8 \uC2EC\uBB38\uC18C\uC758 \uAE30\uC0AC\uC600\uB2E4. \uB108\uBB34
+    \uB9CE\uC740 \uAC83\uC744 \uBCF4\uACE0 \uC2EC\uBB38\uC18C\uB97C \uB5A0\uB0AC\uC9C0\uB9CC,
+    \uB9DE\uC740 \uB9CC\uD07C \uB3CC\uB824\uC8FC\uB294 \uBC84\uB987\uC740 \uADF8\uB300\uB85C\uB2E4.
+    \uC2E0\uC740 \uACF5\uC815\uD558\uB2E4\uACE0 \uB9D0\uD55C\uB2E4."
+  Up: 20
+  Down: 21
+  Stats:
+  - Stat: 20
+    Value: 6
+  - Stat: 16
+    Value: 3
+  - Stat: 21
+    Value: -2
+  Growth:
+  - Stat: 20
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 11ee15e1b9af662448886b3eb5475178, type: 2}
+  - {fileID: 11400000, guid: 26a0f2a049745754488ecb97bb458beb, type: 2}
+  - {fileID: 11400000, guid: c610ea7cd1a0d0849afc9c05e477fec4, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: da2f2a43106090a49af11d9fa0f8cdc4, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair8#2A2A2A
+    Horns: 
+    Armor: DarkKnight
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

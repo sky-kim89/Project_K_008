@@ -6,58 +6,47 @@ using UnityEngine.UI;
 namespace SoulMercenaries
 {
     // ── 떠돌이 상인: 수레 위의 물건 ──────────────────────────────
+    // The cart always has the same eight places in four columns (SoulCampaign.MerchantSlots): what is bought stays in
+    // its place as 품절, so nothing moves. One place is today's bargain (특가); 단골 takes a little off everything.
+    // A tap picks; the side panel shows the pick with the button.
 
     public sealed class SoulMerchantPopup : SoulBuildingPopup
     {
         protected override SoulBuildingKind Kind => SoulBuildingKind.Merchant;
+        const int Columns = 4;
         SoulMerchantOffer selected;
-        static readonly Color Parchment = new Color(.85f, .75f, .5f);
 
         protected override void BuildBody(RectTransform body, int tab)
         {
-            if (selected != null && !Campaign.MerchantStock.Contains(selected)) selected = null;
-            if (selected == null && Campaign.MerchantStock.Count > 0) selected = Campaign.MerchantStock[0];
+            var stock = Campaign.MerchantStock;
+            if (selected != null && !stock.Contains(selected)) selected = null;
+            if (selected == null) selected = stock.Find(o => !o.Sold) ?? (stock.Count > 0 ? stock[0] : null);
             var (mainArea, sideArea) = SoulKit.Split(body, 520);
             var main = SoulKit.Scroll(mainArea);
-            SoulKit.Section(main, "수레", Campaign.MerchantHere ? $"{Campaign.MerchantStock.Count}" : "떠났습니다");
-            var goods = SoulKit.FitGrid(main, GoodsWidth, GoodsHeight, 10, Mathf.Min(Campaign.MerchantStock.Count, 5));
-            foreach (var offer in Campaign.MerchantStock)
+            if (!Campaign.MerchantHere) { SoulKit.Section(main, "수레", "떠났습니다"); return; }
+
+            int left = stock.FindAll(o => !o.Sold).Count, patron = Campaign.MerchantPatron;
+            string note = $"{left}/{stock.Count}";
+            if (patron > 0) note += "   " + SoulUi.Colored($"단골 Lv.{patron} · {Mathf.RoundToInt(SoulCampaign.PatronCut * patron * 100)}% 할인", SoulUi.Good);
+            SoulKit.Section(main, "수레", note);
+            var goods = SoulKit.FitGrid(main, OfferWidth, OfferHeight, 12, Columns);
+            foreach (var offer in stock)
             {
                 var chosen = offer;
-                UnityEngine.Events.UnityAction pick = () => { selected = chosen; Refresh(); };
-                if (offer.Item != null) AttachItem(GoodsCard(goods, ItemIcon(offer.Item), SoulDescribe.ItemName(offer.Item), offer.Price, offer.Item.GradeColor, selected == offer, pick), offer.Item);
-                else if (offer.Book != null)
-                {
-                    var icon = offer.Book.Icon != null ? offer.Book.Icon : SoulIconSet.Ui("skill");
-                    var card = GoodsCard(goods, icon, $"스킬북 '{offer.Book.SkillName}'", offer.Price, Parchment, selected == offer, pick);
-                    SoulTooltip.Attach(card, icon, $"스킬북 '{offer.Book.SkillName}'", () => new List<SoulLine> { new SoulLine(null, offer.Book.Description ?? "") });
-                }
-                else
-                {
-                    var supply = SoulSupplies.Get(offer.Supply);
-                    var card = GoodsCard(goods, SoulIconSet.Ui(supply.Icon), supply.Name, offer.Price, supply.Rare ? SoulUi.Accent : SoulUi.PanelBorder, selected == offer, pick);
-                    SoulTooltip.Attach(card, SoulIconSet.Ui(supply.Icon), supply.Name, () => new List<SoulLine> { new SoulLine(null, supply.Description) });
-                }
+                OfferCard(goods, offer, selected == offer, () => { selected = chosen; Refresh(); }, Campaign.MerchantPrice(offer),
+                    offer.Deal ? $"특가 -{Mathf.RoundToInt(SoulCampaign.MerchantDealCut * 100)}%" : null);
             }
 
-            var side = SoulKit.Side(sideArea);
-            if (selected == null) return;
-            if (selected.Item != null) ItemDetail(side, selected.Item);
-            else if (selected.Book != null)
-            {
-                var tile = SoulKit.Tile(side, selected.Book.Icon != null ? selected.Book.Icon : SoulIconSet.Ui("skill"), 88, Parchment);
-                SoulKit.Header(side, tile, $"스킬북 '{selected.Book.SkillName}'", $"{selected.Book.BookTier}급 스킬북");
-                if (!string.IsNullOrEmpty(selected.Book.Description)) SoulKit.Lines(side, new[] { new SoulLine(null, selected.Book.Description) });
-            }
-            else
-            {
-                var supply = SoulSupplies.Get(selected.Supply);
-                var tile = SoulKit.Tile(side, SoulIconSet.Ui(supply.Icon), 88, supply.Rare ? SoulUi.Accent : SoulUi.PanelBorder);
-                SoulKit.Header(side, tile, supply.Name, $"보유 {Campaign.Supply(supply.Id)}");
-                SoulKit.Lines(side, new[] { new SoulLine(null, supply.Description) });
-            }
-            var bought = selected;
-            SoulKit.Action(side, $"구매 — {bought.Price} 금화", new Color(.2f, .5f, .28f), Campaign.Gold >= bought.Price, () => Confirm("buy", BuyQuestion(bought.Item != null ? SoulDescribe.ItemName(bought.Item) : bought.Book != null ? $"스킬북 '{bought.Book.SkillName}'" : SoulSupplies.Get(bought.Supply).Name, bought.Price), () => { Campaign.BuyFromMerchant(bought); selected = null; }), 52, SoulIconSet.Ui("gold"));
+            if (selected != null) Detail(SoulKit.Side(sideArea), selected);
+        }
+
+        void Detail(Transform side, SoulMerchantOffer offer)
+        {
+            var cuts = new List<string>();
+            if (offer.Deal) cuts.Add($"특가 -{Mathf.RoundToInt(SoulCampaign.MerchantDealCut * 100)}%");
+            if (Campaign.MerchantPatron > 0) cuts.Add($"단골 -{Mathf.RoundToInt(SoulCampaign.PatronCut * Campaign.MerchantPatron * 100)}%");
+            var bought = offer;
+            OfferDetail(side, offer, Campaign.MerchantPrice(offer), cuts, () => Campaign.BuyFromMerchant(bought));
         }
     }
 }

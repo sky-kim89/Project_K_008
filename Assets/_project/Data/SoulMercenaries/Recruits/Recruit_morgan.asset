@@ -38,8 +38,8 @@ MonoBehaviour:
   Actives:
   - {fileID: 11400000, guid: 2e92e77b027cb984b96c5b6589fde472, type: 2}
   - {fileID: 11400000, guid: 7d0f9104203216146998f9ec4dc73316, type: 2}
-  - {fileID: 11400000, guid: d39596bd05139f94da75df235096c30f, type: 2}
-  - {fileID: 11400000, guid: 5f337c5ce472eca4ea71ab7d93a8c400, type: 2}
+  - {fileID: 11400000, guid: 695650b09e92f2641a07a6a04bc8319b, type: 2}
+  - {fileID: 11400000, guid: 7669ae94a04177e47a622e9ea82bf5ec, type: 2}
   Passives:
   - {fileID: 11400000, guid: f8e107910da028e4d9c3b7c48b99c292, type: 2}
   Frontline: 0

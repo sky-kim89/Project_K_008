@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SoulMercenaries
 {
     // The elements an effect can be made of (skills pick one from their damage kind; statuses have their own).
-    public enum SoulFxPalette { Fire, Ice, Lightning, Arcane, Holy, Dark, Poison, Water, Stone, Blood, Steel, Wind, Beast, Smoke }
+    public enum SoulFxPalette { Fire, Ice, Lightning, Arcane, Holy, Dark, Poison, Water, Stone, Blood, Steel, Wind, Beast, Smoke, Soul }
 
     // Pixel-art effect frames, painted once in code and cached: explosions, rings, slashes, pillars, bolts, beams,
     // breaths, vortices, sigils, smoke, pools, particles — and the status overlays (ice, stone, flames …).
@@ -30,6 +30,7 @@ namespace SoulMercenaries
             { SoulFxPalette.Wind, Hex("FFFFFF", "E6F4FF", "A8C8E8", "6484A8") },
             { SoulFxPalette.Beast, Hex("FFF2D4", "E8A864", "A86430", "52300E") },
             { SoulFxPalette.Smoke, Hex("EEEEF0", "AAAAB2", "66666E", "303036") },
+            { SoulFxPalette.Soul, Hex("FAFCFF", "CFE0FF", "8A9EEA", "3A2C6E") },   // 영혼술사: ghost-white going to violet — no green (poison), no purple (mages)
         };
 
         public static Color[] Colors(SoulFxPalette palette) => Palettes[palette];
@@ -773,6 +774,522 @@ namespace SoulMercenaries
             });
         }
 
+        // ── roster expansion (2026-11-11) ──
+        // A blade of air in flight (검기 날리기): a thin crescent bulging forward (points right), its tips tapering, a
+        // shimmer running along it (loops while it flies).
+        public static Sprite[] Wave(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 48, frames = 4;
+            return Frames("wave" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float dx = x - 16f, dy = y - 23.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
+                if (a < -72 || a > 72) return Color.clear;
+                float tip = Mathf.Clamp01(1 - Mathf.Abs(a) / 72f);
+                float thick = .8f + 3.6f * Mathf.Sqrt(tip);
+                float v = 1 - Mathf.Abs(r - 20f) / thick;                                   // the edge itself
+                float haze = 1 - Mathf.Abs(r - 16.5f) / (thick * 1.6f);                      // a fainter wake behind it
+                v = Mathf.Max(v, haze * .55f);
+                v += (Noise(a * .12f + f * 2.3f, r * .25f, 131) - .5f) * .3f;
+                return Shade(pal, v * (.55f + .55f * tip) + (r > 20 ? .12f : 0));
+            });
+        }
+
+        // A whirlwind (정령왕의 폭풍): a funnel narrow at the ground and wide at the top, bands of wind winding up it,
+        // dust caught in it (loops; pivot at the foot).
+        public static Sprite[] Tornado(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            var dust = Colors(SoulFxPalette.Stone);
+            const int w = 48, h = 80, frames = 6;
+            return Frames("tornado" + palette, w, h, frames, new Vector2(.5f, .04f), (x, y, f) =>
+            {
+                float t = y / (float)h;
+                float width = 2.5f + 16f * Mathf.Pow(t, 1.15f);
+                float centre = 23.5f + Mathf.Sin(t * 5.5f + f * 1.05f) * 2.5f * t;
+                float side = (x - centre) / width;                                           // -1 … 1 across the funnel
+                if (Mathf.Abs(side) > 1.05f) return Color.clear;
+                float body = 1 - Mathf.Abs(side);
+                float band = Mathf.Sin(y * .42f - f * (Mathf.PI / 3) * 2 + Mathf.Asin(Mathf.Clamp(side, -1, 1)) * 2.2f);
+                float v = body * .55f + band * .3f + (Noise(x * .2f, y * .1f - f * 1.3f, 137) - .5f) * .4f;
+                if (Mathf.Abs(side) > .78f) v += .25f;                                      // the bright rim of the funnel
+                if (Hash(x, y + f * 13, 139) > .975f && body > .1f) return WithAlpha(dust[Hash(x, y, 141) > .5f ? 2 : 3], .95f);
+                return Shade(pal, v, Mathf.Clamp01(.95f - Mathf.Max(0, t - .85f) * 4f));
+            });
+        }
+
+        // A hand of rock out of the ground (대지의 손아귀): it rises, the fingers close, it crumbles (pivot at the foot).
+        public static Sprite[] Grasp(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 40, h = 48, frames = 9;
+            bool Inside(int x, int y, int f) => Hand(x, y, f / (float)(frames - 1), true);
+            return Frames("grasp" + palette, w, h, frames, new Vector2(.5f, .04f), (x, y, f) =>
+            {
+                if (!Inside(x, y, f))
+                    return Inside(x - 1, y, f) || Inside(x + 1, y, f) || Inside(x, y - 1, f) || Inside(x, y + 1, f) ? pal[3] : Color.clear;
+                float rock = Fbm(x * .3f, y * .3f, 157);
+                float lit = Inside(x - 1, y, f) && Inside(x, y + 1, f) ? 0 : .25f;          // light from the top left
+                return Shade(pal, .42f + rock * .38f + lit);
+            });
+        }
+
+        // A hand coming up out of the ground and closing (40×48, t 0..1): the palm, four fingers leaning in, the thumb.
+        // crumble: it falls apart into the ground at the end.
+        static bool Hand(float x, float y, float t, bool crumble)
+        {
+            float rise = Ease(Mathf.Min(1, t * 2.2f)), close = Mathf.Clamp01((t - .35f) / .3f);
+            float fall = crumble ? Mathf.Clamp01((t - .78f) / .22f) : 0;
+            if (fall > 0 && Hash(Mathf.RoundToInt(x), Mathf.RoundToInt(y), 151) < fall * 1.1f) return false;
+            float top = 2 + 17 * rise;
+            if (x >= 11 && x <= 28 && y <= top) return true;                                 // the palm
+            for (int i = 0; i < 4; i++)                                                      // the fingers lean in as they close
+            {
+                float baseX = 11.5f + i * 5f, length = (17 + (i == 1 || i == 2 ? 4 : 0)) * rise * (1 - .25f * close);
+                float lean = (19.5f - baseX) * .3f * close;
+                float u = (y - top) / Mathf.Max(1, length);
+                if (u < 0 || u > 1) continue;
+                float cx = baseX + lean * u * u + (i < 2 ? 1 : -1) * 2.2f * close * u * u * u;   // the tips curl in like claws
+                if (Mathf.Abs(x - cx) <= 1.6f - u * .5f) return true;
+            }
+            {                                                                                // the thumb, out to the left
+                float u = (y - top * .55f) / Mathf.Max(1, 12 * rise);
+                float cx = 10 - 6 * u + 9 * close * u * u;
+                if (u >= 0 && u <= 1 && Mathf.Abs(x - cx) <= 1.9f) return true;
+            }
+            return false;
+        }
+
+        // A crack running out along the ground (대지 가르기): it races from the left edge to the right, glowing where it
+        // is freshest, little branches off it (pivot at the left end, where it starts).
+        public static Sprite[] Fissure(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 112, h = 24, frames = 8;
+            return Frames("fissure" + palette, w, h, frames, new Vector2(0, .5f), (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float reach = w * Ease(Mathf.Min(1, t * 2.2f));
+                if (x > reach) return Color.clear;
+                float centre = 11.5f + (Noise(x * .11f, 0, 161) - .5f) * 9f;
+                float thick = 4f * (1 - x / (float)w) + 1.8f;
+                float v = 1 - Mathf.Abs(y - centre) / thick;
+                for (int k = 0; k < 6; k++)                                                  // short branches
+                {
+                    float bx = 10 + k * 17 + Hash(k, 1, 163) * 6;
+                    if (x < bx || x > bx + 7 || bx > reach) continue;
+                    float side = Hash(k, 2, 163) > .5f ? 1 : -1;
+                    float by = centre + side * (x - bx) * .8f;
+                    v = Mathf.Max(v, (1 - Mathf.Abs(y - by) / .9f) * .8f);
+                }
+                if (v <= 0) return Color.clear;
+                float fresh = Mathf.Clamp01(1 - (reach - x) / 40f);                          // the newest part glows
+                float alpha = 1 - Mathf.Max(0, t - .6f) * 2.4f;
+                if (v > .45f && fresh > .15f) return WithAlpha(pal[fresh > .55f ? 0 : 1], alpha);
+                if (v > .7f) return WithAlpha(pal[3], alpha);                                // the dark gap
+                return WithAlpha(v > .35f ? pal[1] : pal[2], alpha * .9f);                  // its broken lighter lips
+            });
+        }
+
+        // A thrown net (그물 던지기): rope mesh opening out from a bundle, a heavier rope round its rim.
+        public static Sprite[] Net(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 48, frames = 6;
+            return Frames("net" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float dx = x - 23.5f, dy = y - 23.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float radius = 5 + 17 * Ease(t);
+                float wobble = (Noise(Mathf.Atan2(dy, dx) * 2 + 5, f * .7f, 167) - .5f) * 3 * t;
+                if (r > radius + wobble + 1.2f) return Color.clear;
+                if (r > radius + wobble - 1.2f) return pal[r > radius + wobble ? 3 : 2];   // the rim rope
+                float cell = 4 + 2 * t;
+                float p = Mathf.Repeat(dx + dy, cell), q = Mathf.Repeat(dx - dy, cell);
+                bool rope = p < 1.1f || q < 1.1f;
+                if (!rope) return Color.clear;
+                bool knot = p < 1.1f && q < 1.1f;
+                return knot ? pal[1] : pal[(x + y) % 3 == 0 ? 3 : 2];
+            });
+        }
+
+        // A blade turned aside (반격 태세): a slanted bright edge drawn across, then a star of light where it caught.
+        public static Sprite[] Guard(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 48, frames = 8;
+            return Frames("guard" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float alpha = 1 - Mathf.Max(0, t - .6f) * 2.5f;
+                float u = (x + y) / 94f;                                                     // 0 … 1 along the blade (bottom left → top right)
+                float off = Mathf.Abs(x - y) / 1.414f;
+                float drawn = Ease(Mathf.Min(1, t * 3f));
+                float v = 0;
+                if (u < drawn && u > .08f && u < .92f) v = 1 - off / (1.8f - Mathf.Abs(u - .5f) * 1.6f);
+                // the catch: a four-pointed flare at the middle, then four more between
+                float dx = x - 23.5f, dy = y - 23.5f, r = Mathf.Sqrt(dx * dx + dy * dy), a = Mathf.Atan2(dy, dx);
+                float flare = Mathf.Clamp01((t - .2f) * 3f) * (1 - Mathf.Max(0, t - .5f) * 2f);
+                float spikes = Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 2)), 10) * 20 + Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 2 + Mathf.PI / 2)), 14) * 10;
+                v = Mathf.Max(v, (1 - r / Mathf.Max(1, spikes * flare + 4 * flare)) * flare * 1.2f);
+                return Shade(pal, v, alpha);
+            });
+        }
+
+        // A blinding flash (섬광탄): a star of rays bursting out and gone.
+        public static Sprite[] Rays(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 7;
+            return Frames("rays" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float dx = x - 31.5f, dy = y - 31.5f, r = Mathf.Sqrt(dx * dx + dy * dy), a = Mathf.Atan2(dy, dx);
+                float length = 6 + 26 * Ease(Mathf.Min(1, t * 2.5f));
+                float ray = Mathf.Pow(Mathf.Abs(Mathf.Cos(a * 6 + .3f)), 12) * (.65f + .35f * Hash(Mathf.RoundToInt((a + Mathf.PI) * 6 / Mathf.PI), 1, 171));
+                float v = (1 - r / length) * (ray * 1.5f + .15f);
+                v = Mathf.Max(v, 1 - r / (11 * (1 - t * .8f)));                              // the white core
+                return Shade(pal, v * 1.2f, 1 - Mathf.Max(0, t - .45f) * 1.8f);
+            });
+        }
+
+        // ── new jobs (2026-12-04): 성기사·용기사·영혼술사 ──
+        // A soul in flight (영혼 화살): a pale head with two hollow eyes looking ahead (right), a ragged tail waving
+        // behind it (loops while it flies).
+        public static Sprite[] SoulWisp(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 40, h = 20, frames = 6;
+            return Frames("soulwisp" + palette, w, h, frames, new Vector2(.75f, .5f), (x, y, f) =>
+            {
+                float phase = f * Mathf.PI * 2 / frames;
+                float hx = x - 29, hy = y - 9.5f, r = Mathf.Sqrt(hx * hx + hy * hy);
+                float edge = 5.6f + (Noise(Mathf.Atan2(hy, hx) * 2 + f, 3, 211) - .5f) * 1.4f;
+                if (r < edge)
+                {
+                    if (Mathf.Abs(hx - 1.6f) < 1.1f && Mathf.Abs(Mathf.Abs(hy) - 2) < 1.1f) return pal[3]; // the eyes
+                    return Shade(pal, 1.15f - r / edge * .6f);
+                }
+                if (x > 27) return Color.clear;
+                float u = x / 27f;                                                           // 0 the tail's end, 1 the head
+                float cy = 9.5f + Mathf.Sin(x * .38f - phase) * 2.6f * (1 - u);
+                float width = 1 + 4.2f * u;
+                float v = (1 - Mathf.Abs(y - cy) / width) * (.3f + .7f * u) + (Noise(x * .3f - f * 1.5f, y * .4f, 213) - .5f) * .35f;
+                return Shade(pal, v * 1.15f, .5f + .5f * u);
+            });
+        }
+
+        // Hands of the dead (영혼 결속): the same hand as Grasp but made of mist — a bright rim, a hollow glow inside,
+        // wavering as it rises; it does not crumble but thins away upward.
+        public static Sprite[] SpiritHand(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 40, h = 48, frames = 9;
+            return Frames("spirithand" + palette, w, h, frames, new Vector2(.5f, .04f), (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float sx = x + Mathf.Sin(y * .35f + f * 1.4f) * 1.2f;                         // the mist wavers
+                bool In(float ax, float ay) => Hand(ax, ay, t, false);
+                float fade = 1 - Mathf.Clamp01((t - .7f) / .3f) * Mathf.Clamp01(.4f + y / 48f);  // the fingers go first
+                if (!In(sx, y)) return In(sx - 1, y) || In(sx + 1, y) || In(sx, y + 1) ? WithAlpha(pal[2], .45f * fade) : Color.clear;
+                bool rim = !In(sx - 1, y) || !In(sx + 1, y) || !In(sx, y + 1) || !In(sx, y - 1);
+                if (rim) return WithAlpha(pal[0], fade);
+                float swirl = Noise(x * .3f, y * .25f - f * .8f, 217);
+                return Shade(pal, .4f + swirl * .45f, .75f * fade);
+            });
+        }
+
+        // Wraiths torn loose (원혼 폭발): a dark flash, then six screaming souls flying out every way, their tails
+        // toward the middle, thinning away as they go.
+        public static Sprite[] Wraith(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 10;
+            return Frames("wraith" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float dx = x - 31.5f, dy = y - 31.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float alpha = 1 - Mathf.Clamp01((t - .55f) / .45f);
+                float flash = 1 - r / (16 * (1 - t / .35f));                                  // the burst at the middle
+                Color best = t < .35f && flash > 0 ? Shade(pal, .5f + flash * .6f, .9f) : Color.clear;
+                float dist = 5 + 22 * Ease(t);
+                for (int k = 0; k < 6; k++)
+                {
+                    float a = (k * 60 + 15 + (k % 2) * 12) * Mathf.Deg2Rad;
+                    float ox = Mathf.Cos(a), oy = Mathf.Sin(a);
+                    float px = dx - ox * dist, py = dy - oy * dist;
+                    float u = px * ox + py * oy, v = -px * oy + py * ox;                       // along its flight, across it
+                    float hr = Mathf.Sqrt(u * u + v * v);
+                    if (hr < 4.4f)
+                    {
+                        if (u > .6f && u < 2.6f && Mathf.Abs(Mathf.Abs(v) - 1.7f) < .9f) return WithAlpha(pal[3], alpha); // the eyes
+                        if (u < -.4f && u > -2.4f && Mathf.Abs(v) < .8f) return WithAlpha(pal[3], alpha);              // the open mouth
+                        return Shade(pal, 1.1f - hr / 4.4f * .5f, alpha);
+                    }
+                    if (u < 0 && u > -11)
+                    {
+                        float c = Mathf.Sin(u * .9f + f * 1.3f + k) * 1.2f;
+                        float wide = 4.2f * (1 + u / 11f);
+                        float value = (1 - Mathf.Abs(v - c) / Mathf.Max(.5f, wide)) * (.45f + .5f * (1 + u / 11f));
+                        if (value > .16f) return Shade(pal, value + .2f, alpha * .8f);
+                    }
+                }
+                return best;
+            });
+        }
+
+        // A hammer of light turning over in flight (정의의 망치): a square head and a short haft, outlined dark.
+        public static Sprite[] Hammer(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 28, frames = 8;
+            return Frames("hammer" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float a = -f * Mathf.PI * 2 / frames, ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+                float dx = x - 13.5f, dy = y - 13.5f;
+                float u = dx * ca - dy * sa, v = dx * sa + dy * ca;                         // the hammer's own frame
+                bool head = Mathf.Abs(u - 6) <= 3.6f && Mathf.Abs(v) <= 6.2f;
+                bool haft = u >= -10 && u < 3 && Mathf.Abs(v) <= 1.3f;
+                if (head) return Mathf.Abs(u - 6) > 2.6f || Mathf.Abs(v) > 5.2f ? pal[2] : Mathf.Abs(v) < 1.4f ? pal[0] : pal[1];
+                if (haft) return u < -8.5f ? pal[1] : pal[2];
+                bool near = Mathf.Abs(u - 6) <= 4.6f && Mathf.Abs(v) <= 7.2f || u >= -11 && u < 3 && Mathf.Abs(v) <= 2.3f;
+                return near ? WithAlpha(pal[3], .9f) : Color.clear;
+            });
+        }
+
+        // A ring of thorns of light round one's feet (응징의 오라): the thorns grow outward, stand a moment, fade (drawn
+        // round; the ground squashes it).
+        public static Sprite[] Thorns(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 10;
+            return Frames("thorns" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float dx = (x - 31.5f) / 31.5f, dy = (y - 31.5f) / 31.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float alpha = 1 - Mathf.Clamp01((t - .6f) / .4f);
+                const float ring = .5f;
+                float grow = .42f * Ease(Mathf.Min(1, t * 2.4f));
+                if (Mathf.Abs(r - ring) < .045f) return WithAlpha(Mathf.Abs(r - ring) < .02f ? pal[0] : pal[2], alpha);
+                if (r < ring || r > ring + grow) return Color.clear;
+                float a = Mathf.Atan2(dy, dx);
+                float local = Mathf.Repeat(a * 12 / (Mathf.PI * 2) + .25f, 1) - .5f;
+                float u = (r - ring) / Mathf.Max(.01f, grow);                                // 0 the root, 1 the point
+                float half = .42f * (1 - u);
+                if (Mathf.Abs(local) > half) return Color.clear;
+                return Shade(pal, Mathf.Abs(local) > half - .08f ? .5f : .75f + u * .3f, alpha);
+            });
+        }
+
+        // The spear swung up from below (올려 찌르기): a bright arc sweeping from low to high, its trail fading behind it
+        // (pivot at the foot).
+        public static Sprite[] Uppercut(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 40, h = 56, frames = 7;
+            return Frames("uppercut" + palette, w, h, frames, new Vector2(.5f, .06f), (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float dx = x - 4f, dy = y - 27f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;                              // -70 below … +75 above
+                float headAngle = -70 + 145 * Ease(Mathf.Min(1, t * 1.8f));
+                float behind = headAngle - a;
+                if (behind < 0 || behind > 95 || a < -70) return Color.clear;
+                float tip = 1 - behind / 95f;
+                float thick = .8f + 3.4f * tip;
+                float v = 1 - Mathf.Abs(r - 25f) / thick;
+                v = v * (.45f + .7f * tip) + (Noise(a * .1f, r * .3f + f, 223) - .5f) * .25f;
+                return Shade(pal, v + (r > 25 ? .15f : 0), 1 - Mathf.Clamp01((t - .55f) / .45f));
+            });
+        }
+
+        // A spear thrust wrapped in wind (천룡창): a hard line of light with a spearhead racing to its end, two bands of
+        // wind winding round it (pivot at the start; stretched to the line's length).
+        public static Sprite[] Lance(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 96, h = 24, frames = 7;
+            return Frames("lance" + palette, w, h, frames, new Vector2(0, .5f), (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float reach = 12 + 84 * Ease(Mathf.Min(1, t * 2.6f));
+                float alpha = 1 - Mathf.Clamp01((t - .55f) / .45f);
+                if (x > reach) return Color.clear;
+                float dy = y - 11.5f, along = x / reach;
+                if (x > reach - 9 && Mathf.Abs(dy) <= (reach - x) / 9f * 3.4f) return WithAlpha(Mathf.Abs(dy) < 1 ? pal[0] : pal[1], alpha); // the head
+                if (Mathf.Abs(dy) < 1.1f) return Shade(pal, .7f + along * .35f, alpha);   // the core
+                float best = 0;
+                for (int k = 0; k < 2; k++)
+                {
+                    float phase = x * .23f - f * 1.7f + k * Mathf.PI;
+                    float band = Mathf.Sin(phase) * 6.5f * (.4f + .6f * along);
+                    float d = Mathf.Abs(dy - band);
+                    float front = Mathf.Cos(phase) > 0 ? 1 : .55f;                              // the near side of the coil brighter
+                    if (d < 1.4f) best = Mathf.Max(best, (1 - d / 1.4f) * front * (.4f + .6f * along) + .25f);
+                }
+                return best > 0 ? Shade(pal, best, alpha) : Color.clear;
+            });
+        }
+
+        // ── 용기사's leap and 영혼술사 (2026-12-04, second pass) ──
+        // A speed streak (pivot at its foot; stretched to any height): bright and wide at the foot, thinning to a thread,
+        // gone in three frames — the launch's column of air, the plunge's trail, the spike where the point goes in.
+        public static Sprite[] Streak(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 12, h = 48, frames = 3;
+            return Frames("streak" + palette, w, h, frames, new Vector2(.5f, 0), (x, y, f) =>
+            {
+                float u = y / (float)(h - 1);                                                // 0 the foot, 1 the tip
+                float half = (5.2f - f * 1.3f) * (1 - u) + .4f;
+                float d = Mathf.Abs(x - 5.5f);
+                if (d > half) return Color.clear;
+                float v = (1 - d / half) * (1.1f - u * .7f) + (Noise(x * .5f, y * .2f + f * 3, 227) - .5f) * .3f;
+                return Shade(pal, v + .15f, 1 - f * .3f);
+            });
+        }
+
+        // Where 용기사 will come down (drawn round; the ground squashes it): a dashed ring turning, three claws closing in
+        // on the middle as the frames go (pick the frame by how near the landing is), a mark at the middle at the end.
+        public static Sprite[] LeapMark(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 64, frames = 8;
+            return Frames("leapmark" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float c = f / (float)(frames - 1);
+                float dx = (x - 31.5f) / 31.5f, dy = (y - 31.5f) / 31.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Atan2(dy, dx);
+                if (Mathf.Abs(r - .92f) < .045f && Mathf.Repeat((a + c * .8f) * 16 / (Mathf.PI * 2), 1) < .6f) return pal[1];
+                if (Mathf.Abs(r - .92f) < .075f && Mathf.Repeat((a + c * .8f) * 16 / (Mathf.PI * 2), 1) < .6f) return WithAlpha(pal[3], .8f);
+                float apex = .78f - .4f * c;
+                for (int k = 0; k < 3; k++)
+                {
+                    float ax = k * Mathf.PI * 2 / 3 + Mathf.PI / 2 - c * .9f;
+                    float u = dx * Mathf.Cos(ax) + dy * Mathf.Sin(ax), v = -dx * Mathf.Sin(ax) + dy * Mathf.Cos(ax);
+                    float along = u - apex;
+                    if (along < 0 || along > .2f) continue;
+                    float off = Mathf.Abs(along - Mathf.Abs(v) * 1.1f);
+                    if (off < .045f) return pal[0];
+                    if (off < .08f) return pal[2];
+                }
+                if (c > .6f && r < .1f * (c - .5f) * 2) return pal[c > .85f ? 0 : 1];       // the point it falls on
+                return Color.clear;
+            });
+        }
+
+        // Souls circling one body (영혼의 가호): an ellipse round it with three souls on it, each a head with a tail, the
+        // far side dimmer (loops; drawn over the body).
+        public static Sprite[] SoulOrbit(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 64, h = 36, frames = 10;
+            return Frames("soulorbit" + palette, w, h, frames, Mid, (x, y, f) =>
+            {
+                float ex = (x - 31.5f) / 28f, ey = (y - 17.5f) / 13f;
+                Color best = Color.clear; float bestV = 0;
+                for (int k = 0; k < 3; k++)
+                {
+                    float head = f * Mathf.PI * 2 / frames + k * Mathf.PI * 2 / 3;
+                    for (int s = 0; s < 12; s++)                                             // the head, then the tail behind it
+                    {
+                        float at = head - s * .075f;
+                        float px = Mathf.Cos(at), py = Mathf.Sin(at);
+                        float size = s == 0 ? 3.4f : 2.4f * (1 - s / 13f) + .4f;              // in pixels
+                        float d = Mathf.Sqrt((ex - px) * (ex - px) * 784 + (ey - py) * (ey - py) * 169);
+                        if (d > size) continue;
+                        float far = py > 0 ? .55f : 1;                                        // the far side, behind the body
+                        if (s == 0 && Mathf.Abs((ey - py) * 13) < .9f && Mathf.Abs(Mathf.Abs((ex - px) * 28) - 1.3f) < .8f) return WithAlpha(pal[3], far); // the eyes
+                        float v = (1 - d / size) * .6f + (s == 0 ? .65f : .55f - s * .03f);
+                        if (v > bestV) { bestV = v; best = Shade(pal, v, far); }
+                    }
+                }
+                return best;
+            });
+        }
+
+        // Chains of spirit closing round one body (영혼 족쇄): two crossed loops of links that pull tight, then hold.
+        public static Sprite[] SoulChains(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 48, frames = 8;
+            return Frames("soulchains" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float t = f / (float)(frames - 1);
+                float tight = 1 - .3f * Ease(Mathf.Min(1, t * 1.6f));
+                float px = x - 23.5f, py = y - 23.5f;
+                Color best = Color.clear; float bestV = -1;
+                for (int k = 0; k < 2; k++)
+                {
+                    float tilt = (k == 0 ? 22 : -22) * Mathf.Deg2Rad, ct = Mathf.Cos(tilt), st = Mathf.Sin(tilt);
+                    float ra = 20.5f * tight, rb = 8.5f * tight;
+                    for (int i = 0; i < 14; i++)                                             // one link at a time, along the loop
+                    {
+                        float th = i * Mathf.PI * 2 / 14 + t * .5f + k * .2f;
+                        float ex = Mathf.Cos(th) * ra, ey = Mathf.Sin(th) * rb;
+                        float cx = ex * ct - ey * st, cy = ex * st + ey * ct;
+                        float tx = -Mathf.Sin(th) * ra, ty = Mathf.Cos(th) * rb;             // the way the loop runs here
+                        float rx = tx * ct - ty * st, ry = tx * st + ty * ct, len = Mathf.Sqrt(rx * rx + ry * ry);
+                        rx /= len; ry /= len;
+                        float lu = (px - cx) * rx + (py - cy) * ry, lv = -(px - cx) * ry + (py - cy) * rx;
+                        bool back = Mathf.Sin(th) > 0;                                       // the half behind the body
+                        float alpha = back ? .55f : 1;
+                        float v;
+                        if (i % 2 == 0)
+                        {
+                            float o = (lu * lu) / (3.3f * 3.3f) + (lv * lv) / (2.2f * 2.2f);      // a link seen flat: a ring
+                            float hole = (lu * lu) / (1.7f * 1.7f) + (lv * lv) / (.8f * .8f);
+                            if (o > 1 || hole < 1) continue;
+                            v = o > .6f ? .55f : .95f;
+                        }
+                        else
+                        {
+                            if (Mathf.Abs(lu) > 3.1f || Mathf.Abs(lv) > .9f) continue;           // a link seen edge-on: a bar
+                            v = Mathf.Abs(lv) < .4f ? .9f : .6f;
+                        }
+                        if (!back) v += .1f;
+                        if (v > bestV) { bestV = v; best = Shade(pal, v, alpha); }
+                    }
+                }
+                return best;
+            });
+        }
+
+        // A storm of souls (영혼 폭풍): a dozen souls racing round a spiral, the inner ones faster, faces showing, a dark
+        // eye in the middle (loops; drawn round, laid over the ground).
+        public static Sprite[] SoulSwarm(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int n = 72, frames = 12;
+            return Frames("soulswarm" + palette, n, n, frames, Mid, (x, y, f) =>
+            {
+                float dx = (x - 35.5f) / 35.5f, dy = (y - 35.5f) / 35.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Atan2(dy, dx);
+                Color best = Color.clear; float bestV = 0;
+                for (int k = 0; k < 12; k++)
+                {
+                    float ring = .3f + .055f * k;
+                    float speed = 2 - k * .12f;                                               // laps over the loop
+                    float head = Mathf.Repeat(f * Mathf.PI * 2 * Mathf.Round(speed) / frames + k * 2.4f, Mathf.PI * 2);
+                    float behind = Mathf.Repeat(head - a, Mathf.PI * 2);
+                    float d = Mathf.Abs(r - ring) * 35.5f;
+                    if (behind < .12f && d < 2.6f)
+                    {
+                        if (behind < .05f && d < 1) return pal[3];                            // a face in the head
+                        float v = 1.2f - d / 2.6f * .6f;
+                        if (v > bestV) { bestV = v; best = Shade(pal, v); }
+                    }
+                    else if (behind < 1.1f && d < 1.6f * (1 - behind / 1.1f) + .4f)
+                    {
+                        float v = (1 - behind / 1.1f) * .8f + .2f;
+                        if (v > bestV) { bestV = v; best = Shade(pal, v, .85f); }
+                    }
+                }
+                return best; // no dark eye in the middle: a blot there reads as a pool
+            });
+        }
+
         // ── glyphs (white: tinted by the player) over a cursed head ──
         public static Sprite GlyphSkull => Bitmap("g_skull", new[]
         {
@@ -915,6 +1432,24 @@ namespace SoulMercenaries
                 float v = 1 - Mathf.Abs(dx - wobble * ty) / Mathf.Max(.05f, width);
                 v = v * (1.1f - ty * .6f) + (Noise(x * .6f, y * .5f - f, 53) - .5f) * .3f;
                 return Shade(pal, v);
+            });
+        }
+
+        // A free-floating soul: a closed round base, a wavering tip, and transparent margins on every side.
+        public static Sprite[] FloatingWisp(SoulFxPalette palette)
+        {
+            var pal = Colors(palette);
+            const int w = 16, h = 24, frames = 6;
+            return Frames("floatingwisp" + palette, w, h, frames, Mid, (x, y, f) =>
+            {
+                if (x < 2 || x >= w - 2 || y < 2 || y >= h - 2) return Color.clear;
+                float phase = f * Mathf.PI * 2 / frames;
+                float dx = x - 7.5f, dy = y - 7.5f;
+                float body = 1 - Mathf.Sqrt(dx * dx / (4.8f * 4.8f) + dy * dy / (5.2f * 5.2f));
+                float rise = Mathf.Clamp01(dy / 13.5f);
+                float bend = Mathf.Sin(y * .38f - phase) * 1.8f * rise;
+                float tail = dy >= 0 ? (1 - Mathf.Abs(dx - bend) / Mathf.Max(.4f, 4.2f * (1 - rise))) * (1 - rise) : 0;
+                return Shade(pal, Mathf.Max(body * 1.4f, tail));
             });
         }
 

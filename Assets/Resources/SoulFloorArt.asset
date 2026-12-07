@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dfbcb741efc4d82bb615fd3fded6d52, type: 3}
+  m_Name: SoulFloorArt
+  m_EditorClassIdentifier: 
+  Floors:
+  - Ground: {fileID: 2800000, guid: 3d144595a889427ea069bf98af86d413, type: 3}
+    Walls: {fileID: 2800000, guid: 271920cec3a54a87bf47f93d1737c634, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: 3d144595a889427ea069bf98af86d413, type: 3}
+    - {fileID: 2800000, guid: 2bcded4bf73a49f4a38ca1299b05a601, type: 3}
+    - {fileID: 2800000, guid: 2fecb458f2164421b240cad59b51c2e2, type: 3}
+    - {fileID: 2800000, guid: 7b2e42e9e37d4e11acb3d66a8a4e2b19, type: 3}
+    Decorations: {fileID: 2800000, guid: 0d93aefc0ca74976b780b47c1864cd77, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 0
+  - Ground: {fileID: 2800000, guid: 1f761df9d6b84ea8b0bcaae130af8d25, type: 3}
+    Walls: {fileID: 2800000, guid: 1a72c40e918940efaa18ad6b4eea5e34, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: 1f761df9d6b84ea8b0bcaae130af8d25, type: 3}
+    - {fileID: 2800000, guid: afbddd8b305f43f8aba3b23222b435c5, type: 3}
+    - {fileID: 2800000, guid: e1230804d5fe4e51863ec6e25cae6e10, type: 3}
+    - {fileID: 2800000, guid: 6f292e26aee94fe69a6d8251ecccdbab, type: 3}
+    Decorations: {fileID: 2800000, guid: 2b79c3a1decd48888d715b8e2e065ce8, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 0
+  - Ground: {fileID: 2800000, guid: f3c803e72c9345aba73cf07c14ceeb49, type: 3}
+    Walls: {fileID: 2800000, guid: 79adccfd87aa4f988564e7e79e62bb09, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: f3c803e72c9345aba73cf07c14ceeb49, type: 3}
+    - {fileID: 2800000, guid: 80faa411868d4779b1048c79d3557c51, type: 3}
+    - {fileID: 2800000, guid: dddc95b899f84147b4bca5b1fd5ac200, type: 3}
+    - {fileID: 2800000, guid: b4e6b48a182d44048d13a6217e6b815e, type: 3}
+    Decorations: {fileID: 2800000, guid: 2158518574134473beccaf7b808e5580, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 0
+  - Ground: {fileID: 2800000, guid: 15f452c0e7ee4f4989e093f47192fce6, type: 3}
+    Walls: {fileID: 2800000, guid: d8a1fd9e459f4e1d9d9efe4e22eb6234, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: 15f452c0e7ee4f4989e093f47192fce6, type: 3}
+    - {fileID: 2800000, guid: f51ee998446c4fe5bbcf8aa461d021f0, type: 3}
+    - {fileID: 2800000, guid: f5c2dd2f26ae42e3bcf22713890939e7, type: 3}
+    - {fileID: 2800000, guid: 0e662ef1e37e4c5a829a7e85ebfbdb45, type: 3}
+    Decorations: {fileID: 2800000, guid: 8d21fd8921a04a55941f3d0ba9f355d2, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 0
+  - Ground: {fileID: 2800000, guid: 8495b0c8213042a09c58b610286f7456, type: 3}
+    Walls: {fileID: 2800000, guid: c4e430aae5b5416689b5692b2210e113, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: 8495b0c8213042a09c58b610286f7456, type: 3}
+    - {fileID: 2800000, guid: 14dc5f86e5c942558b20ec18092dff9f, type: 3}
+    - {fileID: 2800000, guid: 3615bbda644345d487c17b994f329600, type: 3}
+    - {fileID: 2800000, guid: c1af2878495c40d6bedae3f823c9ed0f, type: 3}
+    Decorations: {fileID: 2800000, guid: f15a2420c309487b96663d72e1aea4da, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 0
+  - Ground: {fileID: 2800000, guid: 390eeb899c99452888ff73ba58eff5fc, type: 3}
+    Walls: {fileID: 2800000, guid: ad21ab64af6f46c7add453a7176c4162, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: 390eeb899c99452888ff73ba58eff5fc, type: 3}
+    - {fileID: 2800000, guid: b40442fd271d4dcbb71a99a99728e7be, type: 3}
+    - {fileID: 2800000, guid: a8c560d8879e419d8e3c864ab3f85e2e, type: 3}
+    - {fileID: 2800000, guid: 49410ea9f26b4304bfe44e835d8e150a, type: 3}
+    Decorations: {fileID: 2800000, guid: 3a76004893184cd7ad708963c4a3165b, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 0
+  - Ground: {fileID: 2800000, guid: e4cb48bdac0f45368101027648760e42, type: 3}
+    Walls: {fileID: 2800000, guid: 9b28e094256f4f019e12d9a5de77d5c9, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: e4cb48bdac0f45368101027648760e42, type: 3}
+    - {fileID: 2800000, guid: 1462aa9ae437461db66545e72fa9966f, type: 3}
+    - {fileID: 2800000, guid: 8d6390bdce3748b199a3320857e18db6, type: 3}
+    - {fileID: 2800000, guid: b4ad6281e5a448beabab05a47bdabf01, type: 3}
+    Decorations: {fileID: 2800000, guid: 124d7ed17ed8445ba102eb34f64e5291, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 0
+  - Ground: {fileID: 2800000, guid: 9cdd77b233ad491aa74a0e2e0ea26120, type: 3}
+    Walls: {fileID: 2800000, guid: 1562caf37c8f46e7a414c949977d204b, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: 9cdd77b233ad491aa74a0e2e0ea26120, type: 3}
+    - {fileID: 2800000, guid: bfb1529971e1436e8e17081db8053215, type: 3}
+    - {fileID: 2800000, guid: 5485e992c9d2482489efd2ac3c9c84eb, type: 3}
+    - {fileID: 2800000, guid: 56364169955c485a8572dfd5860b2393, type: 3}
+    Decorations: {fileID: 2800000, guid: fddac12891e54238921ded17ff3a21a7, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 0
+  - Ground: {fileID: 2800000, guid: b49020ffcce820444b108ffd6f327f66, type: 3}
+    Walls: {fileID: 2800000, guid: edf3ef08b8b1633428ac06a5b64eeb54, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: b49020ffcce820444b108ffd6f327f66, type: 3}
+    - {fileID: 2800000, guid: 94ea689b3e35a1948817f2576a70a6b8, type: 3}
+    - {fileID: 2800000, guid: fb1b28b415fdbdb48b438a553e5bd7f1, type: 3}
+    - {fileID: 2800000, guid: 144fedd5c43c7b9469ff181b85c22e6e, type: 3}
+    Decorations: {fileID: 2800000, guid: c866418794598fd428911cbf76da3673, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 0
+  - Ground: {fileID: 2800000, guid: 5cb574f77509be44d8ade9c7fff4b684, type: 3}
+    Walls: {fileID: 2800000, guid: 24ec9bc9f37a19a4592e4fe2327387df, type: 3}
+    GroundVariants:
+    - {fileID: 2800000, guid: 5cb574f77509be44d8ade9c7fff4b684, type: 3}
+    - {fileID: 2800000, guid: 8e8c85c86c00de94783e4f3093250de9, type: 3}
+    - {fileID: 2800000, guid: f06651c86d535be43b7be9e497dca7e7, type: 3}
+    - {fileID: 2800000, guid: 7f532227950294942b6f44da74849769, type: 3}
+    Decorations: {fileID: 2800000, guid: be7c6193d308a8c4db107e28af020c9f, type: 3}
+    GroundPixelsPerUnit: 32
+    WallTileSize: 32
+    DecorationTileSize: 32
+    PalaceAtmosphere: 1

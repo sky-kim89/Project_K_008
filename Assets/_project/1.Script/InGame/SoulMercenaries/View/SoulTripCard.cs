@@ -48,7 +48,7 @@ namespace SoulMercenaries
                 status = SoulUi.Text(card, "", 16, Color.white, TextAlignmentOptions.MidlineLeft);
                 status.fontSize = 24;
                 SoulUi.FitLine(status, 18);
-                SoulUi.Place(status.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(112, -50), new Vector2(-262, -10));
+                SoulUi.Place(status.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(112, -50), new Vector2(-290, -10));
                 detail = SoulUi.Text(card, "", 16, SoulUi.SubText, TextAlignmentOptions.MidlineLeft);
                 detail.fontSize = 22;
                 SoulUi.FitLine(detail, 18);
@@ -60,7 +60,8 @@ namespace SoulMercenaries
                 var see = SoulUi.Button(card, "관전", SoulUi.TabActive, () => watch(trip), 18, SoulIconSet.Ui("follow"));
                 SoulUi.Place((RectTransform)see.transform, Vector2.one, Vector2.one, new Vector2(-122, -56), new Vector2(-10, -8));
                 escape = SoulUi.Button(card, "탈출", SoulUi.Bad, () => SoulCampaign.Current.ToggleEscape(trip), 18, SoulIconSet.Ui("exit"));
-                SoulUi.Place((RectTransform)escape.transform, Vector2.one, Vector2.one, new Vector2(-254, -56), new Vector2(-130, -8));
+                SoulUi.Place((RectTransform)escape.transform, Vector2.one, Vector2.one, new Vector2(-282, -56), new Vector2(-130, -8));
+                OneLine(escape);
                 return;
             }
             SoulUi.Layout(card.gameObject, -1, Height);
@@ -73,14 +74,18 @@ namespace SoulMercenaries
             SoulUi.Place(detail.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -156), new Vector2(294, -88));
 
             var faces = SoulUi.Row(card, Height - 12, 6);
-            SoulUi.Place(faces, Vector2.zero, Vector2.one, new Vector2(304, 6), new Vector2(-324, -6));
+            SoulUi.Place(faces, Vector2.zero, Vector2.one, new Vector2(304, 6), new Vector2(-342, -6));
             foreach (var hero in trip.Party) members.Add(Face(faces, hero, FaceSize, false));
 
             var watchButton = SoulUi.Button(card, "관전", SoulUi.TabActive, () => watch(trip), 18, SoulIconSet.Ui("follow"));
             SoulUi.Place((RectTransform)watchButton.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-156, -40), new Vector2(-16, 40));
             escape = SoulUi.Button(card, "탈출", SoulUi.Bad, () => SoulCampaign.Current.ToggleEscape(trip), 18, SoulIconSet.Ui("exit"));
-            SoulUi.Place((RectTransform)escape.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-312, -40), new Vector2(-172, 40));
+            SoulUi.Place((RectTransform)escape.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-330, -40), new Vector2(-172, 40));
+            OneLine(escape);
         }
+
+        // 탈출 취소 stays on one line: a little smaller rather than broken in two.
+        static void OneLine(Button button) => SoulUi.FitLine(button.GetComponentInChildren<TMPro.TMP_Text>(), 14);
 
         static Member Face(Transform faces, SoulMercenary hero, float size, bool named)
         {

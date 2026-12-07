@@ -81,7 +81,7 @@ public static partial class SoulMercenariesContentCreator
                 action.HitEachTargetOnce = true; action.Move = kind == SoulBurrowerMove.Plough ? SoulBossMove.Charge : SoulBossMove.None;
                 action.Travel = kind == SoulBurrowerMove.Plough ? 7 : 6; action.ContactReach = 1.2f;
                 action.Interval = kind == SoulBurrowerMove.Collapse ? 1.1f : kind == SoulBurrowerMove.Rift ? .4f : .95f;
-                action.FollowLead = kind == SoulBurrowerMove.Collapse || kind == SoulBurrowerMove.Rift ? 1.1f : kind == SoulBurrowerMove.Burrow ? 1.2f : .85f;
+                action.FollowLead = kind == SoulBurrowerMove.Collapse || kind == SoulBurrowerMove.Rift ? 1.1f : .85f;
             }
             action.Kind = kind; action.Skill = skill; action.Frames = frames;
             skill.CastTime = (old != null ? old.WindUp : wind) + action.ActiveTime + action.Recovery;
@@ -102,7 +102,7 @@ public static partial class SoulMercenariesContentCreator
         var rift = Make("rift", "지맥 파열", SoulBurrowerMove.Rift, Join(earth, "rift_a", "rift_b", "rift_c"), 4, 4,
             SoulAreaShape.Box, SoulAreaAnchor.Forward, 10, 2.8f, 1.1f, 1, .7f, .8f, 12, SoulPatternFavor.Far, 5);
         var burrow = Make("burrow", "잠행 습격", SoulBurrowerMove.Burrow, Join(underground, "burrow_a", "burrow_b", "burrow_c", "burrow_d"), 4, 4,
-            SoulAreaShape.Circle, SoulAreaAnchor.Target, 3, 1, .8f, 2.05f, .7f, .8f, 11, SoulPatternFavor.Far, 5);
+            SoulAreaShape.Circle, SoulAreaAnchor.Target, 3, 1, .8f, 1.1f, .7f, .8f, 11, SoulPatternFavor.Far, 5);
         var dust = Make("dust", "석화 분진", SoulBurrowerMove.Dust, Join(underground, "dust_a", "dust_b", "dust_c"), 5, 4,
             SoulAreaShape.Cone, SoulAreaAnchor.Forward, 6.5f, 120, 1.2f, .3f, 1, .35f, 8, SoulPatternFavor.Close, 5);
         var collapse = Make("collapse", "갱도 대붕락", SoulBurrowerMove.Collapse, Join(ultimate, "collapse_a", "collapse_b", "collapse_c", "collapse_d", "collapse_e"), 8, 4,

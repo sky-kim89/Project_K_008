@@ -1,0 +1,59 @@
+Village art check
+  ok       tile_grass.png  32x32  colours 3  
+  ok       tile_grass2.png  32x32  colours 5  
+  ok       tile_flowers.png  32x32  colours 5  
+  ok       tile_path.png  32x32  colours 6  
+  ok       tile_plaza.png  32x32  colours 6  
+  ok       plot_5x4.png  160x128  colours 22  
+  ok       guild_1.png  160x128  colours 32  
+  ok       guild_2.png  160x128  colours 32  
+  ok       guild_3.png  160x128  colours 32  
+  ok       guild_4.png  160x128  colours 32  
+  ok       guild_5.png  160x128  colours 32  
+  ok       plot_4x3.png  128x96  colours 22  
+  ok       shop_1.png  128x96  colours 30  
+  ok       shop_2.png  128x96  colours 28  
+  ok       shop_3.png  128x96  colours 32  
+  ok       plot_4x5.png  128x160  colours 22  
+  ok       church_1.png  128x160  colours 26  
+  ok       church_2.png  128x160  colours 26  
+  ok       church_3.png  128x160  colours 29  
+  ok       training_1.png  160x128  colours 32  
+  ok       training_2.png  160x128  colours 32  
+  ok       training_3.png  160x128  colours 31  
+  ok       storage_1.png  128x96  colours 27  
+  ok       storage_2.png  128x96  colours 29  
+  ok       storage_3.png  128x96  colours 28  
+  ok       plot_4x4.png  128x128  colours 22  
+  ok       library_1.png  128x128  colours 24  
+  ok       library_2.png  128x128  colours 29  
+  ok       library_3.png  128x128  colours 30  
+  ok       plot_3x3.png  96x96  colours 22  
+  ok       memorial_1.png  96x96  colours 21  
+  ok       altar_1.png  96x96  colours 26  
+  ok       altar_2.png  96x96  colours 26  
+  ok       altar_3.png  96x96  colours 29  
+  ok       merchant_1.png  96x64  colours 27  
+  ok       board_1.png  64x64  colours 24  
+  ok       board_2.png  64x64  colours 24  
+  ok       board_3.png  64x64  colours 28  
+  ok       gate_dungeon.png  64x64  colours 28  
+  ok       gate_boss.png  64x64  colours 29  
+  ok       gate_tournament.png  64x64  colours 29  
+  ok       gate_wave.png  64x64  colours 28  
+  ok       interior_altar.png  480x270  colours 2001  
+  ok       interior_board.png  480x270  colours 139  
+  ok       interior_church.png  480x270  colours 3833  
+  ok       interior_guild.png  480x270  colours 2437  
+  ok       interior_library.png  480x270  colours 2005  
+  ok       interior_memorial.png  480x270  colours 819  
+  ok       interior_merchant.png  480x270  colours 1733  
+  ok       interior_shop.png  480x270  colours 1731  
+  ok       interior_storage.png  480x270  colours 1774  
+  ok       interior_training.png  480x270  colours 1242  
+  ok       door_left.png  120x135  colours 15  
+  ok       door_right.png  120x135  colours 15  
+  preview  Docs\art_review\village_preview_lv1.png
+  preview  Docs\art_review\village_preview_max.png
+  levels   Docs\art_review\village_levels.png
+all present files pass the hard checks

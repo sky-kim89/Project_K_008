@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae375e71917f3ba4c8082b59da0a1e80, type: 3}
+  m_Name: TelegraphDeep_king_finale
+  m_EditorClassIdentifier: 
+  Id: king_finale
+  SkillName: "\uC655\uC88C\uC758 \uC885\uC5B8"
+  Action: {fileID: 11400000, guid: e65585c3781707c458dbad51ac7656e0, type: 2}
+  Shape: 1
+  Anchor: 1
+  Size: 11
+  Width: 145
+  WindUp: 2
+  Rest: 0.25
+  TriggerRange: 11
+  Worth: 3
+  Favor: 0
+  MaxGap: 7
+  DamageSchool: 0
+  DamageKind: 0
+  Damage:
+    Flat: 0
+    Terms:
+    - Stat: 2
+      Factor: 0.8
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
+  Status:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  ExtraStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Hits: 1
+  Zones: 1
+  Summons: []
+  SummonCount: 0

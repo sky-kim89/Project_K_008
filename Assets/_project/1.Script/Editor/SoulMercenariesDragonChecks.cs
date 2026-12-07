@@ -144,7 +144,9 @@ public static partial class SoulMercenariesContentCreator
         var inner = DragonArena(source); var innerBoss = inner.Monsters[0]; var innerHero = inner.Mercenaries[0];
         innerHero.CurrentTarget = innerBoss;
         DragonCall(inner, "StartBossAction", innerBoss, innerHero, actions.Single(t => t.Shape == SoulAreaShape.Ring), 0);
-        object[] escape = { innerHero, innerBoss.BossCast.Area, Vector2.zero };
+        DragonCall(inner, "TickBossActions", 4.3f);
+        innerHero.Position = innerBoss.Position + Vector2.right * 5;
+        object[] escape = { innerHero, innerBoss.BossCast.Areas[3], Vector2.zero };
         Require((bool)DragonCall(inner, "SafeSpot", escape) && Vector2.Distance((Vector2)escape[2], innerBoss.Position) < 4.3f,
             "AI can choose the inner safe zone instead of always running outward");
         var frameHost = new GameObject("DragonViewCheck");

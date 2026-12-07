@@ -40,9 +40,15 @@ MonoBehaviour:
   Telegraphs: []
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uBD88\uB3C4\uB9C8\uBC40"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: FireLizard
     Head: FireLizard

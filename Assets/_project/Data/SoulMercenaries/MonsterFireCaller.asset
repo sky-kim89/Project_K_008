@@ -29,7 +29,7 @@ MonoBehaviour:
   Passives: []
   Height: 1.55
   Weight: 65
-  Experience: 8
+  Experience: 9
   Gold: 5
   DroppedSoul: {fileID: 11400000, guid: 4800883e4fdb14143b2c607f7a156027, type: 2}
   Guardian: 0
@@ -39,9 +39,15 @@ MonoBehaviour:
   Telegraphs: []
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uBD88\uB3C4\uB9C8\uBC40 \uC8FC\uC220\uC0AC"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: FireLizard
     Head: FireLizard

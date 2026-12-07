@@ -45,10 +45,15 @@ MonoBehaviour:
   Telegraphs: []
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 5
   DisplayName: "\uC131\uD658 \uD30C\uD3B8\uAE30"
   BossVisual: {fileID: 11400000, guid: 274189acd08dba843bdc55587c565b7e, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: 
     Head: 
@@ -65,4 +70,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: -308752747, guid: 33c6b21409011964e8d9d2855584bd45, type: 3}
+  Portrait: {fileID: -7840560048619768132, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

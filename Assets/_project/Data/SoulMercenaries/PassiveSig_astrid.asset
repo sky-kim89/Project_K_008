@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
+  m_Name: PassiveSig_astrid
+  m_EditorClassIdentifier: 
+  SkillName: "\uD558\uB298\uC758 \uCC3D"
+  Description: "\uC774\uB3D9 \uC18D\uB3C4\uAC00 15%, \uCE58\uBA85\uD0C0 \uD655\uB960\uC774
+    12%, \uCE58\uBA85\uD0C0 \uD53C\uD574\uAC00 25% \uC624\uB985\uB2C8\uB2E4."
+  Icon: {fileID: 21300000, guid: e71222918c9a72a42a34efc19905cb99, type: 3}
+  SoulId: sig_astrid
+  SoulEvent: 0
+  Every: 1
+  AlwaysBonuses:
+  - Stat: 5
+    Value: 0.15
+  - Stat: 6
+    Value: 0.12
+  - Stat: 7
+    Value: 0.25
+  Damage:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Stamina: 0
+  MapTraits: 0
+  ControlTaken: 1
+  Immune: 
+  Unshaken: 0
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  OriginJob: 
+  MasterLevel: 0
+  Motions: []
+  Growth: 0

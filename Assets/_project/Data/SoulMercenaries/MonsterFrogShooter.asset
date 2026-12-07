@@ -30,7 +30,7 @@ MonoBehaviour:
   Passives: []
   Height: 1.25
   Weight: 50
-  Experience: 8
+  Experience: 7
   Gold: 5
   DroppedSoul: {fileID: 11400000, guid: 36c15f13ca38917459208756094401f7, type: 2}
   Guardian: 0
@@ -40,9 +40,15 @@ MonoBehaviour:
   Telegraphs: []
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uAC1C\uAD6C\uB9AC\uC778 \uC0AC\uB0E5\uAFBC"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Froggy
     Head: Froggy

@@ -1,0 +1,76 @@
+﻿{
+    "Items":  [
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_a_0",
+                      "X":  220,
+                      "Y":  38
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_a_1",
+                      "X":  216,
+                      "Y":  45
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_a_2",
+                      "X":  220,
+                      "Y":  75
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_a_3",
+                      "X":  214,
+                      "Y":  105
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_b_0",
+                      "X":  165,
+                      "Y":  134
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_b_1",
+                      "X":  145,
+                      "Y":  132
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_b_2",
+                      "X":  211,
+                      "Y":  105
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_b_3",
+                      "X":  230,
+                      "Y":  80
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_c_0",
+                      "X":  234,
+                      "Y":  82
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_c_1",
+                      "X":  222,
+                      "Y":  68
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_c_2",
+                      "X":  219,
+                      "Y":  52
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_c_3",
+                      "X":  214,
+                      "Y":  40
+                  }
+              ]
+}

@@ -1,0 +1,9 @@
+PASSED
+Unity 6000.0.71f1: .unity_generate/LakeMawCheck/ConeFxArtCheck2.log, exit 0.
+Core: four directions x four angles, full source/crop UVs, no colored neighbor bleed, exact range/angle under rotated and scaled parents, linear distance and feathered edges.
+All four currently configured ordinary cone skill assets instantiate visible projected surfaces; all palettes have visible flow frames.
+Play: ordinary mercenary breath plus eight boss cases across floors 3, 4, 5 and 8; left/right dust, intake, water jet, side/open vents, fixed and sweeping dragon breath; no lifetime errors.
+Regression: dragon pressure, common boss framework and fourteen dragon actions passed.
+Final screenshots reviewed for dust, fire, water and vent quality.
+Delivery: twelve implementation source hashes matched the compiled snapshot. Runtime texture/data and their metadata matched the tested snapshot; both referenced asset GUIDs resolved.
+New image generated using built-in image_gen.imagegen; exact prompt and source provenance in Prompt.json.

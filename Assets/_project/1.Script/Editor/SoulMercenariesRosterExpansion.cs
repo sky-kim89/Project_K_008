@@ -223,7 +223,7 @@ public static partial class SoulMercenariesContentCreator
             pendingTrait = null; pendingBonuses = null;
             roster.Add(Asset("Recruits/Recruit_" + id, (SoulRecruitData r) =>
             {
-                r.Id = id; r.DisplayName = name; r.Template = job; r.Race = Load<SoulRaceData>(race); r.Rarity = rarity; r.Founder = false; r.PriceShift = 0;
+                r.Id = id; r.DisplayName = name; r.Template = job; r.Race = Load<SoulRaceData>(race); r.Rarity = rarity; r.PriceShift = 0;
                 r.Title = title; r.Concept = concept; r.Synopsis = synopsis; r.Up = up; r.Down = down;
                 r.Stats = stats ?? Array.Empty<SoulStatBonus>(); r.Growth = growth ?? Array.Empty<SoulStatBonus>();
                 r.Talents = Array.Empty<SoulTalentGrant>(); r.Actives = actives;
@@ -639,7 +639,7 @@ public static partial class SoulMercenariesContentCreator
         foreach (var template in jobs)
         {
             string job = template.Job;
-            int Count(SoulStyleRarity rarity) => Array.FindAll(village.Recruits, r => r.Job == job && r.Rarity == rarity && !r.Founder).Length;
+            int Count(SoulStyleRarity rarity) => Array.FindAll(village.Recruits, r => r.Job == job && r.Rarity == rarity).Length;
             Require(Count(SoulStyleRarity.Normal) >= 3 && Count(SoulStyleRarity.Special) >= 6 && Count(SoulStyleRarity.Rare) >= 3,
                 $"{job}: 일반 {Count(SoulStyleRarity.Normal)} · 정예 {Count(SoulStyleRarity.Special)} · 전설 {Count(SoulStyleRarity.Rare)} (at least 3 · 6 · 3)");
             var own = Array.FindAll(village.AllSkills, s => s != null && s.OriginJob == job);
@@ -647,7 +647,7 @@ public static partial class SoulMercenariesContentCreator
             Require(own.Length >= 8 && only >= 5, $"{job}: {own.Length} skills of its own, {only} 직업 전용 (at least 8 and 5)");
         }
         foreach (var recruit in village.Recruits)
-            Require(Array.TrueForAll(recruit.Actives, s => s != null && (!s.JobOnly || s.RequiredJob == recruit.Job)), recruit.DisplayName + " only knows what its job may");
+            Require(Array.TrueForAll(recruit.Actives, s => s != null && s.AllowsJob(recruit.Job)), recruit.DisplayName + " only knows what its job may");
 
         var hero = new Dictionary<string, SoulMercenary>();
         foreach (var (key, _, _, _, _, _) in ExpansionSkillIcons)
@@ -655,7 +655,7 @@ public static partial class SoulMercenariesContentCreator
             string id = key.Substring("skill:".Length);
             var skill = Array.Find(village.AllSkills, s => s != null && s.SoulId == id);
             Require(skill != null && skill.Icon != null && skill.HasEffect() && SoulSkillFx.Signature(skill).HasValue, id + ": a skill with an icon, an effect and its own impact");
-            Require(Array.IndexOf(village.TrainingActives, skill) >= 0 && Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0, id + " is taught and found in books");
+            Require(Array.IndexOf(village.TrainingActives, skill) >= 0 && (skill.Ultimate || Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0), id + " is taught and found in books");
             Require(skill.Grade == 1 ? !skill.JobOnly : skill.RequiredJob == skill.OriginJob, id + " access rules");
             var template = jobs.Find(t => t.Job == skill.OriginJob);
             if (!hero.TryGetValue(skill.OriginJob, out var one)) hero[skill.OriginJob] = one = SoulDungeonSession.RecruitOne(template, rules);

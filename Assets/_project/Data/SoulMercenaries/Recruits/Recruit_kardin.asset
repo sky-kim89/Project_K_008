@@ -45,7 +45,7 @@ MonoBehaviour:
   Actives:
   - {fileID: 11400000, guid: d9f7f5380f2212b4d82683c1bc36fa85, type: 2}
   - {fileID: 11400000, guid: ca0d1b3be9adbbb4a8e63ca3f3c7ecb7, type: 2}
-  - {fileID: 11400000, guid: d117906240b357143970d38513d98ac6, type: 2}
+  - {fileID: 11400000, guid: 62590152f6081f043b98d7413b477962, type: 2}
   Passives:
   - {fileID: 11400000, guid: 88acda6b05f64414eafa7b2737af53d1, type: 2}
   Frontline: 0

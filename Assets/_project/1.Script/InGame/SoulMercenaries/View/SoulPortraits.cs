@@ -10,6 +10,7 @@ namespace SoulMercenaries
     {
         public static int Version { get; private set; }
         static readonly HashSet<string> pending = new HashSet<string>();
+        public static int Pending => pending.Count; // still being drawn
 
         public static Sprite For(SoulMercenary hero)
         {

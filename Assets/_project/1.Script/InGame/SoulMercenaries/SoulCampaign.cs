@@ -11,7 +11,9 @@ namespace SoulMercenaries
         public string Name;
         public int Price;
         public int GearGrade = 2;    // the gear the hire brings (rolled with the offer, so the preview is the hire)
-        public int Seed;             // the company's: makes this one its own (SoulMercenary.Vary; 0: as the data says)
+        public int Level = 1;        // the level it comes at (grade, guild, its own luck: SoulCampaign.HireLevel), every pick already made
+        public SoulCampaign Campaign; // who makes those picks (the cards it draws)
+        public int Seed;           // the company's: makes this one its own (SoulMercenary.Vary; 0: as the data says)
         SoulMercenary preview;
 
         public SoulStyleRarity Rarity => Recruit != null ? Recruit.Rarity : SoulStyleRarity.Normal;
@@ -26,8 +28,11 @@ namespace SoulMercenaries
         {
             int top = Recruit != null && Recruit.Rarity == SoulStyleRarity.Rare ? 4 : 3;
             var hero = SoulDungeonSession.RecruitOne(Template, rules, id, Name, Mathf.Clamp(GearGrade, 1, top), Recruit != null ? Recruit.Race : null);
+            if (Level > 1) hero.RestoreProgress(Level, 0, Level - 1, 0, 0);
             SoulHireStyles.Apply(hero, Recruit, rules);
             if (Seed != 0) hero.Vary(Seed ^ SoulMercenary.Hash(Name), rules);
+            // the levels it comes with, picked already: the same cards each time, so the one on the list is the one hired
+            if (Campaign != null && hero.PendingLevels > 0) Campaign.AutoPick(hero, new System.Random(Seed ^ SoulMercenary.Hash(Name) ^ 0x7a1d));
             return hero;
         }
     }
@@ -69,12 +74,27 @@ namespace SoulMercenaries
         // below it one who falls down there is carried home with FallenWounds wounds.
         public SoulDifficulty Difficulty = SoulDifficulty.Normal;
         public bool Permadeath => Difficulty == SoulDifficulty.Extreme;
+        // The dungeon's depth and the waves to hold by difficulty: 보통 8, 어려움 9, 최상 10 (wave N opens once floor N is
+        // cleared, the last one once the deepest floor's boss is down).
+        public static int FloorsOf(SoulDifficulty difficulty) => SoulDungeonSession.BaseFloors + Mathf.Clamp((int)difficulty, 0, SoulDungeonSession.MaxFloors - SoulDungeonSession.BaseFloors);
+        public int FinalFloor => FloorsOf(Difficulty);
+        // The job bundles this company meets (SoulLegacy.JobBundles), fixed when it was founded: every bundle for a
+        // company made outside a new game (tests, sparring).
+        public int JobBundles = SoulLegacy.BundleCount;
+        public bool JobOpen(string job) => SoulLegacy.BundleOf(job) <= JobBundles;
+        public bool BookOpen(SoulActiveSkillData book) => SoulLegacy.BookOpen(book, JobBundles);
         // For views: does falling in the dungeon kill for good in the game being played (a sandbox run: yes)?
         public static bool DeathIsFinal => Current == null || Current.Permadeath;
-        // A building this game has: the 추모비 stands only where the dungeon kills for good (최상).
-        public bool HasBuilding(SoulBuildingKind kind) => kind != SoulBuildingKind.Memorial || Permadeath;
-        public static string FallenText(string name)
-            => DeathIsFinal ? $"{name} 사망 — 다시 돌아오지 않습니다" : $"{name} 쓰러짐 — 부상 {FallenWounds}로 마을에 실려 갑니다";
+        // The boss portal is a training hall (user 2026-12-05): nobody dies there, at 최상 too — the fallen come home hurt.
+        public bool Kills(bool challenge) => Permadeath && !challenge;
+        public static bool DeathIsFinalIn(bool challenge) => !challenge && DeathIsFinal;
+        // A report's tag for one who fell: 사망 when it is gone from the company (최상, not the boss portal), else 쓰러짐.
+        public string FallTag(string id) => Permadeath && FindHero(id) == null ? "사망" : "쓰러짐";
+        // A building this game has: all of them. The 추모비 once stood only where the dungeon kills for good (최상); since it
+        // keeps every mercenary's 연대기 (user 2026-12-04) it stands in every game — its tablet of the fallen only at 최상.
+        public bool HasBuilding(SoulBuildingKind kind) => true;
+        public static string FallenText(string name, bool challenge = false)
+            => DeathIsFinalIn(challenge) ?$"{name} 사망 — 다시 돌아오지 않습니다" : $"{name} 쓰러짐 — 부상 {FallenWounds}로 마을에 실려 갑니다";
         public const int FallenWounds = 5;
         public static string DifficultyName(SoulDifficulty difficulty)
             => difficulty == SoulDifficulty.Extreme ? "최상" : difficulty == SoulDifficulty.Hard ? "어려움" : "보통";
@@ -112,14 +132,16 @@ namespace SoulMercenaries
             random = new System.Random(seed);
             Wallet = wallet ?? new ItemData();
             SyncParties();
+            BeginDayResult();
         }
 
         public static SoulCampaign Empty(SoulVillageData data, ItemData wallet = null) => new SoulCampaign(data, wallet, System.Environment.TickCount & int.MaxValue);
 
         // founding: the starting mercenaries are drawn at the 창단 table (SoulCampaignFounding) instead of the founders.
-        public SoulCampaign(SoulVillageData data, int seed, ItemData wallet = null, bool founding = false)
+        public SoulCampaign(SoulVillageData data, int seed, ItemData wallet = null, bool founding = false, int jobBundles = 0)
         {
             Data = data ?? throw new ArgumentNullException(nameof(data));
+            if (jobBundles > 0) JobBundles = Mathf.Clamp(jobBundles, 1, SoulLegacy.BundleCount);
             random = new System.Random(seed);
             WorldSeed = seed;
             Wallet = wallet ?? new ItemData();
@@ -135,26 +157,26 @@ namespace SoulMercenaries
             if (founding) BeginFounding();
             else
             {
-                // the founders (창단 멤버) on the roster, else the first of the starting jobs
-                foreach (var founder in data.Recruits)
-                    if (founder != null && founder.Founder && founder.Template != null && Roster.Count < StartingMercenaries)
-                    {
-                        var offer = SoulHireOffer.Of(founder, 0, 2);
-                        offer.Seed = seed;
-                        Roster.Add(offer.Make(Rules, founder.Id));
-                    }
+                // no founding table (tests, a village opened without a save): the first of the starting jobs
                 for (int i = 0; i < data.StartingRoster.Length && Roster.Count < StartingMercenaries; i++)
                     if (data.StartingRoster[i] != null) Roster.Add(SoulDungeonSession.RecruitOne(data.StartingRoster[i], Rules));
                 SeatStarters();
             }
             RefreshOffers();
             RefreshBoard();
+            RollShopGoods();
             Active.Add(StarterQuest());
+            BeginDayResult();
         }
 
         void Changed(string message = null)
         {
+            RepackLast();
             Revision++;
+            string guild = NoteGuildLevel();
+            if (guild != null) { Log.Insert(0, guild); if (Log.Count > 12) Log.RemoveAt(12); }
+            var flags = NoteFlags();
+            if (flags != null) foreach (var news in flags) { Log.Insert(0, news); if (Log.Count > 12) Log.RemoveAt(12); }
             if (string.IsNullOrEmpty(message)) return;
             Log.Insert(0, message);
             if (Log.Count > 12) Log.RemoveAt(12);
@@ -196,7 +218,9 @@ namespace SoulMercenaries
             Levels[kind] = Level(kind) + 1;
             if (kind == SoulBuildingKind.Guild) { SyncParties(); RefreshOffers(); }
             if (kind == SoulBuildingKind.Board) RefreshBoard();
+            if (kind == SoulBuildingKind.Shop) FillShopGoods();
             if (kind == SoulBuildingKind.Church && Level(kind) == 1) RefreshOffers();
+            SoulHall.Built(this);
             Changed(Level(kind) == 1 ? $"{Building(kind).Name} 건설 완료" : $"{Building(kind).Name} Lv.{Level(kind)}로 강화");
             return true;
         }
@@ -208,7 +232,7 @@ namespace SoulMercenaries
         static readonly int[] RosterByGuild = { 6, 8, 14, 22, 34, 50 };
         public int RosterLimit => Mathf.Min(MaxRoster, Mathf.Max(RosterByGuild[Mathf.Clamp(Level(SoulBuildingKind.Guild), 0, RosterByGuild.Length - 1)], PartyLimit * PartySize + 2));
 
-        // The day's candidates from the roster (Data.Recruits, founders aside): 2 + the guild's level of them, never one
+        // The day's candidates from the roster (Data.Recruits, founders aside): (2 + the guild's level) × 2 of them (OffersPer), never one
         // who is in the company (home or away) or has fallen, 정예 and 전설 only once the guild is big enough; priests
         // only once the church stands, and then one of them for sure. Each is always the same person and asks the same
         // price (more for a higher grade).
@@ -221,9 +245,10 @@ namespace SoulMercenaries
             bool church = Level(SoulBuildingKind.Church) > 0;
             var pool = new List<SoulRecruitData>();
             foreach (var entry in Data.Recruits)
-                if (entry != null && entry.Template != null && !entry.Founder && !taken.Contains(entry.DisplayName) && (church || !IsPriest(entry)) && HireOpen(entry)) pool.Add(entry);
+                if (entry != null && entry.Template != null && !taken.Contains(entry.DisplayName) && (church || !IsPriest(entry)) && HireOpen(entry) && JobOpen(entry.Job)) pool.Add(entry);
             for (int i = pool.Count - 1; i > 0; i--) { int j = random.Next(i + 1); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-            int count = Mathf.Min(pool.Count, 2 + Level(SoulBuildingKind.Guild) + ExtraOffers);
+            int wanted = (2 + Level(SoulBuildingKind.Guild)) * OffersPer + ExtraOffers;
+            int count = Mathf.Min(pool.Count, wanted);
             // a mix of jobs: one of each (in the shuffled order) comes first, then whoever else
             var mixed = new List<SoulRecruitData>();
             var jobs = new HashSet<string>();
@@ -237,11 +262,49 @@ namespace SoulMercenaries
                 if (priest != null) { if (chosen.Count >= count && chosen.Count > 0) chosen[chosen.Count - 1] = priest; else chosen.Add(priest); }
             }
             foreach (var entry in chosen) Offers.Add(OfferFor(entry));
+            FillWithPlainHires(wanted - Offers.Count, church, taken);
             Changed();
+        }
+
+        // The named table runs dry (at 최상 the dead never come back): plain 일반 mercenaries of the open jobs — the jobs
+        // missing from the list first — fill the rest, each with a name nobody in the table or the company has.
+        void FillWithPlainHires(int missing, bool church, HashSet<string> taken)
+        {
+            if (missing <= 0 || Data.Recruits == null) return;
+            var jobs = new List<SoulMercenaryData>();
+            var names = new HashSet<string>(taken);
+            foreach (var entry in Data.Recruits)
+            {
+                if (entry == null || entry.Template == null) continue;
+                names.Add(entry.DisplayName);
+                if (entry.Rarity != SoulStyleRarity.Normal || !JobOpen(entry.Job) || (!church && IsPriest(entry)) || jobs.Contains(entry.Template)) continue;
+                jobs.Add(entry.Template);
+            }
+            foreach (var offer in Offers) names.Add(offer.Name);
+            if (jobs.Count == 0) return;
+            jobs.Sort((a, b) => Offers.FindAll(o => o.Template == a).Count.CompareTo(Offers.FindAll(o => o.Template == b).Count));
+            for (int i = 0; i < missing; i++)
+            {
+                var template = jobs[i % jobs.Count];
+                string name = SoulPlainNames.Pick(random, names);
+                if (name == null) return;
+                names.Add(name);
+                bool priest = System.Array.IndexOf(Data.PriestTemplates, template) >= 0;
+                float swing = 1 + PriceSwing * (float)(new System.Random(WorldSeed ^ SoulMercenary.Hash(name) ^ 0x2f6b).NextDouble() * 2 - 1);
+                int luck = new System.Random(WorldSeed ^ SoulMercenary.Hash(name) ^ 0x51c3).Next(2);
+                Offers.Add(new SoulHireOffer
+                {
+                    Template = template, Name = name, Seed = WorldSeed, Campaign = this,
+                    Price = Mathf.Max(50, Mathf.RoundToInt((Data.HirePrice + (priest ? 100 : 0)) * swing / 10f) * 10),
+                    GearGrade = Mathf.Clamp(Level(SoulBuildingKind.Guild), 1, 3),
+                    Level = Mathf.Clamp(1 + Mathf.Max(0, Level(SoulBuildingKind.Guild) - 1) / 2 + luck, 1, SoulMercenary.MaxLevel),
+                });
+            }
         }
 
         // 새로고침 (길드): other candidates now, for gold.
         public const int OfferRerollCost = 100;
+        public const int OffersPer = 2; // candidates for each step of the guild (and of 인맥)
         public bool RerollOffers()
         {
             if (Level(SoulBuildingKind.Guild) <= 0 || !Spend(OfferRerollCost)) return false;
@@ -260,7 +323,18 @@ namespace SoulMercenaries
             var offer = SoulHireOffer.Of(entry, Mathf.Max(50, Mathf.RoundToInt(asked * swing / 10f) * 10),
                 Mathf.Clamp(Level(SoulBuildingKind.Guild), 1, 3) + SoulHireStyles.GearBonus(entry.Rarity));
             offer.Seed = WorldSeed;
+            offer.Level = HireLevel(entry);
+            offer.Campaign = this;
             return offer;
+        }
+
+        // The level a hire comes at: 1, the grade's (일반 +0, 정예 +1, 전설 +2), one more for each two guild levels past
+        // the first, and its own luck (+0–1, the same for that person in this company).
+        public int HireLevel(SoulRecruitData entry)
+        {
+            int guild = Mathf.Max(0, Level(SoulBuildingKind.Guild) - 1) / 2;
+            int luck = new System.Random(WorldSeed ^ SoulMercenary.Hash(entry.DisplayName) ^ 0x51c3).Next(2);
+            return Mathf.Clamp(1 + SoulHireStyles.LevelBonus(entry.Rarity) + guild + luck, 1, SoulMercenary.MaxLevel);
         }
 
         bool IsPriest(SoulRecruitData entry) => System.Array.IndexOf(Data.PriestTemplates, entry.Template) >= 0;
@@ -282,6 +356,7 @@ namespace SoulMercenaries
             ApplyGuildStats();
             Offers.Remove(offer);
             Record(hero);
+            SoulHall.Hired(this, hero);
             Changed(offer.Recruit != null && offer.Rarity != SoulStyleRarity.Normal
                 ? $"{offer.Name}({offer.Recruit.ShownTitle}) 합류"
                 : $"{offer.Name}({offer.Template.Job}) 고용");
@@ -317,6 +392,24 @@ namespace SoulMercenaries
             return null;
         }
 
+        // A weapon a weapon talent masters (활 → 궁술) in the hands of one who has none of those talents: its skills stay
+        // shut and it only swings untrained. Null when the weapon needs no talent, or the mercenary (or the piece) has one.
+        public static SoulTalentData MissingWeaponTalent(SoulMercenary hero, SoulItem item)
+        {
+            if (hero == null || item == null || item.Slot != SoulEquipSlot.MainHand || string.IsNullOrEmpty(item.WeaponTag)) return null;
+            var all = Current?.Data != null ? Current.Data.AllTalents : null;
+            if (all == null) return null;
+            SoulTalentData need = null;
+            foreach (var talent in all)
+            {
+                if (talent == null || talent.Kind != SoulTalentKind.Weapon || talent.WeaponTags == null || System.Array.IndexOf(talent.WeaponTags, item.WeaponTag) < 0) continue;
+                if (hero.TalentTier(talent) > 0) return null;
+                foreach (var grant in item.Data.Talents ?? System.Array.Empty<SoulTalentGrant>()) if (grant.Talent == talent) return null;
+                if (need == null) need = talent;
+            }
+            return need;
+        }
+
         // What equipping this destroys. Accessories fill a free slot first; with both taken, `replace` (or the
         // first one) goes. A two-handed weapon takes the off hand with it.
         public static List<SoulItem> Replaced(SoulMercenary hero, SoulItem item, SoulItem replace = null)
@@ -341,16 +434,16 @@ namespace SoulMercenaries
         // What a find is worth to this one (0: nothing for it): an upgrade of the same kind (한손검, 판금 갑옷 …) as what
         // it wears in that slot, or an empty slot it suits — armour or a helmet it can carry without being weighed
         // down, a shield for one who fights in front, a 마도서 for a mage, a 화살통 for a bow, a 성물 for a priest — or
-        // an accessory for a free (or cheaper) slot. What it replaces goes back to the storehouse (the bag, down there).
+        // an accessory for a free (or less useful) slot. Compare useful bonuses, including material and enchants,
+        // rather than price. What it replaces goes back to the storehouse (the bag, down there).
         public static int UpgradeGain(SoulMercenary hero, SoulItem item, out SoulItem replace)
         {
             replace = null;
-            if (EquipBlock(hero, item) != null) return 0;
+            if (EquipBlock(hero, item) != null || MissingWeaponTalent(hero, item) != null) return 0;
+            float value = Usefulness(hero, item);
+            if (value <= 0) return 0;
             if (item.Slot == SoulEquipSlot.Accessory)
             {
-                // judged by what its bonuses do for this one (운 for a mage: nothing), not by its price
-                float value = Usefulness(hero, item);
-                if (value <= 0) return 0;
                 var worn = hero.Equipment.FindAll(e => e.Slot == SoulEquipSlot.Accessory);
                 if (worn.Count < AccessorySlots) return Mathf.Max(1, Mathf.RoundToInt(value * 100));
                 worn.Sort((a, b) => Usefulness(hero, a).CompareTo(Usefulness(hero, b)));
@@ -359,11 +452,11 @@ namespace SoulMercenaries
             }
             var current = hero.Equipped(item.Slot);
             if (Burdened(hero, item, current)) return 0;
-            if (current == null) return Suits(hero, item) ? Mathf.Max(1, item.Price) : 0;
+            if (current == null) return Suits(hero, item) ? Mathf.Max(1, Mathf.RoundToInt(value * 100)) : 0;
             if (current.Data.Kind != item.Data.Kind || current.TwoHanded != item.TwoHanded) return 0;
-            int lost = 0;
-            foreach (var old in Replaced(hero, item)) lost += old.Price;
-            return item.Price - lost;
+            float lost = 0;
+            foreach (var old in Replaced(hero, item)) lost += Usefulness(hero, old);
+            return Mathf.RoundToInt((value - lost) * 100);
         }
 
         // What an item's bonuses are worth to this one: each bonus in units of the best enchant of its stat, times
@@ -371,20 +464,23 @@ namespace SoulMercenaries
         public static float Usefulness(SoulMercenary hero, SoulItem item)
         {
             float total = 0;
-            foreach (var bonus in item.Bonuses)
-            {
-                float unit = 0;
-                foreach (var option in SoulItemRules.Enchants) if (option.Stat == bonus.Stat && option.Values.Length > 0) unit = Mathf.Max(unit, option.Values[option.Values.Length - 1]);
-                total += StatWorth(hero, bonus.Stat) * bonus.Value / (unit > 0 ? unit : 1);
-            }
+            foreach (var bonus in item.Bonuses) total += StatWorth(hero, bonus.Stat) * bonus.Value / StatUnit(bonus.Stat);
             return total;
+        }
+
+        // One unit of a stat: the best enchant of it (1 when no enchant rolls it).
+        public static float StatUnit(StatType stat)
+        {
+            float unit = 0;
+            foreach (var option in SoulItemRules.Enchants) if (option.Stat == stat && option.Values.Length > 0) unit = Mathf.Max(unit, option.Values[option.Values.Length - 1]);
+            return unit > 0 ? unit : 1;
         }
 
         // 운 helps only the 길잡이 (its sense, its finds); 마력, MP and spell power only those who cast; a main stat in
         // its tendencies fully, in its weak ones not at all, others a little; HP, armour, resistances … anyone.
         public static float StatWorth(SoulMercenary hero, StatType stat)
         {
-            bool caster = SoulMercenaryData.IsMageJob(hero.Job) || hero.Job == "성직자" || hero.Job == "소환사" || hero.Job == "사령술사";
+            bool caster = SoulMercenaryData.IsMageJob(hero.Job) || hero.Job == "성직자" || hero.Job == "소환사" || hero.Job == "사령술사" || hero.Job == "성기사" || hero.Job == "마검사" || hero.Job == "영혼술사";
             if (stat == StatType.Luck) return hero.Job == "길잡이" ? 1f : 0f;
             if (stat == StatType.Magic || stat == StatType.MaxMp || stat == StatType.MpRegen || stat == StatType.SpellPower || stat == StatType.ManaRegenRate) return caster ? 1f : 0f;
             if (!HeroStatPipeline.IsUpper(stat)) return .6f;
@@ -535,9 +631,14 @@ namespace SoulMercenaries
 
         // ── shop ─────────────────────────────────────────────────
 
-        // 테스트용 금화 수급 배율 — 초반을 빨리 보려고 10배. 밸런스 값이 아니다: 출시 전에 1로 되돌린다.
+        // 금화 수급 배율 — 에디터에서만 테스트용 10배, 빌드는 1 (밸런스 값).
         // 던전에서 줍는 금화(SoulDungeonSession.FloorGold), 의뢰 보상, 장비·스킬북 판매가에 곱한다 (사는 값은 그대로).
-        public const float GoldRate = 10f;
+        // 에디터에서는 치트 창(재화 탭)이 바꾸고 기억한다 — SoulCheatWindow.
+#if UNITY_EDITOR
+        public static float GoldRate = 10f;
+#else
+        public static float GoldRate = 1f;
+#endif
 
         public static int SellPrice(SoulItem item) => Mathf.RoundToInt(item.SellPrice * GoldRate);
 
@@ -560,7 +661,7 @@ namespace SoulMercenaries
         // Nobody in the company would put it on (UpgradeGain), and nothing makes it worth keeping for itself (a
         // unique piece, special options): what 일괄 판매 picks by itself.
         public bool Surplus(SoulItem item)
-            => !item.Data.Unique && item.Specials.Count == 0 && Roster.TrueForAll(hero => UpgradeGain(hero, item, out _) <= 0);
+            => !item.Data.Unique && item.Specials.Count == 0 && item.Plus == 0 && Roster.TrueForAll(hero => UpgradeGain(hero, item, out _) <= 0);
 
         public bool Sell(SoulItem item)
         {
@@ -581,16 +682,31 @@ namespace SoulMercenaries
 
         // ── church ───────────────────────────────────────────────
 
-        // The church's level takes 20% off its work, a plague doubles it.
-        float ChurchPrice => (1 - .2f * Mathf.Max(0, Level(SoulBuildingKind.Church) - 1)) * (Event == SoulVillageEvent.Plague ? 2 : 1) * ChurchDiscount;
+        // A plague doubles the church's prices; its level no longer cuts them (user 2026-12-07: healing is cheap, the cut meant
+        // nothing) — it shortens treatment and strengthens the blessings instead (ChurchTimeScale, BlessingScale).
+        float ChurchPrice => (Event == SoulVillageEvent.Plague ? 2 : 1) * ChurchDiscount;
 
-        public int HealCost(SoulMercenary hero) => Mathf.RoundToInt(25 * hero.Wounds * ChurchPrice);
+        // Per church level above 1: treatment 25% shorter (Lv.3 half), blessings 25% stronger (Lv.3 ×1.5).
+        public const float ChurchTimeCut = .25f, BlessingStep = .25f;
+        int ChurchStep => Mathf.Max(0, Level(SoulBuildingKind.Church) - 1);
+        public float ChurchTimeScale => Mathf.Max(.1f, 1 - ChurchTimeCut * ChurchStep);
+        public float BlessingScale => 1 + BlessingStep * ChurchStep;
+
+        public int HealCost(SoulMercenary hero) => Mathf.RoundToInt(25 * hero.Wounds * ChurchPrice * LevelPrice(hero));
+
+        // The church asks more for a veteran (late gold, user 2026-12-05) — but only past Lv.10: early prices stay
+        // as they were (user 2026-12-06: the start is slow enough already). +9.5% a level after that (Lv.20 ×1.95).
+        public const int ChurchPriceFrom = 10;
+        public const float ChurchPerLevel = .095f;
+        static float LevelPrice(SoulMercenary hero) => 1 + ChurchPerLevel * Mathf.Max(0, hero.Level - ChurchPriceFrom);
 
         // Treatment takes village time, the longer the deeper the wounds — short beside a trip (six hours): 2 wounds
         // 20 minutes, one carried home fallen (5) an hour. The mercenary stays in the church meanwhile (no trip; no
         // drill either, as with any wound); the wounds go when it is over.
         static readonly float[] HealMinutesByWounds = { 0, 10, 20, 30, 45, 60 };
         public static float HealMinutes(int wounds) => HealMinutesByWounds[Mathf.Clamp(wounds, 0, HealMinutesByWounds.Length - 1)];
+        // At this church: shorter the higher it stands.
+        public float HealTime(int wounds) => HealMinutes(wounds) * ChurchTimeScale;
 
         // Mercenary id → the clock its treatment ends at.
         public readonly Dictionary<string, float> Treatments = new Dictionary<string, float>();
@@ -624,7 +740,7 @@ namespace SoulMercenaries
         {
             var hurt = Treatable;
             if (Level(SoulBuildingKind.Church) <= 0 || hurt.Count == 0 || !Spend(HealAllCost())) return false;
-            foreach (var hero in hurt) Treatments[hero.Id] = Clock + HealMinutes(hero.Wounds);
+            foreach (var hero in hurt) Treatments[hero.Id] = Clock + HealTime(hero.Wounds);
             Changed($"성당에서 {hurt.Count}명 치료 시작");
             return true;
         }
@@ -632,7 +748,7 @@ namespace SoulMercenaries
         public bool HealAtChurch(SoulMercenary hero)
         {
             if (HealBlock(hero) != null || !Spend(HealCost(hero))) return false;
-            Treatments[hero.Id] = Clock + HealMinutes(hero.Wounds);
+            Treatments[hero.Id] = Clock + HealTime(hero.Wounds);
             Changed($"{hero.Name}: 성당에서 치료 시작");
             return true;
         }
@@ -658,8 +774,8 @@ namespace SoulMercenaries
 
         public int RushCost(SoulMercenary hero)
         {
-            float share = InTreatment(hero) ? Mathf.Clamp01(TreatmentLeft(hero) / Mathf.Max(1, HealMinutes(hero.Wounds))) : 1;
-            return Mathf.CeilToInt(hero.Wounds * RushCostPerWound * ChurchPrice * share);
+            float share = InTreatment(hero) ? Mathf.Clamp01(TreatmentLeft(hero) / Mathf.Max(1, HealTime(hero.Wounds))) : 1;
+            return Mathf.CeilToInt(hero.Wounds * RushCostPerWound * ChurchPrice * LevelPrice(hero) * share);
         }
 
         public int RushCost(List<SoulMercenary> heroes)
@@ -693,7 +809,7 @@ namespace SoulMercenaries
 
         // 컨디션 back at once for gold, by the points missing: a trip's worth (25) costs 100 at a level-1 church.
         public const int RestoreCostPerPoint = 4;
-        public int RestoreCost(SoulMercenary hero) => Mathf.CeilToInt((SoulCondition.Max - hero.Condition) * RestoreCostPerPoint * ChurchPrice);
+        public int RestoreCost(SoulMercenary hero) => Mathf.CeilToInt((SoulCondition.Max - hero.Condition) * RestoreCostPerPoint * ChurchPrice * LevelPrice(hero));
 
         List<SoulMercenary> Restorable => Roster.FindAll(hero => hero.Condition < SoulCondition.Max);
         public int RestoreAllCount => Restorable.Count;
@@ -735,11 +851,23 @@ namespace SoulMercenaries
         {
             new SoulBlessing { Id = "life", Name = "생명의 가호", Description = "다음 출정 동안 최대 HP +20", Cost = 80, ChurchLevel = 1,
                 Bonuses = new[] { new SoulStatBonus { Stat = StatType.MaxHp, Value = 20 } } },
-            new SoulBlessing { Id = "breath", Name = "숨결의 가호", Description = "다음 출정 동안 최대 스태미나 +30, 스태미나 재생 +1", Cost = 100, ChurchLevel = 2,
-                Bonuses = new[] { new SoulStatBonus { Stat = StatType.MaxStamina, Value = 30 }, new SoulStatBonus { Stat = StatType.StaminaRegen, Value = 1 } } },
+            new SoulBlessing { Id = "breath", Name = "숨결의 가호", Description = "다음 출정 동안 최대 스태미나 +20, 스태미나 재생 +1", Cost = 100, ChurchLevel = 2,
+                Bonuses = new[] { new SoulStatBonus { Stat = StatType.MaxStamina, Value = 20 }, new SoulStatBonus { Stat = StatType.StaminaRegen, Value = 1 } } },
             new SoulBlessing { Id = "courage", Name = "용기의 가호", Description = "다음 출정 동안 정신력 +5 (공포에 강해짐)", Cost = 140, ChurchLevel = 3,
                 Bonuses = new[] { new SoulStatBonus { Stat = StatType.Will, Value = 5 } } },
         };
+
+        // A blessing as this church gives it: its bonuses × BlessingScale (read when the party leaves).
+        public SoulStatBonus[] BlessingBonuses(SoulBlessing blessing)
+        {
+            if (blessing?.Bonuses == null) return new SoulStatBonus[0];
+            float scale = BlessingScale;
+            return System.Array.ConvertAll(blessing.Bonuses, b => new SoulStatBonus { Stat = b.Stat, Value = b.Value * scale });
+        }
+
+        // "최대 HP +25 · …" at this church's level.
+        public string BlessingText(SoulBlessing blessing)
+            => string.Join(" · ", System.Array.ConvertAll(BlessingBonuses(blessing), b => $"{SoulStatRules.CombatName(b.Stat)} {SoulDescribe.FineSigned(b.Stat, b.Value)}"));
 
         public bool Bless(SoulBlessing blessing)
         {
@@ -782,7 +910,7 @@ namespace SoulMercenaries
         // A skill the mercenary could learn: from the pool, its job's (or common), a talent it has (the weapon may come
         // later), not owned yet.
         public static bool CanLearn(SoulMercenary hero, SoulActiveSkillData skill)
-            => skill != null && !(skill.JobOnly && skill.RequiredJob != hero.Job)
+            => skill != null && skill.AllowsJob(hero.Job) && (!skill.Ultimate || hero.ShownLevel >= UltimateLevel)
                && (skill.RequiredTalent == null || hero.TalentTier(skill.RequiredTalent) >= skill.TalentTier) && !hero.AllActiveSkills().Contains(skill);
         public static bool CanLearn(SoulMercenary hero, SoulPassiveSkillData passive)
             => passive != null && (string.IsNullOrEmpty(passive.RequiredJob) || passive.RequiredJob == hero.Job)

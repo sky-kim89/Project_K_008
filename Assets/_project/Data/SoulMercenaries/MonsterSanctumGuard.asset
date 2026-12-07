@@ -47,9 +47,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9be61683db9397b4cb997449703f6d96, type: 2}
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uC131\uC18C \uC218\uD638\uC790"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Demigod
     Head: Demigod

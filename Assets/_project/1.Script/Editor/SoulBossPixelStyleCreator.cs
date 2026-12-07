@@ -27,7 +27,7 @@ public static class SoulBossPixelStyleCreator
         var dungeon = AssetDatabase.LoadAssetAtPath<SoulDungeonData>(Data + "/DungeonRuins.asset");
         var normal = Enumerable.Range(1, 8).Select(f => dungeon.Roster(f).Boss).ToArray();
         var challenges = dungeon.ChallengeBosses;
-        var untouched = challenges.Select(b => EditorJsonUtility.ToJson(b)).Concat(challenges.Where(b => b.BossVisual != null).Select(b => EditorJsonUtility.ToJson(b.BossVisual))).ToArray();
+        var challengeGameplay = challenges.Select(Gameplay).ToArray();
         var originalActions = normal.Concat(challenges).SelectMany(b => b.Telegraphs.Concat(b.EnrageTelegraphs)).Where(p => p != null && p.Action != null)
             .Select(p => p.Action).Distinct().ToDictionary(a => a, a => EditorJsonUtility.ToJson(a));
         var gameplay = normal.Select(Gameplay).ToArray(); string six = EditorJsonUtility.ToJson(normal[5].BossVisual);
@@ -71,14 +71,48 @@ public static class SoulBossPixelStyleCreator
             var idle = look.Idle[0]; float ratio = crops[map[idle]].width / crops[idle].width;
             Check(ratio > .75f && ratio < 1.3f, "Restyling changed idle body scale: " + boss.Name + " " + ratio);
         }
+        LinkPortalArtwork(dungeon);
         Check(normal.Select(Gameplay).SequenceEqual(gameplay), "Art update changed normal boss gameplay");
-        Check(untouched.SequenceEqual(challenges.Select(b => EditorJsonUtility.ToJson(b)).Concat(challenges.Where(b => b.BossVisual != null).Select(b => EditorJsonUtility.ToJson(b.BossVisual)))), "Challenge boss data or artwork changed");
+        Check(challenges.Select(Gameplay).SequenceEqual(challengeGameplay), "Art update changed portal boss gameplay");
         Check(EditorJsonUtility.ToJson(normal[5].BossVisual) == six, "Floor six is the unchanged style reference");
         Check(originalActions.All(p => EditorJsonUtility.ToJson(p.Key) == p.Value), "Shared action data changed");
+        SoulMercenariesContentCreator.ApplyBossSoulPortraits();
         AssetDatabase.SaveAssets();
-        File.WriteAllText(Docs + "/CoreValidation.txt", "PASSED\n45 restyled sheets; all normal boss poses mapped; fixed cell size and PPU; source-relative mouth/socket anchors; normal gameplay and shared actions preserved; floor six and all challenge bosses unchanged.\n");
+        File.WriteAllText(Docs + "/CoreValidation.txt", "PASSED\n45 restyled sheets; normal and portal bosses share artwork; fixed cell size and PPU; source-relative mouth/socket anchors; normal and portal gameplay and shared actions preserved; floor six retained as reference.\n");
         Debug.Log("BOSS PIXEL STYLE CORE CHECKS PASSED");
         EditorApplication.delayCall += SoulBossPixelStyleChecks.Run;
+    }
+
+    [MenuItem(ProjectKMenu.SoulDev + "보스 포탈 도트 아트 연결·검증")]
+    public static void ApplyPortalArtworkAndCheck()
+    {
+        var dungeon = AssetDatabase.LoadAssetAtPath<SoulDungeonData>(Data + "/DungeonRuins.asset");
+        var gameplay = dungeon.ChallengeBosses.Select(Gameplay).ToArray();
+        LinkPortalArtwork(dungeon);
+        Check(dungeon.ChallengeBosses.Select(Gameplay).SequenceEqual(gameplay), "Art update changed portal boss gameplay");
+        SoulMercenariesContentCreator.ApplyBossSoulPortraits();
+        AssetDatabase.SaveAssets();
+        Debug.Log("PORTAL BOSS ARTWORK LINKED: same artwork as normal bosses; gameplay and size preserved.");
+        EditorApplication.delayCall += SoulBossPixelStyleChecks.Run;
+    }
+
+    static void LinkPortalArtwork(SoulDungeonData dungeon)
+    {
+        for (int floor = 1; floor <= 8; floor++)
+        {
+            var source = dungeon.Roster(floor).Boss.BossVisual;
+            var portal = dungeon.ChallengeBoss(floor);
+            var visual = portal.BossVisual;
+            Check(source != visual && source.SharedArtwork == null && (floor == 6 || source.ArtFrames.Length > 0), "Missing dedicated boss artwork floor " + floor);
+            visual.SharedArtwork = source;
+            visual.ArtFrames = Array.Empty<SoulBossArtFrame>();
+            var portrait = source.Artwork(source.Idle[0]);
+            if (portal.Portrait != portrait) { portal.Portrait = portrait; EditorUtility.SetDirty(portal); }
+            var referenced = visual.Idle.Concat(visual.Ready).Concat(visual.Run).Concat(visual.Attack).Concat(visual.Death)
+                .Concat(portal.Telegraphs.Concat(portal.EnrageTelegraphs).SelectMany(p => p.Action.Frames.Concat(p.Action.FlightFrames).Concat(p.Action.TakeoffFrames).Concat(p.Action.LandingFrames)));
+            Check(referenced.All(s => s != null && AssetDatabase.GetAssetPath(visual.Artwork(s)).Contains("/PixelV2/") == (floor != 6)), "Unstyled portal pose floor " + floor);
+            EditorUtility.SetDirty(visual);
+        }
     }
 
     static string Gameplay(SoulMonsterData boss)

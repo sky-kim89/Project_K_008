@@ -5,7 +5,7 @@ namespace SoulMercenaries
 {
     // One mercenary of the guild's roster, always the same person: a job (the template), a grade (일반 · 정예 · 전설),
     // a title and a concept, what it has on top of the job (stats, growth, talents, skills, its own trait) and how
-    // it looks when nothing covers it. Founders (창단 멤버) start in the company and are never offered.
+    // it looks when nothing covers it.
     [CreateAssetMenu(menuName = "Soul Mercenaries/Recruit")]
     public sealed class SoulRecruitData : ScriptableObject
     {
@@ -19,8 +19,6 @@ namespace SoulMercenaries
         [Tooltip("Gold on top of (or off, negative) what the guild asks for its grade (탁발승 톰: cheaper).")]
         public int PriceShift;
         public SoulStyleRarity Rarity;
-        [Tooltip("창단 멤버: in the company from the first day, never on the hire list.")]
-        public bool Founder;
         [Tooltip("칭호, shown with the name (검성의 제자 …). Empty: the job.")]
         public string Title;
         [TextArea(2, 4)] public string Concept;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -108,6 +108,10 @@ namespace SoulMercenaries
         {
             public int Kills, Evasions, Guards;
             public readonly SoulMeter Meter = new SoulMeter();
+            // the trip's single biggest blow on a monster (명예의 전당 · 최강의 한 방): how much, with what, on whom, where
+            public float BestHit;
+            public string BestSkill, BestTarget;
+            public int BestFloor;
             public float Dealt => Meter.Total(SoulMeterKind.Damage);
             public float Taken => Meter.Taken;
         }
@@ -124,11 +128,25 @@ namespace SoulMercenaries
 
         // One combat event into the tally of the party each mercenary in it belongs to (`owner`: on a shared floor
         // the monsters' blows land in the host party's feed).
-        public static void Count(SoulCombatEvent evt, Func<SoulMercenary, SoulTripTally> owner)
+        public static void Count(SoulCombatEvent evt, Func<SoulMercenary, SoulTripTally> owner, int floor = 0)
         {
             SoulMeter.Count(evt, hero => owner(hero)?.For(hero).Meter);
             switch (evt.Kind)
             {
+                case SoulEventKind.Hit:
+                case SoulEventKind.Damage:
+                    if (evt.Actor is SoulMercenary dealer && evt.Target is SoulMonster struck)
+                    {
+                        var tally = owner(dealer);
+                        if (tally == null) break;
+                        var line = tally.For(dealer);
+                        if (evt.Amount <= line.BestHit) break;
+                        line.BestHit = evt.Amount;
+                        line.BestSkill = string.IsNullOrEmpty(evt.Label) ? "공격" : evt.Label;
+                        line.BestTarget = struck.Data != null ? struck.Data.Name : "";
+                        line.BestFloor = floor;
+                    }
+                    break;
                 case SoulEventKind.Evade:
                 case SoulEventKind.Roll:
                     if (evt.Target is SoulMercenary dodger) { var tally = owner(dodger); if (tally != null) tally.For(dodger).Evasions++; }
@@ -149,10 +167,17 @@ namespace SoulMercenaries
         public int Party, Day, Floor, Gold;
         public int Wave; // > 0: the village's defence against that wave
         public bool Challenge; // through the boss portal
+        public int ChallengeDay = -1;
+        public bool ChallengeCompleted;
+        public int ChallengeLimit;
         public string Outcome;
         public bool Seen;
         public List<SoulTripHero> Heroes = new List<SoulTripHero>();
         public List<SoulTripFind> Found = new List<SoulTripFind>();
+        // The storehouse was over its room when the party came home: this many spare pieces went (sold for SoldGold,
+        // or left behind with no shop: Dumped), this trip's finds among them marked Sold.
+        public int SoldCount, SoldGold;
+        public bool Dumped;
 
         public string Title => Wave > 0 ? $"{Party}파티 · {Wave}차 웨이브" : $"{Party}파티 · {Day}일차";
     }
@@ -162,6 +187,7 @@ namespace SoulMercenaries
     {
         public string Id, Name;
         public bool Alive;
+        public string Revived;  // fell and was brought back down there: "소생" (a skill) or "부활" (the scroll); empty: no
         public int LevelFrom, LevelTo, Trained, Kills, Evasions, Guards;
         public float Dealt, Taken;
         public SoulMeter Meter = new SoulMeter(); // by source (older reports: empty)
@@ -174,6 +200,7 @@ namespace SoulMercenaries
         public string Name;
         public int Grade;   // items: the grade colour
         public bool Worn;   // items: put on down there
+        public bool Sold;   // items: sold (or left behind) at once — the storehouse was full
         public SoulSave.Item Gear;           // items: the piece as saved (its options for the tooltip)
         [NonSerialized] public SoulItem Item; // items: read back from Gear
         public string Key;                   // books: the skill asset, souls: the soul asset
@@ -204,7 +231,7 @@ namespace SoulMercenaries
 
         public static SoulTripStart Of(SoulMercenary hero)
         {
-            var start = new SoulTripStart { Level = hero.Level };
+            var start = new SoulTripStart { Level = hero.ShownLevel };
             foreach (var stat in Grown) start.Stats[stat] = Grew(hero, stat);
             return start;
         }
@@ -215,20 +242,35 @@ namespace SoulMercenaries
         // Newest first, one a party.
         public readonly List<SoulTripReport> Reports = new List<SoulTripReport>();
         public SoulTripReport LastReport(int party) => Reports.Find(r => r.Party == party);
+        // The watched party's trip just ended on screen: the village opens its return summary at once (its number; 0 none).
+        public int ReturnResultPending;
+        // Keep the latest boss run even if a fallen party goes on another expedition before it ends.
+        public readonly List<SoulTripReport> ChallengeResults = new List<SoulTripReport>();
+
+        public List<SoulTripReport> ChallengeReports(int day)
+        {
+            var list = ChallengeResults.FindAll(r => r.ChallengeDay == day);
+            if (list.Count == 0) list = Reports.FindAll(r => r.Challenge && r.ChallengeDay == day);
+            list.Sort((a, b) => a.Party.CompareTo(b.Party));
+            return list;
+        }
 
         SoulTripReport MakeReport(SoulExpedition trip)
         {
             var session = trip.Session;
-            var report = new SoulTripReport { Party = trip.Number, Day = SoulClock.Day(Clock), Floor = session.Floor, Wave = trip.Wave, Challenge = trip.Challenge, Gold = session.Gold, Outcome = trip.Status };
+            var report = new SoulTripReport { Party = trip.Number, Day = SoulClock.Day(Clock), Floor = session.Floor, Wave = trip.Wave, Challenge = trip.Challenge,
+                ChallengeDay = trip.ChallengeDay, ChallengeCompleted = trip.Challenge && session.Finished && !session.HasNextFloor, ChallengeLimit = session.ChallengeLimit,
+                Gold = session.Gold, Outcome = trip.Status };
             foreach (var hero in trip.Party)
             {
                 var line = session.Tally.For(hero);
                 var entry = new SoulTripHero
                 {
-                    Id = hero.Id, Name = hero.Name, Alive = session.Mercenaries.Contains(hero) && hero.Alive, LevelTo = hero.Level, Trained = hero.Trained,
+                    Id = hero.Id, Name = hero.Name, Alive = session.Mercenaries.Contains(hero) && hero.Alive, LevelTo = hero.ShownLevel, Trained = hero.Trained,
                     Kills = line.Kills, Evasions = line.Evasions, Guards = line.Guards, Dealt = line.Dealt, Taken = line.Taken, Meter = line.Meter,
                 };
-                entry.LevelFrom = trip.Start.TryGetValue(hero, out var start) ? start.Level : hero.Level;
+                entry.LevelFrom = trip.Start.TryGetValue(hero, out var start) ? start.Level : hero.ShownLevel;
+                if (entry.Alive && session.Revived.TryGetValue(hero, out string how)) entry.Revived = how;
                 report.Heroes.Add(entry);
             }
             foreach (var item in session.Tally.Items)
@@ -239,6 +281,7 @@ namespace SoulMercenaries
             foreach (var id in session.Tally.Supplies) report.Found.Add(new SoulTripFind { Kind = SoulFindKind.Supply, Name = SoulSupplies.Get(id)?.Name ?? id });
             Reports.RemoveAll(r => r.Party == report.Party);
             Reports.Insert(0, report);
+            if (trip.Challenge) ChallengeResults.Add(report);
             return report;
         }
     }

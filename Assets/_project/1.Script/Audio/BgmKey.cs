@@ -7,15 +7,21 @@
 //    AudioManager 가 enum 이름으로 클립을 찾는다 (SfxKey 와 같은 규칙).
 //
 //  ⚠ 곡을 화면마다 쪼개지 않는다
-//    로비의 모든 패널(장수 선택·출전·유물)은 한 곡으로 이어진다.
-//    패널을 옮길 때마다 곡이 끊기면 그게 더 거슬린다 —
-//    바뀌는 지점은 "로비 ↔ 전투" 하나뿐이다 (LobbyManager.OnEnterFlow).
+//    마을의 모든 팝업은 한 곡으로 이어진다 — 곡이 바뀌는 지점은
+//    타이틀 → 마을, 마을 ↔ 던전, 던전 ↔ 보스전, 웨이브·토너먼트 진입뿐이다
+//    (SoulTitleView · SoulVillageView · SoulWorldView.Music).
+//
+//  곡 출처: Title 외에는 魔王魂 (https://maou.audio) 루프판 — 상업 게임 사용 무료, 크레딧 선택.
+//  ⚠ 금지: AI 로 편곡·학습, 음원 단독 재배포·판매.
 // ============================================================
 
 public enum BgmKey
 {
     None = 0,
 
-    Lobby,    // 로비 전체 (Idle · Demo · Preparing · Standby · Returning)
-    InGame,   // 전투 (Intro · Battle)
+    Lobby,    // 마을                           — Peaceful Place (bgm_fantasy05)
+    InGame,   // 던전 탐험                      — 深層で見た太陽 (bgm_fantasy07)
+    Boss,     // 보스를 마주친 뒤 쓰러질 때까지 — 戦慄の旋律 (bgm_fantasy04)
+    Battle,   // 웨이브 방어 · 토너먼트         — 戦術的構想 (bgm_fantasy12)
+    Title,    // 새로 시작하기·이어하기 화면    — K_001 시절의 로비 곡 그대로
 }

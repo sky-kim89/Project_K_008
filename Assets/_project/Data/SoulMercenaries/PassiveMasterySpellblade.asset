@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
+  m_Name: PassiveMasterySpellblade
+  m_EditorClassIdentifier: 
+  SkillName: "\uB9C8\uB825 \uAC11\uC8FC"
+  Description: "\uBC1B\uB294 \uD53C\uD574\uC758 20%\uB97C MP\uB85C \uB300\uC2E0 \uB9C9\uC2B5\uB2C8\uB2E4."
+  Icon: {fileID: 21300000, guid: 3966b900808f82e4cbfe15d5b356825b, type: 3}
+  SoulId: mastery_spellblade
+  SoulEvent: 0
+  Every: 1
+  AlwaysBonuses:
+  - Stat: 84
+    Value: 0.2
+  Damage:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Stamina: 0
+  MapTraits: 0
+  ControlTaken: 1
+  Immune: 
+  Unshaken: 0
+  Grade: 3
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  OriginJob: 
+  MasterLevel: 1
+  Motions: []
+  Growth: 0

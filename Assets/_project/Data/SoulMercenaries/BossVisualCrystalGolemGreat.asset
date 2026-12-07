@@ -780,3 +780,5 @@ MonoBehaviour:
       Point: {x: 2.2767801, y: 0.80156255}
     - Sprite: {fileID: 1466629086, guid: 2b1a67761d2cadb408dd07a953cc0b34, type: 3}
       Point: {x: 2.2914023, y: 0.80156255}
+  ArtFrames: []
+  SharedArtwork: {fileID: 11400000, guid: c2a9d181db3fa994089af2074dbbca83, type: 2}

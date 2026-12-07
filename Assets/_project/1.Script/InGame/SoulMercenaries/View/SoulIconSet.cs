@@ -48,6 +48,10 @@ namespace SoulMercenaries
                 case "창기사": return "lancer";
                 case "암살자": return "assassin";
                 case "사령술사": return "necromancer";
+                case "성기사": return "paladin";
+                case "마검사": return "spellblade";
+                case "용기사": return "dragoon";
+                case "영혼술사": return "soulbinder";
                 default: return null;
             }
         }

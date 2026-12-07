@@ -30,7 +30,7 @@ MonoBehaviour:
   Passives: []
   Height: 1.7
   Weight: 55
-  Experience: 8
+  Experience: 10
   Gold: 5
   DroppedSoul: {fileID: 11400000, guid: b3823077666d80f4aac20d647054e586, type: 2}
   Guardian: 0
@@ -40,9 +40,15 @@ MonoBehaviour:
   Telegraphs: []
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uB2E4\uD06C\uC5D8\uD504 \uC554\uC0B4\uC790"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: DarkElf
     Head: DarkElf

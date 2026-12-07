@@ -14,17 +14,18 @@ namespace SoulMercenaries
     // ── waves (웨이브) ──
     // Clearing a floor opens the wave of the same number: its horde waits until the player calls it out (no clock runs
     // down to it). They come over the fields at the village (the guild): the floor's monsters and its remade boss
-    // (SoulDungeonGenerator.WaveBoss) together, more of them the more mercenaries stand in the way. Everyone at home (not in the church)
-    // defends, party by party, on one field; whoever is down in the dungeon cannot. A party can leave the field at the
-    // player's word (탈출, SoulExpedition), a wound each. The kills pay as in the dungeon (experience, gold, loot); the
+    // (SoulDungeonGenerator.WaveBoss) together, as many for a wave whoever defends. Everyone at home (not in the church, nor
+    // in a party kept back) defends, party by party, on one field; whoever is down in the dungeon cannot. A party can leave
+    // the field at the player's word (탈출, SoulExpedition), a wound each. The kills pay as in the dungeon (experience, gold, loot); the
     // boss always leaves its soul (kept without a stone). A wave lost can be tried again. Every wave held raises what the
     // village may build (UpgradeBlock); eight held: the company has won.
     public sealed partial class SoulCampaign
     {
-        public const int WaveCount = 8;
-        // The horde besides the boss: WaveBase + WavePerDefender a defender (× the difficulty), WaveCap at most.
-        public const int WaveBase = 6, WaveCap = 120;
-        public const float WavePerDefender = 1.5f;
+        public int WaveCount => FinalFloor;
+        // The horde besides the boss: fixed for each wave — WaveBase + WavePerWave a wave's number (× the difficulty), never
+        // more for more defenders (user 2026-12-05: a wave is the same whoever stands in its way).
+        public const int WaveBase = 10, WaveCap = 120;
+        public const float WavePerWave = 3f;
         public const int FleeWounds = 1;                             // what running from a wave costs each who runs
 
         public int WavesCleared;                                     // saved
@@ -34,6 +35,9 @@ namespace SoulMercenaries
         public bool WaveActive => Away.Exists(trip => trip.Wave > 0);
         // Set when a wave starts / the last one is held (the village view takes them: it watches the fight, shows the win).
         public bool WaveAlarm, WonNow;
+        // The ending (SoulEndingPanel): shown once a company has won (saved), with what the win opened for the next one.
+        public bool EndingSeen;
+        public string EndingNote = "";
         readonly List<SoulExpedition> waveTrips = new List<SoulExpedition>();
 
         // Why the next wave cannot be called now (null: it can).
@@ -41,7 +45,7 @@ namespace SoulMercenaries
         {
             if (Victory) return "모든 웨이브 격퇴";
             if (WaveActive) return "웨이브 방어 중";
-            if (FloorsCleared < NextWave) return $"{NextWave}층 돌파 필요";
+            if (FloorsCleared < NextWave) return NextWave >= FinalFloor ? $"{NextWave}층 보스 처치 필요" : $"{NextWave}층 돌파 필요";
             if (Defenders.Count == 0) return "출전할 파티가 없습니다";
             return null;
         }
@@ -69,19 +73,28 @@ namespace SoulMercenaries
         }
 
         // A wave's size and strength by the difficulty chosen at the start.
-        static float WaveCountScale(SoulDifficulty difficulty) => difficulty == SoulDifficulty.Extreme ? 1.5f : difficulty == SoulDifficulty.Hard ? 1.25f : 1f;
-        static float WavePowerScale(SoulDifficulty difficulty) => difficulty == SoulDifficulty.Extreme ? 1.3f : difficulty == SoulDifficulty.Hard ? 1.15f : 1f;
+        public static float WaveCountScale(SoulDifficulty difficulty) => difficulty == SoulDifficulty.Extreme ? 1.5f : difficulty == SoulDifficulty.Hard ? 1.25f : 1f;
+        public static float WavePowerScale(SoulDifficulty difficulty) => difficulty == SoulDifficulty.Extreme ? 1.3f : difficulty == SoulDifficulty.Hard ? 1.15f : 1f;
 
-        public SoulWavePlan PlanWave(int wave, int defenders) => new SoulWavePlan
+        public SoulWavePlan PlanWave(int wave) => new SoulWavePlan
         {
             Number = Mathf.Clamp(wave, 1, WaveCount),
-            Monsters = Mathf.Min(WaveCap, Mathf.RoundToInt((WaveBase + WavePerDefender * defenders) * WaveCountScale(Difficulty))),
+            Monsters = Mathf.Min(WaveCap, Mathf.RoundToInt((WaveBase + WavePerWave * Mathf.Clamp(wave, 1, WaveCount)) * WaveCountScale(Difficulty))),
             Power = WavePowerScale(Difficulty),
         };
 
         // Who would defend right now: the company's parties, those at home and not in the church (nor the tournament's
-        // team). Mercenaries in no party stay behind.
-        public List<SoulMercenary> Defenders => Roster.FindAll(hero => PartyOf(hero) != null && !InTreatment(hero) && !InTournament(hero));
+        // team), but not a party the player has kept back (WaveBench). Mercenaries in no party stay behind.
+        public List<SoulMercenary> Defenders => Roster.FindAll(hero => PartyOf(hero) is SoulParty party && !WaveBench.Contains(party.Number) && !InTreatment(hero) && !InTournament(hero));
+
+        // Parties kept out of the next wave (the wave window's 대기), by number. Not saved: a choice for the wave at hand.
+        public readonly HashSet<int> WaveBench = new HashSet<int>();
+        public void ToggleWaveBench(SoulParty party)
+        {
+            if (party == null || WaveActive) return;
+            if (!WaveBench.Remove(party.Number)) WaveBench.Add(party.Number);
+            Changed();
+        }
 
         // `hold`: the horde waits for the boss's entrance on screen (WaveHeld).
         public bool StartWave(bool hold = false)
@@ -97,7 +110,7 @@ namespace SoulMercenaries
             }
             WaveHeld = hold;
             WaveResultPending = 0;
-            var plan = PlanWave(wave, defenders.Count);
+            var plan = PlanWave(wave);
             var field = new SoulDungeonDay();
             int seed = WorldSeed ^ (wave * 104729);
             waveTrips.Clear();
@@ -116,6 +129,8 @@ namespace SoulMercenaries
         {
             if (trip.Wave <= 0 || WaveActive) return;
             bool held = waveTrips.Exists(t => t.Session.Finished);
+            var defenders = new List<SoulMercenary>();
+            foreach (var squad in waveTrips) foreach (var hero in squad.Party) if (!defenders.Contains(hero)) defenders.Add(hero);
             waveTrips.Clear();
             if (!held)
             {
@@ -123,8 +138,17 @@ namespace SoulMercenaries
                 return;
             }
             WavesCleared = Mathf.Max(WavesCleared, trip.Wave);
-            if (Victory) WonNow = true;
-            Changed(Victory ? $"{trip.Wave}차 웨이브 격퇴 — 마을을 끝까지 지켜냈습니다!" : $"{trip.Wave}차 웨이브 격퇴!");
+            WaveBench.Clear(); // a new wave: everyone stands again unless kept back anew
+            foreach (var hero in defenders) if (Roster.Contains(hero)) Chronicle(hero, $"{trip.Wave}차 웨이브 방어");
+            SoulHall.WaveHeld(this);
+            if (!Victory) { Changed($"{trip.Wave}차 웨이브 격퇴!"); return; }
+            WonNow = true;
+            var company = new List<SoulMercenary>(Roster);
+            foreach (var away in Away) foreach (var hero in away.Party) if (!company.Contains(hero)) company.Add(hero);
+            SoulHall.Victory(this, company);
+            string opened = Current == this ? SoulLegacy.RecordClear(Difficulty) : "";
+            EndingNote = opened;
+            Changed($"{trip.Wave}차 웨이브 격퇴 — 마을을 끝까지 지켜냈습니다!" + (opened.Length > 0 ? "\n" + opened : ""));
         }
     }
 }

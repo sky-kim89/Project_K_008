@@ -37,10 +37,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 5
   Damage:
-    Flat: 32.399998
+    Flat: 18
     Terms:
     - Stat: 19
-      Factor: 3.96
+      Factor: 2.2
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:

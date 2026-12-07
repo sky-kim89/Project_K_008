@@ -60,10 +60,12 @@ MonoBehaviour:
   ShedMinions: []
   ShedEvery: 0.12
   ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uB2AA\uC758 \uAD70\uC8FC"
   BossVisual: {fileID: 11400000, guid: 2656c30f8fbb2494c9adf1179b91c6b4, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Froggy
     Head: Froggy
@@ -80,4 +82,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: -1029269908, guid: e9c3fb1d3c781384a83c3b43e246e051, type: 3}
+  Portrait: {fileID: -51100067553296248, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

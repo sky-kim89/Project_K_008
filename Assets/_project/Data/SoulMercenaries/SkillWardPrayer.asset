@@ -135,10 +135,10 @@ MonoBehaviour:
   SelfBuffs:
   - Stat: 31
     Amount:
-      Flat: 6
+      Flat: 4.5
       Terms:
       - Stat: 20
-        Factor: 0.75
+        Factor: 0.375
       Minimum: -1e+9
       Maximum: 1e+9
   - Stat: 33

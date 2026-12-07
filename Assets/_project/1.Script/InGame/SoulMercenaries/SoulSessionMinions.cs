@@ -29,7 +29,7 @@ namespace SoulMercenaries
         {
             foreach (var old in Minions) if (old.Alive && old.Master == master && old.RaisedBy == skill) Crumble(old);
             float power = SoulSkillUsePolicy.Power(master, skill);
-            float life = Mathf.Max(3, SoulSkillUsePolicy.Duration(master, skill));
+            float life = Mathf.Max(3, SoulSkillUsePolicy.Duration(master, skill)) * (1 + Mathf.Max(0, master.Stats.Total(StatType.SummonMastery))); // 뼈의 군주
             for (int i = 0; i < skill.Minions.Length; i++)
             {
                 var data = skill.Minions[i];
@@ -75,10 +75,17 @@ namespace SoulMercenaries
             for (int i = Minions.Count - 1; i >= 0; i--)
             {
                 var raised = Minions[i];
-                if (!raised.Alive) { Minions.RemoveAt(i); routes.Remove(raised); continue; } // (its body stays in the view until it fades)
-                raised.Lifetime -= dt;
+                // Gone (killed, crumbled, time up, master down): the Death event is what makes the view lay the body down
+                // and fade it — without it a dead skeleton stayed standing on screen (Reward only reports Monsters).
                 var master = raised.Master;
-                if (raised.Lifetime <= 0 || master == null || !master.Alive) { Crumble(raised); Minions.RemoveAt(i); routes.Remove(raised); continue; }
+                if (raised.Alive) raised.Lifetime -= dt;
+                if (!raised.Alive || raised.Lifetime <= 0 || master == null || !master.Alive)
+                {
+                    Crumble(raised);
+                    Minions.RemoveAt(i); routes.Remove(raised);
+                    Emit(SoulEventKind.Death, null, raised);
+                    continue;
+                }
                 SoulCombat.TickResources(raised, dt);
                 float fromMaster = Vector2.Distance(raised.Position, master.Position);
                 SoulCombatant target = null;

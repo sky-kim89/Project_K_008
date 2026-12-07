@@ -27,8 +27,17 @@ namespace SoulMercenaries
             var history = caster.PatternHistory;
             // the opener when it can catch someone; a party out of its reach must not stall the boss
             if (!PracticeRandomBossPatterns && turn == 0 && list[0] != null && Aimed(caster, list[0], ref target)) return list[0];
+            // the most overdue first (2026-11-23): taking the first overdue one in list order let the front of a long list
+            // with many MaxGaps take every turn, and the patterns behind it never came at all
+            SoulTelegraphData overdue = null; SoulCombatant overdueTarget = null; int most = 0;
             foreach (var pattern in list)
-                if (pattern != null && pattern.MaxGap > 0 && Gap(caster, pattern) > pattern.MaxGap && Aimed(caster, pattern, ref target)) return pattern;
+            {
+                if (pattern == null || pattern.MaxGap <= 0) continue;
+                int late = Gap(caster, pattern) - pattern.MaxGap;
+                var aim = target;
+                if (late > most && Aimed(caster, pattern, ref aim)) { overdue = pattern; overdueTarget = aim; most = late; }
+            }
+            if (overdue != null) { target = overdueTarget; return overdue; }
             SoulTelegraphData best = null;
             SoulCombatant bestTarget = null;
             float bestScore = 0, totalScore = 0;

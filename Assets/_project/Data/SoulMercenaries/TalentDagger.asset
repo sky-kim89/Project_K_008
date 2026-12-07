@@ -24,7 +24,14 @@ MonoBehaviour:
   JobOnly: 
   Tiers:
   - Bonuses: []
-    Modifiers: []
+    Modifiers:
+    - Stat: 0
+      Value: 0.2
+      Scope: 0
+      Weapon: 
+      Kind: 0
+      School: 0
+      Skill: {fileID: 0}
     Motions: []
     Skills:
     - {fileID: 11400000, guid: 82ba867e94a53264aa0392f643dbc3a0, type: 2}
@@ -44,7 +51,7 @@ MonoBehaviour:
   - Bonuses: []
     Modifiers:
     - Stat: 0
-      Value: 0.1
+      Value: 0.2
       Scope: 0
       Weapon: 
       Kind: 0
@@ -77,7 +84,7 @@ MonoBehaviour:
       Value: 0.05
     Modifiers:
     - Stat: 0
-      Value: 0.15
+      Value: 0.3
       Scope: 0
       Weapon: 
       Kind: 0

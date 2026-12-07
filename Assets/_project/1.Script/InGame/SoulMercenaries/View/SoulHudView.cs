@@ -13,7 +13,7 @@ namespace SoulMercenaries
     //  │                         map (camera)                         └─────────┘     │
     //  ├──── supply bar (pouch · belt)                                                 ┤
     //  ├──────────── party cards (portrait · name · status │ bars below) ────────────────┤
-    public sealed class SoulHudView : MonoBehaviour
+    public sealed partial class SoulHudView : MonoBehaviour
     {
         const float TopHeight = 96, BottomHeight = 176, MinimapWidth = 400, MinimapHeight = 270, MinimapCellPixels = 5;
         const float Face = 78, FaceFeet = -49; // card portrait frame, the body sitting low in it
@@ -25,6 +25,9 @@ namespace SoulMercenaries
             public RectTransform Hp, Stamina, Mana, Statuses;
             public Image Crown;
             public string StatusKey;
+            public RectTransform Face;   // where a find flies to (SoulUiFlight)
+            public float FlashAt = -9;   // when one landed: the card glows its colour a moment
+            public Color FlashColor;
         }
 
         public SoulGameplayController Controller;
@@ -33,7 +36,7 @@ namespace SoulMercenaries
         RectTransform mapArea, minimapPanel, minimapBody;
         TextMeshProUGUI where, when, gold, preserve, vault, toastText, partyLabel;
         Button soulButton, toast, partyButton, foldButton, autoButton, aimButton, nextFloorButton;
-        Button villageButton, againButton, homeButton, speedButton;
+        Button villageButton, againButton, homeButton, speedButton, bagButton;
         RectTransform supplyBar, topBar;
         TextMeshProUGUI[] topLabels;
         readonly HashSet<TextMeshProUGUI> reportedLabels = new HashSet<TextMeshProUGUI>();
@@ -45,9 +48,13 @@ namespace SoulMercenaries
         float toastTime;
         bool minimapFolded, resultShown;
         SoulWaveStage waveStage;
+        SoulTripEndStage tripEnd;
         float waveEndedAt;
         float cardWidth = 326;
-        int knownStash, knownLoot;
+        int knownStash;
+        const float FlashTime = .7f;
+        float bagFlashAt = -9;
+        Color bagFlashColor;
         System.Action toastAction;
 
         SoulDungeonSession Session => Controller.Session;
@@ -85,6 +92,33 @@ namespace SoulMercenaries
             toastTime = onClick != null ? 4f : 2f;
         }
 
+        // A find (gear, a soul) flies from where it was in the world to this mercenary's card; the card lights up in its colour.
+        public void FlyToHero(SoulMercenary hero, Vector3 world, Sprite icon, Color color, float power, float delay)
+        {
+            int index = Session.Mercenaries.IndexOf(hero);
+            if (index < 0 || index >= cards.Count || World == null || hudRoot == null) return;
+            var card = cards[index];
+            SoulUiFlight.Launch(hudRoot, World.Camera.WorldToScreenPoint(world), card.Face, icon, color, power, delay, () =>
+            {
+                card.FlashAt = Time.unscaledTime;
+                card.FlashColor = color;
+            });
+        }
+
+        // … or to the bag (nobody needed it).
+        public void FlyToBag(Vector3 world, Sprite icon, Color color, float power, float delay)
+        {
+            if (bagButton == null || World == null || hudRoot == null || !bagButton.gameObject.activeInHierarchy) return;
+            SoulUiFlight.Launch(hudRoot, World.Camera.WorldToScreenPoint(world), (RectTransform)bagButton.transform, icon, color, power, delay, () =>
+            {
+                bagFlashAt = Time.unscaledTime;
+                bagFlashColor = color;
+            });
+        }
+
+        // 0 … 1: how much of a landed find's glow is left
+        static float Flash(float at) => Mathf.Clamp01(1 - (Time.unscaledTime - at) / FlashTime);
+
         // Start, not Awake: the controller creates the session in its Awake.
         void Start()
         {
@@ -96,6 +130,7 @@ namespace SoulMercenaries
             BuildTopBar(root);
             BuildSupplyBar(root);
             BuildMinimap(root);
+            BuildBossHud(root);
             BuildBottomBar(root);
             BuildToast(root);
             BuildResult(root);
@@ -104,11 +139,16 @@ namespace SoulMercenaries
             if (InTournament)
             {
                 // the arena: watched, not played — no orders, no supplies, no way out to the village or another party
-                foreach (var button in new Component[] { autoButton, aimButton, soulButton, partyButton, homeButton, gold.transform.parent, preserve.transform.parent, vault.transform.parent, supplyBar, tripTabs })
+                foreach (var button in new Component[] { autoButton, aimButton, soulButton, bagButton, partyButton, homeButton, gold.transform.parent, preserve.transform.parent, vault.transform.parent, supplyBar, tripTabs })
                     button.gameObject.SetActive(false);
                 SoulTournamentStage.Attach(gameObject, Controller, hudRoot);
             }
             else if (Session.Wave && Controller.FromVillage) waveStage = SoulWaveStage.Attach(gameObject, Controller, this, hudRoot); // the boss's entrance; the wave's end
+            else if (Controller.FromVillage)
+            {
+                SoulBossStage.Attach(gameObject, Controller, this, hudRoot); // a boss met on screen: its entrance
+                tripEnd = SoulTripEndStage.Attach(gameObject, Controller, hudRoot); // the trip over: straight to its result
+            }
         }
 
         // ── construction ─────────────────────────────────────────
@@ -153,6 +193,8 @@ namespace SoulMercenaries
             SoulUi.Layout(partyButton.gameObject, 170, 80);
             soulButton = SoulUi.Button(right, "영혼", SoulUi.TabInactive, () => OpenPopup(SoulMercenaryPopup.Tab.Souls), 28, SoulIconSet.Ui("soul"));
             SoulUi.Layout(soulButton.gameObject, 150, 80);
+            bagButton = SoulUi.Button(right, "0", SoulUi.TabInactive, ToggleBag, 28, SoulLootArt.Bag);
+            SoulUi.Layout(bagButton.gameObject, 120, 80);
             var settings = SoulUi.Button(right, "", SoulUi.TabInactive, () => PopupManager.Instance?.Open(PopupType.Settings), 28, SoulIconSet.Ui("gear"));
             SoulUi.Layout(settings.gameObject, 80, 80);
             SoulTooltip.Attach(settings, SoulIconSet.Ui("gear"), "설정", () => new List<SoulLine>());
@@ -344,6 +386,7 @@ namespace SoulMercenaries
             // portrait top left; name, action and statuses beside it; the bars along the bottom
             var face = SoulUi.Panel("Face", rect, new Color(0, 0, 0, .35f), true).rectTransform;
             SoulUi.Place(face, new Vector2(0, 1), new Vector2(0, 1), new Vector2(8, -8 - Face), new Vector2(8 + Face, -8));
+            card.Face = face;
             face.gameObject.AddComponent<RectMask2D>();
             card.Portrait = SoulUi.Icon(face, null, 10, "Sprite");
             card.Portrait.rectTransform.anchorMin = card.Portrait.rectTransform.anchorMax = new Vector2(.5f, 0);
@@ -456,7 +499,8 @@ namespace SoulMercenaries
             {
                 int progress = SoulCampaign.ProgressWith(quest, Session);
                 string state = progress >= quest.Goal ? SoulUi.Colored("완료", SoulUi.Good) : $"<color=#{SoulUi.Hex(SoulUi.SubText)}>{progress}/{quest.Goal}</color>";
-                lines.Append($"\n[{quest.GradeName}] {quest.Title}  {state}");
+                string urgent = quest.Urgent ? SoulUi.Colored("긴급 ", new Color(1f, .56f, .24f)) : "";
+                lines.Append($"\n{urgent}[{quest.GradeName}] {quest.Title}  {state}");
             }
             string text = lines.ToString();
             if (questText.text != text) questText.text = text;
@@ -512,6 +556,7 @@ namespace SoulMercenaries
         void Update()
         {
             if (Session == null || cards.Count == 0) return;
+            RefreshBossHud();
             // what the party is doing, only when it is something (camping, a scroll being read, stranded …)
             string doing = Session.RecallLeft > 0 ? SoulUi.Colored($"귀환 주문 {Session.RecallLeft:0.0}초", SoulUi.Good)
                 : Session.Camping > 0 ? "야영 중" : Session.Plan == SoulPartyPlan.Fallback ? SoulUi.Colored("후퇴 중", SoulUi.Bad)
@@ -543,13 +588,12 @@ namespace SoulMercenaries
             if (Session.Stash.Count > knownStash)
                 Toast($"{Session.Stash[Session.Stash.Count - 1].Soul.OriginMonster}의 영혼 획득 — 눌러서 보관함 열기", () => OpenPopup(SoulMercenaryPopup.Tab.Souls));
             knownStash = Session.Stash.Count;
-            if (Session.Inventory.Count > knownLoot)
-            {
-                var names = new List<string>();
-                for (int i = knownLoot; i < Session.Inventory.Count; i++) names.Add(Session.Inventory[i].Name);
-                Toast("장비 획득: " + string.Join(", ", names));
-            }
-            knownLoot = Session.Inventory.Count;
+            // the bag: how much gear this trip found (a find landing in it lights it up a moment)
+            SoulUi.SetLabel(bagButton, Session.Tally.Items.Count.ToString());
+            float bagGlow = Flash(bagFlashAt);
+            bagButton.GetComponent<Image>().color = Color.Lerp(bagOpen ? SoulUi.TabActive : SoulUi.TabInactive, bagFlashColor, .7f * bagGlow);
+            bagButton.transform.localScale = Vector3.one * (1 + .18f * bagGlow);
+            RefreshBag();
 
             RefreshCards();
             if (!InTournament)
@@ -573,6 +617,11 @@ namespace SoulMercenaries
                 // others fight on, its own box — after a moment, so the last of them settling is not taken for that
                 if (waveEndedAt <= 0) waveEndedAt = Time.unscaledTime;
                 if (waveStage.Ending || Time.unscaledTime - waveEndedAt < 1f) return;
+            }
+            if (ended && tripEnd != null && tripEnd.Takes)
+            {
+                if (result.activeSelf) result.SetActive(false); // (a box left open on the last floor)
+                return; // out of the dungeon: the village's summary, no box
             }
             if (ended && !resultShown && !(Controller.FromVillage && Session.HasNextFloor && Session.AutoControl)) ShowResult();
         }
@@ -601,7 +650,9 @@ namespace SoulMercenaries
             {
                 var hero = Session.Mercenaries[i];
                 var card = cards[i];
-                card.Background.color = i == Controller.SelectedHero ? new Color(.17f, .25f, .45f) : SoulUi.SlotBg;
+                float glow = Flash(card.FlashAt);
+                card.Background.color = Color.Lerp(i == Controller.SelectedHero ? new Color(.17f, .25f, .45f) : SoulUi.SlotBg, card.FlashColor, .55f * glow);
+                card.Face.localScale = Vector3.one * (1 + .15f * glow);
                 card.Crown.enabled = hero == Session.Leader && card.Crown.sprite != null;
                 card.Portrait.sprite = World != null ? World.Portrait(hero) : null;
                 SoulPortraits.Fit(card.Portrait, hero, FaceFeet, Face);
@@ -630,7 +681,7 @@ namespace SoulMercenaries
                 if (hero.Wounds > 0) Tag(card.Statuses, SoulIconSet.Status(SoulStatus.Bleed), $"{hero.Wounds}", SoulUi.Bad);
                 foreach (var status in hero.Statuses) SoulUi.Icon(card.Statuses, SoulIconSet.Status(status.Kind), 24);
                 foreach (var buff in hero.TimedBuffs)
-                    if (buff.Id != SoulCombat.StatusBuffId && buff.Id != SoulFatigue.BuffId) SoulUi.Icon(card.Statuses, SoulDescribe.BuffIcon(buff), 24);
+                    if (buff.Id != SoulCombat.StatusBuffId && buff.Id != SoulFatigue.BuffId) SoulUi.Icon(card.Statuses, SoulDescribe.BuffIcon(buff, hero), 24);
             }
         }
 
@@ -639,7 +690,8 @@ namespace SoulMercenaries
             resultShown = true;
             result.SetActive(true);
             PopupManager.Instance?.CloseAll();
-            resultTitle.text = Session.Recalled ? (Session.Wave ? "탈출" : "귀환") : !Session.Finished ? "용병단 전멸" : Session.Wave ? $"{Session.WavePlan.Number}차 웨이브 격퇴" : Session.HasNextFloor ? $"{Session.Floor}층 돌파" : "최종 8층 돌파!";
+            resultTitle.text = Session.Recalled ? (Session.Wave ? "탈출" : "귀환") : !Session.Finished ? "용병단 전멸" : Session.Wave ? $"{Session.WavePlan.Number}차 웨이브 격퇴"
+                : Session.Challenge ? $"보스 훈련소 {Session.Floor}층 격파!" : Session.HasNextFloor ? $"{Session.Floor}층 돌파" : $"최종 {Session.Floor}층 돌파!";
             nextFloorButton.gameObject.SetActive(Session.HasNextFloor);
             villageButton.gameObject.SetActive(Controller.FromVillage);
             againButton.gameObject.SetActive(!Controller.FromVillage);
@@ -653,7 +705,7 @@ namespace SoulMercenaries
             {
                 body.AppendLine(Session.Events.Count > 0 ? Session.Events[0] : "전리품을 들고 마을로 돌아갑니다.");
                 body.AppendLine($"획득 금화 {Session.Gold} · 장비 {Session.Inventory.Count}개 · 가져간 영혼 {Session.Vault.Count}개");
-                foreach (var hero in Session.Mercenaries) if (!hero.Alive) body.AppendLine(SoulUi.Colored(SoulCampaign.FallenText(hero.Name), SoulUi.Bad));
+                foreach (var hero in Session.Mercenaries) if (!hero.Alive) body.AppendLine(SoulUi.Colored(SoulCampaign.FallenText(hero.Name, Session.Challenge), SoulUi.Bad));
             }
             else if (Session.Finished)
             {
@@ -661,11 +713,11 @@ namespace SoulMercenaries
                 int kept = Session.Stash.FindAll(drop => drop.Preserved).Count;
                 body.AppendLine($"영혼석에 담은 영혼 {Session.Vault.Count + kept}개 · 임시 보관함 {Session.Stash.Count - kept}개");
                 foreach (var hero in Session.Mercenaries) if (hero.Alive) body.AppendLine($"{hero.Name}  {hero.LevelText}  영혼 {hero.Souls.Count}");
-                foreach (var hero in Session.Mercenaries) if (!hero.Alive) body.AppendLine(SoulUi.Colored(SoulCampaign.FallenText(hero.Name), SoulUi.Bad));
+                foreach (var hero in Session.Mercenaries) if (!hero.Alive) body.AppendLine(SoulUi.Colored(SoulCampaign.FallenText(hero.Name, Session.Challenge), SoulUi.Bad));
                 foreach (var line in Session.MentalReport) body.AppendLine(SoulUi.Colored(line, SoulUi.Good));
                 if (trip != null && trip.Waiting) body.AppendLine(SoulUi.Colored($"더 내려갈 층이 없습니다 — 원정대는 {SoulClock.HourMinute(trip.ReturnAt)}에 마을로 돌아옵니다", SoulUi.Accent));
             }
-            else body.AppendLine("모든 용병이 쓰러졌습니다.\n임시 보관함의 영혼은 사라졌습니다." + (Controller.FromVillage ? (SoulCampaign.DeathIsFinal ? "\n쓰러진 용병은 모두 사망했습니다." : $"\n쓰러진 용병은 부상 {SoulCampaign.FallenWounds}로 마을에 실려 갑니다.") : ""));
+            else body.AppendLine("모든 용병이 쓰러졌습니다.\n임시 보관함의 영혼은 사라졌습니다." + (Controller.FromVillage ? (SoulCampaign.DeathIsFinalIn(Session.Challenge) ? "\n쓰러진 용병은 모두 사망했습니다." : $"\n쓰러진 용병은 부상 {SoulCampaign.FallenWounds}로 마을에 실려 갑니다.") : ""));
             resultBody.text = body.ToString();
         }
     }

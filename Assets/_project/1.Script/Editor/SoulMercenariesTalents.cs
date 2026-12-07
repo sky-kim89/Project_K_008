@@ -136,33 +136,35 @@ public static partial class SoulMercenariesContentCreator
         var sword = Talent("TalentSword", "sword", "검술", SoulTalentKind.Weapon, "검을 다루는 재능. 검 스킬을 쓸 수 있습니다.", P("Slash").Icon, new[] { "sword" },
             Tier(), Tier(Mod(Dmg, .1f)), Tier(Mod(Spd, .1f), Mod(Cd, .1f)), Tier(Mod(Dmg, .1f), B(StatType.CritChance, .03f)), Tier(Mod(Dmg, .1f), Mod(Cd, .1f), Mod(Cost, .1f)));
         var heavy = Talent("TalentHeavy", "heavy", "중병기술", SoulTalentKind.Weapon, "도끼와 둔기를 휘두르는 재능.", P("Swing").Icon, new[] { "axe", "mace" },
-            Tier(), Tier(Mod(Dmg, .1f)), Tier(Mod(Kb, .25f), Mod(St, .2f)), Tier(Mod(Dmg, .1f), B(StatType.Strength, 2)), Tier(Mod(Dmg, .15f), Mod(Spd, .1f)));
+            Tier(), Tier(Mod(Dmg, .1f)), Tier(Mod(Kb, .25f), Mod(St, .2f)), Tier(Mod(Dmg, .1f), B(StatType.Strength, 2), B(StatType.MaxStamina, 10)), Tier(Mod(Dmg, .15f), Mod(Spd, .1f)));
         var spear = Talent("TalentSpear", "spear", "창술", SoulTalentKind.Weapon, "긴 창으로 찌르는 재능.", P("Thrust").Icon, new[] { "spear" },
             Tier(), Tier(Mod(Rng, .3f)), Tier(Mod(Dmg, .1f)), Tier(Mod(Spd, .1f), Mod(St, .2f)), Tier(Mod(Dmg, .15f), Mod(Rng, .3f)));
+        // 궁술·단검술 carry more 피해 than the melee arts (+70% at Lv.5, from Lv.1): user 2026-11-19, archers and assassins are the
+        // dealers and fell behind the swordsman and even the guardian.
         var dagger = Talent("TalentDagger", "dagger", "단검술", SoulTalentKind.Weapon, "단검으로 빠르게 찌르고 던지는 재능.", P("ThrowingKnife").Icon, new[] { "dagger" },
-            Tier(), Tier(Mod(Spd, .1f)), Tier(Mod(Dmg, .1f), Mod(St, .2f)), Tier(Mod(Cd, .15f)), Tier(Mod(Dmg, .15f), B(StatType.CritChance, .05f)));
+            Tier(Mod(Dmg, .2f)), Tier(Mod(Spd, .1f)), Tier(Mod(Dmg, .2f), Mod(St, .2f)), Tier(Mod(Cd, .15f)), Tier(Mod(Dmg, .3f), B(StatType.CritChance, .05f)));
         var archery = Talent("TalentArchery", "archery", "궁술", SoulTalentKind.Weapon, "활을 쏘는 재능. 활쏘기와 활 스킬을 쓸 수 있습니다.", P("Bow").Icon, new[] { "bow" },
-            Tier(P("KeepDistance")), Tier(Mod(Dmg, .1f)), Tier(Mod(Rng, .5f), Mod(Spd, .1f)), Tier(Mod(Area, .15f), B(StatType.Accuracy, .05f)), Tier(Mod(Dmg, .15f), Mod(Cd, .15f)));
+            Tier(P("KeepDistance"), Mod(Dmg, .2f)), Tier(Mod(Dmg, .2f)), Tier(Mod(Rng, .5f), Mod(Spd, .1f)), Tier(Mod(Area, .15f), B(StatType.Accuracy, .05f)), Tier(Mod(Dmg, .3f), Mod(Cd, .15f)));
         var brawl = Talent("TalentBrawl", "brawl", "격투술", SoulTalentKind.Weapon, "클로와 주먹으로 싸우는 재능.", P("Claw").Icon, new[] { "claw", "fist" },
-            Tier(), Tier(Mod(Spd, .1f)), Tier(Mod(Dmg, .1f)), Tier(Mod(Cost, .15f), Mod(Kb, .2f)), Tier(Mod(Dmg, .15f), Mod(Spd, .1f)));
+            Tier(), Tier(Mod(Spd, .1f)), Tier(Mod(Dmg, .1f)), Tier(Mod(Cost, .15f), Mod(Kb, .2f), B(StatType.StaminaRegen, 1)), Tier(Mod(Dmg, .15f), Mod(Spd, .1f)));
         // ── body talents ──
         var shield = Talent("TalentShield", "shield", "방패술", SoulTalentKind.Body, "공격을 막아 내고 동료를 지키는 재능.", P("Guard").Icon, null,
-            Tier(P("Guard")), Tier(P("Cover"), Mod(Dur, .15f)), Tier(B(StatType.Durability, 2), Mod(Cd, .1f)), Tier(B(StatType.KnockbackResist, .15f), Mod(Dur, .15f)), Tier(Mod(Sup, .15f), Mod(Cd, .1f)));
+            Tier(P("Guard")), Tier(P("Cover"), Mod(Dur, .15f)), Tier(B(StatType.Durability, 2), Mod(Cd, .1f), B(StatType.MaxStamina, 10)), Tier(B(StatType.KnockbackResist, .15f), Mod(Dur, .15f)), Tier(Mod(Sup, .15f), Mod(Cd, .1f)));
         var acrobat = Talent("TalentAcrobatics", "acrobatics", "곡예", SoulTalentKind.Body, "몸을 날려 공격 범위에서 벗어나는 재능.", P("Roll").Icon, null,
-            Tier(P("Dodge")), Tier(P("Roll")), Tier(B(StatType.Evasion, .1f)), Tier(B(StatType.MoveSpeed, .1f)), Tier(B(StatType.Evasion, .1f), B(StatType.Agility, 2)));
+            Tier(P("Dodge")), Tier(P("Roll")), Tier(B(StatType.Evasion, .1f)), Tier(B(StatType.MoveSpeed, .1f), B(StatType.StaminaRegen, 1)), Tier(B(StatType.Evasion, .1f), B(StatType.Agility, 2)));
         // ── magic talents: casting from a distance; a staff in hand (지팡이의 마력) ──
         var elemental = Talent("TalentElemental", "elemental", "원소 마법", SoulTalentKind.Magic, "불·얼음·번개를 다루는 공격 마법의 재능.", P("MagicCast").Icon, null,
-            Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Dmg, .1f)), Tier(Mod(Spd, .1f), Mod(Area, .1f)), Tier(Mod(Cost, .1f), Mod(Dmg, .1f)), Tier(Mod(Dmg, .15f), Mod(Cd, .1f), Mod(Dur, .15f)));
+            Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Dmg, .1f), B(StatType.MaxStamina, 10)), Tier(Mod(Spd, .1f), Mod(Area, .1f)), Tier(Mod(Cost, .1f), Mod(Dmg, .1f)), Tier(Mod(Dmg, .15f), Mod(Cd, .1f), Mod(Dur, .15f)));
         var holy = Talent("TalentHoly", "holy", "신성 마법", SoulTalentKind.Magic, "치유와 축복, 정화의 재능.", P("Prayer").Icon, null,
-            Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Sup, .1f)), Tier(Mod(Cd, .1f)), Tier(Mod(Spd, .1f), Mod(Dur, .15f)), Tier(Mod(Sup, .15f), Mod(Cost, .1f)));
+            Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Sup, .1f)), Tier(Mod(Cd, .1f), B(StatType.StaminaRegen, 1)), Tier(Mod(Spd, .1f), Mod(Dur, .15f)), Tier(Mod(Sup, .15f), Mod(Cost, .1f)));
         var spirit = Talent("TalentSpirit", "spirit", "정령술", SoulTalentKind.Magic, "정령을 불러 곁에 두는 재능.", P("NatureCommunion").Icon, null,
-            Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Dmg, .1f)), Tier(Mod(Dur, .15f), Mod(Cd, .1f)), Tier(Mod(Area, .15f)), Tier(Mod(Dmg, .15f), Mod(Spd, .1f)));
+            Tier(P("KeepDistance"), B(StatType.StaffBound, bound)), Tier(Mod(Dmg, .1f)), Tier(Mod(Dur, .15f), Mod(Cd, .1f)), Tier(Mod(Area, .15f), B(StatType.StaminaRegen, 1)), Tier(Mod(Dmg, .15f), Mod(Spd, .1f)));
         // ── race talents: how the race moves and defends, its instincts ──
         var adaptability = Talent("TalentAdaptability", "adaptability", "적응력", SoulTalentKind.Race, "무엇이든 익히는 인간의 재능.", Pa("PassiveAdaptability").Icon, null,
-            Tier(P("Guard"), P("Approach"), Pa("PassiveAdaptability")), Tier(ModAll(Cost, .05f)), Tier(B(StatType.Will, 1), ModAll(Cd, .05f)), Tier(ModAll(Dmg, .05f)), Tier(ModAll(Cost, .05f), ModAll(Dmg, .05f)));
+            Tier(P("Guard"), P("Approach"), Pa("PassiveAdaptability")), Tier(ModAll(Cost, .05f)), Tier(B(StatType.Will, 1), ModAll(Cd, .05f), B(StatType.StaminaRegen, 1)), Tier(ModAll(Dmg, .05f)), Tier(ModAll(Cost, .05f), ModAll(Dmg, .05f)));
         adaptability.RaceOnly = "인간";
         var sturdy = Talent("TalentSturdy", "sturdy", "강인한 육체", SoulTalentKind.Race, "쉽게 밀리지도 지치지도 않는 드워프의 몸.", Pa("PassiveSturdyBuild").Icon, null,
-            Tier(P("Guard"), P("Approach"), Pa("PassiveSturdyBuild"), Pa("PassiveEndurance")), Tier(B(StatType.Durability, 2)), Tier(B(StatType.Vitality, 2)), Tier(B(StatType.KnockbackResist, .1f)),
+            Tier(P("Guard"), P("Approach"), Pa("PassiveSturdyBuild"), Pa("PassiveEndurance")), Tier(B(StatType.Durability, 2)), Tier(B(StatType.Vitality, 2), B(StatType.MaxStamina, 15)), Tier(B(StatType.KnockbackResist, .1f)),
             Tier(ModWeapon("axe", Dmg, .1f), ModWeapon("mace", Dmg, .1f)));
         sturdy.RaceOnly = "드워프";
         var senses = Talent("TalentSenses", "senses", "정교한 감각", SoulTalentKind.Race, "멀리 보고 가볍게 비켜서는 엘프의 감각.", Pa("PassivePreciseSenses").Icon, null,

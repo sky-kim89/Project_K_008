@@ -69,7 +69,18 @@ namespace SoulMercenaries
         const float LeadIn = .7f;
         float leadIn;
 
-        static readonly string[] MercenaryFilters = { "전체", "물리", "마법", "지원", "영혼" };
+        static readonly string[] MercenaryFilters = { "전체", "물리", "마법", "지원", "영혼", "신규" };
+        // 신규: the latest batch of skills (2026-12-04 필살기 + 직업 스킬 보충), to look them over together.
+        // Replace the list when the next batch comes in.
+        static readonly HashSet<string> NewSkills = new HashSet<string>
+        {
+            "SkillUltSwordCleave", "SkillUltIronFortress", "SkillUltSirius", "SkillUltArchangel", "SkillUltSkyfallFist", "SkillUltArcaneTide",
+            "SkillUltHuntBegins", "SkillUltBreakthrough", "SkillUltSunfall", "SkillUltAbsoluteZero", "SkillUltShadowDance", "SkillUltCrusade",
+            "SkillUltRuinCurse", "SkillUltGreatSpirit", "SkillUltDeathLord", "SkillUltElementDance", "SkillUltTrueDragonBreath", "SkillUltSoulProcession",
+            "SkillGuardReflect", "SkillFrostArrow", "SkillBrawlThrow", "SkillArcaneBlink", "SkillPowderTrap", "SkillBloodTip", "SkillFlameCloak",
+            "SkillIceBarrier", "SkillSilentBlade", "SkillPhantomDance", "SkillLightChain", "SkillPainChain", "SkillPlagueCloud", "SkillGustBurst",
+            "SkillBoneSpikes", "SkillSpbManaWard", "SkillDrgScaleArmor", "SkillDrgTailSweep", "SkillSbnSoulTransfusion", "SkillSbnWanderingWraith",
+        };
         static readonly string[] MonsterFilters = { "전체", "물리", "마법", "지원", "패턴" };
 
         List<Entry> mercenaryEntries, monsterEntries, heroEntries;
@@ -127,6 +138,9 @@ namespace SoulMercenaries
 
         // ── what an entry is ──
         static string JobOf(SoulActiveSkillData skill) => !string.IsNullOrEmpty(skill.RequiredJob) ? skill.RequiredJob : skill.OriginJob;
+        // the job and the jobs it is shared with (성기사 uses some 성직자·수호자 skills): under each one's filter
+        static IEnumerable<string> JobsOf(SoulActiveSkillData skill)
+            => new[] { JobOf(skill) }.Concat(skill.SharedJobs ?? Array.Empty<string>()).Where(j => !string.IsNullOrEmpty(j));
         static bool Magic(SoulActiveSkillData skill) => skill.DamageSchool == SoulDamageSchool.Magic || SoulSkillUsePolicy.Magical(skill);
         // An action skill (발차기, 응급 처치) does what its action does: a support action helps, any other strikes.
         static bool Helps(SoulActiveSkillData skill)
@@ -140,7 +154,7 @@ namespace SoulMercenaries
         {
             if (entry.Hero != null) return entry.Hero.Job;
             string kind = entry.Pattern != null ? "패턴" : Kind(entry);
-            if (!MonsterMode) { string job = JobOf(entry.Skill); return string.IsNullOrEmpty(job) ? kind : kind + " · " + job; }
+            if (!MonsterMode) { string job = string.Join("·", JobsOf(entry.Skill)); return string.IsNullOrEmpty(job) ? kind : kind + " · " + job; }
             return kind + " · " + entry.Owners[0].Name + (entry.Owners.Count > 1 ? $" 외 {entry.Owners.Count - 1}" : "");
         }
 
@@ -161,7 +175,8 @@ namespace SoulMercenaries
                 case 0: return true;
                 case 1: case 2: case 3: return Kind(entry) == filters[filter];
                 case 4: return MonsterMode ? entry.Pattern != null : (entry.Skill.SoulId ?? "").StartsWith("soul_");
-                default: return !MonsterMode && JobOf(entry.Skill) == filters[filter];
+                case 5: return !MonsterMode && NewSkills.Contains(entry.Skill.name);
+                default: return !MonsterMode && JobsOf(entry.Skill).Contains(filters[filter]);
             }
         }
 
@@ -235,7 +250,7 @@ namespace SoulMercenaries
             MonsterMode = monsters; AutoMode = false;
             filter = 0;
             filters = monsters ? MonsterFilters
-                : MercenaryFilters.Concat(mercenaryEntries.Select(e => JobOf(e.Skill)).Where(j => !string.IsNullOrEmpty(j)).Distinct().OrderBy(j => j)).ToArray();
+                : MercenaryFilters.Concat(mercenaryEntries.SelectMany(e => JobsOf(e.Skill)).Distinct().OrderBy(j => j)).ToArray();
             if (dropdown != null)
             {
                 dropdown.ClearOptions();
@@ -440,9 +455,10 @@ namespace SoulMercenaries
             }
         }
 
-        // its warning still standing, its bolt still flying
+        // its warning still standing, its bolt still flying, the caster still up in the air (용기사's leaps land later)
         bool Casting => Session.Telegraphs.Exists(t => t.Caster == Caster && !t.Struck)
-                        || Session.SkillProjectiles.Any(p => p.Owner == Caster && !p.Finished);
+                        || Session.SkillProjectiles.Any(p => p.Owner == Caster && !p.Finished)
+                        || Caster.AirTime > 0;
 
         void Update()
         {
@@ -471,7 +487,7 @@ namespace SoulMercenaries
                     // once it has gone off and settled, from the start again
                     quiet = Uses > 0 && !Casting ? quiet + dt : 0;
                     bool settled = quiet >= RepeatGap && (Session.FieldCount == 0 || quiet >= FieldWait); // a field gets a while to show
-                    bool failed = Uses == 0 && forcedAt >= 0 && rescueAt < 0 && simulated - forcedAt >= FailWait;
+                    bool failed = Uses == 0 && forcedAt >= 0 && rescueAt < 0 && simulated - forcedAt >= FailWait && Caster.AirTime <= 0;
                     if (settled || failed) ResetRun();
                 }
             }

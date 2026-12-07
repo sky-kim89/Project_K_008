@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_fabian
+  m_EditorClassIdentifier: 
+  Id: fabian
+  DisplayName: "\uD30C\uBE44\uC548"
+  Template: {fileID: 11400000, guid: e8e76b69a7504e647b1f52d131998572, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Title: 
+  Concept: "\uC11C\uB298\uD55C \uAC80\uC744 \uC4F0\uB294 \uC5D8\uD504 \uAC80\uC0AC\uC785\uB2C8\uB2E4."
+  Synopsis: "\uB208 \uB36E\uC778 \uC5D8\uD504 \uB9C8\uC744\uC758 \uACBD\uBE44\uBCD1.
+    \uCD94\uC704\uC5D0 \uBB34\uB38C\uC9C4 \uC190\uC73C\uB85C \uAC80\uC744 \uC950\uB2E4
+    \uBCF4\uB2C8 \uAC80\uB0A0\uC5D0 \uC11C\uB9AC\uAC00 \uC549\uAE30 \uC2DC\uC791\uD588\uB2E4.
+    \uBCF8\uC778\uC740 \uADF8\uAC8C \uB9C8\uBC95\uC778 \uC904 \uBAB0\uB790\uB2E4."
+  Up: 19
+  Down: 17
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 7197c533bc3dca44083a5c284cf2d26f, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#C0D8F0
+    Horns: 
+    Armor: ElfTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

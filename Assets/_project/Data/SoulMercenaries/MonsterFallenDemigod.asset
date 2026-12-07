@@ -33,7 +33,7 @@ MonoBehaviour:
   Passives: []
   Height: 3.1
   Weight: 240
-  Experience: 30
+  Experience: 34
   Gold: 40
   DroppedSoul: {fileID: 11400000, guid: 80a85c6549c7ebc48a57c67f935291d5, type: 2}
   Guardian: 1
@@ -59,10 +59,12 @@ MonoBehaviour:
   ShedMinions: []
   ShedEvery: 0.12
   ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uC131\uD658\uC758 \uD3EC\uC2DD\uC790"
   BossVisual: {fileID: 11400000, guid: f1858f39f2c17e543bb6b07b0cb599e3, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Demigod
     Head: Demigod
@@ -79,4 +81,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: -271142816, guid: 99f8da0dea3140a4cb642156ee81e136, type: 3}
+  Portrait: {fileID: 1571289182832696185, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

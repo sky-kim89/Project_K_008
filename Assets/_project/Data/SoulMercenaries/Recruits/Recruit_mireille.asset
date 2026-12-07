@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_mireille
+  m_EditorClassIdentifier: 
+  Id: mireille
+  DisplayName: "\uBBF8\uB808\uC720"
+  Template: {fileID: 11400000, guid: e8e76b69a7504e647b1f52d131998572, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uD559\uC6D0\uC758 \uC774\uB2E8\uC544"
+  Concept: "\uB9C8\uBC95\uC774 \uAC15\uD55C \uB300\uC2E0 \uAC80\uC774 \uAC00\uBCCD\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uB9C8\uBC95 \uD559\uC6D0 \uCD5C\uC5F0\uC18C \uC218\uC11D. \uC9C0\uD321\uC774
+    \uB300\uC2E0 \uAC80\uC744 \uC4F0\uACA0\uB2E4\uACE0 \uC120\uC5B8\uD574 \uD559\uC6D0\uC744
+    \uBC1C\uCE75 \uB4A4\uC9D1\uC5C8\uB2E4. \uAC80\uC774 \uC9C0\uD321\uC774\uBCF4\uB2E4
+    \uB0AB\uB2E4\uB294 \uB17C\uBB38\uC744 \uC544\uC9C1 \uC4F0\uB294 \uC911\uC774\uB2E4."
+  Up: 19
+  Down: 17
+  Stats:
+  - Stat: 19
+    Value: 8
+  - Stat: 20
+    Value: 2
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ef4c01db47eb2fa43aa6960f4f32b252, type: 2}
+  - {fileID: 11400000, guid: e5a5496a3ff24aa4e8afac808229e134, type: 2}
+  - {fileID: 11400000, guid: b52e806687236b04f867f9455a29c664, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: e52c16960165dff41a8e4e8be320c575, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair12#6040A0
+    Horns: 
+    Armor: BlueWizardTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

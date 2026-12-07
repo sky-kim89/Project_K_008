@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe6e5d00f62f35b4e99aa0f897dfa482, type: 3}
+  m_Name: BossActionDeep_king_crown
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: 47513a70e6e071c49b531757e72497fe, type: 2}
+  Frames:
+  - {fileID: -805952423, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: 1618372102, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: 317943069, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: 778760894, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -1283083233, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -1470430348, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 2
+  RecoveryFrames: 2
+  ActiveTime: 1.9
+  Recovery: 0.8
+  PulseInterval: 0.9
+  HitAtEnd: 0
+  HitEachTargetOnce: 0
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.4
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 6
+  JumpHeight: 2
+  Lines: 4
+  Merge: 18
+  Volleys: 3
+  VolleyTurn: 28

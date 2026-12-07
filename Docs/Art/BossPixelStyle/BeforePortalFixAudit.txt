@@ -1,0 +1,34 @@
+Current project audit; no art reapplication or regeneration.
+Floor 1: MonsterCrystalGolem / BossVisualCrystalGolem; mapped 120/120; missing map refs 0
+  idle_0 => Assets/_project/3.Textures/Bosses/CrystalGolem/PixelV2/Base.png
+  walk_a_0 => Assets/_project/3.Textures/Bosses/CrystalGolem/PixelV2/Base.png
+  death_0 => Assets/_project/3.Textures/Bosses/CrystalGolem/PixelV2/Base.png
+Floor 2: MonsterToadLord / BossVisualToadLord; mapped 126/126; missing map refs 0
+  idle_0 => Assets/_project/3.Textures/Bosses/ToadLord/PixelV2/Base.png
+  walk_a_0 => Assets/_project/3.Textures/Bosses/ToadLord/PixelV2/Base.png
+  death_0 => Assets/_project/3.Textures/Bosses/ToadLord/PixelV2/Base.png
+Floor 3: MonsterGuardian / BossVisualBurrower; mapped 120/120; missing map refs 0
+  idle_0 => Assets/_project/3.Textures/Bosses/Burrower/PixelV2/Base.png
+  walk_a_0 => Assets/_project/3.Textures/Bosses/Burrower/PixelV2/Base.png
+  death_0 => Assets/_project/3.Textures/Bosses/Burrower/PixelV2/Base.png
+Floor 4: MonsterLakeDrake / BossVisualLakeMaw; mapped 112/112; missing map refs 0
+  idle_0 => Assets/_project/3.Textures/Bosses/LakeMaw/PixelV2/Base.png
+  run_a_0 => Assets/_project/3.Textures/Bosses/LakeMaw/PixelV2/Base.png
+  death_0 => Assets/_project/3.Textures/Bosses/LakeMaw/PixelV2/Base.png
+Floor 5: MonsterFireDrake / BossVisualCaldera; mapped 104/104; missing map refs 0
+  idle_0 => Assets/_project/3.Textures/Bosses/CalderaMaw/PixelV2/Base.png
+  run_a_0 => Assets/_project/3.Textures/Bosses/CalderaMaw/PixelV2/Base.png
+  death_0 => Assets/_project/3.Textures/Bosses/CalderaMaw/PixelV2/Base.png
+Floor 6: MonsterBoneKing / BossVisualOssuary; mapped 0/88; missing map refs 0
+  idle_0 => Assets/_project/3.Textures/Bosses/OssuaryColossus/Base.png
+  run_a_0 => Assets/_project/3.Textures/Bosses/OssuaryColossus/Base.png
+  death_0 => Assets/_project/3.Textures/Bosses/OssuaryColossus/Base.png
+Floor 7: MonsterFallenDemigod / BossVisualHaloDevourer; mapped 68/68; missing map refs 0
+  idle_0 => Assets/_project/3.Textures/Bosses/HaloDevourer/PixelV2/Base.png
+  run_a_0 => Assets/_project/3.Textures/Bosses/HaloDevourer/PixelV2/Base.png
+  death_0 => Assets/_project/3.Textures/Bosses/HaloDevourer/PixelV2/Base.png
+Floor 8: MonsterAbyssLord / BossVisualAbyssDragon; mapped 144/144; missing map refs 0
+  idle_0 => Assets/_project/3.Textures/Bosses/AbyssDragon/PixelV2/Base.png
+  walk_0_0 => Assets/_project/3.Textures/Bosses/AbyssDragon/PixelV2/WalkWide.png
+  death_0 => Assets/_project/3.Textures/Bosses/AbyssDragon/PixelV2/Base.png
+Errors: 0

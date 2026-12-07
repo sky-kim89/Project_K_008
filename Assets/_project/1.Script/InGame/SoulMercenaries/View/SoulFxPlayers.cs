@@ -96,6 +96,10 @@ namespace SoulMercenaries
             return this;
         }
 
+        // Plays once, then holds its last frame this long before it fades (chains pulled tight, and kept on).
+        float hold;
+        public SoulFxAnim Hold(float seconds) { hold = seconds; return this; }
+
         // Drifts upward while it plays (world units a second).
         float rise;
         public SoulFxAnim Rise(float speed) { rise = speed; return this; }
@@ -108,6 +112,15 @@ namespace SoulMercenaries
             else if (rise != 0) transform.position += Vector3.up * rise * SoulFx.Delta;
             float length = frames.Length / fps;
             int frame = Mathf.FloorToInt(age * fps);
+            if (hold > 0 && frame >= frames.Length)
+            {
+                renderer.sprite = frames[frames.Length - 1];
+                if (age < length + hold) return;
+                fade -= SoulFx.Delta * 4;
+                var held = color; held.a *= Mathf.Clamp01(fade); renderer.color = held;
+                if (fade <= 0) Destroy(gameObject);
+                return;
+            }
             if (loop > 0 && age < loop) frame %= frames.Length;
             else if (loop > 0 && frame >= frames.Length) { fade -= SoulFx.Delta * 4; frame = frames.Length - 1; }
             if (loop <= 0 && frame >= frames.Length) { Destroy(gameObject); return; }
@@ -210,5 +223,121 @@ namespace SoulMercenaries
             renderer.color = new Color(1, 1, 1, 1 - age / Life);
             if (age >= Life) Destroy(gameObject);
         }
+    }
+
+    // 용기사's leap seen around the body (SoulUnitView moves the body): the launch kicking the ground away, the mark
+    // tightening where it will come down, after-images going up and coming down, a trail behind the plunge — fire for
+    // 용왕 강림. The landing is the skill's own impact (SoulSkillFx Look.Plunge).
+    public sealed class SoulAirFx : MonoBehaviour
+    {
+        SoulUnitView view;
+        Transform fx;
+        SoulFxPalette pal;
+        bool fire, boomed;
+        float scale, area, ghost, trail;
+        SpriteRenderer mark;
+        Sprite[] markFrames;
+
+        public static void Begin(SoulUnitView view, Transform fx)
+        {
+            if (view == null || view.Unit == null || fx == null) return;
+            var air = view.GetComponent<SoulAirFx>();
+            if (air == null) air = view.gameObject.AddComponent<SoulAirFx>();
+            var skill = view.Unit.AirSkill;
+            var style = skill != null ? SoulSkillFx.For(skill) : new SoulSkillFx.Style(SoulSkillFx.Look.Plunge, SoulFxPalette.Steel);
+            air.view = view; air.fx = fx;
+            air.pal = style.Palette; air.fire = style.Palette == SoulFxPalette.Fire;
+            air.scale = Mathf.Max(1, style.Scale);
+            air.area = skill != null && skill.Radius != null ? Mathf.Max(.8f, SoulSkillUsePolicy.Radius(view.Unit, skill)) : 1.2f;
+            air.boomed = false; air.ghost = air.trail = 0;
+            air.Launch();
+        }
+
+        SoulFxPalette Light => fire ? SoulFxPalette.Fire : SoulFxPalette.Wind;
+
+        void Launch()
+        {
+            Vector3 feet = view.transform.position;
+            float s = scale;
+            SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, feet + Vector3.up * .3f, 1.7f * s, 8, SoulFx.Air, new Color(1, 1, 1, .75f), true, false, 0, .06f);
+            SoulFx.Anim(fx, SoulFxArt.Nova(SoulFxPalette.Smoke), feet, 2.2f * s, 20, SoulFx.Ground, new Color(1, 1, 1, .8f), false, true)?.Grow(1.5f);
+            SoulFx.Anim(fx, SoulFxArt.Crack(SoulFxPalette.Stone), feet, 1.5f * s, 10, SoulFx.Ground, null, false, true);
+            for (int k = 0; k < 5; k++)
+            {
+                float a = (k * 72 + 10) * Mathf.Deg2Rad;
+                SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), feet + new Vector3(Mathf.Cos(a), Mathf.Sin(a) * .5f, 0) * .6f + Vector3.up * .2f, 1.1f, 16, SoulFx.Air, new Color(1, 1, 1, .65f));
+            }
+            var stone = SoulFxArt.Colors(SoulFxPalette.Stone);
+            SoulFx.Particles(fx, SoulFxArt.Rock, feet + Vector3.up * .1f, 14, 3.6f, stone[1], stone[3], .6f, 7, .12f, 90, 120, .3f, SoulFx.High, false, 1, true);
+            // the rush of air going up with it, a column of light it leaves behind
+            SoulFx.Anim(fx, SoulFxArt.Streak(Light), feet, .8f * s, 18, SoulFx.Air, null, true, false, 0, 0, null, Mathf.Min(8, view.AirHeight));
+            SoulFx.Anim(fx, SoulFxArt.Gust(Light), feet + Vector3.up * .9f, 1.7f * s, 18, SoulFx.Air, new Color(1, 1, 1, .8f), true, false, 90);
+            if (fire)
+            {
+                var c = SoulFxArt.Colors(SoulFxPalette.Fire);
+                SoulFx.Particles(fx, SoulFxArt.Ember, feet + Vector3.up * .3f, 20, 2.6f, c[0], c[3], .9f, -2f, .11f, 90, 80, .4f);
+            }
+            CameraShaker.Impulse(Mathf.Min(.35f, .12f * s), feet);
+            if (mark == null)
+            {
+                markFrames = SoulFxArt.LeapMark(fire ? SoulFxPalette.Fire : SoulFxPalette.Holy);
+                mark = SoulFx.Renderer("Leap Mark", fx, markFrames[0], new Color(1, 1, 1, 0), SoulFx.Ground + 2, true);
+            }
+        }
+
+        void LateUpdate()
+        {
+            var unit = view != null ? view.Unit : null;
+            if (unit == null || unit.AirTime <= 0 || unit.AirTotal <= 0 || fx == null) { End(); return; }
+            float p = view.AirProgress;
+            // the mark where it comes down: tightening, brightening, pulsing faster as the body nears
+            if (mark != null)
+            {
+                float close = Mathf.InverseLerp(SoulUnitView.AirLaunch * .5f, 1, p);
+                mark.sprite = markFrames[Mathf.Min(markFrames.Length - 1, (int)(close * markFrames.Length))];
+                mark.transform.position = SoulWorldView.ToWorld(unit.AirSpot);
+                float size = Mathf.Max(1.5f, area * 2.2f) * (1.25f - .25f * close);
+                float width = Mathf.Max(.01f, markFrames[0].bounds.size.x);
+                mark.transform.localScale = new Vector3(size / width, size / width * SoulFx.GroundSquash, 1);
+                float pulse = .75f + .25f * Mathf.Sin(Time.time * (8 + 22 * close));
+                mark.color = new Color(1, 1, 1, Mathf.Clamp01((p - .04f) / .1f) * pulse);
+            }
+            bool rising = p < SoulUnitView.AirLaunch, plunging = p >= SoulUnitView.AirPlunge;
+            if (!rising && !plunging) return;
+            var tint = fire ? new Color(1f, .6f, .3f, .55f) : new Color(.75f, .88f, 1f, .5f);
+            if ((ghost -= Time.deltaTime) <= 0 && view.BodyRenderer != null && view.BodyRenderer.sprite != null)
+            {
+                ghost = .028f;
+                SoulDashGhost.Spawn(view.BodyRenderer, tint);
+            }
+            if (!plunging) return;
+            Vector3 at = view.DrawnBody;
+            if (!boomed)
+            {
+                // the dive begins: a ring of torn air round the body
+                boomed = true;
+                SoulFx.Anim(fx, SoulFxArt.Nova(Light), at, 2f * scale, 22, SoulFx.Air, new Color(1, 1, 1, .85f), true, true)?.Grow(1.6f);
+            }
+            if ((trail -= Time.deltaTime) <= 0)
+            {
+                trail = .03f;
+                SoulFx.Anim(fx, SoulFxArt.Streak(Light), at, .55f * scale, 22, SoulFx.Air, new Color(1, 1, 1, .9f), true, false, 0, 0, null, 1.8f * scale);
+                if (fire)
+                {
+                    SoulFx.Anim(fx, SoulFxArt.Blast(SoulFxPalette.Fire), at + Vector3.up * .3f, .9f * scale, 26, SoulFx.Air, null, true);
+                    var c = SoulFxArt.Colors(SoulFxPalette.Fire);
+                    SoulFx.Particles(fx, SoulFxArt.Ember, at, 3, 1.2f, c[0], c[3], .5f, -1f, .1f);
+                }
+            }
+        }
+
+        void End()
+        {
+            if (mark != null) Destroy(mark.gameObject);
+            mark = null;
+            Destroy(this);
+        }
+
+        void OnDestroy() { if (mark != null) Destroy(mark.gameObject); }
     }
 }

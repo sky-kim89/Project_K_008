@@ -27,24 +27,24 @@ namespace SoulMercenaries
     }
 
     // 창단: a new company draws FoundingSize mercenaries from everyone on the roster list — a grade first by FoundingOdds
-    // (일반 · 희귀 · 전설), then anyone of it; each of FoundingDice dice swaps one of them for someone not seen yet. Then
+    // (일반 · 희귀 · 전설), then anyone of it; the die swaps one of them for someone not seen yet, as often as
+    // the player likes (user 2026-12-06: a new game gives a new table anyway). Then
     // the guild's name, and the company begins (Found). Time stands still until then (SoulExpeditionRunner).
     public sealed partial class SoulCampaign
     {
-        public const int FoundingSize = 3, FoundingDice = 3;
+        public const int FoundingSize = 3;
         // % per grade (SoulStyleRarity order): 전설 a little rarer, not a jackpot
         public static readonly int[] FoundingOdds = { 45, 40, 15 };
         public bool Founding;
         public string GuildName = "";
         public readonly List<SoulHireOffer> Candidates = new List<SoulHireOffer>();
-        public int DiceLeft;
         readonly HashSet<string> seenCandidates = new HashSet<string>();
 
         List<SoulRecruitData> FoundingPool()
         {
             var pool = new List<SoulRecruitData>();
             foreach (var entry in Data.Recruits)
-                if (entry != null && entry.Template != null) pool.Add(entry);
+                if (entry != null && entry.Template != null && JobOpen(entry.Job)) pool.Add(entry);
             return pool;
         }
 
@@ -75,10 +75,9 @@ namespace SoulMercenaries
             return ofGrade[random.Next(ofGrade.Count)];
         }
 
-        void BeginFounding(int dice = FoundingDice)
+        void BeginFounding()
         {
             Founding = true;
-            DiceLeft = dice;
             while (Candidates.Count < FoundingSize)
             {
                 var entry = DrawCandidate();
@@ -88,7 +87,7 @@ namespace SoulMercenaries
         }
 
         // A saved company still at its founding: the table as it was left.
-        public void RestoreFounding(IEnumerable<string> ids, int dice)
+        public void RestoreFounding(IEnumerable<string> ids)
         {
             Candidates.Clear();
             foreach (string id in ids)
@@ -96,16 +95,15 @@ namespace SoulMercenaries
                 var entry = System.Array.Find(Data.Recruits, r => r != null && r.Template != null && r.Id == id);
                 if (entry != null && Candidates.Count < FoundingSize) Candidates.Add(Candidate(entry));
             }
-            BeginFounding(UnityEngine.Mathf.Clamp(dice, 0, FoundingDice));
+            BeginFounding();
         }
 
         public bool RerollCandidate(int slot)
         {
-            if (!Founding || DiceLeft <= 0 || slot < 0 || slot >= Candidates.Count) return false;
+            if (!Founding || slot < 0 || slot >= Candidates.Count) return false;
             var entry = DrawCandidate();
             if (entry == null) return false;
             Candidates[slot] = Candidate(entry);
-            DiceLeft--;
             Changed();
             return true;
         }
@@ -128,6 +126,7 @@ namespace SoulMercenaries
             SeatStarters();
             ApplyGuildStats();
             RefreshOffers();
+            SoulHall.Founded(this);
             Changed($"{GuildName} 창단");
             return true;
         }

@@ -8,7 +8,7 @@ namespace SoulMercenaries
     // Mirrors the original UnitAnimationSync mapping (Idle/Run/Ready bools, attack/Hit triggers, Die).
     public sealed partial class SoulUnitView : MonoBehaviour
     {
-        const float BaseScale = .72f;      // PixelHeroes 64px frame at 16 PPU → about 1.2 cells tall
+        public const float BaseScale = .72f;      // PixelHeroes 64px frame at 16 PPU → about 1.2 cells tall
         const float ReferenceHeight = 1.7f; // design height that maps to BaseScale
         const float ReferenceBuild = 70f / 1.7f; // kg per meter of a standard human: girth 1
 
@@ -137,11 +137,11 @@ namespace SoulMercenaries
             if (Unit is SoulMonster monster)
             {
                 var data = monster.Data;
-                key = data.UseMonsterSprite ? "monster:" + data.MonsterRace : JsonUtility.ToJson(data.Appearance);
+                key = data.UseMonsterSprite ? $"monster:{data.SpriteLibrary.GetInstanceID()}:{data.Tint}" : JsonUtility.ToJson(data.Appearance);
                 if (force || key != appliedLook)
                 {
                     IsMonsterSprite = data.UseMonsterSprite;
-                    if (data.UseMonsterSprite) appearance.ApplyMonsterRace(data.MonsterRace);
+                    if (data.UseMonsterSprite) appearance.ApplyMonsterRace(data.MonsterRace, data.SpriteLibrary);
                     else appearance.ApplyCustom(data.Appearance);
                     tint = data.Tint;
                 }
@@ -295,6 +295,21 @@ namespace SoulMercenaries
         // For the status and buff pictures (SoulStatusFx): the merged body sprite, how tall and how wide the body is.
         public SpriteRenderer BodyRenderer => body;
         public Transform BodyAnchor => castRoot != null ? castRoot : transform;
+        // where the body is drawn right now, the leap included (BodyPosition stays on the ground)
+        public Vector3 DrawnBody => (visual != null ? visual.position : transform.position) + Vector3.up * (headHeight * .45f);
+        public bool Airborne => airborne;
+        public float Facing => facing;
+        // the world's effects layer (a sibling of the units): what a unit draws on its own goes there
+        Transform effectsRoot;
+        public Transform Effects
+        {
+            get
+            {
+                if (effectsRoot == null && transform.parent != null)
+                    effectsRoot = transform.parent.parent != null ? transform.parent.parent.Find("Effects") : null;
+                return effectsRoot != null ? effectsRoot : transform.parent;
+            }
+        }
         public float BodyHeight => headHeight;
         public float BodyWidth => headHeight * .42f * girth;
         public bool Dead => dead;
@@ -410,6 +425,57 @@ namespace SoulMercenaries
 
         void OnDisable() => CancelCastTween();
 
+        // 용기사 in the air (SoulCombatant.AirTime): launched far over the view in a blink, the mark tightening on the
+        // ground where it will come down (the shadow slides there), then a plunge that speeds up all the way — never a
+        // float. The higher the longer it is up (도약 찌르기 ≈ 6, 용왕 강림 ≈ 10). SoulAirFx draws the ground and trail.
+        public const float AirLaunch = .14f, AirPlunge = .8f;
+        public float AirHeight => 3.6f + 3f * (Unit != null ? Unit.AirTotal : 1);
+        public float AirProgress => Unit != null && Unit.AirTotal > 0 ? 1 - Unit.AirTime / Unit.AirTotal : 1;
+        bool airborne;
+        float landSquash;
+        Vector3 visualScale; // the body's own size while it is stretched in the air (the sign is the facing)
+        Vector3 AirOffset()
+        {
+            float p = AirProgress, height = AirHeight, up;
+            if (p < AirLaunch) up = height * Ease(p / AirLaunch);
+            else if (p < AirPlunge) up = height + .12f * Mathf.Sin((p - AirLaunch) * 14);
+            else { float q = (p - AirPlunge) / (1 - AirPlunge); up = height * (1 - q * q); }
+            // across while high up (out of sight), the last bit on the way down: a steep dive, not a slide
+            float over = .85f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(AirLaunch, AirPlunge, p)) + .15f * Mathf.InverseLerp(AirPlunge, 1, p);
+            return Vector3.up * up + ToSpot() * over;
+        }
+        static float Ease(float t) => 1 - (1 - t) * (1 - t) * (1 - t);
+        Vector3 ToSpot() => transform.InverseTransformVector(SoulWorldView.ToWorld(Unit.AirSpot) - transform.position);
+
+        // The body stretched going up and coming down, a lean into the dive, the shadow on its way to the landing spot
+        // and growing as the body nears; squashed for a moment on landing.
+        void ApplyAir()
+        {
+            if (castRoot == null || shadow == null) return;
+            hud.gameObject.SetActive(!airborne);
+            if (airborne)
+            {
+                // the cast pose's own hop never adds to the leap (it may begin the frame after the leap did)
+                if (castTween.Active) castTween.Cancel();
+                castRoot.localPosition = Vector3.zero; castRoot.localRotation = Quaternion.identity; castRoot.localScale = Vector3.one;
+                // on the body itself (castRoot would swing and stretch the whole height with it)
+                float p = AirProgress;
+                float stretch = p < AirLaunch ? 1 - p / AirLaunch : p > AirPlunge ? Mathf.InverseLerp(AirPlunge, 1, p) : 0;
+                visual.localScale = new Vector3(visualScale.x * facing * (1 - .22f * stretch), visualScale.y * (1 + .32f * stretch), visualScale.z);
+                visual.localRotation = Quaternion.Euler(0, 0, p > AirPlunge ? -18 * facing * Mathf.InverseLerp(AirPlunge, 1, p) : 0);
+                float slide = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(AirLaunch * .5f, AirPlunge * .9f, p));
+                shadow.transform.localPosition = ToSpot() * slide;
+                float near = p < AirPlunge ? .45f : Mathf.Lerp(.45f, 1.15f, Mathf.InverseLerp(AirPlunge, 1, p));
+                shadow.transform.localScale = new Vector3(.8f, .32f, 1) * near;
+            }
+            else if (landSquash > 0)
+            {
+                landSquash = Mathf.Max(0, landSquash - Time.deltaTime);
+                float k = landSquash / .2f;
+                castRoot.localScale = new Vector3(1 + .3f * k, 1 - .3f * k, 1);
+            }
+        }
+
         // Moved in an instant (지름길): drawn where it is now at once, not slid across the map.
         public void Snap()
         {
@@ -432,6 +498,20 @@ namespace SoulMercenaries
 
             // Knockback teleports the logical position; smooth it on screen.
             Vector3 target = SoulWorldView.ToWorld(Unit.Position);
+            bool up = Unit.AirTime > 0 && Unit.AirTotal > 0;
+            if (airborne && !up)
+            {
+                transform.position = target; landSquash = .2f; // landed: it came down there already (AirOffset)
+                visual.localScale = new Vector3(visualScale.x * facing, visualScale.y, visualScale.z);
+                visual.localRotation = Quaternion.identity;
+            }
+            if (up && !airborne)
+            {
+                visualScale = new Vector3(Mathf.Abs(visual.localScale.x), visual.localScale.y, visual.localScale.z);
+                CancelCastTween(); // the leap is drawn here, not by the hop of its cast pose
+                SoulAirFx.Begin(this, Effects);
+            }
+            airborne = up;
             transform.position = Vector3.Lerp(transform.position, target, 1 - Mathf.Exp(-18f * Time.deltaTime));
 
             if (hidden) { lastPosition = Unit.Position; return; } // inactive animator: nothing to drive
@@ -451,6 +531,7 @@ namespace SoulMercenaries
             int pose = Unit is SoulMercenary rester ? rester.RestPose : 0;
             recoil = Vector3.Lerp(recoil, Vector3.zero, 1 - Mathf.Exp(-9f * Time.deltaTime));
             visual.localPosition = recoil;
+            if (airborne) visual.localPosition += AirOffset();
             if (HasBossVisual) DrawBoss(moving);
             else if (Unit.DownTime > 0) SetBool("Die"); // knocked down: on the ground
             else if (Unit.Disabled) SetBool("Idle");
@@ -461,15 +542,16 @@ namespace SoulMercenaries
 
             hud.localPosition = Vector3.up * headHeight;
             float locked = Unit is SoulMercenary hurt ? hurt.LockedHp : 0;
-            float full = Mathf.Max(1, Unit.Stats.Total(StatType.MaxHp) + locked);
+            // a barrier that would run past the end widens the bar instead: 100 HP + 100 barrier = half red, half white
+            float full = Mathf.Max(1, Unit.Stats.Total(StatType.MaxHp) + locked, Unit.Hp + locked + Mathf.Max(0, Unit.Shield));
             float ratio = Mathf.Clamp01(Unit.Hp / full), lockShare = Mathf.Clamp01(locked / full);
             hpFill.transform.localScale = new Vector3(.8f * ratio, .09f, 1);
             hpFill.transform.localPosition = new Vector3(-.4f + .4f * ratio, 0, 0);
             hpLocked.enabled = lockShare > 0;
             hpLocked.transform.localScale = new Vector3(.8f * lockShare, .09f, 1);
             hpLocked.transform.localPosition = new Vector3(.4f - .4f * lockShare, 0, 0);
-            // the barrier in white right after the HP (a big one runs back over the HP rather than off the bar)
-            float shield = Mathf.Clamp01(Unit.Shield / full), shieldFrom = Mathf.Min(ratio, 1 - shield);
+            // the barrier in white right after the HP
+            float shieldFrom = ratio, shield = Mathf.Clamp(Unit.Shield / full, 0, 1 - ratio);
             hpShield.enabled = shield > 0;
             hpShield.transform.localScale = new Vector3(.8f * shield, .09f, 1);
             hpShield.transform.localPosition = new Vector3(-.4f + .8f * shieldFrom + .4f * shield, 0, 0);
@@ -501,6 +583,7 @@ namespace SoulMercenaries
         void LateUpdate()
         {
             if (!HasBossVisual) TickCastTween(Time.deltaTime * Mathf.Max(0, SoulExpeditionRunner.GameSpeed * SoulExpeditionRunner.Speed));
+            if (!HasBossVisual) ApplyAir();
             if (!HasBossVisual) TickDashTrail();
             DrawCast();
             var multiplier = statusFx != null ? colorMultiplier * statusFx.Tint : colorMultiplier;

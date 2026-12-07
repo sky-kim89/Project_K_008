@@ -1,0 +1,2 @@
+PASSED
+Normal mercenary breath / floor 3 mineral dust in both directions / floor 4 intake and jet / floor 5 vents / floor 8 fixed and sweeping breaths / effect lifetimes and valid atlas UVs.

@@ -37,7 +37,7 @@ MonoBehaviour:
   Talents: []
   Actives:
   - {fileID: 11400000, guid: afa104dd7f61d4d4eb4f53b492990706, type: 2}
-  - {fileID: 11400000, guid: 1711c2a40a603c64cbf89bf99f1f79b0, type: 2}
+  - {fileID: 11400000, guid: 543524685f3f51c4faf6df90610840a9, type: 2}
   Passives:
   - {fileID: 11400000, guid: b80d109c0941f6043afc7a81e3c43cc8, type: 2}
   Frontline: 0

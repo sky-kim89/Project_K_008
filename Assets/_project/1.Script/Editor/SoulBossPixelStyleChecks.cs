@@ -33,9 +33,13 @@ public static class SoulBossPixelStyleChecks
         yield return null; yield return null;
         var shaker = practice.Camera.GetComponent<CameraShaker>() ?? practice.Camera.gameObject.AddComponent<CameraShaker>(); shaker.enabled = false;
         string trace = ""; int total = 0;
-        for (int floor = 1; floor <= 8; floor++)
+        for (int entry = 0; entry < 16; entry++)
         {
-            practice.SelectFloor(floor); practice.Invulnerable = true;
+            int floor = entry % 8 + 1; bool portal = entry >= 8;
+            string label = (portal ? "Portal" : "Floor") + floor;
+            practice.SelectFloor(floor, portal); practice.Invulnerable = true;
+            if (portal && (practice.Session.Monsters[0].Data.BossVisual.SharedArtwork != practice.Dungeon.Roster(floor).Boss.BossVisual
+                || practice.Session.Monsters[0].Data.BossVisual.ArtFrames.Length != 0)) errors += "Portal copied artwork instead of sharing it " + label + "\n";
             for (int i = 0; i < practice.Patterns.Length; i++)
             {
                 practice.SelectPattern(i); practice.Loop = false; practice.SetPaused(true); Time.timeScale = 1; SoulExpeditionRunner.GameSpeed = 1;
@@ -44,7 +48,19 @@ public static class SoulBossPixelStyleChecks
                 float at = action.Airborne ? pattern.WindUp + action.FlybyTime * .5f + .05f
                     : pattern.WindUp + (action.HitAtEnd ? action.ActiveTime + .025f : Mathf.Min(.075f, action.ActiveTime * .5f));
                 float elapsed = 0;
-                while (elapsed < at - .001f) { practice.AdvanceSimulation(.025f); elapsed += .025f; yield return null; }
+                int descending = 0;
+                while (elapsed < at - .001f)
+                {
+                    practice.AdvanceSimulation(.025f); elapsed += .025f; yield return null;
+                    if (action is SoulBossDropActionData)
+                        foreach (var drop in UnityEngine.Object.FindObjectsByType<SoulBossDropFx>(FindObjectsSortMode.None))
+                        {
+                            var drone = drop.GetComponentsInChildren<SpriteRenderer>().FirstOrDefault(r => r.name == "Drone");
+                            if (drone == null || !Styled(drone.sprite)) errors += "Unstyled descending miniature " + label + "\n";
+                            descending++;
+                        }
+                }
+                if (action is SoulBossDropActionData && descending == 0) errors += "Deployment did not render descending miniatures " + label + "\n";
                 yield return null; yield return null;
                 var view = View(practice);
                 if (view == null || !view.BodyRenderer.enabled || view.BodySprite == null) errors += "Missing body floor " + floor + " " + pattern.Id + "\n";
@@ -52,9 +68,9 @@ public static class SoulBossPixelStyleChecks
                 {
                     if (Styled(view.BodySprite) != (floor != 6)) errors += "Wrong art style floor " + floor + " " + pattern.Id + "\n";
                     if (view.BodyRenderer.color.a < .9f) errors += "Unexpected transparent boss body.\n";
-                    trace += floor + "/" + pattern.Id + ": " + AssetDatabase.GetAssetPath(view.BodySprite) + "/" + view.BodySprite.name + "\n";
+                    trace += label + "/" + pattern.Id + ": " + AssetDatabase.GetAssetPath(view.BodySprite) + "/" + view.BodySprite.name + "\n";
                 }
-                SoulBossPracticeChecks.Capture(practice, "Floor" + floor + "_" + pattern.Id + ".png", Output); total++;
+                SoulBossPracticeChecks.Capture(practice, label + "_" + pattern.Id + ".png", Output); total++;
             }
             practice.SetBattleMode(true); practice.Loop = false; practice.SetPaused(true); Time.timeScale = 1; SoulExpeditionRunner.GameSpeed = 1;
             yield return null; yield return null;
@@ -72,22 +88,15 @@ public static class SoulBossPixelStyleChecks
             foreach (var child in UnityEngine.Object.FindObjectsByType<SoulUnitView>(FindObjectsSortMode.None).Where(v => v.Unit is SoulMonster m && m.Summoner == owner))
                 if (floor != 6 && child.HasBossVisual && !Styled(child.BodySprite)) errors += "Unstyled summoned miniature floor " + floor + "\n";
             var focus = owner.Position; practice.World.FocusOn(focus); practice.Camera.transform.position = SoulWorldView.ToWorld(focus) + Vector3.back * 10;
-            yield return null; yield return null; SoulBossPracticeChecks.Capture(practice, "Floor" + floor + "_Battle.png", Output);
+            yield return null; yield return null; SoulBossPracticeChecks.Capture(practice, label + "_Battle.png", Output);
             owner.PreventDeath = false; owner.Hp = 0;
             yield return new WaitForSeconds(.25f); yield return null;
             var dead = View(practice);
             if (dead != null && Styled(dead.BodySprite) != (floor != 6)) errors += "Unstyled death pose floor " + floor + "\n";
-            SoulBossPracticeChecks.Capture(practice, "Floor" + floor + "_Death.png", Output);
-        }
-        // Shared portal actions and sprites keep their original presentation.
-        foreach (int floor in new[] { 7, 8 })
-        {
-            practice.SelectFloor(floor, true); practice.Loop = false; practice.SetPaused(true); Time.timeScale = 1; SoulExpeditionRunner.GameSpeed = 1;
-            yield return null; yield return null; practice.AdvanceSimulation(.1f); yield return null; yield return null;
-            if (Styled(View(practice)?.BodySprite)) errors += "Challenge boss art changed floor " + floor + "\n";
+            SoulBossPracticeChecks.Capture(practice, label + "_Death.png", Output);
         }
         File.WriteAllText(Output + "/RenderTrace.txt", trace);
-        File.WriteAllText(Output + "/Validation.txt", (errors.Length == 0 ? "PASSED\n" : "FAILED\n") + total + " normal-boss patterns rendered / eight floors / floor six reference retained / five-person protected fights / movement / enraged fights / miniatures / death / challenge art isolation.\n" + errors);
+        File.WriteAllText(Output + "/Validation.txt", (errors.Length == 0 ? "PASSED\n" : "FAILED\n") + total + " normal and portal boss patterns rendered / eight floors each / floor six reference retained / five-person protected fights / movement / enraged fights / descending and landed miniatures / death / matching portal artwork.\n" + errors);
         File.Delete(Request); Application.logMessageReceived -= Record; Debug.Log("BOSS PIXEL STYLE PLAY CHECKS " + (errors.Length == 0 ? "PASSED" : "FAILED"));
         if (Application.isBatchMode) EditorApplication.Exit(errors.Length == 0 ? 0 : 1); else EditorApplication.isPlaying = false;
     }

@@ -23,6 +23,8 @@ namespace SoulMercenaries
         static SoulFxPalette PaletteOf(SoulActiveSkillData skill)
         {
             string id = skill.SoulId ?? "";
+            if (id.StartsWith("boss_ferry_")) return SoulFxPalette.Water;
+            if (id.StartsWith("boss_king_")) return SoulFxPalette.Dark;
             if (id.StartsWith("soul_acid_pool") || id.StartsWith("soul_bog_summon")) return SoulFxPalette.Poison;
             if (id.StartsWith("soul_ice_floor")) return SoulFxPalette.Ice;
             if (id.StartsWith("soul_lava_pool") || id.StartsWith("soul_split")) return SoulFxPalette.Fire;

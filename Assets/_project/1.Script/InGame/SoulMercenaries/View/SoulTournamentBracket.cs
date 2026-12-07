@@ -37,7 +37,7 @@ namespace SoulMercenaries
         readonly Dictionary<(int round, int index), Image> into = new Dictionary<(int, int), Image>();
         Row champion;
         RectTransform cup;
-        Image cupLine;
+        Image cupLine, trophy;
         TextMeshProUGUI crown;
 
         public bool Playing { get; private set; }
@@ -110,9 +110,35 @@ namespace SoulMercenaries
             champion = TeamRow(cup, t.Champion, 0, 1);
             Style(champion, t.Over, false, null);
             if (!crowned && champion.Rect != null) champion.Rect.gameObject.SetActive(false);
+            // the trophy over the champion's box: dim until there is one, then gold in its glow
+            trophy = SoulUi.Icon(area, SoulTournamentFx.Trophy, 120, "Trophy");
+            SoulUi.Place(trophy.rectTransform, new Vector2(cx + Width / 2, .5f), new Vector2(cx + Width / 2, .5f), new Vector2(-60, BoxHeight / 2 + 10), new Vector2(60, BoxHeight / 2 + 130));
+            trophy.color = new Color(.35f, .35f, .42f, .6f);
+            if (crowned) Crown(false);
 
             if (animate && shown < done) StartCoroutine(Play(shown, done));
             else Finished?.Invoke();
+        }
+
+        // The champion is known: the trophy lights up in a breathing glow (the company's: light turning behind it too).
+        void Crown(bool burst)
+        {
+            if (trophy == null) return;
+            trophy.color = Color.white;
+            var at = trophy.rectTransform;
+            var glow = SoulUi.Icon(area, SoulTournamentFx.SoftDisc, 200, "TrophyGlow");
+            glow.color = new Color(1f, .82f, .35f, .3f);
+            SoulUi.Place(glow.rectTransform, at.anchorMin, at.anchorMax, at.offsetMin - new Vector2(40, 40), at.offsetMax + new Vector2(40, 40));
+            var pulse = glow.gameObject.AddComponent<SoulFxPulse>();
+            pulse.Alpha = .3f;
+            glow.transform.SetSiblingIndex(at.GetSiblingIndex());
+            if (t.Champion != null && t.Champion.Player)
+            {
+                var rays = SoulTournamentFx.Rays(glow.rectTransform, Vector2.zero, SoulTournamentPanel.Gold, 12, .05f, 16, 320);
+                rays.SetAsFirstSibling();
+            }
+            SoulTournamentFx.Bob(at, 6, 2);
+            if (burst) StartCoroutine(Pop(at));
         }
 
         Row TeamRow(RectTransform box, SoulTournamentTeam team, float yMin, float yMax)
@@ -267,6 +293,7 @@ namespace SoulMercenaries
                     cupLine.color = SoulTournamentPanel.Gold;
                     crown.color = SoulTournamentPanel.Gold;
                     StartCoroutine(Pop(cup));
+                    Crown(true);
                     AudioManager.Instance?.Play(SfxKey.SKILL_WarBanner);
                 }
                 yield return new WaitForSecondsRealtime(LandTime);

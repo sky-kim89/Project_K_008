@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SoulMercenaries
 {
     // What the tournament shop sells. The two draws (뽑기) are always there; the rest is the day's.
-    public enum SoulTournamentWare { GearBox, SpellBox, Mercenary, Gear, Book, Soul }
+    public enum SoulTournamentWare { GearBox, SpellBox, Mercenary, Gear, Book, Soul, Flag }
 
     public sealed class SoulTournamentOffer
     {
@@ -13,8 +13,27 @@ namespace SoulMercenaries
         public SoulItem Item;             // Gear: the piece itself, its options as rolled
         public SoulActiveSkillData Book;  // Book
         public SoulHireOffer Hire;        // Mercenary: who it is (its preview is the hire)
+        public SoulFlagDef Flag;          // Flag: 길드 깃발 (sold only here)
         public bool Sold;
         public bool Draw => Kind == SoulTournamentWare.GearBox || Kind == SoulTournamentWare.SpellBox;
+
+        // A short word for its kind (the tag on its card).
+        public string KindName
+        {
+            get
+            {
+                switch (Kind)
+                {
+                    case SoulTournamentWare.GearBox:
+                    case SoulTournamentWare.SpellBox: return "뽑기";
+                    case SoulTournamentWare.Mercenary: return "용병";
+                    case SoulTournamentWare.Gear: return "장비";
+                    case SoulTournamentWare.Book: return "스킬북";
+                    case SoulTournamentWare.Flag: return "깃발";
+                    default: return "영혼석";
+                }
+            }
+        }
 
         public string Name
         {
@@ -27,6 +46,7 @@ namespace SoulMercenaries
                     case SoulTournamentWare.Mercenary: return Hire != null ? Hire.Name : "용병";
                     case SoulTournamentWare.Gear: return Item != null ? Item.Name : "장비";
                     case SoulTournamentWare.Book: return Book != null ? $"스킬북 '{Book.SkillName}'" : "스킬북";
+                    case SoulTournamentWare.Flag: return Flag != null ? Flag.Name : "깃발";
                     default: return "무작위 영혼석";
                 }
             }
@@ -43,10 +63,10 @@ namespace SoulMercenaries
         public readonly List<SoulTournamentOffer> TournamentShop = new List<SoulTournamentOffer>();
         public int ShopDay = -1, ShopRefreshes; // saved
         public int ShopRefreshCost => ShopRefreshBase * (1 + ShopRefreshes);
-        int ShopFloor => Mathf.Clamp(FloorsCleared, 1, SoulDungeonSession.FinalFloor);
+        int ShopFloor => Mathf.Clamp(FloorsCleared, 1, SoulDungeonSession.BaseFloors);
         // The league lifts the goods: gear and souls of floors further down, higher book tiers, 정예 (실버) and 전설 (플래티넘)
         // mercenaries, more goods on the shelf.
-        int GoodsFloor => Mathf.Clamp(ShopFloor + TournamentTier, 1, SoulDungeonSession.FinalFloor);
+        public int GoodsFloor => Mathf.Clamp(ShopFloor + TournamentTier, 1, SoulDungeonSession.BaseFloors);
         int GoodsCount => ShopGoods + TournamentTier / 2;
 
         // Today's goods (a new day: new ones, and the refresh is cheap again).
@@ -83,6 +103,8 @@ namespace SoulMercenaries
                 var offer = Goods(kinds[random.Next(kinds.Count)]);
                 if (offer != null) TournamentShop.Add(offer);
             }
+            var flag = ShopFlag(); // 길드 깃발, now and then
+            if (flag != null) TournamentShop.Add(flag);
         }
 
         SoulTournamentOffer Goods(SoulTournamentWare kind)
@@ -97,7 +119,7 @@ namespace SoulMercenaries
                     foreach (var offer in TournamentShop) if (offer.Hire != null) taken.Add(offer.Hire.Name);
                     var pool = new List<SoulRecruitData>();
                     foreach (var entry in Data.Recruits)
-                        if (entry != null && entry.Template != null && !entry.Founder && !taken.Contains(entry.DisplayName)
+                        if (entry != null && entry.Template != null && !taken.Contains(entry.DisplayName)
                             && (entry.Rarity == SoulStyleRarity.Normal || entry.Rarity == SoulStyleRarity.Special && TournamentTier >= 1 || TournamentTier >= 3)) pool.Add(entry);
                     if (pool.Count == 0) return Goods(SoulTournamentWare.Gear);
                     var recruit = pool[random.Next(pool.Count)];
@@ -122,6 +144,26 @@ namespace SoulMercenaries
             }
         }
 
+        // What the draws and the soul stone can give (the shop shows them): the equipment draw's grade odds, the spell
+        // books in the spell draw, the souls a stone may hold.
+        public float[] GearDrawOdds => SoulItemRules.GradeOdds(GoodsFloor, SoulDropSource.Elite, 5 * TournamentTier);
+        public List<SoulActiveSkillData> SpellDrawPool => ShopBooks(true);
+        public List<SoulData> SoulStonePool
+        {
+            get
+            {
+                var souls = new List<SoulData>();
+                if (Data.Dungeon != null)
+                    for (int floor = Mathf.Max(1, GoodsFloor - 2); floor <= GoodsFloor; floor++)
+                        foreach (var monster in Data.Dungeon.Roster(floor).All())
+                            if (monster.DroppedSoul != null && !souls.Contains(monster.DroppedSoul)) souls.Add(monster.DroppedSoul);
+                return souls;
+            }
+        }
+
+        // What the last purchase gave (SoulItem, SoulActiveSkillData, SoulMercenary or SoulData): the shop's reveal.
+        public object LastPrize;
+
         // Found-like gear of the deepest floor the company has cleared (options rolled as in the dungeon).
         SoulItem RollGear(SoulDropSource source)
         {
@@ -135,7 +177,7 @@ namespace SoulMercenaries
             var list = new List<SoulActiveSkillData>();
             if (Data.Dungeon == null) return list;
             foreach (var book in Data.Dungeon.SkillBooks)
-                if (book != null && book.BookTier <= Mathf.Min(3, 1 + WaveTier + TournamentTier / 2) && (!spells || book.Trigger == SoulTrigger.Cast)) list.Add(book);
+                if (BookOpen(book) && book.BookTier <=Mathf.Min(3, 1 + WaveTier + TournamentTier / 2) && (!spells || book.Trigger == SoulTrigger.Cast)) list.Add(book);
             if (spells && list.Count == 0) return ShopBooks(false);
             return list;
         }
@@ -155,6 +197,7 @@ namespace SoulMercenaries
         {
             if (TournamentLock != null) return TournamentLock;
             if (offer == null || !TournamentShop.Contains(offer) || offer.Sold) return "품절";
+            if (offer.Kind == SoulTournamentWare.Flag && (offer.Flag == null || HasFlag(offer.Flag.Id))) return "이미 가진 깃발";
             if (Tokens < offer.Price) return "토큰 부족";
             if (offer.Kind == SoulTournamentWare.Mercenary)
             {
@@ -169,6 +212,7 @@ namespace SoulMercenaries
         {
             if (BuyBlock(offer) != null) return null;
             string got;
+            LastPrize = null;
             switch (offer.Kind)
             {
                 case SoulTournamentWare.GearBox:
@@ -177,6 +221,7 @@ namespace SoulMercenaries
                     if (item == null) return null;
                     Inventory.Add(item);
                     got = item.Name;
+                    LastPrize = item;
                     break;
                 }
                 case SoulTournamentWare.SpellBox:
@@ -186,6 +231,7 @@ namespace SoulMercenaries
                     var book = books[random.Next(books.Count)];
                     Books.Add(book);
                     got = $"스킬북 '{book.SkillName}'";
+                    LastPrize = book;
                     break;
                 }
                 case SoulTournamentWare.Mercenary:
@@ -199,15 +245,23 @@ namespace SoulMercenaries
                     ApplyGuildStats();
                     Record(hero);
                     got = hire.Name;
+                    LastPrize = hero;
                     break;
                 }
                 case SoulTournamentWare.Gear:
                     Inventory.Add(offer.Item);
                     got = offer.Item.Name;
+                    LastPrize = offer.Item;
                     break;
                 case SoulTournamentWare.Book:
                     Books.Add(offer.Book);
                     got = $"스킬북 '{offer.Book.SkillName}'";
+                    LastPrize = offer.Book;
+                    break;
+                case SoulTournamentWare.Flag:
+                    BuyFlag(offer.Flag);
+                    got = offer.Flag.Name;
+                    LastPrize = offer.Flag;
                     break;
                 default:
                 {
@@ -215,12 +269,13 @@ namespace SoulMercenaries
                     if (soul == null) return null;
                     Vault.Add(soul);
                     got = $"{soul.OriginMonster}의 영혼";
+                    LastPrize = soul;
                     break;
                 }
             }
             Wallet.Spend(eItem.TournamentToken, offer.Price);
             if (!offer.Draw) offer.Sold = true;
-            Changed($"토너먼트 상점: {got} (토큰 -{offer.Price})");
+            Changed(); // (no toast: the shop's reveal shows what came out — SoulTournamentReveal)
             return got;
         }
     }

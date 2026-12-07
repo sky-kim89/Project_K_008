@@ -1,0 +1,148 @@
+{
+ "Items": [
+  {
+   "Sheet": "Breath",
+   "Name": "breath_0",
+   "X": 98.1,
+   "Y": 51.8
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "breath_1",
+   "X": 98.5,
+   "Y": 48.8
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "breath_2",
+   "X": 102.2,
+   "Y": 66.0
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "breath_3",
+   "X": 108.7,
+   "Y": 62.0
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "breath_4",
+   "X": 105.5,
+   "Y": 49.7
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "breath_5",
+   "X": 109.5,
+   "Y": 51.2
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "breath_6",
+   "X": 95.7,
+   "Y": 45.3
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "breath_7",
+   "X": 105.4,
+   "Y": 74.6
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "sweep_0",
+   "X": 104.5,
+   "Y": 81.5
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "sweep_1",
+   "X": 104.2,
+   "Y": 52.5
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "sweep_2",
+   "X": 103.5,
+   "Y": 38.1
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "sweep_3",
+   "X": 105.0,
+   "Y": 26.0
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "sweep_4",
+   "X": 111.0,
+   "Y": 33.3
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "sweep_5",
+   "X": 103.0,
+   "Y": 31.7
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "sweep_6",
+   "X": 100.5,
+   "Y": 46.0
+  },
+  {
+   "Sheet": "Breath",
+   "Name": "sweep_7",
+   "X": 97.3,
+   "Y": 61.4
+  },
+  {
+   "Sheet": "Flyby",
+   "Name": "glide_0",
+   "X": 96.2,
+   "Y": 52.3
+  },
+  {
+   "Sheet": "Flyby",
+   "Name": "glide_1",
+   "X": 101.1,
+   "Y": 55.2
+  },
+  {
+   "Sheet": "Flyby",
+   "Name": "glide_2",
+   "X": 107.5,
+   "Y": 78.0
+  },
+  {
+   "Sheet": "Flyby",
+   "Name": "glide_3",
+   "X": 107.0,
+   "Y": 17.5
+  },
+  {
+   "Sheet": "Flyby",
+   "Name": "glide_4",
+   "X": 106.0,
+   "Y": 16.0
+  },
+  {
+   "Sheet": "Flyby",
+   "Name": "glide_5",
+   "X": 109.0,
+   "Y": 16.0
+  },
+  {
+   "Sheet": "Flyby",
+   "Name": "glide_6",
+   "X": 102.8,
+   "Y": 54.0
+  },
+  {
+   "Sheet": "Flyby",
+   "Name": "glide_7",
+   "X": 92.2,
+   "Y": 33.0
+  }
+ ]
+}

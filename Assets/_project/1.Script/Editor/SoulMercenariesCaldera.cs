@@ -135,7 +135,7 @@ public static partial class SoulMercenariesContentCreator
         });
         var spawn = Asset("MonsterCalderaSpawn", (SoulMonsterData m) => {
             m.Id = "caldera_spawn"; m.DisplayName = "잔열 새끼"; m.BossVisual = spawnVisual; m.UseMonsterSprite = true;
-            m.Height = .7f; m.Weight = 12; m.Tint = Color.white; m.Guardian = m.Elite = false;
+            m.Height = .7f; m.Weight = 12; m.Tint = Color.white; m.Guardian = m.Elite = false; m.HoverRadius = 4.5f;
             m.Stats = boss.Stats.Select(b => Bonus(b.Stat, b.Value * (b.Stat == StatType.Attack ? .25f : .1f)))
                 .Concat(new[] { Bonus(StatType.MoveSpeed, 2) }).ToArray();
             m.Patterns = new[] { spawnClaw, AssetDatabase.LoadAssetAtPath<SoulPatternData>(DataPath + "/Approach.asset") };

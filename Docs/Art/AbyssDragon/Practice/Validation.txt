@@ -1,0 +1,2 @@
+PASSED
+Five random mercenaries / 14 pattern selections / mouth-anchored fixed and sweeping breath in four directions / ground-range alignment / front takeoff / fully offscreen / side flyby / landing warning / vulnerable landing / live AI battle / reset / invulnerability / enrage / pause / six unit views / source isolation passed.

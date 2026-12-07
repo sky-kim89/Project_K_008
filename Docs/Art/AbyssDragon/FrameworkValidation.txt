@@ -1,0 +1,3 @@
+PASSED
+Rectangular fixed-scale walk / consistent visible body mass / independent boss identity / custom pattern lifecycle and per-cast state / replacement pulse / existing damage pipeline / interruption cleanup / visual and action effect profiles / wall-aware movement / configurable aerial immunity, footprint and landing timing.
+Walk/idle visible area ratio: 0.933

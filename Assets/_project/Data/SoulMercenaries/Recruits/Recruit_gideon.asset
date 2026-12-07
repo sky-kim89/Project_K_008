@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_gideon
+  m_EditorClassIdentifier: 
+  Id: gideon
+  DisplayName: "\uAE30\uB514\uC628"
+  Template: {fileID: 11400000, guid: 6a22dc06edf939a4897609a81e33dedc, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uCCA0\uBCBD\uC758 \uC11C\uC57D"
+  Concept: "\uB204\uAD6C\uBCF4\uB2E4 \uC624\uB798 \uBC84\uD301\uB2C8\uB2E4. \uC190\uC774
+    \uB290\uB9BD\uB2C8\uB2E4."
+  Synopsis: "\uAD6D\uACBD \uC131\uCC44\uC5D0\uC11C \uC0AC\uD758 \uBC24\uB0AE\uC744
+    \uD63C\uC790 \uBC84\uD17C\uB2E4\uB294 \uAE30\uC0AC. \uADF8 \uB4A4\uB85C \uC0AC\uB78C\uB4E4\uC774
+    \uADF8\uC758 \uBC29\uD328\uB97C \uC131\uBCBD\uC774\uB77C \uBD80\uB978\uB2E4.
+    \uC815\uC791 \uBCF8\uC778\uC740 \uADF8 \uC774\uC57C\uAE30\uB97C \uC2EB\uC5B4\uD55C\uB2E4."
+  Up: 17
+  Down: 18
+  Stats:
+  - Stat: 17
+    Value: 7
+  - Stat: 20
+    Value: 3
+  - Stat: 18
+    Value: -2
+  Growth:
+  - Stat: 17
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 11ee15e1b9af662448886b3eb5475178, type: 2}
+  - {fileID: 11400000, guid: 6d2e0a6b3c0a47042873f987c3f82889, type: 2}
+  - {fileID: 11400000, guid: 1e910956c290d8e4cb6f0ff53afa5945, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 32879fbb46169bc4a9b8246fab231fd6, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair6#4A3A30
+    Horns: 
+    Armor: HeavyKnightArmor
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

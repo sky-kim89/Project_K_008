@@ -79,6 +79,10 @@ namespace SoulMercenaries
                 case StatType.BuffDuration: return "버프 지속시간";
                 case StatType.ManaRegenRate: return "MP 회복 속도";
                 case StatType.StaffBound: return "마법 효과";
+                case StatType.AfflictedDamage: return "상태이상 대상 피해";
+                case StatType.CritFrenzy: return "치명타 후 치명타 확률";
+                case StatType.LeapDamage: return "도약 공격 피해";
+                case StatType.SummonMastery: return "소환 숙련";
                 case StatType.PetrifyResist: return "석화 내성";
                 case StatType.KnockbackResist: return "넉백 저항";
                 case StatType.PatternCostReduce: return "스태미나 소모";
@@ -115,32 +119,43 @@ namespace SoulMercenaries
                 case StatType.LootFind: return "장비 드롭";
                 case StatType.SoulFind: return "영혼 드롭";
                 case StatType.CursedHp: return "저주 (최대 HP)";
+                case StatType.ExpGainBonus: return "경험치 획득";
+                case StatType.SkillCooldownReduce: return "재사용 대기 감소";
                 default: return id.ToString();
             }
         }
 
+        public const float BaseStamina = 100f;
+
         public static readonly SoulStatConversion[] Defaults =
         {
             Rule(StatType.MaxHp, 38, StatType.Vitality, 7),
-            // A deep pool: a fight is fought mostly on what was brought into it (regen in combat is only 20%).
-            // Little flat, much from vitality: short of breath at the start, grows with the body (and gear).
-            Rule(StatType.MaxStamina, 35, StatType.Vitality, 9),
+            // A fixed 100 for everyone (user 2026-11-14: vitality made it too deep late on; it now feeds regen only): skill and action costs are
+            // read against it, so a cost of 8 is 8% of the pool. Only talents, passives, gear and blessings raise it.
+            new SoulStatConversion { Output = StatType.MaxStamina, Formula = new SoulValue { Flat = BaseStamina } },
             // Magic is scarce: a deep pool from magic, a slow trickle back (0.1 a second + a little from recovery and
-            // magic; five times that out of combat) — a mage picks its moments. Magic also powers every spell (+4% a point).
+            // magic; five times that out of combat) — a mage picks its moments. 마력 no longer feeds 마법 위력 (+4% a point until
+            // 2026-11-19): every spell already carries 마력 in its own numbers, so it counted twice.
             Rule(StatType.MaxMp, 10, StatType.Magic, 6),
-            Rule(StatType.SpellPower, 0, StatType.Magic, .04f),
             Rule(StatType.Attack, 3, StatType.Strength, 1.6f),
             Rule(StatType.Armor, 1, StatType.Durability, 1.3f),
             Rule(StatType.PhysicalResist, 0, StatType.Durability, .005f),
             Rule(StatType.MagicResist, 0, StatType.AntiMagic, .007f),
             Rule(StatType.HpRegen, 0, StatType.Regeneration, .2f),
-            // Recovery leans to MP; stamina comes back mostly with the body (vitality).
-            Rule(StatType.MpRegen, .1f, StatType.Recovery, .03f, StatType.Magic, .01f),
-            Rule(StatType.StaminaRegen, 2f, StatType.Vitality, .45f, StatType.Recovery, .15f),
+            // Recovery is MP only; regeneration carries HP and stamina regen; vitality adds a little stamina regen (user 2026-11-14:
+            // a mage's high recovery made stamina refill far too fast).
+            Rule(StatType.MpRegen, .15f, StatType.Recovery, .045f, StatType.Magic, .01f),
+            Rule(StatType.StaminaRegen, 2f, StatType.Regeneration, .5f, StatType.Vitality, .2f),
             Rule(StatType.ActionSpeed, 1, StatType.Agility, .045f),
             Rule(StatType.MoveSpeed, 1.9f, StatType.Agility, .1f),
             Rule(StatType.Accuracy, .75f, StatType.Agility, .015f),
             Rule(StatType.Evasion, 0, StatType.Agility, .01f),
+            // 민첩: a quick hand finds the gap — 치명타 확률 +0.2% and 치명타 피해 +0.8% a point (user 2026-11-19: the agile dealers
+            // get their damage from their own stat, not borrowed 공격력).
+            // 운: +0.3% a point on top (user 2026-12-04: luck is an exploration stat; crit is its only combat effect).
+            // 민첩 cut to 0.2% a point the same day (user 2026-12-04).
+            Rule(StatType.CritChance, 0, StatType.Agility, .002f, StatType.Luck, .003f),
+            Rule(StatType.CritDamage, 0, StatType.Agility, .008f),
             Rule(StatType.BleedResist, 0, StatType.Vitality, .005f),
             Rule(StatType.PoisonResist, 0, StatType.Vitality, .005f),
             Rule(StatType.BurnResist, 0, StatType.Vitality, .005f),

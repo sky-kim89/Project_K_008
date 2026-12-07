@@ -5,6 +5,7 @@ namespace SoulMercenaries
     public sealed class SoulBossDropFx : MonoBehaviour
     {
         SoulBossDrop drop;
+        SoulBossVisualData artwork;
         SpriteRenderer body, trail;
         Vector3 start, finish;
         float scale;
@@ -17,7 +18,10 @@ namespace SoulMercenaries
         {
             drop = deployment;
             var visual = drop.Minion.BossVisual;
-            body = SoulSprites.Renderer("Drone", transform, visual.Ready[0], Color.white, SoulFx.High);
+            var own = visual.ArtworkSource;
+            var owner = drop.Context.Caster.Data.BossVisual?.ArtworkSource;
+            artwork = own.ArtFrames.Length > 0 ? own : owner != null && owner.ArtFrames.Length > 0 ? owner : own;
+            body = SoulSprites.Renderer("Drone", transform, artwork.Artwork(visual.Ready[0]), Color.white, SoulFx.High);
             scale = visual.WorldWidth / visual.Idle[0].bounds.size.x;
             body.transform.localScale = new Vector3(scale * (drop.Context.Caster.Facing.x < 0 ? -1 : 1), scale, 1);
             trail = SoulFx.Renderer("Descent Trail", transform, SoulSprites.Pixel, new Color(1, .8f, .25f, .45f), SoulFx.High - 1, true);
@@ -32,7 +36,7 @@ namespace SoulMercenaries
             float progress = Mathf.Clamp01(1 - drop.Remaining / Mathf.Max(.01f, drop.FallTime));
             transform.position = Vector3.Lerp(start, finish, progress * progress);
             var frames = drop.Minion.BossVisual.Ready;
-            body.sprite = frames[Mathf.Min(frames.Length - 1, Mathf.FloorToInt(progress * frames.Length))];
+            body.sprite = artwork.Artwork(frames[Mathf.Min(frames.Length - 1, Mathf.FloorToInt(progress * frames.Length))]);
             float length = Mathf.Min(3, Vector3.Distance(transform.position, start));
             trail.transform.localPosition = Vector3.up * (length * .5f + .4f);
             trail.transform.localScale = new Vector3(.12f, length, 1);

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_eivind
+  m_EditorClassIdentifier: 
+  Id: eivind
+  DisplayName: "\uC5D0\uC774\uBE48"
+  Template: {fileID: 11400000, guid: 3470d4a371bb357468992d8290eeb298, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uD3EC\uD6A8\uD558\uB294 \uCC3D"
+  Concept: "\uC6A9\uCC98\uB7FC \uD3EC\uD6A8\uD574 \uC801\uC744 \uC9C8\uB9AC\uAC8C
+    \uD569\uB2C8\uB2E4."
+  Synopsis: "\uC6A9\uC758 \uC6B8\uC74C\uC18C\uB9AC\uB97C \uD749\uB0B4 \uB0B4\uB294
+    \uAC83\uC774 \uD2B9\uAE30\uC600\uB2E4. \uB358\uC804\uC5D0\uC11C \uADF8 \uC18C\uB9AC\uB97C
+    \uB0B4\uC790 \uACE0\uBE14\uB9B0\uB4E4\uC774 \uB2EC\uC544\uB0AC\uB2E4. \uADF8
+    \uB4A4\uB85C\uB294 \uC9C4\uC9C0\uD558\uAC8C \uC5F0\uC2B5\uD55C\uB2E4."
+  Up: 20
+  Down: 21
+  Stats:
+  - Stat: 20
+    Value: 5
+  - Stat: 17
+    Value: 4
+  - Stat: 21
+    Value: -2
+  Growth:
+  - Stat: 20
+    Value: 1
+  - Stat: 17
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b7b4c07c802ec904b97e95d493e7ead5, type: 2}
+  - {fileID: 11400000, guid: 7ce74f8df85731744bbd696f637825cf, type: 2}
+  - {fileID: 11400000, guid: 3b5bcdc3e66657540bb5949a3a40dba8, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 07fdf05be52c75146a7b411d67fb2f53, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair9#B08040
+    Horns: 
+    Armor: CaptainArmor
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

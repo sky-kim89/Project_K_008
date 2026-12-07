@@ -147,7 +147,7 @@ public static partial class SoulMercenariesContentCreator
             StatType up, StatType down, SoulStatBonus[] stats, SoulStatBonus[] growth, SoulActiveSkillData[] actives, SoulPassiveSkillData trait, SoulAppearancePatch look)
             => Asset("Recruits/Recruit_" + id, (SoulRecruitData r) =>
             {
-                r.Id = id; r.DisplayName = name; r.Template = job; r.Race = Load<SoulRaceData>(race); r.Rarity = rarity; r.Founder = false; r.PriceShift = 0;
+                r.Id = id; r.DisplayName = name; r.Template = job; r.Race = Load<SoulRaceData>(race); r.Rarity = rarity; r.PriceShift = 0;
                 r.Title = title; r.Concept = concept; r.Synopsis = synopsis; r.Up = up; r.Down = down;
                 r.Stats = stats ?? Array.Empty<SoulStatBonus>(); r.Growth = growth ?? Array.Empty<SoulStatBonus>();
                 r.Talents = Array.Empty<SoulTalentGrant>(); r.Actives = actives;
@@ -292,7 +292,7 @@ public static partial class SoulMercenariesContentCreator
             {
                 if (skill.OriginJob != job) continue;
                 if (skill.Grade == 1) lower++; else own++;
-                Require(skill.Icon != null && skill.HasEffect() && Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0, skill.name + ": an icon, an effect and a book");
+                Require(skill.Icon != null && skill.HasEffect() && (skill.Ultimate || Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0), skill.name + ": an icon, an effect and a book");
                 Require(skill.Grade == 1 ? !skill.JobOnly : skill.RequiredJob == job, skill.name + " access rules");
             }
             Require(lower >= 2 && own >= 4, $"{job}: {lower} lower, {own} own skills");

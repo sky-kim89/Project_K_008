@@ -1,0 +1,3 @@
+Run 0: burrower_plough > burrower_dust > burrower_combo > burrower_burrow > burrower_combo > burrower_throw
+Run 1: burrower_plough > burrower_dust > burrower_rift > burrower_combo > burrower_burrow > burrower_throw
+Run 2: burrower_plough > burrower_rift > burrower_combo > burrower_rift > burrower_dust > burrower_throw

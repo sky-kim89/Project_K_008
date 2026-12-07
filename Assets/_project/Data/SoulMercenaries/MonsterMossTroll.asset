@@ -36,7 +36,7 @@ MonoBehaviour:
   Passives: []
   Height: 2.2
   Weight: 170
-  Experience: 30
+  Experience: 32
   Gold: 25
   DroppedSoul: {fileID: 11400000, guid: fc100433fbae3364195e8c5fe55b4323, type: 2}
   Guardian: 0
@@ -47,9 +47,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a1672e5a2686b364da932b918d074eb0, type: 2}
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uC774\uB07C \uD2B8\uB864"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 1
   MonsterRace: 18
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: 
     Head: 

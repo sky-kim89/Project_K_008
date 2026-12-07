@@ -1,0 +1,724 @@
+﻿{
+    "Items":  [
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "idle_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "idle_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "idle_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "idle_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "ready_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "ready_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "ready_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "ready_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "walk_a_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "walk_a_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "walk_a_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "walk_a_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "walk_b_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "walk_b_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "walk_b_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "walk_b_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "swipe_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "swipe_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "swipe_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "swipe_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "death_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "death_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "death_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Base",
+                      "Name":  "death_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_a_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_a_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_a_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_a_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_b_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_b_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_b_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_b_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_c_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_c_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_c_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "combo_c_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_a_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_a_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_a_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_a_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_b_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_b_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_b_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_b_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_c_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_c_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_c_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Melee",
+                      "Name":  "plough_c_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_a_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_a_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_a_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_a_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_b_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_b_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_b_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_b_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_c_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_c_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_c_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "throw_c_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_a_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_a_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_a_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_a_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_b_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_b_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_b_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_b_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_c_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_c_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_c_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Earth",
+                      "Name":  "rift_c_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_a_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_a_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_a_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_a_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_b_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_b_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_b_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_b_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_c_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_c_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_c_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_c_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_d_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_d_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_d_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "burrow_d_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_a_0",
+                      "X":  230,
+                      "Y":  62
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_a_1",
+                      "X":  224,
+                      "Y":  68
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_a_2",
+                      "X":  218,
+                      "Y":  98
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_a_3",
+                      "X":  207,
+                      "Y":  110
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_b_0",
+                      "X":  211,
+                      "Y":  112
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_b_1",
+                      "X":  207,
+                      "Y":  128
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_b_2",
+                      "X":  209,
+                      "Y":  100
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_b_3",
+                      "X":  217,
+                      "Y":  80
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_c_0",
+                      "X":  230,
+                      "Y":  73
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_c_1",
+                      "X":  230,
+                      "Y":  67
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_c_2",
+                      "X":  230,
+                      "Y":  61
+                  },
+                  {
+                      "Sheet":  "BurrowDust",
+                      "Name":  "dust_c_3",
+                      "X":  230,
+                      "Y":  55
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_a_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_a_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_a_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_a_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_b_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_b_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_b_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_b_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_c_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_c_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_c_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_c_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_d_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_d_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_d_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_d_3",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_e_0",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_e_1",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_e_2",
+                      "X":  230,
+                      "Y":  54
+                  },
+                  {
+                      "Sheet":  "Collapse",
+                      "Name":  "collapse_e_3",
+                      "X":  230,
+                      "Y":  54
+                  }
+              ]
+}

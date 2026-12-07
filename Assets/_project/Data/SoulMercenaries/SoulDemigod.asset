@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SoulDemigod
   m_EditorClassIdentifier: 
   Id: demigod
-  OriginMonster: "\uD0C0\uB77D\uD55C \uBC18\uC2E0"
+  OriginMonster: "\uC131\uD658\uC758 \uD3EC\uC2DD\uC790"
   Source: {fileID: 11400000, guid: e11cee7e3b37fb34f8cce3e18e478687, type: 2}
   Grade: 7
   CharacteristicStats:
@@ -41,4 +41,3 @@ MonoBehaviour:
   HeightMultiplier: 1
   WeightMultiplier: 1
   CoreSkill: {fileID: 0}
-  Refined: {fileID: 0}

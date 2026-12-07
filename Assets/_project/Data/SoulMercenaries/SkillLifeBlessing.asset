@@ -54,6 +54,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   SpiritLook: 
+  Minions: []
   SpiritInterval: 1.2
   WoundChance:
     Flat: 0
@@ -87,7 +88,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 2
-  UpgradeTo: {fileID: 0}
+  MasterLevel: 0
   Chance:
     Flat: 0
     Terms: []
@@ -104,7 +105,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
   Range: 0
+  Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 1
@@ -138,12 +142,35 @@ MonoBehaviour:
       Flat: 3
       Terms:
       - Stat: 20
-        Factor: 0.3
+        Factor: 0.15
       Minimum: -1e+9
       Maximum: 1e+9
   - Stat: 77
     Amount:
       Flat: 0.22500001
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
@@ -195,3 +222,7 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs:
+  - "\uC131\uAE30\uC0AC"
+  Untouchable: 0

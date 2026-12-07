@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace SoulMercenaries
 {
@@ -32,6 +33,53 @@ namespace SoulMercenaries
             internal SoulLayout Layout;
             internal SoulMap Map;
             internal List<SoulMonster> Monsters;
+            readonly Dictionary<Vector2Int, HashSet<SoulMonster>> monsterCells = new Dictionary<Vector2Int, HashSet<SoulMonster>>();
+            int indexedMonsters;
+
+            static Vector2Int SearchCell(Vector2 p) => new Vector2Int(Mathf.FloorToInt(p.x / ActiveRadius), Mathf.FloorToInt(p.y / ActiveRadius));
+
+            internal void MoveMonster(SoulMonster monster)
+            {
+                var cell = SearchCell(monster.Position);
+                if (cell == monster.SearchCell) return;
+                monsterCells[monster.SearchCell].Remove(monster);
+                monster.SearchCell = cell;
+                CellMonsters(cell).Add(monster);
+            }
+
+            HashSet<SoulMonster> CellMonsters(Vector2Int cell)
+            {
+                if (!monsterCells.TryGetValue(cell, out var bucket)) monsterCells[cell] = bucket = new HashSet<SoulMonster>();
+                return bucket;
+            }
+
+            internal void GatherMonsters(List<SoulMercenary> heroes, HashSet<SoulMonster> matches, List<SoulMonster> result)
+            {
+                // Monsters is append-only: register new spawns before the next query.
+                for (; indexedMonsters < Monsters.Count; indexedMonsters++)
+                {
+                    var monster = Monsters[indexedMonsters];
+                    monster.SearchOrder = indexedMonsters;
+                    monster.SearchCell = SearchCell(monster.Position);
+                    CellMonsters(monster.SearchCell).Add(monster);
+                    monster.SearchFloor = this;
+                }
+                matches.Clear();
+                foreach (var hero in heroes)
+                {
+                    if (!hero.Alive) continue;
+                    var center = SearchCell(hero.Position);
+                    for (int y = -1; y <= 1; y++)
+                        for (int x = -1; x <= 1; x++)
+                            if (monsterCells.TryGetValue(new Vector2Int(center.x + x, center.y + y), out var bucket))
+                                foreach (var monster in bucket)
+                                    if (monster.Alive && (hero.Position - monster.Position).sqrMagnitude < ActiveRadius * ActiveRadius && matches.Add(monster))
+                                        result.Add(monster);
+                }
+                result.Sort(MonsterOrder);
+            }
+
+            static readonly System.Comparison<SoulMonster> MonsterOrder = (a, b) => a.SearchOrder.CompareTo(b.SearchOrder);
             internal List<SoulChest> Chests;
             internal List<SoulTrap> Traps;
             internal List<SoulHiddenStage> HiddenStages;

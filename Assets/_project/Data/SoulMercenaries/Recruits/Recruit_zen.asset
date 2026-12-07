@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_zen
+  m_EditorClassIdentifier: 
+  Id: zen
+  DisplayName: "\uC820"
+  Template: {fileID: 11400000, guid: e8e76b69a7504e647b1f52d131998572, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Title: 
+  Concept: "\uAC80\uC220 \uB3C4\uC7A5\uACFC \uB9C8\uBC95 \uD559\uC6D0\uC744 \uB458
+    \uB2E4 \uADF8\uB9CC\uB454 \uCCAD\uB144\uC785\uB2C8\uB2E4."
+  Synopsis: "\uAC80\uC220 \uB3C4\uC7A5\uC5D0\uC11C\uB294 \uB9C8\uBC95\uC744 \uC4F4\uB2E4\uACE0,
+    \uB9C8\uBC95 \uD559\uC6D0\uC5D0\uC11C\uB294 \uAC80\uC744 \uB4E0\uB2E4\uACE0 \uCAD3\uACA8\uB0AC\uB2E4.
+    \uB458 \uB2E4 \uADF8\uB9CC\uB450\uC9C0 \uBABB\uD574 \uB458 \uB2E4 \uC4F0\uAE30\uB85C
+    \uD588\uB2E4."
+  Up: 19
+  Down: 21
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ef4c01db47eb2fa43aa6960f4f32b252, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair7#303040
+    Horns: 
+    Armor: TravelerTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

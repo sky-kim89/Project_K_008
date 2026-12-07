@@ -29,6 +29,8 @@ namespace SoulMercenaries
 
         // Skill books found down here (registered at the library back home).
         public readonly List<SoulActiveSkillData> FoundBooks = new List<SoulActiveSkillData>();
+        // The company's open job bundles (SoulCampaign.JobBundles): books for jobs not yet met never drop.
+        public int JobBundles = SoulLegacy.BundleCount;
 
         // Books: elites 5%, bosses 30%, hidden chests 8%. Tier 2 from floor 3; tier 3 (the highest skills) only
         // from bosses on floor 7 and deeper.
@@ -39,7 +41,7 @@ namespace SoulMercenaries
             var pool = new List<SoulActiveSkillData>();
             foreach (var skill in dungeon.SkillBooks)
             {
-                if (skill == null) continue;
+                if (!SoulLegacy.BookOpen(skill, JobBundles)) continue;
                 if (skill.BookTier >= 2 && Floor < 3) continue;
                 if (skill.BookTier >= 3 && (Floor < 7 || source != SoulDropSource.Boss)) continue;
                 pool.Add(skill);
@@ -55,7 +57,7 @@ namespace SoulMercenaries
             if (roll < recall) return SoulSupplies.ReturnScroll;
             if (roll >= recall + other) return null;
             var scrolls = new List<SoulSupply>();
-            foreach (var supply in SoulSupplies.All) if (supply.Kind == SoulSupplyKind.Scroll && !supply.Rare) scrolls.Add(supply);
+            foreach (var supply in SoulSupplies.All) if (supply.Kind == SoulSupplyKind.Scroll && !supply.Rare && !supply.ExtremeOnly) scrolls.Add(supply);
             return scrolls[random.Next(scrolls.Count)].Id;
         }
 
@@ -115,6 +117,7 @@ namespace SoulMercenaries
                 if (id == SoulSupplies.CampKit && Camping > 0) return "야영 중";
                 return null;
             }
+            if (id == SoulSupplies.ReviveScroll) return FallenComrade() == null ? "쓰러진 동료 없음" : null; // (no scroll wait: it cannot wait)
             if (def.Kind == SoulSupplyKind.Scroll && ScrollWait > 0) return $"두루마리 대기 {ScrollWait:0.0}초";
             return null;
         }
@@ -127,6 +130,12 @@ namespace SoulMercenaries
             Pouch[id]--;
             if (id == SoulSupplies.CampKit && FreeKits > 0) FreeKits--; // the guild's first
             string text;
+            if (id == SoulSupplies.ReviveScroll)
+            {
+                Pouch[id]++; // (ReadRevive takes it)
+                ReadRevive(FallenComrade(), reader);
+                return true;
+            }
             if (id == SoulSupplies.ReturnScroll)
             {
                 RecallLeft = SoulSupplies.RecallTime;
@@ -165,6 +174,7 @@ namespace SoulMercenaries
         void TickSupplies(float dt)
         {
             if (ScrollWait > 0) ScrollWait = Mathf.Max(0, ScrollWait - dt);
+            TickRevive();
             DungeonMinutes += dt;
             if (Camping <= 0)
                 foreach (var hero in Mercenaries)
@@ -181,6 +191,57 @@ namespace SoulMercenaries
             }
         }
 
+        // ── revival (소생 skills, 부활의 두루마리) ──────────────────
+
+        // Who came back from falling this trip and how ("소생": a skill, "부활": the scroll) — shown on the return report.
+        // Carried down to the next floor (NextFloor).
+        public readonly Dictionary<SoulMercenary, string> Revived = new Dictionary<SoulMercenary, string>();
+        readonly Dictionary<SoulMercenary, float> downAt = new Dictionary<SoulMercenary, float>();
+
+        // The comrade down the longest (null: nobody down).
+        SoulMercenary FallenComrade()
+        {
+            SoulMercenary first = null;
+            foreach (var hero in Mercenaries)
+                if (!hero.Alive && fallen.Contains(hero) && (first == null || DownSince(hero) < DownSince(first))) first = hero;
+            return first;
+        }
+        float DownSince(SoulMercenary hero) => downAt.TryGetValue(hero, out float at) ? at : clock;
+
+        // The scroll reads itself once a comrade has been down ReviveDelay seconds — not in the boss training hall (nobody
+        // dies there), not in a tournament duel, and only while someone is standing to read it.
+        void TickRevive()
+        {
+            foreach (var hero in Mercenaries)
+                if (hero.Alive) downAt.Remove(hero);
+                else if (fallen.Contains(hero) && !downAt.ContainsKey(hero)) downAt[hero] = clock;
+            if (Challenge || Duel || Finished || Defeated || Recalled || Count(Pouch, SoulSupplies.ReviveScroll) <= 0) return;
+            var one = FallenComrade();
+            if (one == null || clock - DownSince(one) < SoulSupplies.ReviveDelay || Leader == null) return;
+            ReadRevive(one, Leader);
+        }
+
+        void ReadRevive(SoulMercenary one, SoulMercenary reader)
+        {
+            if (one == null) return;
+            var def = SoulSupplies.Get(SoulSupplies.ReviveScroll);
+            Pouch[SoulSupplies.ReviveScroll]--;
+            ReviveHero(one, SoulSupplies.ReviveHealth, "부활");
+            CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.Interact, Actor = reader != null && reader.Alive ? reader : Leader, Label = def.Name });
+            Log($"{def.Name}: {one.Name} 부활! (남은 {Count(Pouch, SoulSupplies.ReviveScroll)}장)");
+        }
+
+        // Back on its feet with `health` of its HP (skills and the scroll alike).
+        void ReviveHero(SoulMercenary one, float health, string how)
+        {
+            one.Hp = Mathf.Max(1, one.Stats.Total(StatType.MaxHp) * Mathf.Min(1, health));
+            one.Statuses.Clear();
+            fallen.Remove(one);
+            downAt.Remove(one);
+            Revived[one] = how;
+            CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.Revive, Target = one });
+        }
+
         // Sleep takes fatigue away and mends a wound — but only a camp that was not broken off.
         void EndCamp()
         {
@@ -194,6 +255,7 @@ namespace SoulMercenaries
         {
             RecallLeft = 0;
             Recalled = true;
+            FeastOnLeftovers();
             foreach (var drop in Stash) if (drop.Preserved) Vault.Add(drop.Soul);
             Stash.Clear();
             if (scroll) Log("귀환의 두루마리: 용병단이 마을로 돌아갑니다");

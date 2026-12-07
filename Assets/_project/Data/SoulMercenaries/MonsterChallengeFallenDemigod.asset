@@ -33,7 +33,7 @@ MonoBehaviour:
   Passives: []
   Height: 2.8
   Weight: 170
-  Experience: 30
+  Experience: 34
   Gold: 40
   DroppedSoul: {fileID: 11400000, guid: 80a85c6549c7ebc48a57c67f935291d5, type: 2}
   Guardian: 1
@@ -60,10 +60,15 @@ MonoBehaviour:
   EnrageBuff:
   - Stat: 2
     Value: 0.1
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uC2EC\uD310\uC758 \uD3EC\uC2DD\uC790"
   BossVisual: {fileID: 11400000, guid: ccbe9d602e6733d4896fbc0deb74abb6, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Vampire
     Head: Vampire
@@ -80,4 +85,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: -308752747, guid: 33c6b21409011964e8d9d2855584bd45, type: 3}
+  Portrait: {fileID: -6920444165774715720, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

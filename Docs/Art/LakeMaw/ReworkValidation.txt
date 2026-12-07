@@ -1,0 +1,9 @@
+PASSED
+Unity verification: .unity_generate/LakeMawCheck/LakeMawReworkFinal.log (all checks passed, normal shutdown).
+Seven distinct skills retained; basic bite range 3.2, expanded cones, boxes, roll travel and three frost zones.
+Water armor freezes actual physical and distant magic attackers after its casting animation; missed attacks, expired armor and dead armor owners do not retaliate.
+360-degree ultimate: independent intake and release warnings, three exact pressure bands (0-5, 5-8, 8-11), real hits and warning cleanup tested in all four directions.
+Fine/coarse simulation steps agree on pulses, forced movement and body travel.
+Play Mode: seven selected animations, visible body and ice, real armor retaliation, near/far/enraged five-person battles; all seven skills seen and all practice mercenaries protected.
+Dragon pressure, fourteen dragon actions and common boss framework regression checks passed.
+Latest screenshots: Practice/lake_ward_0.png; Practice/lake_ultimate_0.png through lake_ultimate_3.png.

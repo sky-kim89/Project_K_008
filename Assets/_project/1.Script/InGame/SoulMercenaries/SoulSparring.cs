@@ -85,7 +85,7 @@ namespace SoulMercenaries
                 copy.Rebuild(campaign.Rules);
                 copies.Add(copy);
             }
-            var fight = new SoulDungeonSession(arena, campaign.Rules, copies, seed, Mathf.Clamp(floor, 1, SoulDungeonSession.FinalFloor)) { AutoExplore = false };
+            var fight = new SoulDungeonSession(arena, campaign.Rules, copies, seed, Mathf.Clamp(floor, 1, SoulDungeonSession.MaxFloors)) { AutoExplore = false };
             for (int i = 0; i < fight.Mercenaries.Count; i++)
             {
                 fight.Mercenaries[i].Position = fight.Map.Center(new Vector2Int(12, 5 + i * 2));

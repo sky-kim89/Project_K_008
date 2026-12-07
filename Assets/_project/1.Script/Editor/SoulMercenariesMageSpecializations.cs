@@ -118,7 +118,7 @@ public static partial class SoulMercenariesContentCreator
         SoulRecruitData Apprentice(string file, string id, string name, SoulMercenaryData job)
             => Asset(file, (SoulRecruitData r) => {
                 EditorUtility.CopySerialized(Load<SoulRecruitData>("Recruits/Recruit_organ"), r); r.name = file;
-                r.Id = id; r.DisplayName = name; r.Template = job; r.Rarity = SoulStyleRarity.Normal; r.Founder = false;
+                r.Id = id; r.DisplayName = name; r.Template = job; r.Rarity = SoulStyleRarity.Normal;
                 r.Title = job.Job; r.Concept = job.Job + "의 기본 주문과 전문 주문을 익힌 용병입니다.";
             });
         var apprentices = new[] {

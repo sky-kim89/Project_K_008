@@ -8,7 +8,7 @@ namespace SoulMercenaries
     // kit, the return and mending scrolls and the soul stones are used by the party itself. The enhancement
     // scrolls are not packed: whoever watches reads them straight from the store (SoulGameplayController).
     // Provisions leave the store the moment they are given to a party (the store shows what is left); they go
-    // down with it, and whatever comes back up goes back on the shelf — the party's list is empty again.
+    // down with it, and whatever comes back up goes back on the shelf. The chosen list survives shortages.
     public sealed partial class SoulCampaign
     {
         static readonly (string id, int count)[] StartingSupplies = { ("potion_stamina", 2), ("scroll_heal", 1), (SoulSupplies.CampKit, 1) };
@@ -43,22 +43,37 @@ namespace SoulMercenaries
         public int StorageLevel => Mathf.Max(1, Level(SoulBuildingKind.Storage));
         public const int BaseCarryKinds = 2, CarryPerKind = 3;
         public int CarryKinds => BaseCarryKinds + PerkLevel(SoulPerk.CarryKinds); // 2, up to 4 with the guild's 준비물 칸
-        public int StorageCapacity => 10 + 15 * StorageLevel; // equipment kept unworn: 25 / 40 / 55
+        // Equipment kept unworn: 60 / 120 / 180 by the building, +StorageStep for each room bought (칸 확장).
+        public int StorageCapacity => 60 * StorageLevel + StorageStep * StorageExpansions;
         public bool StorageFull => Inventory.Count >= StorageCapacity;
+
+        // 칸 확장: gold buys more room, StorageStep at a time, each dearer than the last, at most MaxStorageExpansions.
+        public const int StorageStep = 20, MaxStorageExpansions = 10, StorageExpansionPrice = 300;
+        public int StorageExpansions;
+        public bool CanExpandStorage => StorageExpansions < MaxStorageExpansions;
+        public int StorageExpansionCost => StorageExpansionPrice * (StorageExpansions + 1);
+
+        public bool ExpandStorage()
+        {
+            if (!CanExpandStorage || !Wallet.Spend(eItem.Gold, StorageExpansionCost)) return false;
+            StorageExpansions++;
+            Changed($"무기고 칸 확장 — {StorageCapacity}칸");
+            return true;
+        }
 
         public bool Buyable(string id)
         {
             var def = SoulSupplies.Get(id);
-            return def != null && def.ShopLevel > 0 && def.ShopLevel <= Level(SoulBuildingKind.Shop);
+            return def != null && InShop(def);
         }
 
         public int Carried(SoulParty party, string id) => party?.Carry.Find(c => c.Id == id)?.Count ?? 0;
+        public int CarryWanted(SoulParty party, string id) => party?.LastCarry.Find(c => c.Id == id)?.Count ?? 0;
 
         // Most of a kind a party can hold: what it has and what the store has, up to CarryLimit.
         public int CarryMax(SoulParty party, string id) => Mathf.Min(CarryLimit, Supply(id) + Carried(party, id));
 
-        // The party's provisions, checked: packable kinds, at most CarryKinds of them, 1..CarryLimit each, no more
-        // than the store has. What it held goes back on the shelf first; the new list comes out of the store.
+        // Keep the chosen kinds and counts even when the store cannot fill them yet.
         public bool SetCarry(SoulParty party, IEnumerable<SoulCarry> carry)
         {
             if (IsAway(party)) return false;
@@ -66,16 +81,17 @@ namespace SoulMercenaries
             foreach (var entry in carry) wanted.Add(new SoulCarry { Id = entry.Id, Count = entry.Count });
             foreach (var entry in party.Carry) { var def = SoulSupplies.Get(entry.Id); if (def != null) Wallet.Add(def.Item, entry.Count); }
             party.Carry.Clear();
+            party.LastCarry.Clear();
             foreach (var entry in wanted)
             {
                 var def = SoulSupplies.Get(entry.Id);
-                if (def == null || !SoulSupplies.Packed(entry.Id) || party.Carry.Exists(c => c.Id == entry.Id)) continue;
-                if (party.Carry.Count >= CarryKinds) break;
-                int count = Mathf.Min(entry.Count, CarryLimit, Supply(entry.Id));
+                if (def == null || !SoulSupplies.Packed(entry.Id) || party.LastCarry.Exists(c => c.Id == entry.Id)) continue;
+                if (party.LastCarry.Count >= CarryKinds) break;
+                int count = Mathf.Min(entry.Count, CarryLimit);
                 if (count <= 0) continue;
-                Wallet.Spend(def.Item, count);
-                party.Carry.Add(new SoulCarry { Id = entry.Id, Count = count });
+                party.LastCarry.Add(new SoulCarry { Id = entry.Id, Count = count });
             }
+            FillCarry(party);
             Changed();
             return true;
         }
@@ -83,7 +99,7 @@ namespace SoulMercenaries
         // One kind set to `count` (0 takes it off the list; a new kind goes at the end).
         public bool SetCarryCount(SoulParty party, string id, int count)
         {
-            var list = party.Carry.ConvertAll(c => new SoulCarry { Id = c.Id, Count = c.Count });
+            var list = party.LastCarry.ConvertAll(c => new SoulCarry { Id = c.Id, Count = c.Count });
             var entry = list.Find(c => c.Id == id);
             if (entry == null)
             {
@@ -111,11 +127,7 @@ namespace SoulMercenaries
         // the party's own scrolls into the pouch, soul stones to the party (PreservationItems).
         public void Pack(SoulParty party, SoulDungeonSession session)
         {
-            if (party.Carry.Count > 0)
-            {
-                party.LastCarry.Clear();
-                party.LastCarry.AddRange(party.Carry.ConvertAll(c => new SoulCarry { Id = c.Id, Count = c.Count }));
-            }
+            FillCarry(party);
             foreach (var entry in party.Carry)
             {
                 if (entry.Count <= 0) continue;
@@ -124,17 +136,31 @@ namespace SoulMercenaries
             }
             party.Carry.Clear();
             session.StowStones();
-            Changed();
         }
 
-        // Everyone home: each party with nothing packed gets what it took down last time, party 1 first, when the
-        // store has all of it.
+        // Top up from owned stock only. A shortage never changes the remembered selection.
+        void FillCarry(SoulParty party)
+        {
+            foreach (var wanted in party.LastCarry)
+            {
+                var def = SoulSupplies.Get(wanted.Id);
+                if (def == null || !SoulSupplies.Packed(wanted.Id)) continue;
+                var held = party.Carry.Find(c => c.Id == wanted.Id);
+                if (held == null && party.Carry.Count >= CarryKinds) continue;
+                int take = Mathf.Min(wanted.Count, CarryLimit) - (held?.Count ?? 0);
+                take = Mathf.Min(take, Supply(wanted.Id));
+                if (take <= 0 || !Wallet.Spend(def.Item, take)) continue;
+                if (held == null) party.Carry.Add(new SoulCarry { Id = wanted.Id, Count = take });
+                else held.Count += take;
+            }
+        }
+
+        // Every party at home is topped up as stock returns or is purchased, party 1 first.
         void RepackLast()
         {
             foreach (var party in Parties)
             {
-                if (IsAway(party) || party.Carry.Count > 0 || party.LastCarry.Count == 0) continue;
-                if (party.LastCarry.TrueForAll(c => Supply(c.Id) >= c.Count)) SetCarry(party, party.LastCarry);
+                if (!IsAway(party)) FillCarry(party);
             }
         }
 
@@ -153,9 +179,13 @@ namespace SoulMercenaries
         {
             var list = new List<SoulSupply>();
             foreach (var supply in SoulSupplies.All)
-                if (supply.ShopLevel > 0 && supply.ShopLevel <= Level(SoulBuildingKind.Shop)) list.Add(supply);
+                if (InShop(supply)) list.Add(supply);
             return list;
         }
+
+        // On the shop's shelves at its level; the revive scroll only where death is final (최상).
+        bool InShop(SoulSupply supply)
+            => supply.ShopLevel > 0 && supply.ShopLevel <= Level(SoulBuildingKind.Shop) && (!supply.ExtremeOnly || Difficulty == SoulDifficulty.Extreme);
 
         public int SupplyPrice(SoulSupply supply)
             => Mathf.RoundToInt(supply.Price * PriceScale * SupplyDiscount);

@@ -10,8 +10,31 @@ using UnityEngine;
 //  플레이 모드 전용. 시간 / 원정 / 재화·소모품 / 용병 / 던전.
 // ============================================================
 
+// 금화 배율은 이 프로젝트 폴더에만 기억한다 (.validate 복사본·배치 실행은 코드 값 그대로).
+// 창(ScriptableObject) 밖의 정적 클래스: 창의 정적 생성자에서는 Application API를 부를 수 없다.
+[InitializeOnLoad]
+static class SoulCheatGoldRate
+{
+    static readonly string Key = "SoulCheat.GoldRate." + Application.dataPath;
+
+    static SoulCheatGoldRate()
+    {
+        if (!Application.isBatchMode && EditorPrefs.HasKey(Key)) SoulCampaign.GoldRate = EditorPrefs.GetFloat(Key);
+    }
+
+    public static void Set(float rate)
+    {
+        rate = Mathf.Max(0, rate);
+        if (Mathf.Approximately(rate, SoulCampaign.GoldRate)) return;
+        SoulCampaign.GoldRate = rate;
+        EditorPrefs.SetFloat(Key, rate);
+    }
+}
+
 public class SoulCheatWindow : EditorWindow
 {
+    static void SetGoldRate(float rate) => SoulCheatGoldRate.Set(rate);
+
     int tab;
     static readonly string[] Tabs = { "시간", "원정", "재화", "용병", "던전" };
     int gold = 10000, supplyCount = 5, levels = 1;
@@ -68,6 +91,38 @@ public class SoulCheatWindow : EditorWindow
             if (GUILayout.Button("다음 날 00:00")) Skip(SoulClock.DayMinutes - SoulClock.TimeOfDay(c.Clock));
         }
         if (!c.Victory && !c.WaveActive && GUILayout.Button($"{c.NextWave}차 웨이브 도전 열기")) { c.FloorsCleared = Mathf.Max(c.FloorsCleared, c.NextWave); c.Touch($"[치트] {c.NextWave}차 웨이브 도전 가능"); }
+
+        // 엔딩 미리보기: 저장·진행은 그대로, 두 버튼 모두 닫기만 한다 (마을 화면에서만)
+        EditorGUILayout.LabelField("엔딩 미리보기 (진행에 영향 없음)", EditorStyles.boldLabel);
+        var village = FindFirstObjectByType<SoulVillageView>();
+        GUI.enabled = village != null;
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("보통")) village.PreviewEnding(SoulDifficulty.Normal);
+            if (GUILayout.Button("어려움")) village.PreviewEnding(SoulDifficulty.Hard);
+            if (GUILayout.Button("최상")) village.PreviewEnding(SoulDifficulty.Extreme);
+        }
+        GUI.enabled = true;
+
+        // 회차 해금 (새 게임에도 남는 기록): 다음 새 게임의 난이도·직업 묶음
+        var legacy = UserDataManager.Instance?.Get<SoulLegacyData>();
+        if (legacy != null)
+        {
+            EditorGUILayout.LabelField($"회차 해금 — 최고 클리어: {(legacy.Cleared < 0 ? "없음" : SoulCampaign.DifficultyName((SoulDifficulty)legacy.Cleared))} · 직업 묶음 {SoulLegacy.Bundles}/{SoulLegacy.BundleCount} (이번 용병단 {c.JobBundles})", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("초기화")) SetLegacy(legacy, -1);
+                if (GUILayout.Button("보통 클리어")) SetLegacy(legacy, 0);
+                if (GUILayout.Button("어려움 클리어")) SetLegacy(legacy, 1);
+                if (GUILayout.Button("최상 클리어")) SetLegacy(legacy, 2);
+            }
+        }
+    }
+
+    static void SetLegacy(SoulLegacyData legacy, int cleared)
+    {
+        legacy.Set(cleared);
+        UserDataManager.Instance.SaveSection(SaveKey.SoulLegacy);
     }
 
     // Straight to a time today: the clock jumps (parties below do not get the time in between).
@@ -129,6 +184,10 @@ public class SoulCheatWindow : EditorWindow
             gold = EditorGUILayout.IntField(gold);
             if (GUILayout.Button("금화 추가", GUILayout.Width(100))) { c.Wallet.Add(eItem.Gold, gold); c.Touch($"[치트] 금화 +{gold}"); }
         }
+        SetGoldRate(EditorGUILayout.Slider("금화 배율", SoulCampaign.GoldRate, 0, 50));
+        using (new EditorGUILayout.HorizontalScope())
+            foreach (float rate in new[] { 1f, 2f, 5f, 10f, 20f })
+                if (GUILayout.Button($"×{rate}")) SetGoldRate(rate);
         if (GUILayout.Button("건물 전부 최대 레벨"))
         {
             foreach (var def in c.Data.Buildings) c.Levels[def.Kind] = def.UpgradeCosts == null || def.UpgradeCosts.Length <= 1 ? Mathf.Max(1, c.Level(def.Kind)) : c.MaxLevelOf(def.Kind);

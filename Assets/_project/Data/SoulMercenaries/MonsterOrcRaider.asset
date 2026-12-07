@@ -30,7 +30,7 @@ MonoBehaviour:
   Passives: []
   Height: 1.75
   Weight: 95
-  Experience: 8
+  Experience: 9
   Gold: 5
   DroppedSoul: {fileID: 11400000, guid: 489a9e04de6577249a1180eba0ddc57d, type: 2}
   Guardian: 0
@@ -40,9 +40,15 @@ MonoBehaviour:
   Telegraphs: []
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uC624\uD06C \uC57D\uD0C8\uC790"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Orc
     Head: Orc

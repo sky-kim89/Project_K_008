@@ -62,10 +62,12 @@ MonoBehaviour:
   ShedMinions: []
   ShedEvery: 0.12
   ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uC720\uC801\uC758 \uD30C\uC218\uC655"
   BossVisual: {fileID: 11400000, guid: cb4619bfa432e3d40a1c796eccf843e0, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 18
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Lizard
     Head: Lizard
@@ -82,4 +84,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: 1827372786, guid: fc895e03b23cd0c46a61b0bebc93ad19, type: 3}
+  Portrait: {fileID: 4042553242115946389, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

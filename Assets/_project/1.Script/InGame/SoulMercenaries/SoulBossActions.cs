@@ -234,7 +234,8 @@ namespace SoulMercenaries
                     int waves = Mathf.CeilToInt(action.ActiveTime / action.PulseInterval);
                     while (cast.CuedWaves < waves && cast.Elapsed >= begin + cast.CuedWaves * action.PulseInterval - action.ApproachLead)
                     {
-                        foreach (var area in cast.Areas) Fx(caster, area.Target, action.Skill, SoulFxPhase.Approach, area.CircleCenter, area.Size, bossAction: action, areaWidth: area.Width);
+                        foreach (var area in cast.Areas) Fx(caster, area.Target, action.Skill, SoulFxPhase.Approach, area.CircleCenter, area.Size,
+                            bossAction: action, areaWidth: area.Width, bossPulse: cast.CuedWaves);
                         cast.CuedWaves++;
                     }
                 }
@@ -246,6 +247,9 @@ namespace SoulMercenaries
                 if (cast.Elapsed >= begin && !cast.Started)
                 {
                     cast.Started = true;
+                    if (action.Move == SoulBossMove.Leap)
+                        CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.BossLift, Actor = caster,
+                            Amount = caster.Stats.Radius * 1.5f, BossAction = action });
                     CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.Skill, Actor = caster, Target = cast.Area.Target,
                         Started = action.Skill, Label = action.Skill.SkillName });
                 }
@@ -345,6 +349,7 @@ namespace SoulMercenaries
                     Vector2 centre = area.Shape == SoulAreaShape.Circle ? area.CircleCenter : area.Origin;
                     if (skill.Field == SoulFieldKind.Hazard)
                     {
+                        Fx(caster, area.Target, skill, SoulFxPhase.Land, centre, area.Size, area.Direction, action, area.Width);
                         LeaveBossPatternField(cast.Context, centre);
                         continue;
                     }

@@ -53,6 +53,7 @@ public class UnitAppearanceBridge : MonoBehaviour
 
     // ── 몬스터 외형 캐시 키 ───────────────────────────────────
     EnemyRace _lastMonsterRace;
+    SpriteLibraryAsset _lastMonsterLibrary;
     bool      _hasAppliedMonster;
 
     void Awake()
@@ -65,16 +66,17 @@ public class UnitAppearanceBridge : MonoBehaviour
     // ── 공개 API ─────────────────────────────────────────────
 
     /// <summary>몬스터 스프라이트 외형 적용 (EnemyMonsterCatalog 의 종족 시트).</summary>
-    public void ApplyMonsterRace(EnemyRace race)
+    public void ApplyMonsterRace(EnemyRace race, SpriteLibraryAsset source = null)
     {
         EnsureBuilder();
         if (_builder == null) return;
-        if (_hasAppliedMonster && _appliedGeneration == _cacheGeneration && _lastMonsterRace == race) return;
+        if (_hasAppliedMonster && _appliedGeneration == _cacheGeneration && _lastMonsterRace == race && _lastMonsterLibrary == source) return;
 
         _lastMonsterRace   = race;
+        _lastMonsterLibrary = source;
         _hasAppliedMonster = true;
         _appliedGeneration = _cacheGeneration;
-        ApplyMonster(race);
+        ApplyMonster(source != null ? source : EnemyMonsterCatalog.Current.Get(race));
     }
 
     /// <summary>
@@ -120,10 +122,9 @@ public class UnitAppearanceBridge : MonoBehaviour
         _builder.Rebuild();
     }
 
-    void ApplyMonster(EnemyRace race)
+    void ApplyMonster(SpriteLibraryAsset source)
     {
         var body = _builder.Character.Body;
-        var source  = EnemyMonsterCatalog.Current.Get(race);
         var library = body.GetComponent<SpriteLibrary>();
 
         library.spriteLibraryAsset = source;

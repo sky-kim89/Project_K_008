@@ -1,0 +1,9 @@
+burrower_dust/right: 429 vertices; UV 0.2961486,0.4490983 to 0.4538607,0.5488407
+burrower_dust/left: 429 vertices; UV 0.2961486,0.4490983 to 0.4538607,0.5488407
+lake_intake/right: 189 vertices; UV 0.5475715,0.1189332 to 0.7006777,0.2144302
+lake_jet/left: 189 vertices; UV 0.2977344,0.1189294 to 0.452338,0.2143781
+caldera_vent/right: 429 vertices; UV 0.2976742,0.7856158 to 0.4522883,0.8810508
+caldera_open/left: 429 vertices; UV 0.2976742,0.7856158 to 0.4522883,0.8810508
+caldera_open/left: 429 vertices; UV 0.2976742,0.7856158 to 0.4522883,0.8810508
+dragon_breath/right: 429 vertices; UV 0.2976742,0.7856158 to 0.4522883,0.8810508
+dragon_sweep/left: 429 vertices; UV 0.2976742,0.7856158 to 0.4522883,0.8810508

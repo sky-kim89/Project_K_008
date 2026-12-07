@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_hagen
+  m_EditorClassIdentifier: 
+  Id: hagen
+  DisplayName: "\uD558\uAC90"
+  Template: {fileID: 11400000, guid: 3470d4a371bb357468992d8290eeb298, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Title: 
+  Concept: "\uB192\uC774 \uB6F0\uB294 \uAC83\uB9CC\uC740 \uC790\uC2E0 \uC788\uB294
+    \uCC3D\uBCD1\uC785\uB2C8\uB2E4."
+  Synopsis: "\uC0B0\uACE8 \uB9C8\uC744\uC5D0\uC11C \uBC14\uC704 \uC0AC\uC774\uB97C
+    \uB6F0\uC5B4\uB2E4\uB2C8\uBA70 \uC790\uB790\uB2E4. \uCC3D\uC744 \uB4E4\uACE0\uB3C4
+    \uC9C0\uBD95\uAE4C\uC9C0 \uB6F0\uC5B4\uC624\uB978\uB2E4. \uC6A9\uC744 \uBCF8
+    \uC801\uC740 \uC5C6\uC9C0\uB9CC \uC5B8\uC820\uAC00 \uC7A1\uACA0\uB2E4\uACE0 \uD55C\uB2E4."
+  Up: 18
+  Down: 19
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b7b4c07c802ec904b97e95d493e7ead5, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair4#6A4A2A
+    Horns: 
+    Armor: CavalrymanArmor
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

@@ -1,0 +1,2 @@
+PASSED
+Seven grounded actions / 120 body frames / unchanged identity, stats, rewards, other floors and challenges / normal and coarse ticks / real expiring armor / first and far-edge projectile hits / overlap deduplication / reachable lateral shove / six AI rays and centre / native safe-point query / wall clipping / control pause / death and interruption cleanup.

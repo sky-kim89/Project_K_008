@@ -255,7 +255,7 @@ namespace SoulMercenaries
             var face = SoulUi.Portrait(card, SoulPortraits.For(hero), Face, SoulIconSet.Ui("race"), 2.4f, .34f);
             SoulUi.Place(face, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-Face / 2, -Face - 12), new Vector2(Face / 2, -12));
             face.GetComponent<Image>().raycastTarget = false;
-            SoulKit.JobBadge(face, hero, 34, Vector2.one);
+            SoulKit.JobBadge(face, hero, 34);
             var name = SoulUi.Name(card, $"{hero.Name} <size=75%>{SoulUi.Colored(hero.LevelText, SoulUi.Accent)}</size>", Color.white);
             SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(8, -Face - 12 - 8 - SoulUi.NameHeight), new Vector2(-8, -Face - 12 - 8));
             var job = SoulUi.Text(card, $"{hero.Race.Id} {hero.Job}", 18, SoulUi.SubText, TextAlignmentOptions.Center);

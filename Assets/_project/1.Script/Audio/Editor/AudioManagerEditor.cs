@@ -31,6 +31,39 @@ public class AudioManagerEditor : Editor
         GUI.backgroundColor = Color.white;
     }
 
+    /// <summary>
+    /// 빌드 씬마다 AudioManager 가 하나씩 들어 있다(Splash·Title·Village·Mercenaries).
+    /// BGM 파일을 넣거나 바꾼 뒤 이 메뉴 한 번으로 모든 씬의 배열을 다시 채우고 저장한다.
+    /// </summary>
+    [MenuItem("Tools/Project K/오디오 클립 다시 연결 (모든 씬)")]
+    static void LoadClipsInAllScenes()
+    {
+        if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var setup = UnityEditor.SceneManagement.EditorSceneManager.GetSceneManagerSetup();
+        int count = 0;
+        try
+        {
+            foreach (var entry in EditorBuildSettings.scenes)
+            {
+                if (!entry.enabled) continue;
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(entry.path, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                bool changed = false;
+                foreach (var manager in UnityEngine.Object.FindObjectsByType<AudioManager>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    LoadClips(manager);
+                    changed = true;
+                    count++;
+                }
+                if (changed) UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            }
+        }
+        finally
+        {
+            if (setup.Length > 0) UnityEditor.SceneManagement.EditorSceneManager.RestoreSceneManagerSetup(setup);
+        }
+        Debug.Log($"[AudioManagerEditor] AudioManager {count}곳 다시 연결 완료");
+    }
+
     public static void LoadClips(AudioManager manager)
     {
         var so = new SerializedObject(manager);

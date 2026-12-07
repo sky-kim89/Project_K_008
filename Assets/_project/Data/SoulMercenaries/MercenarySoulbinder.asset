@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a1fc967e7ae4e6468a9a473a2873acf, type: 3}
+  m_Name: MercenarySoulbinder
+  m_EditorClassIdentifier: 
+  Id: soulbinder
+  DisplayName: "\uC720\uB9AC\uC5D4"
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  BaseStats:
+  - Stat: 16
+    Value: 5
+  - Stat: 17
+    Value: 10
+  - Stat: 18
+    Value: 9
+  - Stat: 19
+    Value: 17
+  - Stat: 20
+    Value: 17
+  - Stat: 21
+    Value: 8
+  - Stat: 23
+    Value: 4
+  - Stat: 24
+    Value: 8
+  - Stat: 22
+    Value: 4
+  - Stat: 25
+    Value: 9
+  StartingEquipment:
+  - {fileID: 11400000, guid: c89becb79c89f4d49ba0c39ce8577bf8, type: 2}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair14#B0A0E0
+    Horns: 
+    Armor: DruidRobe
+    Helmet: NecromancerHood
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 
+  Job: "\uC601\uD63C\uC220\uC0AC"
+  Role: 2
+  Passives:
+  - {fileID: 11400000, guid: 2813f385866e57c4597bdc95c1120a38, type: 2}
+  Talents:
+  - Talent: {fileID: 11400000, guid: 5a6a1d4b9f98e104abc25a9ff0c5b3f2, type: 2}
+    Tier: 1
+  FavoredTalents:
+  - {fileID: 11400000, guid: 5a6a1d4b9f98e104abc25a9ff0c5b3f2, type: 2}
+  GrowthWeights:
+  - Stat: 20
+    Value: 2
+  - Stat: 19
+    Value: 2
+  WeakGrowth: 10000000
+  ActiveSkills:
+  - {fileID: 11400000, guid: c6fb5b083aafc9f41abd9b58d6ca193f, type: 2}
+  - {fileID: 11400000, guid: b52e806687236b04f867f9455a29c664, type: 2}

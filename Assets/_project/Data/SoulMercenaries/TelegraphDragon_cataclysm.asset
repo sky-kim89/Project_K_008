@@ -19,7 +19,7 @@ MonoBehaviour:
   Anchor: 0
   Size: 14
   Width: 4.3
-  WindUp: 1.4
+  WindUp: 2.2
   Rest: 0.15
   TriggerRange: 24
   Worth: 1.3

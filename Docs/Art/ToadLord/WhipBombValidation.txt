@@ -1,0 +1,2 @@
+PASSED
+12 new pod/burst frames; fixed small pod; 8-frame rupture at 32 FPS; .08s extension + .09s immediate retraction; no windback; open mouth until retracted; one first-contact hit at normal and coarse simulation steps; unchanged monster settings.

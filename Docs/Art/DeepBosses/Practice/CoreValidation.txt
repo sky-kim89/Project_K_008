@@ -1,0 +1,1 @@
+PASSED: 26 actions; 12/14 moves, each kind owned by one boss; room-wide currents (9) and checkerboard swords (10), chained dashes, chasing whirl, hunting trails; 32 added combat poses; 16 effect frames; mobile three-cut sword dance; every sequence/volley strike; delayed impacts; correct ring inner radii; capped fields/summons; death cleanup.

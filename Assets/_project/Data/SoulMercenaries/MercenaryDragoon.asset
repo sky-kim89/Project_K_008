@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a1fc967e7ae4e6468a9a473a2873acf, type: 3}
+  m_Name: MercenaryDragoon
+  m_EditorClassIdentifier: 
+  Id: dragoon
+  DisplayName: "\uCE74\uC77C"
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  BaseStats:
+  - Stat: 16
+    Value: 17
+  - Stat: 17
+    Value: 14
+  - Stat: 18
+    Value: 15
+  - Stat: 19
+    Value: 4
+  - Stat: 20
+    Value: 11
+  - Stat: 21
+    Value: 7
+  - Stat: 23
+    Value: 6
+  - Stat: 24
+    Value: 5
+  - Stat: 22
+    Value: 5
+  - Stat: 25
+    Value: 5
+  StartingEquipment:
+  - {fileID: 11400000, guid: 6030b5ff90f7524468d8cce2ebf1f165, type: 2}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair2#8A2A1A
+    Horns: 
+    Armor: HornsKnight
+    Helmet: HornsKnightHelmet
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 
+  Job: "\uC6A9\uAE30\uC0AC"
+  Role: 0
+  Passives:
+  - {fileID: 11400000, guid: 6d4430f115887854686b0f7460f01bcc, type: 2}
+  Talents:
+  - Talent: {fileID: 11400000, guid: 86056421356961f44a7e5da35e211660, type: 2}
+    Tier: 1
+  FavoredTalents:
+  - {fileID: 11400000, guid: 86056421356961f44a7e5da35e211660, type: 2}
+  - {fileID: 11400000, guid: b992d01e6d8edba41ba3137b7b75dbb6, type: 2}
+  - {fileID: 11400000, guid: 16e7391e34b5ae7449e6ff93fec6071c, type: 2}
+  GrowthWeights:
+  - Stat: 16
+    Value: 2
+  - Stat: 18
+    Value: 1
+  - Stat: 17
+    Value: 1
+  WeakGrowth: 13000000
+  ActiveSkills:
+  - {fileID: 11400000, guid: 6f09df32e1760d94494d6c21a48f82d9, type: 2}
+  - {fileID: 11400000, guid: b7b4c07c802ec904b97e95d493e7ead5, type: 2}

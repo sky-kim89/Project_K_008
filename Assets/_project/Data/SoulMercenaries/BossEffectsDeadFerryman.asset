@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff68744448520bd46816fb3c5bbf2665, type: 3}
+  m_Name: BossEffectsDeadFerryman
+  m_EditorClassIdentifier: 
+  Royal: 0
+  Swords:
+  - {fileID: 545583010, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: -1168016932, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: -2024090521, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: -733690351, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  Cuts:
+  - {fileID: 1498343874, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: 63635047, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: -996791922, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: 615356604, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  Eruptions:
+  - {fileID: -2144952903, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: 1096837067, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: 1943541541, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: 43387746, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  Portals:
+  - {fileID: -985763455, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: 1554097436, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: 1557192390, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}
+  - {fileID: -1153704054, guid: d2939ccbec9900b448cc4765fc64c848, type: 3}

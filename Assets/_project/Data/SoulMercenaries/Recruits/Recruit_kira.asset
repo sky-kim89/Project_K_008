@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_kira
+  m_EditorClassIdentifier: 
+  Id: kira
+  DisplayName: "\uD0A4\uB77C"
+  Template: {fileID: 11400000, guid: 3470d4a371bb357468992d8290eeb298, type: 2}
+  Race: {fileID: 11400000, guid: 8adb698eb1918454887fa5719c2fdbb6, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uC0AC\uB0E5\uB9E4"
+  Concept: "\uB192\uC740 \uACF3\uC5D0\uC11C \uC57D\uD55C \uC801\uC744 \uB178\uB824
+    \uB0B4\uB9AC\uAF42\uD799\uB2C8\uB2E4."
+  Synopsis: "\uB9E4\uB97C \uAE38\uB4E4\uC774\uB358 \uC218\uC778 \uC0AC\uB0E5\uAFBC.
+    \uB9E4\uAC00 \uD558\uB298\uC5D0\uC11C \uC0AC\uB0E5\uD558\uB294 \uBAA8\uC2B5\uC744
+    \uBCF4\uBA70 \uB6F0\uC5B4\uC624\uB974\uB294 \uBC95\uC744 \uC775\uD614\uB2E4.
+    \uC57D\uD574\uC9C4 \uC0AC\uB0E5\uAC10\uC740 \uC808\uB300 \uB193\uCE58\uC9C0 \uC54A\uB294\uB2E4."
+  Up: 18
+  Down: 19
+  Stats:
+  - Stat: 18
+    Value: 5
+  - Stat: 16
+    Value: 4
+  - Stat: 19
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 1
+  - Stat: 16
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b7b4c07c802ec904b97e95d493e7ead5, type: 2}
+  - {fileID: 11400000, guid: 74bb768f83b916d47b1e7be8ea2e5bc1, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 44b92102fdf3629449cb0e9607fccbe2, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair8#8A6A40
+    Horns: 
+    Armor: ArcherTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

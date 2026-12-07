@@ -1,0 +1,98 @@
+{
+  "gate_dungeon": {
+    "frame": "gate_dungeon_frame.png",
+    "frameSize": [
+      64,
+      64
+    ],
+    "swirl": "gate_dungeon_swirl.png",
+    "swirlSize": [
+      32,
+      32
+    ],
+    "swirlPivot": [
+      0.5,
+      0.5
+    ],
+    "centerPixelsFromTopLeft": [
+      32,
+      31
+    ],
+    "offsetFromFrameCenterYUp": [
+      0,
+      1
+    ]
+  },
+  "gate_boss": {
+    "frame": "gate_boss_frame.png",
+    "frameSize": [
+      64,
+      64
+    ],
+    "swirl": "gate_boss_swirl.png",
+    "swirlSize": [
+      32,
+      32
+    ],
+    "swirlPivot": [
+      0.5,
+      0.5
+    ],
+    "centerPixelsFromTopLeft": [
+      31,
+      34
+    ],
+    "offsetFromFrameCenterYUp": [
+      -1,
+      -2
+    ]
+  },
+  "gate_wave": {
+    "frame": "gate_wave_frame.png",
+    "frameSize": [
+      64,
+      64
+    ],
+    "swirl": "gate_wave_swirl.png",
+    "swirlSize": [
+      32,
+      32
+    ],
+    "swirlPivot": [
+      0.5,
+      0.5
+    ],
+    "centerPixelsFromTopLeft": [
+      32,
+      32
+    ],
+    "offsetFromFrameCenterYUp": [
+      0,
+      0
+    ]
+  },
+  "gate_tournament": {
+    "frame": "gate_tournament_frame.png",
+    "frameSize": [
+      64,
+      64
+    ],
+    "swirl": "gate_tournament_swirl.png",
+    "swirlSize": [
+      32,
+      32
+    ],
+    "swirlPivot": [
+      0.5,
+      0.5
+    ],
+    "centerPixelsFromTopLeft": [
+      32,
+      46
+    ],
+    "offsetFromFrameCenterYUp": [
+      0,
+      -14
+    ]
+  }
+}

@@ -11,9 +11,9 @@ namespace SoulMercenaries
     // The body when a skill goes off. Auto: from the skill (a bow skill shoots, a spell is cast, a blow swings).
     public enum SoulSkillAnim { Auto, Slash, Jab, Shot, Push, Cast, Heal, Roll }
     // The impact on the caster the moment a skill starts, before it lands (멀티샷: a flash, then the arrows fly).
-    public enum SoulStartFx { None, Flash, Charge, Circle, Burst }
+    public enum SoulStartFx { None, Flash, Charge, Circle, Burst, Souls }
     // The impact where the skill lands (SoulSkillFx draws it). Auto: from what the skill does.
-    public enum SoulFxLook { Auto, Slash, Spin, Nova, Blast, Pillar, Bolt, Beam, Arrow, Cone, Vortex, Sigil, Puff, Rain, Meteor, Shout, Ward, Heal, Drain, Leap, Tongue, Field, Throw, Shot, Thrust, Claw, Smash, Bite, Missile, Spikes, Thunder, Hex, Shield, Fury, Gust, Enchant, Summon, Shadow, Focus, Taunt, Flurry, Storm }
+    public enum SoulFxLook { Auto, Slash, Spin, Nova, Blast, Pillar, Bolt, Beam, Arrow, Cone, Vortex, Sigil, Puff, Rain, Meteor, Shout, Ward, Heal, Drain, Leap, Tongue, Field, Throw, Shot, Thrust, Claw, Smash, Bite, Missile, Spikes, Thunder, Hex, Shield, Fury, Gust, Enchant, Summon, Shadow, Focus, Taunt, Flurry, Storm, Wave, Whirl, Grasp, Fissure, Quake, Net, Parry, Tornado, Flash, Wisp, SpiritHand, Wraith, Hammer, Thorns, Uppercut, Lance, Plunge, Siphon, SoulGuard, Chains, SoulRip, SoulStorm }
 
     [CreateAssetMenu(menuName = "Soul Mercenaries/Active Skill")]
     public sealed class SoulActiveSkillData : ScriptableObject
@@ -26,6 +26,8 @@ namespace SoulMercenaries
         [Header("Skill")]
         [Tooltip("Skill grade (등급) 1–5.")]
         [Range(1, 5)] public int Grade = 1;
+        [Tooltip("필살기 (user 2026-12-04): the job's one ultimate. Learned only by a level-up pick from Lv.21 (the first level past Lv.20), offered on every pick until taken; never from books or training.")]
+        public bool Ultimate;
         [Tooltip("필요 재능: only a mercenary with this talent (at TalentTier or higher) can use it. Empty: anyone.")]
         public SoulTalentData RequiredTalent;
         [Range(1, 5)] public int TalentTier = 1;
@@ -62,7 +64,7 @@ namespace SoulMercenaries
         public string RequiredJob;
         [Tooltip("스킬의 원형 직업. 하급기는 타 직업도 책·수련으로 배우지만 레벨업은 원형 직업만 가능합니다.")]
         public string OriginJob;
-        public string GradeName => Grade <= 1 ? "하급" : Grade == 2 ? "중급" : "고급";
+        public string GradeName => Ultimate ? "필살기" : Grade <= 1 ? "하급" : Grade == 2 ? "중급" : "고급";
         [Tooltip("AllySupport: SelfBuffs and Imbue go to every ally within Radius (the caster included) for Duration.")]
         public SoulStatusApply Imbue = new SoulStatusApply();
         [Tooltip("AllyFallen: share of max HP the revived ally comes back with.")]
@@ -153,6 +155,13 @@ namespace SoulMercenaries
         [Tooltip("Jump next to the target first. The damage (area = Radius) only happens when BodyWeight >= WeightThreshold.")]
         public bool LeapToTarget;
         [Min(0)] public float WeightThreshold;
+        [Tooltip("A leap that goes up first (용기사): the caster is in the air this many seconds — nothing reaches it — and lands on the target.")]
+        [Min(0)] public float AirTime;
+        [Header("Shared, sanctity")]
+        [Tooltip("Other jobs that may use this 직업 전용 skill too (성직자의 신성한 방패 → 성기사).")]
+        public string[] SharedJobs = Array.Empty<string>();
+        [Tooltip("AllyHurt: the ally it goes on takes no harm at all for this many seconds (신의 가호).")]
+        [Min(0)] public float Untouchable;
 
         // A skill that does something: a blow or a heal (flat or from a stat), a status, an enchant, a revival, buffs
         // (fixed or scaled — 전장의 집중 is a flat +10%), or one of the special effects (a field, a pull, a theft,
@@ -163,11 +172,14 @@ namespace SoulMercenaries
                || (Status != null && Status.Kind != SoulStatus.None) || (Extra != null && Extra.Kind != SoulStatus.None) || (Imbue != null && Imbue.Kind != SoulStatus.None)
                || (SelfBuffs != null && SelfBuffs.Length > 0)
                || (Minions != null && Minions.Length > 0)
-               || Field != SoulFieldKind.None || Shortcut || Cleanse || GuardShare > 0 || Pull > 0 || Dispel || Sap > 0 || Steal > 0 || Retreat > 0 || Advance > 0 || LeapToTarget;
+               || Field != SoulFieldKind.None || Shortcut || Cleanse || GuardShare > 0 || Pull > 0 || Dispel || Sap > 0 || Steal > 0 || Retreat > 0 || Advance > 0 || LeapToTarget || Untouchable > 0;
 
         public bool NeedsWeapon(string tag) => Weapons == null || Weapons.Length == 0 || (!string.IsNullOrEmpty(tag) && Array.IndexOf(Weapons, tag) >= 0);
         // 공통 스킬: anyone with the talent may learn it; 직업 전용: only RequiredJob.
         public bool JobOnly => !string.IsNullOrEmpty(RequiredJob);
+        // Who may use it: anyone (공통), its job, or a job it is shared with (SharedJobs).
+        public bool AllowsJob(string job) => !JobOnly || RequiredJob == job || (SharedJobs != null && Array.IndexOf(SharedJobs, job) >= 0);
+        public string JobNames => SharedJobs != null && SharedJobs.Length > 0 ? RequiredJob + "·" + string.Join("·", SharedJobs) : RequiredJob;
 
         void OnValidate()
         {

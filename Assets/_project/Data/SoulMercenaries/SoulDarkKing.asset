@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5aadbafc5825f9e49915df67c981ef9c, type: 3}
+  m_Name: SoulDarkKing
+  m_EditorClassIdentifier: 
+  Id: dark_king
+  OriginMonster: "\uC5B4\uB460\uC758 \uC655"
+  Source: {fileID: 11400000, guid: cc304996999eab14bbf28bcd880c03af, type: 2}
+  Grade: 10
+  CharacteristicStats:
+  - Stat: 16
+    Value: 5
+  - Stat: 20
+    Value: 4
+  ActiveSkills: []
+  Passives:
+  - {fileID: 11400000, guid: 7e5b2fc0dc00395439459a4f4c2d203b, type: 2}
+  Talents: []
+  Appearance:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: 
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 
+  HeightMultiplier: 1.15
+  WeightMultiplier: 1.3
+  CoreSkill: {fileID: 0}

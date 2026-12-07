@@ -139,7 +139,7 @@ MonoBehaviour:
       Flat: 2.25
       Terms:
       - Stat: 19
-        Factor: 0.17999999
+        Factor: 0.09
       Minimum: -1e+9
       Maximum: 1e+9
   Technique: 0

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace SoulMercenaries
 {
     // The tournament (토너먼트) on the village square, three tabs: 출전 — the parties to send; 대진표 — today's draw as it
-    // is being fought (empty before the company enters); 상점 — what tokens buy today (새로고침 for gold). The league is
+    // is being fought (empty before the company enters); 상점 — what tokens buy today (새로고침 for gold, on its goods' row). The league is
     // its badge (TierIcon) in the header, never its name in text.
     public sealed class SoulTournamentPanel
     {
@@ -56,7 +56,9 @@ namespace SoulMercenaries
         readonly RectTransform shade, body, footer;
         readonly TextMeshProUGUI title, subtitle, tokens, gold, summary;
         readonly Image crest;
-        readonly Button entryTab, bracketTab, shopTab, watchButton, refreshButton;
+        readonly RectTransform leagueFill; // the points toward the next league, under the title
+        SoulTournamentOffer picked;        // the shop's offer in its side panel
+        readonly Button entryTab, bracketTab, shopTab, watchButton;
         readonly Action<SoulExpedition> watch;
         Tab tab;
         bool shopping => tab == Tab.Shop;
@@ -90,17 +92,25 @@ namespace SoulMercenaries
             SoulUi.Place(title.rectTransform, new Vector2(0, .5f), new Vector2(.34f, 1), new Vector2(112, -2), new Vector2(0, -8));
             subtitle = SoulUi.Text(header, "", 19, SoulUi.SubText, TextAlignmentOptions.TopLeft);
             SoulUi.FitLine(subtitle, 14);
-            SoulUi.Place(subtitle.rectTransform, Vector2.zero, new Vector2(.34f, .5f), new Vector2(114, 8), new Vector2(0, -4));
+            SoulUi.Place(subtitle.rectTransform, Vector2.zero, new Vector2(.34f, .5f), new Vector2(114, 22), new Vector2(0, -2));
+            var bar = SoulUi.Panel("League", header, new Color(0, 0, 0, .55f), true);
+            bar.raycastTarget = true;
+            SoulUi.Place(bar.rectTransform, Vector2.zero, new Vector2(.34f, 0), new Vector2(114, 8), new Vector2(-10, 20));
+            AttachTier(bar, () => Campaign != null ? Campaign.TournamentTier : 0);
+            var fill = SoulUi.Panel("Fill", bar.transform, Gold, true);
+            fill.raycastTarget = false;
+            leagueFill = fill.rectTransform;
+            SoulUi.Place(leagueFill, Vector2.zero, new Vector2(0, 1), new Vector2(2, 2), new Vector2(-2, -2));
             var right = SoulUi.Row(header, 72, 10);
             SoulUi.Place(right, new Vector2(.34f, 0), Vector2.one, new Vector2(0, 14), new Vector2(-16, -14));
             right.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleRight;
-            tokens = Chip(right, SoulIconSet.Ui("leader"), "토너먼트 토큰", () => $"보유 토큰 {Campaign.Tokens}");
+            tokens = Chip(right, SoulTournamentFx.Token, "토너먼트 토큰", () => $"보유 토큰 {Campaign.Tokens}");
             gold = Chip(right, SoulIconSet.Ui("gold"), "금화", () => $"보유 금화 {Campaign.Gold}");
             entryTab = SoulUi.Button(right, "출전", SoulUi.TabActive, () => { tab = Tab.Entry; Refresh(); }, 22, SoulIconSet.Ui("party"));
             SoulUi.Layout(entryTab.gameObject, 150, 72);
             bracketTab = SoulUi.Button(right, "대진표", SoulUi.TabInactive, () => { tab = Tab.Bracket; Refresh(); }, 22, SoulIconSet.Ui("map"));
             SoulUi.Layout(bracketTab.gameObject, 170, 72);
-            shopTab = SoulUi.Button(right, "상점", SoulUi.TabInactive, () => { tab = Tab.Shop; Refresh(); }, 22, SoulIconSet.Ui("gold"));
+            shopTab = SoulUi.Button(right, "상점", SoulUi.TabInactive, () => { tab = Tab.Shop; Refresh(); }, 22, SoulTournamentFx.Token);
             SoulUi.Layout(shopTab.gameObject, 150, 72);
             var close = SoulUi.Button(right, "닫기", SoulUi.TabInactive, Hide, 22);
             SoulUi.Layout(close.gameObject, 120, 72);
@@ -112,8 +122,6 @@ namespace SoulMercenaries
             summary = SoulUi.Text(footer, "", 22, Color.white);
             SoulUi.FitLine(summary, 16);
             SoulUi.Layout(summary.gameObject, -1, -1, 1);
-            refreshButton = SoulUi.Button(footer, "새로고침", SoulUi.TabInactive, () => { Campaign.RefreshShop(); Refresh(); }, 22, SoulIconSet.Ui("cooldown"));
-            SoulUi.Layout(refreshButton.gameObject, 300, 62);
             watchButton = SoulUi.Button(footer, "관전", Go, () => { if (Campaign.Tournament != null) { Hide(); watch(Campaign.Tournament.Trip); } }, 24, SoulIconSet.Ui("look"));
             SoulUi.Layout(watchButton.gameObject, 220, 62);
             shade.gameObject.SetActive(false);
@@ -166,13 +174,9 @@ namespace SoulMercenaries
             if (tab == Tab.Shop) Shop();
             else if (tab == Tab.Bracket) Bracket(t != null && (t.Day == SoulClock.Day(Campaign.Clock) || Campaign.TournamentRunning) ? t : null);
             else Entry();
-            refreshButton.gameObject.SetActive(shopping);
-            if (shopping)
-            {
-                string block = Campaign.ShopRefreshBlock;
-                SoulUi.SetLabel(refreshButton, $"새로고침 · {Campaign.ShopRefreshCost} 금화");
-                refreshButton.interactable = block == null;
-            }
+            // the shop has no footer line (its 새로고침 sits on its goods' row): the pane runs to the bottom
+            footer.gameObject.SetActive(!shopping);
+            body.offsetMin = new Vector2(20, shopping ? 20 : FooterHeight);
             watchButton.gameObject.SetActive(!shopping && t != null && !t.Trip.Settled && t.Trip.Session != null);
             Header();
         }
@@ -188,7 +192,9 @@ namespace SoulMercenaries
             title.text = "토너먼트";
             string league = c.TournamentTier >= SoulCampaign.TopTier ? "최고 등급" : $"승점 {c.TournamentPoints}/{SoulCampaign.PromoteAt(c.TournamentTier)}";
             subtitle.text = $"{SoulClock.Text(c.Clock)}   ·   {league}";
-            summary.text = shopping ? $"토큰 {c.Tokens}" : Status(t);
+            float toward = c.TournamentTier >= SoulCampaign.TopTier ? 1 : c.TournamentPoints / (float)Mathf.Max(1, SoulCampaign.PromoteAt(c.TournamentTier));
+            leagueFill.anchorMax = new Vector2(Mathf.Clamp01(toward), 1);
+            summary.text = shopping ? "" : Status(t);
         }
 
         // Where the tournament is: the round being fought and its clock, the break, the company's finish.
@@ -264,7 +270,7 @@ namespace SoulMercenaries
             face.anchorMin = face.anchorMax = face.pivot = new Vector2(.5f, 1);
             face.anchoredPosition = Vector2.zero;
             face.sizeDelta = new Vector2(Face, Face);
-            SoulKit.JobBadge(face, hero, 28, Vector2.one);
+            SoulKit.JobBadge(face, hero, 28);
             var name = SoulUi.Name(column, $"{hero.Name} <size=75%>{SoulUi.Colored(hero.LevelText, SoulUi.Accent)}</size>", Color.white);
             SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(-4, -Face - 2 - SoulUi.NameHeight), new Vector2(4, -Face - 2));
         }
@@ -273,87 +279,8 @@ namespace SoulMercenaries
 
         void Bracket(SoulTournament t) => SoulTournamentBracket.Draw(body, t, false); // (none today: the empty draw)
 
-        // ── 상점: the two draws first, then the day's goods ──
+        // ── 상점: SoulTournamentShopView (the draws, the day's goods, the picked one in the side panel) ──
 
-        void Shop()
-        {
-            var scroll = SoulKit.Scroll(body);
-            scroll.GetComponent<VerticalLayoutGroup>().spacing = 10;
-            var lockText = Campaign.TournamentLock;
-            if (lockText != null) { SoulKit.Section(scroll, lockText); return; }
-            var grid = SoulKit.FitGrid(scroll, 420, 150, 10);
-            foreach (var offer in Campaign.Shop) Goods(grid, offer);
-        }
-
-        void Goods(Transform grid, SoulTournamentOffer offer)
-        {
-            string block = Campaign.BuyBlock(offer);
-            var frame = offer.Item != null ? offer.Item.GradeColor : offer.Draw ? Gold : SoulUi.PanelBorder;
-            var card = SoulUi.Framed("Goods", grid, SoulKit.CardBg, offer.Sold ? SoulUi.PanelBorder : frame, 2);
-            card.GetComponent<Image>().raycastTarget = true;
-            var tile = SoulUi.Rect("Picture", card);
-            SoulUi.Place(tile, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(12, -60), new Vector2(132, 60));
-            Picture(tile, offer);
-            var name = SoulUi.Text(card, offer.Item != null ? SoulDescribe.ItemName(offer.Item) : offer.Name, 22, offer.Sold ? SoulUi.SubText : Color.white, TextAlignmentOptions.TopLeft);
-            SoulUi.FitLine(name, 15);
-            name.overflowMode = TextOverflowModes.Ellipsis;
-            SoulUi.Place(name.rectTransform, new Vector2(0, .5f), Vector2.one, new Vector2(146, 0), new Vector2(-12, -14));
-            var price = SoulUi.Text(card, $"토큰 {offer.Price}", 20, Campaign.Tokens >= offer.Price ? Gold : SoulUi.Bad, TextAlignmentOptions.MidlineLeft);
-            SoulUi.Place(price.rectTransform, Vector2.zero, new Vector2(.5f, .5f), new Vector2(146, 14), new Vector2(0, -4));
-            var buy = SoulUi.Button(card, offer.Sold ? "품절" : offer.Draw ? "뽑기" : "구매", block == null ? Go : SoulUi.TabInactive, () =>
-                ConfirmPopup.Ask("buy_tournament", $"{offer.Name}을(를) 사시겠습니까?\n<size=24>토큰 {offer.Price}</size>", () => { Campaign.BuyFromTournament(offer); Refresh(); }), 20);
-            SoulUi.Place((RectTransform)buy.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-150, 12), new Vector2(-12, 68));
-            buy.interactable = block == null;
-            SoulTooltip.Attach(card, offer.Kind == SoulTournamentWare.Gear && offer.Item != null ? SoulDescribe.ItemIcon(offer.Item) : SoulIconSet.Ui(offer.Draw ? "leader" : "equipment"), offer.Name, () => Lines(offer, block));
-        }
-
-        static void Picture(RectTransform tile, SoulTournamentOffer offer)
-        {
-            switch (offer.Kind)
-            {
-                case SoulTournamentWare.Mercenary:
-                {
-                    var hero = offer.Hire.Preview(SoulCampaign.Current.Rules);
-                    var face = SoulUi.Portrait(tile, SoulPortraits.For(hero), 120, SoulIconSet.Ui("race"), 2.4f, .34f);
-                    SoulUi.Stretch(face);
-                    SoulKit.JobBadge(face, hero, 30, Vector2.one);
-                    return;
-                }
-                case SoulTournamentWare.Gear:
-                    SoulUi.Stretch(SoulKit.Tile(tile, SoulDescribe.ItemIcon(offer.Item), 120, offer.Item.GradeColor));
-                    return;
-                case SoulTournamentWare.Book:
-                    SoulUi.Stretch(SoulKit.Tile(tile, offer.Book.Icon != null ? offer.Book.Icon : SoulIconSet.Ui("skill"), 120, SoulUi.PanelBorder));
-                    return;
-                case SoulTournamentWare.GearBox:
-                    SoulUi.Stretch(SoulKit.Tile(tile, SoulIconSet.Ui("equipment"), 120, Gold));
-                    return;
-                case SoulTournamentWare.SpellBox:
-                    SoulUi.Stretch(SoulKit.Tile(tile, SoulIconSet.Ui("skill"), 120, Gold));
-                    return;
-                default:
-                    SoulUi.Stretch(SoulKit.Tile(tile, SoulIconSet.Ui("preserve"), 120, SoulUi.Soul));
-                    return;
-            }
-        }
-
-        static IEnumerable<SoulLine> Lines(SoulTournamentOffer offer, string block)
-        {
-            var c = SoulCampaign.Current;
-            var lines = new List<SoulLine>();
-            if (block != null && !offer.Sold) lines.Add(new SoulLine(SoulIconSet.Ui("lock"), SoulUi.Colored(block, SoulUi.Bad)));
-            switch (offer.Kind)
-            {
-                case SoulTournamentWare.Gear: lines.AddRange(SoulDescribe.EquipmentLines(offer.Item, c.Rules, null)); break;
-                case SoulTournamentWare.Book: lines.Add(new SoulLine(null, offer.Book.Description ?? "")); break;
-                case SoulTournamentWare.Mercenary:
-                {
-                    var hero = offer.Hire.Preview(c.Rules);
-                    lines.Add(new SoulLine(SoulIconSet.Ui("race"), $"{hero.Race.Id} {hero.Job}  {hero.LevelText}"));
-                    break;
-                }
-            }
-            return lines;
-        }
+        void Shop() => picked = SoulTournamentShopView.Draw(body, shade.parent, picked, offer => { picked = offer; Refresh(); }, Refresh);
     }
 }

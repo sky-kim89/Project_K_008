@@ -1,0 +1,152 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59b1f292f7696a24cba561eb9f2a4c79, type: 3}
+  m_Name: BossVisualDarkKing
+  m_EditorClassIdentifier: 
+  Idle:
+  - {fileID: -1283083233, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -1470430348, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -167839256, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -279463637, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  Ready:
+  - {fileID: -389237194, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -1251230463, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -1681565166, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -334630940, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  Run:
+  - {fileID: -2074063301, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -2094238644, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -571249860, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: 1526901178, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  Attack:
+  - {fileID: -1287219345, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -68193593, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -1043253147, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -119025820, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  Death:
+  - {fileID: 1780056802, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: -31357139, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: 899469991, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  - {fileID: 489023017, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+  WorldWidth: 8.8
+  Fps: 8
+  ShadowSize: {x: 3.2, y: 1.2}
+  Effects: {fileID: 11400000, guid: c270c9d76d586c345a340a6095137410, type: 2}
+  CollisionRadius: 1.1
+  RepositionDistance: 2.4
+  RepositionSpeed: 5.2
+  WalkPushRadius: 0
+  WalkPushDistance: 0
+  WalkStagger: 0
+  Mouth: {x: 0.7, y: 2.5}
+  Mouths: []
+  Sockets:
+  - Name: crown
+    Frames:
+    - Sprite: {fileID: -1283083233, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -1470430348, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -167839256, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -279463637, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -389237194, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -1251230463, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -1681565166, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -334630940, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -2074063301, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -2094238644, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -571249860, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 1526901178, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -1287219345, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -68193593, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -1043253147, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -119025820, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -393532377, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -45785601, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 1512487632, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -1561390789, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -804616233, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -136682752, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -562054825, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 510186887, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -805952423, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 1618372102, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 317943069, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 778760894, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 1780056802, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -31357139, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 899469991, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 489023017, guid: 0073f1de1a661ef4a89eef4070363cb8, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -743183540, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 2000091338, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 2012061822, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -238181391, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 986503716, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -1969636260, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 2074270189, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -1321112026, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 2082722814, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 1940796624, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 2072238435, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 1289608619, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 2067379443, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 1584559339, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: -444538882, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+    - Sprite: {fileID: 429201120, guid: d8a822cd86cdf294e94f629a72caa61e, type: 3}
+      Point: {x: 0, y: 3.8}
+  ArtFrames: []
+  SharedArtwork: {fileID: 0}

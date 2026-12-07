@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_ruen
+  m_EditorClassIdentifier: 
+  Id: ruen
+  DisplayName: "\uB8E8\uC5D4"
+  Template: {fileID: 11400000, guid: a29b58bff27cd7b4680af92411d53cc2, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Title: 
+  Concept: "\uC232\uC758 \uC601\uD63C\uC744 \uB2EC\uB798\uB358 \uC5D8\uD504 \uBB34\uB2F9\uC785\uB2C8\uB2E4."
+  Synopsis: "\uC5D8\uD504 \uC232\uC5D0\uC11C \uAE38 \uC783\uC740 \uC601\uD63C\uC744
+    \uB2EC\uB798 \uBCF4\uB0B4\uB358 \uBB34\uB2F9. \uBCF4\uB0B4\uC9C0 \uBABB\uD55C
+    \uC601\uD63C\uB4E4\uC774 \uADF8\uB97C \uB530\uB77C\uB2E4\uB2C8\uAE30 \uC2DC\uC791\uD588\uB2E4.
+    \uADF8\uB4E4\uC744 \uB370\uB9AC\uACE0 \uB358\uC804\uC5D0 \uC654\uB2E4."
+  Up: 19
+  Down: 16
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 5c8e0df56adc800428ed389d529358c3, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#90B090
+    Horns: 
+    Armor: DruidRobe
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

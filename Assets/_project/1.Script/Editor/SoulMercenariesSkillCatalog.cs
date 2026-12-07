@@ -124,6 +124,10 @@ public static partial class SoulMercenariesContentCreator
         ApplyWeaponJobs();
         ApplyNecromancer();
         ApplyRosterExpansion();
+        ApplyNewJobs();
+        ApplyUltimates();
+        ApplySkillDeal();
+        ApplyGoldRush();
         RemoveStyleSkills();
         ApplyDescriptions();
         ApplyCastTweens();
@@ -138,7 +142,7 @@ public static partial class SoulMercenariesContentCreator
         var village = Load<SoulVillageData>("Village");
         var rules = Load<SoulStatRules>("StatRules");
         var skills = All<SoulActiveSkillData>();
-        foreach (string job in new[] { "검사", "수호자", "투사", "궁수", "길잡이", "마법사", "성직자", "소환사", "화염마법사", "빙결마법사", "저주술사", LancerJob, AssassinJob, NecromancerJob })
+        foreach (string job in new[] { "검사", "수호자", "투사", "궁수", "길잡이", "마법사", "성직자", "소환사", "화염마법사", "빙결마법사", "저주술사", LancerJob, AssassinJob, NecromancerJob, PaladinJob, SpellbladeJob, DragoonJob, SoulbinderJob })
         {
             int lower = 0, exclusive = 0;
             foreach (var skill in skills)
@@ -147,7 +151,7 @@ public static partial class SoulMercenariesContentCreator
                 if (skill.Grade == 1) { lower++; Require(!skill.JobOnly, skill.name + " is transferable"); }
                 else { exclusive++; Require(skill.RequiredJob == job, skill.name + " is exclusive"); }
                 Require(skill.HasEffect() && skill.Icon != null, skill.name + " has an effect and icon");
-                Require(Array.IndexOf(village.TrainingActives, skill) >= 0 && Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0, skill.name + " is obtainable");
+                Require(Array.IndexOf(village.TrainingActives, skill) >= 0 && (skill.Ultimate || Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0), skill.name + " is obtainable");
             }
             Require(lower >= 2 && exclusive >= 3, $"{job}: {lower} lower skills, {exclusive} exclusive skills");
         }
@@ -185,6 +189,6 @@ public static partial class SoulMercenariesContentCreator
             }
         }
         Require(ownSkillOffered, "own-job skills appear on level-up");
-        Debug.Log("Skill catalog checks passed: fourteen jobs, book learning and level-up isolation.");
+        Debug.Log("Skill catalog checks passed: eighteen jobs, book learning and level-up isolation.");
     }
 }

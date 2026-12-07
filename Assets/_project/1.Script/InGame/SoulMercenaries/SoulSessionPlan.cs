@@ -21,7 +21,7 @@ namespace SoulMercenaries
         public SoulPartyOrders Orders = new SoulPartyOrders();
 
         // The party's order from the village: down to this floor, then hunt or farm there (Explore: no target).
-        public int TargetFloor = FinalFloor;
+        public int TargetFloor = MaxFloors;
         public SoulExploreMode TargetMode = SoulExploreMode.Explore;
         public bool AtTarget => TargetMode != SoulExploreMode.Explore && Floor >= TargetFloor;
 
@@ -33,8 +33,14 @@ namespace SoulMercenaries
         // A small party turns back sooner: two alive, at two wounds on anyone (and its crisis comes a little earlier);
         // one alone, at the first wound, at once.
         public int Living { get { int count = 0; foreach (var hero in Mercenaries) if (hero.Alive) count++; return count; } }
-        public int RetreatWounds => RetreatWoundsFor(Living, HealPotions);
-        public static int RetreatWoundsFor(int living, int healPotions) => Mathf.Max(1, (living >= 3 ? WoundLimit : living == 2 ? PairRetreatWounds : 1) - (healPotions <= 0 ? 1 : 0));
+        public int RetreatWounds => RetreatWoundsFor(Living, HealPotions, Orders.Strategy);
+        public static int RetreatWoundsFor(int living, int healPotions, SoulPartyStrategy strategy = SoulPartyStrategy.Balanced)
+            => Mathf.Max(1, (living >= 3 ? WoundLimit : living == 2 ? PairRetreatWounds : 1) - (healPotions <= 0 ? 1 : 0) - (strategy == SoulPartyStrategy.Careful ? 1 : 0));
+        bool Careful => Orders.Strategy == SoulPartyStrategy.Careful;
+        // 탐색 전략 on the crisis line (CrisisFor) and on the losing line (LosingLimit).
+        public const float CarefulCrisis = .08f, BoldCrisis = -.05f, CarefulOdds = .75f, BoldOdds = 1.25f;
+        float StrategyCrisis => Careful ? CarefulCrisis : Orders.Strategy == SoulPartyStrategy.Bold ? BoldCrisis : 0;
+        float StrategyOdds => Careful ? CarefulOdds : Orders.Strategy == SoulPartyStrategy.Bold ? BoldOdds : 1;
         public const int PairRetreatWounds = 2;
         public const float PairCrisisMargin = .05f, SoloCrisisMargin = .1f, PairLosingOdds = 1f;
 
@@ -109,7 +115,7 @@ namespace SoulMercenaries
                     return true;
                 }
             }
-            if (fit && !hurt && (!lost || supplies)) return false;
+            if (fit && !hurt && (!lost || supplies && !Careful)) return false;
             if (!fit || hurt)
             {
                 if (mends && !Wave && Exposed()) { BeginFallback("부상이 깊습니다"); return true; }
@@ -346,8 +352,10 @@ namespace SoulMercenaries
         void Withdraw(string why, bool oddsLost = false, bool recoverable = true)
         {
             if (Withdrawing || Recalled) return;
-            if (!Challenge && CanRecover()) { BeginFallback(why, oddsLost); return; }
-            BeginRetreat(why, oddsLost, recoverable);
+            // 신중: a comrade lost ends the trip — no falling back to go on without it (a wave's field has nowhere else to go)
+            bool home = Careful && !Wave && Mercenaries.Exists(hero => !hero.Alive);
+            if (!Challenge && !home && CanRecover()) { BeginFallback(why, oddsLost); return; }
+            BeginRetreat(why, oddsLost, recoverable && !home);
         }
 
         public void BeginFallback(string why, bool oddsLost = false)
@@ -1020,7 +1028,7 @@ namespace SoulMercenaries
                 if (monster.Alive && monster.CurrentTarget is SoulMercenary target && Mercenaries.Contains(target)) weight += Weight(monster);
             return weight;
         }
-        float LosingLimit => OddsLimit * (Living <= 2 ? PairLosingOdds : LosingOdds) * (1 - OddsPerCaution * PotionCaution);
+        float LosingLimit => OddsLimit * (Living <= 2 ? PairLosingOdds : LosingOdds) * (1 - OddsPerCaution * PotionCaution) * StrategyOdds;
 
         // The one a pursuer has caught up with: a monster after the party within CaughtReach of it, in sight.
         SoulMercenary Caught()
@@ -1103,7 +1111,7 @@ namespace SoulMercenaries
         // Each mercenary calls it a little differently: up to 6 points earlier with little resolve, later with much.
         // On top: CrisisMargin, and CrisisPerWound for every wound it carries (a wounded body gives out sooner).
         public const float CrisisSpread = .12f, CrisisMargin = .05f, CrisisPerWound = .03f;
-        float CrisisFor(SoulMercenary hero) => CrisisHealth + CrisisMargin + CrisisPerWound * hero.Wounds + CrisisPerFatigue * SoulFatigue.Tier(hero.Fatigue)
+        float CrisisFor(SoulMercenary hero) => CrisisHealth + CrisisMargin + StrategyCrisis + CrisisPerWound * hero.Wounds + CrisisPerFatigue * SoulFatigue.Tier(hero.Fatigue)
             + (.5f - hero.Resolve) * CrisisSpread + (Living == 1 ? SoloCrisisMargin : Living == 2 ? PairCrisisMargin : 0) + CrisisPerCaution * PotionCaution;
         public const float CrisisPerFatigue = .03f; // a tired body gives out sooner too
 
@@ -1126,7 +1134,7 @@ namespace SoulMercenaries
             if (Living == 1 && Mercenaries.Exists(hero => hero.Alive && hero.Wounds >= 1)) return "홀로 부상을 입었습니다 — 물러납니다";
             if (Living == 2 && Mercenaries.Exists(hero => hero.Alive && hero.Wounds >= RetreatWounds))
                 return PotionCaution >= 2 ? "둘뿐인데 포션도 없이 다쳤습니다 — 물러납니다" : "둘뿐인데 부상이 깊습니다 — 물러납니다";
-            if (!Hurt || EngagedWeight() <= LosingLimit) return null;
+            if (!Hurt && !Careful || EngagedWeight() <= LosingLimit) return null; // (신중: a losing fight is left unhurt too)
             crisisOdds = true;
             return PotionCaution >= 2 ? "포션도 없이 불리한 싸움입니다" : "부상을 안고 불리한 싸움입니다";
         }
@@ -1149,6 +1157,7 @@ namespace SoulMercenaries
             if (Defeated || Recalled) return;
             RecallLeft = 0;
             Recalled = true;
+            FeastOnLeftovers();
             foreach (var drop in Stash) if (drop.Preserved) Vault.Add(drop.Soul);
             Stash.Clear();
             Log(message);
@@ -1326,6 +1335,7 @@ namespace SoulMercenaries
                 }
                 if (taker != null && Absorb(taker, drop)) continue;
                 if (stoneFloor && KeepBest(drop)) continue;
+                if (!wanted && Feast(drop)) continue; // 영혼 포식: a 영혼술사 eats what nobody wants
                 if (!wanted)
                 {
                     Stash.Remove(drop);

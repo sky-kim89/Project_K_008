@@ -37,6 +37,7 @@ namespace SoulMercenaries
 
         string shownLog;
         SoulCampaign shownCampaign;
+        SoulDayResultPanel dayResult;
 
         void Update()
         {
@@ -44,6 +45,8 @@ namespace SoulMercenaries
             if (campaign == null || campaign.Founding) return; // 창단: nothing runs before the company exists
             float watching = campaign.Watching != null && !campaign.Watching.Settled ? GameSpeed : 1f;
             campaign.Advance(Mathf.Min(Time.unscaledDeltaTime, MaxFrame) * Speed * watching);
+            if (campaign.DayResultPending != null && dayResult == null) dayResult = new SoulDayResultPanel(transform);
+            dayResult?.Tick(campaign);
             // what just happened (the campaign's newest log line): a banner — not what was there before
             string latest = campaign.Log.Count > 0 ? campaign.Log[0] : null;
             if (campaign != shownCampaign) { shownCampaign = campaign; shownLog = latest; }

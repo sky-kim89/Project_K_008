@@ -12,10 +12,18 @@ namespace SoulMercenaries
         public bool PotionForWounds = true;   // also between fights, just to close wounds
         public float CampFatigue = 40;        // 야영 (a camp kit): when someone is this tired (a fatigue tier's start) …
         public int CampWounds = 2;            // … or this wounded
+        public SoulPartyStrategy Strategy = SoulPartyStrategy.Balanced; // 탐색 전략: how soon trouble sends it back
 
         // The 야영 lines on offer: where 피곤, 지침 and 탈진 begin.
         public static readonly float[] CampLines = { SoulFatigue.TierFrom[1], SoulFatigue.TierFrom[2], SoulFatigue.TierFrom[3] };
+
+        public static string StrategyName(SoulPartyStrategy strategy)
+            => strategy == SoulPartyStrategy.Careful ? "신중" : strategy == SoulPartyStrategy.Bold ? "과감" : "균형";
     }
+
+    // 탐색 전략 (SoulSessionPlan): 신중 — the crisis comes earlier, a losing fight is left even unhurt, a wound less sends
+    // it home and a fallen comrade ends the trip; 과감 — the other way.
+    public enum SoulPartyStrategy { Balanced, Careful, Bold }
 
     // One of the company's parties: who goes, how deep, what it does there, what it takes along. Members stay
     // in their party while it is away (the roster lends them to the expedition) and come back to it.
@@ -30,8 +38,10 @@ namespace SoulMercenaries
         public SoulPartyOrders Orders = new SoulPartyOrders();
         // Provisions (준비물): kind and count, in the order chosen.
         public readonly List<SoulCarry> Carry = new List<SoulCarry>();
-        // What it took down last time: packed again when everyone is home and the store has it all.
+        // Fixed provisions: chosen kinds and counts, kept through expeditions and shortages.
         public readonly List<SoulCarry> LastCarry = new List<SoulCarry>();
+        // 영약 (연금술 공방): the recipe's serial whose bottle the party drinks leaving for the dungeon (0: none).
+        public int Elixir;
 
         public static string ModeName(SoulExploreMode mode) => mode == SoulExploreMode.Farm ? "탐험" : "사냥";
 
@@ -104,7 +114,7 @@ namespace SoulMercenaries
         public void SetTarget(SoulParty party, int floor, SoulExploreMode mode)
         {
             if (IsAway(party)) return;
-            party.TargetFloor = UnityEngine.Mathf.Clamp(floor, 1, SoulDungeonSession.FinalFloor);
+            party.TargetFloor = UnityEngine.Mathf.Clamp(floor, 1, FinalFloor);
             party.TargetMode = mode == SoulExploreMode.Farm ? SoulExploreMode.Farm : SoulExploreMode.Hunt;
             Changed();
         }

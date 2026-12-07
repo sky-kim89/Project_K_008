@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: BossSkillDragon_cataclysm
   m_EditorClassIdentifier: 
   SkillName: "\uC655\uC88C\uC758 \uB300\uC7AC\uC559"
-  Description: "\uC2EC\uC5F0\uC758 \uACE0\uB8E1 \uC804\uC6A9 \uD589\uB3D9"
-  Cooldown: 0
+  Description: "포효로 지각을 중심부터 외곽까지 세 차례 붕괴시킨 뒤, 중심의 피난 공간을 남기고 광역 화염을 분출합니다."
+  Cooldown: 24
   SoulId: boss_dragon_cataclysm
   Trigger: 3
   Grade: 1
@@ -109,7 +109,7 @@ MonoBehaviour:
   Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
-  CastTime: 2.8
+  CastTime: 7.05
   Status:
     Kind: 3
     Chance:

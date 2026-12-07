@@ -33,44 +33,78 @@ namespace SoulMercenaries
             }
             if (evt.Phase == SoulFxPhase.Victim)
             {
-                SoulFx.Anim(fx, SoulFxArt.Nova(SoulFxPalette.Fire), point, ultimate ? 2.3f : 1.1f, 28, SoulFx.High, glow: true);
+                bool heavy = ultimate || action.Kind == SoulCalderaMove.Clamp || action.Kind == SoulCalderaMove.Shot;
+                SoulBossHitFx.Victim(fx, target != null ? target.BodyPosition : point, SoulFxPalette.Fire, SoulFxArt.Ember,
+                    new Color(1, .85f, .3f), new Color(.8f, .2f, .05f), heavy, true);
                 return true;
             }
             if (evt.Phase != SoulFxPhase.Land) return true;
             actor?.SyncBossPose();
+            Vector3 way = new Vector3(evt.Direction.x, -evt.Direction.y).normalized;
             if (action.Kind == SoulCalderaMove.Vent || action.Kind == SoulCalderaMove.Overdrive || action.Kind == SoulCalderaMove.Open)
             {
                 if (actor != null)
                 {
-                    var jet = SoulFx.Anim(fx, SoulFxArt.ConeFlow(SoulFxPalette.Fire), actor.SocketPosition(evt.Label), evt.Amount, 32, SoulFx.Air, glow: true);
+                    var vent = actor.SocketPosition(evt.Label);
+                    var jet = SoulFx.Anim(fx, SoulFxArt.ConeFlow(SoulFxPalette.Fire), vent, evt.Amount, 32, SoulFx.Air, glow: true);
                     jet.gameObject.AddComponent<SoulBossBreathCone>().Setup(actor, point, evt.Direction, evt.Amount, evt.AreaWidth, evt.Label);
-                    SoulFx.Particles(fx, SoulFxArt.Ember, actor.SocketPosition(evt.Label), 14, 5, Color.yellow, Color.red, .35f, 1, .12f);
+                    SoulFx.Particles(fx, SoulFxArt.Ember, vent, 20, 6, Color.yellow, Color.red, .45f, 1, .13f);
+                    SoulFx.Anim(fx, SoulFxArt.Blast(SoulFxPalette.Fire), vent, 1.8f, 28, SoulFx.High, null, true);
                 }
-                CameraShaker.Impulse(.18f, point);
+                // the blast scorches the floor where it rolls out
+                SoulBossHitFx.Scorch(fx, point + way * evt.Amount * .6f, evt.Amount * .8f, SoulFxPalette.Fire, .9f);
+                SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), point + way * evt.Amount * .7f, evt.Amount * .6f, 12, SoulFx.Air,
+                    new Color(.45f, .3f, .2f, .5f))?.Rise(.4f);
+                CameraShaker.Impulse(.26f, point);
                 return true;
             }
             if (action.Kind == SoulCalderaMove.Clamp)
             {
-                Vector3 centre = point + new Vector3(evt.Direction.x, -evt.Direction.y) * evt.Amount * .5f;
-                SoulFx.Anim(fx, SoulFxArt.Slash(SoulFxPalette.Stone), centre, evt.AreaWidth * 1.4f, 28, SoulFx.Air, angle: 65);
-                SoulFx.Anim(fx, SoulFxArt.Slash(SoulFxPalette.Stone), centre, evt.AreaWidth * 1.4f, 28, SoulFx.Air, angle: -65);
-                SoulFx.Particles(fx, SoulFxArt.Rock, centre, 16, 5, Color.white, new Color(.4f, .25f, .2f), .5f, 5, .15f);
-                CameraShaker.Impulse(.3f, centre);
+                // the jaws snap shut: two crossing gashes, a molten flash, the floor cracked and glowing
+                Vector3 centre = point + way * evt.Amount * .5f;
+                SoulFx.Anim(fx, SoulFxArt.Slash(SoulFxPalette.Stone), centre, evt.AreaWidth * 1.6f, 28, SoulFx.Air, angle: 65);
+                SoulFx.Anim(fx, SoulFxArt.Slash(SoulFxPalette.Stone), centre, evt.AreaWidth * 1.6f, 28, SoulFx.Air, angle: -65);
+                SoulFx.Anim(fx, SoulFxArt.Impact(SoulFxPalette.Fire), centre + Vector3.up * .3f, evt.AreaWidth * 1.4f, 26, SoulFx.High, null, true);
+                SoulBossFx.GroundImpact(fx, centre, evt.AreaWidth, new Color(.65f, .45f, .3f), 1.2f);
+                SoulBossHitFx.Scorch(fx, centre, evt.AreaWidth * 2, SoulFxPalette.Fire);
+                SoulFx.Particles(fx, SoulFxArt.Ember, centre, 16, 5, Color.yellow, Color.red, .5f, -1, .12f);
+                CameraShaker.Impulse(.42f, centre);
                 return true;
             }
+            // molten core / hot shell landing: the blast, a column of fire for the great one, a burnt glowing crack,
+            // a shock ring, embers rising
             SoulFx.Anim(fx, Blast, point, evt.Amount * 2.8f, ultimate ? 11 : 18, SoulFx.Air);
             SoulFx.Anim(fx, SoulFxArt.Nova(SoulFxPalette.Fire), point, evt.Amount * 2, 24, SoulFx.Ground, glow: true);
-            SoulFx.Particles(fx, SoulFxArt.Rock, point, ultimate ? 36 : 12, ultimate ? 8 : 4,
-                new Color(1, .7f, .3f), new Color(.2f, .15f, .1f), ultimate ? 1 : .55f, 6, ultimate ? .25f : .14f);
+            SoulFx.Anim(fx, SoulFxArt.Rays(SoulFxPalette.Fire), point + Vector3.up * .4f, evt.Amount * (ultimate ? 2.6f : 1.8f), 24, SoulFx.High, null, true);
+            SoulBossFx.GroundImpact(fx, point, evt.Amount, new Color(.7f, .45f, .28f), ultimate ? 1.6f : 1);
+            SoulBossHitFx.Ring(fx, point, evt.Amount, new Color(1, .7f, .35f, .85f), ultimate ? .4f : .25f);
+            SoulBossHitFx.Scorch(fx, point, evt.Amount * 2.2f, SoulFxPalette.Fire, ultimate ? 1.8f : 1.2f);
+            SoulFx.Particles(fx, SoulFxArt.Ember, point, ultimate ? 36 : 16, 5, Color.yellow, Color.red, .9f, -2, .14f);
             if (ultimate)
             {
+                SoulFx.Anim(fx, SoulFxArt.Pillar(SoulFxPalette.Fire), point, evt.Amount * 1.6f, 18, SoulFx.Air, null, true);
                 SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), point, evt.Amount * 2.2f, 12, SoulFx.Air,
                     new Color(.45f, .3f, .2f, .65f));
                 SoulFx.Anim(fx, new[] { SoulSprites.Annulus(.94f) }, point, evt.Amount * 2, 8, SoulFx.Ground,
                     new Color(1, .85f, .5f, .7f), loop: .5f)?.Grow(1.15f);
             }
-            CameraShaker.Impulse(ultimate ? .65f : .2f, point);
+            CameraShaker.Impulse(ultimate ? .75f : action.Kind == SoulCalderaMove.Shot ? .35f : .24f, point);
             return true;
+        }
+
+        // the vents glow and the crater rumbles before it erupts; the clamp's weight shakes the floor
+        public override void PlayWindup(Transform fx, SoulCombatEvent evt, SoulUnitView actor)
+        {
+            if (!(actor?.Unit is SoulMonster boss) || !(boss.BossCast?.Action is SoulCalderaActionData action)) return;
+            var heat = new Color(1, .6f, .2f);
+            switch (action.Kind)
+            {
+                case SoulCalderaMove.Vent: case SoulCalderaMove.Open: case SoulCalderaMove.Overdrive:
+                    SoulBossChargeFx.Gather(fx, actor, "vent_near", heat, SoulFxArt.Ember); break;
+                case SoulCalderaMove.Shed: SoulBossChargeFx.Gather(fx, actor, "back_center", heat, SoulFxArt.Ember); break;
+                case SoulCalderaMove.Clamp: SoulBossChargeFx.Rumble(fx, actor, new Color(.65f, .45f, .3f)); break;
+                case SoulCalderaMove.Ultimate: SoulBossChargeFx.Rumble(fx, actor, new Color(.7f, .45f, .28f)); break;
+            }
         }
     }
 

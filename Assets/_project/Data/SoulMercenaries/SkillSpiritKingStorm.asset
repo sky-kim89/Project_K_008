@@ -32,7 +32,7 @@ MonoBehaviour:
     Duration: 0
     Keys: []
   StartFx: 3
-  ImpactFx: 41
+  ImpactFx: 49
   Costs:
   - Resource: 1
     Amount: 36

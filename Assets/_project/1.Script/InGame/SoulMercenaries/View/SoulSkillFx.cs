@@ -8,7 +8,7 @@ namespace SoulMercenaries
     // a column, a beam, a breath …) and its colours from its element — a few signature skills drawn by hand.
     public static class SoulSkillFx
     {
-        public enum Look { Slash, Spin, Nova, Blast, Pillar, Bolt, Beam, Arrow, Cone, Vortex, Sigil, Puff, Rain, Meteor, Shout, Ward, Heal, Drain, Leap, Tongue, Field, Throw, Shot, Thrust, Claw, Smash, Bite, Missile, Spikes, Thunder, Hex, Shield, Fury, Gust, Enchant, Summon, Shadow, Focus, Taunt, Flurry, Storm }
+        public enum Look { Slash, Spin, Nova, Blast, Pillar, Bolt, Beam, Arrow, Cone, Vortex, Sigil, Puff, Rain, Meteor, Shout, Ward, Heal, Drain, Leap, Tongue, Field, Throw, Shot, Thrust, Claw, Smash, Bite, Missile, Spikes, Thunder, Hex, Shield, Fury, Gust, Enchant, Summon, Shadow, Focus, Taunt, Flurry, Storm, Wave, Whirl, Grasp, Fissure, Quake, Net, Parry, Tornado, Flash, Wisp, SpiritHand, Wraith, Hammer, Thorns, Uppercut, Lance, Plunge, Siphon, SoulGuard, Chains, SoulRip, SoulStorm }
 
         public struct Style
         {
@@ -64,7 +64,8 @@ namespace SoulMercenaries
         {
             const SoulFxPalette Fire = SoulFxPalette.Fire, Ice = SoulFxPalette.Ice, Lightning = SoulFxPalette.Lightning, Arcane = SoulFxPalette.Arcane,
                 Holy = SoulFxPalette.Holy, Dark = SoulFxPalette.Dark, Poison = SoulFxPalette.Poison, Water = SoulFxPalette.Water, Stone = SoulFxPalette.Stone,
-                Blood = SoulFxPalette.Blood, Steel = SoulFxPalette.Steel, Wind = SoulFxPalette.Wind, Beast = SoulFxPalette.Beast, Smoke = SoulFxPalette.Smoke;
+                Blood = SoulFxPalette.Blood, Steel = SoulFxPalette.Steel, Wind = SoulFxPalette.Wind, Beast = SoulFxPalette.Beast, Smoke = SoulFxPalette.Smoke,
+                Soul = SoulFxPalette.Soul;
             switch (id)
             {
                 // bows and throws: the arrow flies, then goes in
@@ -202,31 +203,106 @@ namespace SoulMercenaries
                 case "soul_splash": return new Style(Look.Nova, Water);
                 case "soul_dive_bomb": return new Style(Look.Leap, Fire, 1.3f);
                 // roster expansion (2026-11-11): 검기, 원소, 특수 화살, 야성, 사냥 도구, 제압, 창, 독칼, 부식
-                case "sword_wave": return new Style(Look.Beam, Wind);              // a blade of air flying down the line
+                case "sword_wave": return new Style(Look.Wave, Wind);              // a crescent of air flying down the line
                 case "gale_cut": return new Style(Look.Slash, Wind, 1.4f);         // one long cut left behind the dash
-                case "counter_stance": return new Style(Look.Focus, Steel);        // the guard gathered in, waiting
-                case "blade_storm": return new Style(Look.Storm, Steel, 1.2f);     // a whirl of blades on one spot
+                case "counter_stance": return new Style(Look.Parry, Steel);        // a blade turned aside, a flare where it caught
+                case "blade_storm": return new Style(Look.Whirl, Steel, 1.2f);     // a whirl of blades on one spot
                 case "spirit_gust": return new Style(Look.Cone, Wind);             // a gust fanning out
                 case "spirit_aegis": return new Style(Look.Shield, Wind);
-                case "earth_grasp": return new Style(Look.Spikes, Stone);          // rock hands out of the ground
-                case "spirit_king_storm": return new Style(Look.Storm, Wind, 1.3f); // the whirlwind
+                case "earth_grasp": return new Style(Look.Grasp, Stone);           // rock hands out of the ground
+                case "spirit_king_storm": return new Style(Look.Tornado, Wind, 1.3f); // the whirlwind
                 case "fire_arrow": return new Style(Look.Shot, Fire);
                 case "fork_arrow": return new Style(Look.Shot, Wind);
                 case "gale_arrow": return new Style(Look.Arrow, Wind, 1.3f);
                 case "savage_bite": return new Style(Look.Bite, Beast);
                 case "indomitable": return new Style(Look.Focus, Fire);
-                case "earth_shatter": return new Style(Look.Nova, Stone, 1.2f);    // the ground ringing out
-                case "net_throw": return new Style(Look.Throw, Smoke);
-                case "flash_bomb": return new Style(Look.Blast, Holy);
+                case "earth_shatter": return new Style(Look.Quake, Stone, 1.2f);   // the ground split all round
+                case "net_throw": return new Style(Look.Net, Beast);               // rope
+                case "flash_bomb": return new Style(Look.Flash, Holy);
                 case "ambush_shot": return new Style(Look.Shot, Blood, 1.3f);
                 case "shoulder_bash": return new Style(Look.Smash, Steel);
                 case "drag_in": return new Style(Look.Vortex, Steel);
-                case "earth_splitter": return new Style(Look.Beam, Stone, 1.2f);   // the crack running ahead
+                case "earth_splitter": return new Style(Look.Fissure, Stone, 1.2f); // the crack running ahead
                 case "shaft_sweep": return new Style(Look.Slash, Stone, .9f);      // a low blunt arc
                 case "javelin": return new Style(Look.Arrow, Steel, 1.2f);
                 case "throat_cut": return new Style(Look.Slash, Blood, .9f);
                 case "venom_dance": return new Style(Look.Spin, Poison);
                 case "corrosion_curse": return new Style(Look.Hex, Poison);
+                // 2026-11-19 신규 직업 (SoulMercenariesNewJobs) — 성기사: light, 마검사: the element on the blade, 용기사: from above, 영혼술사: souls
+                case "pal_holy_strike": return new Style(Look.Smash, Holy);           // a lit blow coming down
+                case "pal_light_brand": return new Style(Look.Sigil, Holy);           // the brand left on the foe
+                case "pal_devotion_aura": return new Style(Look.Ward, Holy);
+                case "pal_retribution_aura": return new Style(Look.Thorns, Holy);     // thorns of light round each one it guards
+                case "pal_guardian_rush": return new Style(Look.Leap, Holy);          // the leap to a friend's side
+                case "pal_justice_hammer": return new Style(Look.Hammer, Holy);       // the hammer flung, turning over
+                case "pal_light_vow": return new Style(Look.Heal, Holy);
+                case "pal_divine_aegis": return new Style(Look.Pillar, Holy, 1.2f);   // a column of light round the one saved
+                case "pal_light_bulwark": return new Style(Look.Shield, Holy, 1.4f);  // the wall of light
+                case "spb_mana_slash": return new Style(Look.Slash, Arcane);
+                case "spb_flame_blade": return new Style(Look.Enchant, Fire);
+                case "spb_frost_blade": return new Style(Look.Enchant, Ice);
+                case "spb_thunder_blade": return new Style(Look.Enchant, Lightning);
+                case "spb_spell_flash": return new Style(Look.Slash, Arcane, 1.5f);   // the dash through: a cut with a line of light
+                case "spb_element_burst": return new Style(Look.Blast, Fire);
+                case "spb_arcane_wave": return new Style(Look.Wave, Ice);             // a cold crescent down the line
+                case "spb_mana_rend": return new Style(Look.Drain, Arcane);
+                case "spb_blade_release": return new Style(Look.Whirl, Arcane, 1.3f);
+                case "drg_scale_thrust": return new Style(Look.Thrust, Steel);
+                case "drg_rising_thrust": return new Style(Look.Uppercut, Steel);     // the point swung up under the foe
+                case "drg_jump_thrust": return new Style(Look.Plunge, Steel);
+                case "drg_dive": return new Style(Look.Plunge, Stone, 1.15f);         // from above the clouds: a wider crater
+                case "drg_blood_awaken": return new Style(Look.Fury, Blood);
+                case "drg_sky_lance": return new Style(Look.Lance, Wind);            // the thrust with wind wound round it
+                case "drg_dragon_roar": return new Style(Look.Shout, Fire);
+                case "drg_dragon_fall": return new Style(Look.Plunge, Fire, 1.4f);    // down in a column of fire
+                case "sbn_soul_bolt": return new Style(Look.Wisp, Soul, 1.2f);        // a soul with eyes, not a bolt
+                case "sbn_soul_bind": return new Style(Look.SpiritHand, Soul);        // hands of the dead out of a rift (mist, not rock)
+                case "sbn_soul_siphon": return new Style(Look.Siphon, Soul);          // each one's soul pulled out and flown home
+                case "sbn_soul_aegis": return new Style(Look.SoulGuard, Soul);       // souls circling each one guarded
+                case "sbn_wraith_burst": return new Style(Look.Wraith, Soul, 1.25f);
+                case "sbn_soul_shackle": return new Style(Look.Chains, Soul);
+                case "sbn_soul_rip": return new Style(Look.SoulRip, Soul);
+                case "sbn_soul_storm": return new Style(Look.SoulStorm, Soul, 1.4f);
+                // 2026-12-04 필살기 (SoulMercenariesUltimates): drawn big, each the picture of what it is
+                case "ult_sword_cleave": return new Style(Look.Beam, Steel, 1.4f);          // one long cut down the whole line
+                case "ult_iron_fortress": return new Style(Look.Quake, Steel, 1.5f);        // the shield slammed down, the ground shaken all round
+                case "ult_sirius": return new Style(Look.Arrow, Holy, 1.5f);                // a fan of star-lit arrows
+                case "ult_archangel": return new Style(Look.Ward, Holy, 1.7f);              // wings of light over the party
+                case "ult_skyfall_fist": return new Style(Look.Smash, Stone, 1.7f);         // a fist brought down on the ground
+                case "ult_arcane_tide": return new Style(Look.Wave, Arcane, 1.6f);          // a wave of raw magic rolling out
+                case "ult_hunt_begins": return new Style(Look.Shout, Wind, 1.4f);           // the horn's call
+                case "ult_breakthrough": return new Style(Look.Lance, Steel, 1.6f);         // the lance driven through the line
+                case "ult_sunfall": return new Style(Look.Nova, Fire, 1.8f);                // a small sun bursting
+                case "ult_absolute_zero": return new Style(Look.Nova, Ice, 1.8f);           // everything round frozen at once
+                case "ult_shadow_dance": return new Style(Look.Flurry, Dark, 1.6f);         // blades from behind, too many to count
+                case "ult_crusade": return new Style(Look.Shout, Holy, 1.5f);               // the war declared
+                case "ult_ruin_curse": return new Style(Look.Sigil, Dark, 1.6f);            // the sign of ruin cut into the ground
+                case "ult_great_spirit": return new Style(Look.Summon, Fire, 1.5f);         // the great fire spirit called up
+                case "ult_death_lord": return new Style(Look.Summon, Dark, 1.6f);           // knights of the dead out of the grave
+                case "ult_element_dance": return new Style(Look.Whirl, Arcane, 1.6f);       // a whirl of burning and freezing blades
+                case "ult_true_dragon_breath": return new Style(Look.Cone, Fire, 1.6f);     // fire breathed from the spear point — no leap
+                case "ult_soul_procession": return new Style(Look.Wraith, Soul, 1.7f);      // the dead marching through (souls rise, nothing on the ground)
+                // 2026-12-04 직업 스킬 보충
+                case "guard_reflect": return new Style(Look.Parry, Steel, 1.1f);
+                case "frost_arrow": return new Style(Look.Shot, Ice);
+                case "brawl_throw": return new Style(Look.Uppercut, Beast);                 // the foe heaved up and over
+                case "arcane_blink": return new Style(Look.Flash, Arcane);
+                case "powder_trap": return new Style(Look.Blast, Fire, .9f);
+                case "blood_tip": return new Style(Look.Thrust, Blood, 1.2f);
+                case "flame_cloak": return new Style(Look.Field, Fire);
+                case "ice_barrier": return new Style(Look.Shield, Ice, 1.1f);
+                case "silent_blade": return new Style(Look.Slash, Dark, .9f);
+                case "phantom_dance": return new Style(Look.Spin, Dark);
+                case "light_chain": return new Style(Look.Chains, Holy);
+                case "pain_chain": return new Style(Look.Chains, Dark, .9f);
+                case "plague_cloud": return new Style(Look.Puff, Poison, 1.2f);
+                case "gust_burst": return new Style(Look.Nova, Wind);
+                case "bone_spikes": return new Style(Look.Spikes, Steel);                   // bones out of the ground
+                case "spb_mana_ward": return new Style(Look.Shield, Arcane);
+                case "drg_scale_armor": return new Style(Look.Ward, Fire);
+                case "drg_tail_sweep": return new Style(Look.Spin, Stone, 1.1f);
+                case "sbn_soul_transfusion": return new Style(Look.Heal, Soul);
+                case "sbn_wandering_wraith": return new Style(Look.Wisp, Soul, .9f);
             }
             return null;
         }
@@ -271,9 +347,10 @@ namespace SoulMercenaries
         // The start impact on the caster the moment a skill goes off, before it lands (멀티샷: a flash, then the arrows).
         public static void PlayStart(Transform fx, SoulActiveSkillData skill, SoulUnitView actor)
         {
-            if (fx == null || skill == null || actor == null || skill.StartFx == SoulStartFx.None) return;
+            if (fx == null || skill == null || actor == null) return;
             var pal = For(skill).Palette;
             Vector3 body = actor.BodyPosition, feet = actor.transform.position;
+            if (skill.StartFx == SoulStartFx.None) return;
             switch (skill.StartFx)
             {
                 case SoulStartFx.Flash: // a quick flare at the hands
@@ -288,8 +365,20 @@ namespace SoulMercenaries
                     SoulFx.Anim(fx, SoulFxArt.Sigil(pal), feet, 1.6f, 14, SoulFx.Ground, null, true, true, 0, .35f, actor.transform);
                     SoulFx.Particles(fx, SoulFxArt.Mote, feet, 8, .8f, Tone(pal, 0), Tone(pal, 2), .5f, -1.4f, .08f, 90, 60, .5f);
                     break;
+                case SoulStartFx.Souls: // 영혼술사: souls drawn in from all round to the hands (nothing laid on the ground)
+                {
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, body, 1.2f, 8, SoulFx.Air, WithAlpha(Tone(pal, 1), .5f), true, false, 0, .4f, actor.BodyAnchor).FadeIn(.15f);
+                    var frames = SoulFxArt.SoulWisp(pal);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float a = i * 72 + UnityEngine.Random.Range(-20f, 20f);
+                        Vector3 from = body + new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * 1.8f, Mathf.Sin(a * Mathf.Deg2Rad) * 1.1f + .4f, 0);
+                        SoulFxLater.Run(fx, i * .05f, () => SoulFxFlight.Spawn(fx, frames, from, body, .55f, 6f, Color.white, null, .25f, pal));
+                    }
+                    break;
+                }
                 case SoulStartFx.Burst: // shouts, wards, blessings: a soft light coming up at the feet, nothing thrown out
-                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, feet, 1.3f, 8, SoulFx.Ground, WithAlpha(Tone(pal, 1), .3f), true, true, 0, .3f, actor.transform).FadeIn(.2f);
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, feet, 1.3f, 8, SoulFx.Ground, WithAlpha(Tone(pal, 1), .15f), true, true, 0, .3f, actor.transform).FadeIn(.2f);
                     SoulFx.Particles(fx, SoulFxArt.Mote, feet, 5, .4f, Tone(pal, 0), Tone(pal, 2), .7f, -1.4f, .07f, 90, 20, .3f);
                     break;
             }
@@ -307,7 +396,8 @@ namespace SoulMercenaries
                 case SoulFxPhase.Link: Link(fx, style, actor, target, evt); break;
                 case SoulFxPhase.Victim: Victim(fx, style, skill, evt, actor, target); break;
                 default:
-                    strong = skill.Grade >= 4 || style.Scale >= 1.2f;
+                    strong = skill.Grade >= 4 || style.Scale >= 1.2f || skill.Ultimate;
+                    if (skill.Ultimate && Ultimate(fx, style, skill, evt, actor, target)) break;
                     Land(fx, style, skill, evt, actor, target);
                     break;
             }
@@ -318,6 +408,14 @@ namespace SoulMercenaries
         {
             Vector3 at = target != null ? target.BodyPosition : World(evt.Point) + Vector3.up * .5f;
             var pal = style.Palette;
+            if (skill.Ultimate && !SoulDungeonSession.Harmful(skill) && UltimateBlessed(fx, style, skill, actor, target)) return;
+            if (Base(skill) == "ult_sirius" && target != null) // pinned: a star bursting on it, a shaft of light driven into the ground at its feet
+            {
+                SoulFx.Anim(fx, SoulFxArt.Rays(pal), at, 1.1f, 22, SoulFx.High, null, true);
+                SoulFx.Anim(fx, SoulFxArt.Streak(pal), target.transform.position, .3f, 10, SoulFx.High, WithAlpha(Color.white, .85f), true, false, 0, .8f, target.transform, 1.1f);
+                SoulFx.Particles(fx, SoulFxArt.Star, at, 5, 2f, Tone(pal, 0), Tone(pal, 1), .45f, 0, .1f);
+                return;
+            }
             // a buff shared with the allies around: each one gets its own small copy of the caster's
             if (!SoulDungeonSession.Harmful(skill) && target != null && target != actor && skill.Trigger != SoulTrigger.AllyHurt)
             {
@@ -327,20 +425,76 @@ namespace SoulMercenaries
                     case Look.Fury: SoulFx.Anim(fx, SoulFxArt.Fury(pal), target.transform.position, .85f, 12, SoulFx.Air, WithAlpha(Color.white, .8f), true, false, 0, .5f, target.transform); return;
                     case Look.Gust: SoulFx.Anim(fx, SoulFxArt.Gust(pal), target.transform.position + Vector3.up * .25f, 1.1f, 16, SoulFx.Air, WithAlpha(Color.white, .8f), true, false, 0, 0, target.transform); return;
                     case Look.Enchant: SoulFx.Anim(fx, SoulFxArt.Orbit(pal), at, 1f, 14, SoulFx.High, null, true, false, 0, .6f, target.BodyAnchor); return;
+                    case Look.Thorns:
+                        SoulFx.Anim(fx, SoulFxArt.Thorns(pal), target.transform.position, 1.3f, 14, SoulFx.Ground, null, true, true, 0, 0, target.transform);
+                        return;
+                    case Look.SoulGuard:
+                        SoulFx.Anim(fx, SoulFxArt.SoulOrbit(pal), at, 1.35f, 14, SoulFx.High, null, true, false, 0, 1.6f, target.BodyAnchor);
+                        return;
                 }
             }
             switch (style.Look)
             {
                 case Look.Hex: Mark(fx, style, skill, target, at); return;         // the curse's mark (once a body, the landing drew the first)
-                case Look.Missile: case Look.Throw: case Look.Meteor: return;    // what flies bursts where it lands
+                case Look.Missile: case Look.Throw: case Look.Meteor: case Look.Wisp: case Look.Hammer: return; // what flies bursts where it lands
+                case Look.SpiritHand:
+                {
+                    // each one caught is seized by two hands of mist, one from each side, motes of them drifting up
+                    Vector3 feet = target != null ? target.transform.position : World(evt.Point);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        var hand = SoulFx.Anim(fx, SoulFxArt.SpiritHand(pal), feet + new Vector3(.28f * side, -.05f, 0), 1.15f, 14, SoulFx.High, null, true);
+                        if (hand != null && side > 0) hand.transform.localScale = new Vector3(-hand.transform.localScale.x, hand.transform.localScale.y, 1);
+                    }
+                    SoulFx.Particles(fx, SoulFxArt.Mote, feet + Vector3.up * .3f, 8, .6f, Tone(pal, 0), Tone(pal, 1), .9f, -1.4f, .08f, 90, 40, .25f);
+                    return;
+                }
+                case Look.Siphon:
+                {
+                    // the soul pulled out of each one and flown to the caster, who drinks it in
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at, 1.1f, 8, SoulFx.High, WithAlpha(Tone(pal, 1), .8f), true, false, 0, .1f);
+                    if (actor == null) return;
+                    var home = actor;
+                    SoulFxFlight.Spawn(fx, SoulFxArt.SoulWisp(pal), at, home.BodyPosition, .8f, 5.5f, Color.white, () =>
+                    {
+                        if (home == null) return;
+                        SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, home.BodyPosition, 1.3f, 8, SoulFx.High, WithAlpha(Tone(pal, 1), .7f), true, false, 0, .1f, home.BodyAnchor);
+                        SoulFx.Particles(fx, SoulFxArt.Mote, home.BodyPosition, 8, 1.2f, Tone(pal, 0), Tone(pal, 2), .6f, -1f, .08f);
+                    }, .6f, pal);
+                    return;
+                }
+                case Look.Chains:
+                    // spirit chains pulled tight round each one, held while it is bound, a lock of light at the middle
+                    SoulFx.Anim(fx, SoulFxArt.SoulChains(pal), at, 1.25f, 18, SoulFx.High, null, true, false, 0, 0, target != null ? target.BodyAnchor : null).Hold(1.1f);
+                    SoulFx.Particles(fx, SoulFxArt.Mote, at, 8, 1.6f, Tone(pal, 0), Tone(pal, 2), .5f, 0, .09f);
+                    return;
+                case Look.SoulStorm:
+                    SoulFx.Particles(fx, SoulFxArt.Mote, at, 8, 2f, Tone(pal, 0), Tone(pal, 2), .6f, -1.2f, .1f);
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at, .9f, 8, SoulFx.High, WithAlpha(Tone(pal, 1), .7f), true, false, 0, .06f);
+                    return;
+                case Look.Wraith:
+                    SoulFx.Particles(fx, SoulFxArt.Mote, at, 10, 2.2f, Tone(pal, 0), Tone(pal, 2), .6f, -1f, .1f);
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at, 1f, 8, SoulFx.High, WithAlpha(Tone(pal, 1), .75f), true, false, 0, .08f);
+                    return;
                 case Look.Thunder:
                     SoulFx.Particles(fx, SoulFxArt.Spark, at, 10, 3f, Tone(pal, 0), Tone(pal, 2), .3f, 0, .1f);
                     return;
                 case Look.Spikes:
                     SoulFx.Particles(fx, SoulFxArt.Shard, at, 8, 2.6f, Tone(pal, 0), Tone(pal, 2), .45f, 4f, .12f, 90, 160);
                     return;
-                case Look.Shot: case Look.Thrust:
+                case Look.Grasp:
+                {
+                    // each foe the rock hands catch gets its own hand round its feet
+                    Vector3 feet = target != null ? target.transform.position : World(evt.Point);
+                    SoulFx.Anim(fx, SoulFxArt.Grasp(pal), feet + Vector3.down * .05f, 1.05f, 16, SoulFx.High, null, false);
+                    SoulFx.Particles(fx, SoulFxArt.Rock, feet + Vector3.up * .1f, 6, 2.2f, Tone(pal, 1), Tone(pal, 3), .45f, 5f, .1f, 90, 140, .15f, SoulFx.High, false, 1, true);
+                    return;
+                }
+                case Look.Shot: case Look.Thrust: case Look.Uppercut: case Look.Lance: case Look.Plunge:
                     SoulFx.Particles(fx, SoulFxArt.Spark, at, 6, 2.4f, Tone(pal, 0), Tone(pal, 2), .3f, 1f, .1f);
+                    return;
+                case Look.Claw when pal == SoulFxPalette.Dark || pal == SoulFxPalette.Arcane: // a soul clawed: shreds of it, no blood
+                    SoulFx.Particles(fx, SoulFxArt.Mote, at, 9, 2.4f, Tone(pal, 0), Tone(pal, 2), .6f, -.6f, .1f, 90, 160);
                     return;
                 case Look.Claw: case Look.Bite:
                     SoulFx.Particles(fx, SoulFxArt.Drop, at, 7, 2.2f, Tone(SoulFxPalette.Blood, 1), Tone(SoulFxPalette.Blood, 3), .5f, 5f, .1f, 90, 140);
@@ -366,9 +520,9 @@ namespace SoulMercenaries
                 SoulFx.Particles(fx, SoulFxArt.Mote, at + Vector3.down * .35f, 5, .8f, Tone(pal, 0), Tone(pal, 2), .7f, -1.4f, .08f, 90, 60, .3f);
                 return;
             }
-            if (style.Look == Look.Drain) return; // the stream to the caster says it
+            if (style.Look == Look.Drain || style.Look == Look.Net) return; // the stream to the caster says it; the net lies over them
             bool spell = skill.DamageSchool == SoulDamageSchool.Magic || SoulSkillUsePolicy.Magical(skill);
-            SoulFx.Particles(fx, style.Look == Look.Slash || style.Look == Look.Spin ? SoulFxArt.Spark : SoulFxArt.Ember, at, 11, 3f, Tone(pal, 0), Tone(pal, 2), .4f, 2f, .11f);
+            SoulFx.Particles(fx, style.Look == Look.Slash || style.Look == Look.Spin || style.Look == Look.Wave || style.Look == Look.Whirl ? SoulFxArt.Spark : SoulFxArt.Ember, at, 11, 3f, Tone(pal, 0), Tone(pal, 2), .4f, 2f, .11f);
             SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at, 1.1f, 8, SoulFx.High, WithAlpha(Tone(pal, 1), .8f), true, false, 0, .1f);
             // a spell bursts on each one it strikes, so a mage's hits read as hits (the newer looks draw their own)
             if (spell && ((int)style.Look < (int)Look.Shot || style.Look == Look.Storm)) SoulFx.Anim(fx, SoulFxArt.Blast(pal), at, .95f, 24, SoulFx.High, null, true);
@@ -380,6 +534,13 @@ namespace SoulMercenaries
             // a spirit's bolt leaves the spirit (hovering beside its caller), not the caller
             Vector3 start = evt.Skill != null && evt.Skill.Field == SoulFieldKind.Spirit ? World(evt.Point) + Vector3.up * .55f : from != null ? from.BodyPosition : World(evt.Point);
             Vector3 end = to != null ? to.BodyPosition : World(evt.Point);
+            if (style.Look == Look.Shot || style.Look == Look.Arrow) // 갈래 화살: the arrow splits and flies on, no lightning
+            {
+                SoulProjectileFx.Spawn(fx, SoulFxArt.Arrow, start, end, 26f);
+                SoulFxLater.Run(fx, Vector3.Distance(start, end) / 26f, () =>
+                    SoulFx.Particles(fx, SoulFxArt.Spark, end, 6, 2.4f, Tone(style.Palette, 0), Tone(style.Palette, 2), .3f, 1f, .1f));
+                return;
+            }
             SoulFxBolt.Spawn(fx, start, end, .55f);
             SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, end, 1.2f, 8, SoulFx.High, new Color(.8f, .9f, 1f, .8f), true, false, 0, .15f);
         }
@@ -538,8 +699,9 @@ namespace SoulMercenaries
                 case Look.Shout:
                     if (!SoulDungeonSession.Harmful(skill))
                     {
-                        // a rallying cry: light rising over the ground it reaches, the fight stays in view
+                        // a rallying cry: light rising over the ground it reaches, sparks from the head
                         Glimmer(fx, pal, point, radius);
+                        Rally(fx, pal, point, radius, actor, true, style.Scale);
                         break;
                     }
                     for (int i = 0; i < 3; i++)
@@ -553,6 +715,7 @@ namespace SoulMercenaries
                     // a buff: light rising over its area (on oneself, a small patch), no ring thrown out, no light
                     // laid over the body
                     Glimmer(fx, pal, point, evt.Amount >= 1.2f ? radius : .6f);
+                    Rally(fx, pal, point, evt.Amount >= 1.2f ? radius : .6f, actor, false, style.Scale);
                     break;
                 case Look.Heal:
                     if (style.Scale > 1) SoulFx.Anim(fx, SoulFxArt.Pillar(pal), point, 1.4f * style.Scale, 16, SoulFx.High, WithAlpha(Color.white, .6f), true, false, 0, 0, null, 4.5f);
@@ -857,6 +1020,305 @@ namespace SoulMercenaries
                     });
                     break;
                 }
+
+                // ── roster expansion (2026-11-11) ──
+                case Look.Wave:
+                {
+                    // a crescent of air leaves the blade and flies the length of the line
+                    float length = Mathf.Max(2, evt.Amount > 0 ? evt.Amount : Vector3.Distance(body, targetBody));
+                    Vector3 end = body + dir * length;
+                    SoulFx.Anim(fx, SoulFxArt.Slash(pal), body + dir * .4f, 1.4f, 30, SoulFx.High, null, true, false, Angle(dir));
+                    SoulFxFlight.Spawn(fx, SoulFxArt.Wave(pal), body + dir * .5f, end, 1.5f * style.Scale, 15f, Color.white,
+                        () => SoulFx.Particles(fx, SoulFxArt.Spark, end, 8, 2.6f, Tone(pal, 0), Tone(pal, 2), .3f, 0, .1f, Angle(dir), 90), 0, pal);
+                    break;
+                }
+                case Look.Whirl:
+                {
+                    // blades cutting from every side of one spot, a ring of steel under them
+                    SoulFx.Anim(fx, SoulFxArt.Spin(pal), point + Vector3.up * .4f, radius * 2f, 26, SoulFx.High, null, true, true);
+                    SoulFx.Anim(fx, SoulFxArt.Nova(SoulFxPalette.Smoke), point, radius * 2.1f, 16, SoulFx.Ground, WithAlpha(Color.white, .6f), false, true);
+                    float scale = style.Scale;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float a = i * 45 + 20;
+                        Vector3 at = point + Vector3.up * .45f + new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad) * .5f, 0) * radius * .45f;
+                        SoulFxLater.Run(fx, i * .05f, () =>
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Slash(pal), at, 1.5f * scale, 32, SoulFx.High, null, true, false, a + 100);
+                            SoulFx.Particles(fx, SoulFxArt.Spark, at, 4, 2.6f, Tone(pal, 0), Tone(pal, 2), .3f, 1f, .09f, a + 100, 80);
+                        });
+                    }
+                    Shake(.25f, point);
+                    break;
+                }
+                case Look.Grasp:
+                    // the ground breaks where the hands come up (each one caught gets its own hand: Victim)
+                    SoulFx.Anim(fx, SoulFxArt.Crack(pal), point, radius * 2f, 12, SoulFx.Ground, null, false, true);
+                    SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), point + Vector3.up * .2f, radius * 1.4f, 14, SoulFx.Air, WithAlpha(Color.white, .55f));
+                    Shake(.12f, point);
+                    break;
+                case Look.Fissure:
+                {
+                    // the ground splits from the feet to the end of the line, rocks thrown up along it as it goes
+                    float length = Mathf.Max(2, evt.Amount);
+                    Vector3 feet = actor != null ? actor.transform.position : point;
+                    SoulFx.Anim(fx, SoulFxArt.Fissure(pal), feet, length, 14, SoulFx.Ground, null, false, false, Angle(dir), 0, null, .9f * style.Scale);
+                    for (int i = 1; i <= 5; i++)
+                    {
+                        Vector3 at = feet + dir * length * i / 5.5f;
+                        SoulFxLater.Run(fx, i * .06f, () =>
+                        {
+                            SoulFx.Particles(fx, SoulFxArt.Rock, at + Vector3.up * .1f, 5, 2.6f, Tone(pal, 1), Tone(pal, 3), .5f, 6f, .11f, 90, 100, .1f, SoulFx.High, false, 1, true);
+                            SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), at + Vector3.up * .2f, .9f, 16, SoulFx.Air, WithAlpha(Color.white, .5f));
+                        });
+                    }
+                    Shake(.22f * style.Scale, feet + dir * length * .5f);
+                    break;
+                }
+                case Look.Quake:
+                    // both fists on the ground: it splits all round, dust and rock thrown up, the ground shakes
+                    SoulFx.Anim(fx, SoulFxArt.Crack(pal), point, radius * 2.4f, 12, SoulFx.Ground, null, false, true);
+                    SoulFx.Anim(fx, SoulFxArt.Nova(pal), point, radius * 2.2f, 18, SoulFx.Ground, WithAlpha(Color.white, .75f), false, true);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float a = i * 2.1f + .4f;
+                        SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), point + new Vector3(Mathf.Cos(a), Mathf.Sin(a) * .5f, 0) * radius * .55f + Vector3.up * .2f,
+                            radius * .9f, 14, SoulFx.Air, WithAlpha(Color.white, .6f));
+                    }
+                    SoulFx.Particles(fx, SoulFxArt.Rock, point + Vector3.up * .2f, 18, 3.6f, Tone(pal, 1), Tone(pal, 3), .7f, 7f, .14f, 90, 170, radius * .3f, SoulFx.High, false, 1, true);
+                    Shake(.3f * style.Scale, point);
+                    break;
+                case Look.Net:
+                {
+                    // a bundle of rope thrown in an arc that opens over them and lies there a moment
+                    var net = SoulFxArt.Net(pal);
+                    Vector3 feet = area >= 1f ? point : target != null ? target.transform.position : point;
+                    float size = Mathf.Max(1.2f, radius * 2f);
+                    SoulFxFlight.Spawn(fx, new[] { net[1] }, body, feet + Vector3.up * .4f, .5f, 12f, Color.white, () =>
+                    {
+                        SoulFx.Anim(fx, net, feet + Vector3.up * .15f, size, 20, SoulFx.High, null, false, true);
+                        SoulFxLater.Run(fx, net.Length / 20f, () =>
+                            SoulFx.Anim(fx, new[] { net[net.Length - 1] }, feet + Vector3.up * .15f, size, 8, SoulFx.High, null, false, true, 0, 1.2f));
+                        SoulFx.Particles(fx, SoulFxArt.Rock, feet, 6, 1.6f, Tone(SoulFxPalette.Smoke, 1), Tone(SoulFxPalette.Smoke, 3), .4f, 3, .08f, 90, 160, size * .3f, SoulFx.Air, false);
+                    }, .55f);
+                    break;
+                }
+                case Look.Parry:
+                {
+                    // the blade held across, a flare where it turns the blow, a few sparks
+                    if (actor == null) break;
+                    Vector3 front = body + (dir.x < 0 ? Vector3.left : Vector3.right) * .25f;
+                    SoulFx.Anim(fx, SoulFxArt.Guard(pal), front, 1.4f * style.Scale, 18, SoulFx.High, null, true, false, dir.x < 0 ? 90 : 0, 0, actor.BodyAnchor);
+                    SoulFxLater.Run(fx, .12f, () => { if (actor != null) SoulFx.Particles(fx, SoulFxArt.Spark, actor.BodyPosition, 10, 3f, Tone(pal, 0), Tone(SoulFxPalette.Fire, 1), .35f, 1f, .1f); });
+                    break;
+                }
+                case Look.Tornado:
+                {
+                    // a whirlwind rises on the spot, a ring of wind sucking in round its foot, dust spun up
+                    float size = Mathf.Max(1.6f, radius * 1.3f) * style.Scale;
+                    bool loud = strong;
+                    SoulFx.Anim(fx, SoulFxArt.Vortex(pal), point, radius * 2.2f, 18, SoulFx.Ground, null, true, true, 0, 1.1f).Grow(.4f);
+                    SoulFx.Anim(fx, SoulFxArt.Tornado(pal), point, size, 14, SoulFx.High, WithAlpha(Color.white, .9f), false, false, 0, 1.2f, null, size * 1.9f);
+                    for (int i = 0; i < 4; i++)
+                        SoulFxLater.Run(fx, i * .25f, () =>
+                            SoulFx.Particles(fx, SoulFxArt.Rock, point + Vector3.up * .3f, 5, 1.8f, Tone(SoulFxPalette.Stone, 1), Tone(SoulFxPalette.Stone, 3), .8f, -1.6f, .1f, 90, 140, radius * .4f, SoulFx.High, false, 1, true));
+                    if (loud) SoulFxLater.Run(fx, .3f, () => CameraShaker.Impulse(.3f, point));
+                    break;
+                }
+                case Look.Flash:
+                {
+                    // a little bomb tossed over, then a white flash with rays, stars over the dazed
+                    float size = Mathf.Max(1.8f, radius * 2.4f);
+                    SoulFxFall.Spawn(fx, body, point + Vector3.up * .3f, .35f, SoulFxPalette.Smoke, () =>
+                    {
+                        SoulFx.Anim(fx, SoulFxArt.Rays(pal), point + Vector3.up * .5f, size, 22, SoulFx.High, null, true);
+                        SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, point + Vector3.up * .5f, size * 1.3f, 8, SoulFx.High, WithAlpha(Color.white, .9f), true, false, 0, .12f);
+                        SoulFx.Anim(fx, SoulFxArt.Nova(pal), point, size, 20, SoulFx.Ground, null, true, true);
+                        SoulFx.Particles(fx, SoulFxArt.Star, point + Vector3.up * .8f, 8, 1.4f, Tone(pal, 0), Tone(pal, 2), .9f, -.6f, .12f, 90, 160, radius * .4f);
+                    }, .5f);
+                    break;
+                }
+
+                // ── new jobs (2026-12-04) ──
+                case Look.Wisp:
+                {
+                    // the soul goes into the target and screams there: a pale flash, a ring of its cry, shreds of it
+                    // scattering, and what is left of it rising away
+                    Vector3 hit = targetBody;
+                    float size = style.Scale;
+                    Action land = () =>
+                    {
+                        SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, hit, 1.3f * size, 8, SoulFx.High, WithAlpha(Tone(pal, 1), .9f), true, false, 0, .1f);
+                        SoulFx.Anim(fx, SoulFxArt.Nova(pal), hit, 1.3f * size, 22, SoulFx.High, null, true)?.Grow(1.5f);
+                        SoulFx.Particles(fx, SoulFxArt.Mote, hit, 14, 2.8f, Tone(pal, 0), Tone(pal, 2), .7f, -1.2f, .1f);
+                        SoulFxFlight.Spawn(fx, SoulFxArt.SoulWisp(pal), hit, hit + new Vector3(.3f, 1.6f, 0), .5f, 2.5f, WithAlpha(Color.white, .7f), null, 0, pal);
+                    };
+                    if (Flies(skill)) SoulFxFlight.Spawn(fx, SoulFxArt.SoulWisp(pal), body, hit, .9f * size, 12f, Color.white, land, 0, pal);
+                    else land(); // a bolt that flies on its own (SoulProjectileFx draws the soul) lands now
+                    break;
+                }
+                case Look.SpiritHand:
+                    // the ground cracks where the dead reach up, souls slipping out of it (each one caught is seized: Victim)
+                    SoulFx.Anim(fx, SoulFxArt.Crack(SoulFxPalette.Smoke), point, Mathf.Max(1.4f, radius * 2f), 12, SoulFx.Ground, WithAlpha(Color.white, .8f), false, true);
+                    SoulsRise(fx, pal, point, radius * .8f, 4);
+                    Shake(.12f, point);
+                    break;
+                case Look.Wraith:
+                {
+                    // the ground tears open, then the wraiths burst out screaming, ring after ring of their cry
+                    float size = Mathf.Max(2f, radius * 2.4f) * style.Scale;
+                    Vector3 at = point;
+                    bool loud = strong;
+                    // the souls gather to the spot first, screaming in, then burst
+                    SoulsRise(fx, pal, at, size * .55f, 6, at + Vector3.up * .5f, .03f);
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at + Vector3.up * .5f, size * .5f, 8, SoulFx.Air, WithAlpha(Tone(pal, 1), .6f), true, false, 0, .2f).FadeIn(.15f);
+                    SoulFxLater.Run(fx, .2f, () =>
+                    {
+                        SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at + Vector3.up * .5f, size * .9f, 8, SoulFx.High, WithAlpha(Color.white, .85f), true, false, 0, .06f);
+                        SoulFx.Anim(fx, SoulFxArt.Wraith(pal), at + Vector3.up * .5f, size, 16, SoulFx.High, null, true);
+                        for (int i = 0; i < 3; i++)
+                        {
+                            int k = i;
+                            SoulFxLater.Run(fx, k * .1f, () => SoulFx.Anim(fx, SoulFxArt.Nova(pal), at + Vector3.up * .5f, size * (.6f + .25f * k), 18, SoulFx.High, WithAlpha(Color.white, .7f), true, false)?.Grow(1.4f)); // the cry, in the air
+                        }
+                        SoulFx.Particles(fx, SoulFxArt.Mote, at + Vector3.up * .4f, 24, 4f, Tone(pal, 0), Tone(pal, 2), .9f, -1f, .12f, 90, 360, .3f);
+                        CameraShaker.Impulse(loud ? .35f : .2f, at);
+                    });
+                    break;
+                }
+                case Look.Hammer:
+                {
+                    // thrown end over end; where it lands a blow of light, rays out of it, the struck one dazed
+                    Vector3 hit = targetBody;
+                    bool loud = strong;
+                    Action land = () =>
+                    {
+                        SoulFx.Anim(fx, SoulFxArt.Impact(pal), hit, 1.5f * style.Scale, 22, SoulFx.High, null, true);
+                        SoulFx.Anim(fx, SoulFxArt.Rays(pal), hit, 1.9f * style.Scale, 22, SoulFx.High, null, true);
+                        SoulFx.Particles(fx, SoulFxArt.Star, hit + Vector3.up * .45f, 6, 1.2f, Tone(pal, 0), Tone(pal, 2), .9f, -.4f, .11f, 90, 160, .2f);
+                        if (loud) CameraShaker.Impulse(.2f, hit);
+                    };
+                    if (Flies(skill)) SoulFxFlight.Spawn(fx, SoulFxArt.Hammer(pal), body, hit, .7f * style.Scale, 12f, Color.white, land, .35f, pal);
+                    else land();
+                    break;
+                }
+                case Look.Thorns:
+                    // round the caster; each ally in reach gets its own ring (Victim)
+                    SoulFx.Anim(fx, SoulFxArt.Thorns(pal), actor != null ? actor.transform.position : point, 1.6f * style.Scale, 14, SoulFx.Ground, null, true, true, 0, 0, actor != null ? actor.transform : null);
+                    if (evt.Amount >= 1.2f) Glimmer(fx, pal, point, radius);
+                    break;
+                case Look.Uppercut:
+                {
+                    // the point comes up under the foe: the arc at its feet, a stab of light at the top, dust kicked up
+                    Vector3 feet = target != null ? target.transform.position : point;
+                    float side = dir.x < 0 ? -1 : 1;
+                    var arc = SoulFx.Anim(fx, SoulFxArt.Uppercut(pal), feet + new Vector3(-.35f * side, 0, 0), 1.4f * style.Scale, 24, SoulFx.High, null, true);
+                    if (arc != null && side < 0) arc.transform.localScale = new Vector3(-arc.transform.localScale.x, arc.transform.localScale.y, 1);
+                    SoulFx.Anim(fx, SoulFxArt.Pierce(pal), targetBody + Vector3.up * .25f, 1.2f, 28, SoulFx.High, null, true, false, 90 - 20 * side);
+                    SoulFx.Particles(fx, SoulFxArt.Spark, targetBody, 8, 3.2f, Tone(pal, 0), Tone(pal, 2), .35f, 1f, .1f, 90, 50);
+                    SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), feet + Vector3.up * .15f, .9f, 16, SoulFx.Air, WithAlpha(Color.white, .6f));
+                    Shake(.15f, feet);
+                    break;
+                }
+                case Look.Lance:
+                {
+                    float length = Mathf.Max(2, evt.Amount > 0 ? evt.Amount : Vector3.Distance(body, targetBody));
+                    SoulFx.Anim(fx, SoulFxArt.Lance(pal), body, length, 24, SoulFx.High, null, true, false, Angle(dir), 0, null, .55f * style.Scale);
+                    SoulFx.Particles(fx, SoulFxArt.Mote, body + dir * length * .5f, 12, 1.6f, Tone(pal, 0), Tone(pal, 2), .5f, 0, .08f, Angle(dir), 30, length * .35f);
+                    SoulFx.Anim(fx, SoulFxArt.Gust(pal), body + dir * length, 1.1f, 18, SoulFx.Air, WithAlpha(Color.white, .7f), true, false, Angle(dir));
+                    Shake(.15f, body + dir * length * .5f);
+                    break;
+                }
+                case Look.Plunge:
+                {
+                    // 용기사 coming down point first: a white flash and a spike of light where it goes in, the ground cratered,
+                    // shock rings and a wall of dust thrown out, rocks raining back; 용왕 강림 in a column of fire
+                    float r = Mathf.Max(1f, radius), s = style.Scale;
+                    bool fire = pal == SoulFxPalette.Fire;
+                    Vector3 at = point;
+                    var dust = fire ? SoulFxPalette.Fire : SoulFxPalette.Smoke;
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at + Vector3.up * .4f, r * 2.6f, 8, SoulFx.High, WithAlpha(Color.white, .95f), true, false, 0, .07f);
+                    SoulFx.Anim(fx, SoulFxArt.Streak(fire ? SoulFxPalette.Fire : SoulFxPalette.Lightning), at, .9f * s, 20, SoulFx.High, null, true, false, 0, 0, null, 3.6f * s);
+                    SoulFx.Anim(fx, SoulFxArt.Crack(SoulFxPalette.Stone), at, r * 2.4f, 10, SoulFx.Ground, null, false, true);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        int k = i;
+                        SoulFxLater.Run(fx, k * .07f, () => SoulFx.Anim(fx, SoulFxArt.Nova(k == 0 ? pal : dust), at, r * 2 * (.7f + .45f * k), 18 - 3 * k, SoulFx.Ground, WithAlpha(Color.white, .9f), k == 0 || fire, true)?.Grow(1.5f));
+                    }
+                    for (int k = 0; k < 8; k++)
+                    {
+                        float a = (k * 45 + 20) * Mathf.Deg2Rad;
+                        Vector3 off = new Vector3(Mathf.Cos(a), Mathf.Sin(a) * .5f, 0) * r * .8f;
+                        SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), at + off + Vector3.up * .25f, r * .95f, 14, SoulFx.Air, WithAlpha(Color.white, .7f)).Rise(.3f);
+                    }
+                    SoulFx.Particles(fx, SoulFxArt.Rock, at + Vector3.up * .2f, 26, 4.8f, Tone(SoulFxPalette.Stone, 1), Tone(SoulFxPalette.Stone, 3), .95f, 9, .15f, 90, 150, r * .3f, SoulFx.High, false, 1, true);
+                    SoulFx.Particles(fx, SoulFxArt.Spark, at + Vector3.up * .4f, 18, 5f, Tone(pal, 0), Tone(pal, 2), .35f, 1, .1f);
+                    if (fire)
+                    {
+                        SoulFx.Anim(fx, SoulFxArt.Blast(pal), at + Vector3.up * r * .5f, r * 2.6f, 18, SoulFx.High, null, true);
+                        SoulFx.Anim(fx, SoulFxArt.Pillar(pal), at, 1.7f * s, 16, SoulFx.High, null, true, false, 0, 0, null, 7.5f);
+                        SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at, r * 2.3f, 8, SoulFx.Ground, WithAlpha(Tone(pal, 2), .55f), true, true, 0, 1.4f);
+                        SoulFx.Particles(fx, SoulFxArt.Ember, at + Vector3.up * .3f, 34, 3.6f, Tone(pal, 0), Tone(pal, 3), 1.3f, -1.4f, .12f, 90, 360, r * .5f);
+                    }
+                    CameraShaker.Impulse(Mathf.Min(.6f, .22f + .1f * r * s), at); // always: it is the whole point of the leap
+                    break;
+                }
+                case Look.Siphon:
+                    // a pull felt in the air over the ones it drinks from (each soul flies home: Victim)
+                    SoulFx.Anim(fx, SoulFxArt.Nova(pal), point + Vector3.up * .5f, Mathf.Max(1.6f, radius * 2.2f), 18, SoulFx.Air, WithAlpha(Color.white, .6f), true, false)?.Grow(.55f);
+                    break;
+                case Look.SoulGuard:
+                    if (actor == null) break;
+                    SoulFx.Anim(fx, SoulFxArt.SoulOrbit(pal), body, 1.5f, 14, SoulFx.High, null, true, false, 0, 1.8f, actor.BodyAnchor);
+                    SoulsRise(fx, pal, actor.transform.position, .5f, 3, body, .07f); // souls called to it from the ground
+                    break;
+                case Look.Chains:
+                    // the chains are on the ones bound (Victim); where it is cast, only a flash of them coming
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, point + Vector3.up * .5f, Mathf.Max(1f, radius * 1.6f), 8, SoulFx.Air, WithAlpha(Tone(pal, 1), .5f), true, false, 0, .08f);
+                    break;
+                case Look.SoulRip:
+                {
+                    // three rakes of spirit-claws through the body, then its soul torn up out of it and shredded
+                    Vector3 hit = targetBody;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float angle = (dir.x < 0 ? 100 : 80) + (i - 1) * 35;
+                        SoulFxLater.Run(fx, i * .08f, () => SoulFx.Anim(fx, SoulFxArt.Claw(pal), hit, 1.7f, 26, SoulFx.High, null, true, false, angle));
+                    }
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, hit, 1.3f, 8, SoulFx.High, WithAlpha(Tone(pal, 1), .85f), true, false, 0, .1f);
+                    SoulFxLater.Run(fx, .2f, () =>
+                        SoulFxFlight.Spawn(fx, SoulFxArt.SoulWisp(pal), hit, hit + Vector3.up * 1.4f, .75f, 3f, Color.white, () =>
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Nova(pal), hit + Vector3.up * 1.4f, 1.2f, 22, SoulFx.High, null, true);
+                            SoulFx.Particles(fx, SoulFxArt.Mote, hit + Vector3.up * 1.4f, 16, 3f, Tone(pal, 0), Tone(pal, 2), .6f, 1.5f, .1f);
+                        }, 0, pal));
+                    Shake(.15f, hit);
+                    break;
+                }
+                case Look.SoulStorm:
+                {
+                    // souls torn up out of the ground all round and pulled in, racing round in a storm for a while, the
+                    // ground shaking; at the end they burst outward screaming
+                    float size = Mathf.Max(2.4f, radius * 2.3f) * Mathf.Max(1, style.Scale * .8f);
+                    Vector3 at = point;
+                    SoulsRise(fx, pal, at, size * .7f, 10, at + Vector3.up * .5f, .1f);
+                    SoulFx.Anim(fx, SoulFxArt.SoulSwarm(pal), at + Vector3.up * .45f, size, 16, SoulFx.High, null, true, false, 0, 1.7f).FadeIn(.25f);
+                    SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at + Vector3.up * .4f, size * 1.1f, 8, SoulFx.Air, WithAlpha(Tone(pal, 2), .45f), true, false, 0, 1.6f).FadeIn(.3f);
+                    for (int i = 0; i < 5; i++)
+                        SoulFxLater.Run(fx, i * .3f, () =>
+                        {
+                            SoulFx.Particles(fx, SoulFxArt.Mote, at + Vector3.up * .5f, 10, 2.2f, Tone(pal, 0), Tone(pal, 2), .8f, -1.2f, .1f, 90, 360, size * .3f);
+                            CameraShaker.Impulse(.12f, at);
+                        });
+                    SoulFxLater.Run(fx, 1.6f, () =>
+                    {
+                        SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, at + Vector3.up * .5f, size * .9f, 8, SoulFx.High, WithAlpha(Color.white, .85f), true, false, 0, .07f);
+                        SoulFx.Anim(fx, SoulFxArt.Wraith(pal), at + Vector3.up * .5f, size * 1.15f, 16, SoulFx.High, null, true);
+                        SoulFx.Anim(fx, SoulFxArt.Nova(pal), at + Vector3.up * .5f, size * 1.1f, 18, SoulFx.High, WithAlpha(Color.white, .7f), true, false)?.Grow(1.4f);
+                        CameraShaker.Impulse(.45f, at);
+                    });
+                    break;
+                }
             }
         }
 
@@ -1002,17 +1464,500 @@ namespace SoulMercenaries
         // motes of light drift up from all over it.
         static void Glimmer(Transform fx, SoulFxPalette pal, Vector3 point, float radius)
         {
-            SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, point, radius * 2, 8, SoulFx.Ground, WithAlpha(Tone(pal, 1), .16f), true, true, 0, .45f).FadeIn(.3f);
+            SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, point, radius * 2, 8, SoulFx.Ground, WithAlpha(Tone(pal, 1), .08f), true, true, 0, .45f).FadeIn(.3f);
             int motes = Mathf.Clamp(Mathf.RoundToInt(6 + radius * 4), 6, 28);
             SoulFx.Particles(fx, SoulFxArt.Mote, point, motes, .35f, Tone(pal, 0), Tone(pal, 2), 1f, -1.3f, .07f, 90, 16, radius * .85f);
+        }
+
+        // A buff's own touch, so the blessings don't all read as the same patch of light: a cry throws sparks from the
+        // head, a ward turns a small circle under the caster; then something of the element rises.
+        static void Rally(Transform fx, SoulFxPalette pal, Vector3 point, float radius, SoulUnitView actor, bool cry, float scale)
+        {
+            Vector3 feet = actor != null ? actor.transform.position : point;
+            Vector3 body = actor != null ? actor.BodyPosition : point + Vector3.up * .5f;
+            Transform anchor = actor != null ? actor.transform : null;
+            if (cry)
+            {
+                if (actor != null) SoulFx.Particles(fx, SoulFxArt.Spark, actor.HeadPosition, 6, 1.8f, Tone(pal, 0), Tone(pal, 1), .35f, 0, .1f, 90, 140);
+            }
+            else
+                SoulFx.Anim(fx, SoulFxArt.Sigil(pal), feet, 1.3f * Mathf.Max(1, scale * .8f), 14, SoulFx.Ground, WithAlpha(Color.white, .45f), false, true, 0, .5f, anchor)?.FadeIn(.15f);
+            switch (pal)
+            {
+                case SoulFxPalette.Holy:
+                    SoulFx.Anim(fx, SoulFxArt.Rays(pal), body + Vector3.up * .2f, 1.3f * scale, 20, SoulFx.High, WithAlpha(Color.white, .55f), true);
+                    SoulFx.Particles(fx, SoulFxArt.Star, feet, 6, .6f, Tone(pal, 0), Tone(pal, 1), .9f, -1.4f, .1f, 90, 50, radius * .5f);
+                    break;
+                case SoulFxPalette.Fire: case SoulFxPalette.Blood:
+                    SoulFx.Particles(fx, SoulFxArt.Ember, point, Mathf.Clamp(Mathf.RoundToInt(8 + radius * 3), 8, 22), .8f, Tone(pal, 0), Tone(pal, 3), .9f, -2.2f, .09f, 90, 40, radius * .7f);
+                    break;
+                case SoulFxPalette.Wind: case SoulFxPalette.Lightning:
+                    if (actor != null) SoulFx.Anim(fx, SoulFxArt.Gust(pal), feet + Vector3.up * .3f, 1.3f, 18, SoulFx.Air, WithAlpha(Color.white, .6f), true, false, 0, 0, anchor);
+                    SoulFx.Particles(fx, pal == SoulFxPalette.Lightning ? SoulFxArt.Spark : SoulFxArt.Mote, point, 8, 2.6f, Tone(pal, 0), Tone(pal, 2), .45f, 0, .08f, 0, 360, .3f);
+                    break;
+                case SoulFxPalette.Dark: case SoulFxPalette.Soul:
+                    SoulsRise(fx, pal, point, Mathf.Min(radius, 2f), 4);
+                    break;
+                case SoulFxPalette.Steel: case SoulFxPalette.Stone: case SoulFxPalette.Beast:
+                    if (actor != null) SoulFx.Anim(fx, SoulFxArt.Orbit(pal), body, 1.2f, 16, SoulFx.High, WithAlpha(Color.white, .7f), true, false, 0, .45f, actor.BodyAnchor);
+                    break;
+                default:
+                    if (actor != null) Converge(fx, pal, body, 1.1f, 8);
+                    break;
+            }
+        }
+
+        // ── 필살기 (2026-12-04) ──
+        // Each ultimate has its own picture, drawn over the ground it really strikes: a line from where the caster
+        // stood to its full reach and width, a cone at its true angle, a circle at its true radius (a world unit is a
+        // map cell; areas are true circles), the summoned where they rise. No ring running out over the ground.
+        static Vector3 Side(Vector3 dir) => new Vector3(-dir.y, dir.x, 0);
+        // the i-th of n spots spread evenly over a disc (a sunflower)
+        static Vector3 InDisc(Vector3 centre, float radius, int i, int n)
+        {
+            float a = i * 2.39996f, r = radius * Mathf.Sqrt((i + .5f) / n);
+            return centre + new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0);
+        }
+        static Vector3 OnCircle(Vector3 centre, float radius, float degrees)
+            => centre + new Vector3(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad), 0) * radius;
+        static void Later(Transform fx, float delay, Action act) { if (delay <= 0) act(); else SoulFxLater.Run(fx, delay, act); }
+
+        static bool Ultimate(Transform fx, Style style, SoulActiveSkillData skill, SoulCombatEvent evt, SoulUnitView actor, SoulUnitView target)
+        {
+            var pal = style.Palette;
+            Vector3 o = World(evt.Point), dir = WorldDir(evt.Direction).normalized, side = Side(dir), up = Vector3.up * .45f;
+            Vector3 body = actor != null ? actor.BodyPosition : o + up;
+            float reach = evt.Amount > 0 ? evt.Amount : 3f, half = skill.Width > 0 ? skill.Width : .6f;
+            float angle = Angle(dir);
+            strong = true;
+            switch (Base(skill))
+            {
+                case "ult_sword_cleave":
+                {
+                    // one cut the length of the line: a thread of light first, then the line opens blade after blade
+                    // from the feet to the far end, the ground split under it, a cross cut where it ends
+                    SoulFx.Anim(fx, SoulFxArt.Beam(pal), o + up, reach, 26, SoulFx.High, WithAlpha(Color.white, .9f), true, false, angle, 0, null, Mathf.Max(.2f, half * .35f));
+                    Later(fx, .1f, () => SoulFx.Anim(fx, SoulFxArt.Fissure(SoulFxPalette.Stone), o, reach, 14, SoulFx.Ground, WithAlpha(Color.white, .85f), false, false, angle, 0, null, half * 1.1f));
+                    int cuts = Mathf.Max(4, Mathf.CeilToInt(reach / .8f));
+                    for (int i = 0; i < cuts; i++)
+                    {
+                        Vector3 at = o + dir * reach * (i + .5f) / cuts + up + side * UnityEngine.Random.Range(-half * .5f, half * .5f);
+                        float tilt = angle + UnityEngine.Random.Range(-25f, 25f);
+                        Later(fx, .12f + i * .035f, () =>
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Slash(pal), at, 1.7f, 32, SoulFx.High, null, true, false, tilt);
+                            SoulFx.Particles(fx, SoulFxArt.Spark, at, 4, 2.8f, Tone(pal, 0), Tone(pal, 2), .3f, 1f, .09f, tilt + 90, 120);
+                        });
+                    }
+                    Vector3 end = o + dir * reach + up;
+                    Later(fx, .14f + cuts * .035f, () =>
+                    {
+                        SoulFx.Anim(fx, SoulFxArt.Slash(pal), end, 2.8f, 30, SoulFx.High, null, true, false, angle + 60);
+                        SoulFx.Anim(fx, SoulFxArt.Slash(pal), end, 2.8f, 30, SoulFx.High, null, true, false, angle - 60);
+                        CameraShaker.Impulse(.4f, end);
+                    });
+                    return true;
+                }
+                case "ult_iron_fortress":
+                {
+                    // the shield driven into the ground: cracks run out to the edge of the pull, and from that edge the
+                    // dust and the air rush in to the caster
+                    SoulFx.Anim(fx, SoulFxArt.Impact(pal), o + Vector3.up * .25f, 2.4f, 20, SoulFx.High, null, true);
+                    if (actor != null) SoulFx.Anim(fx, SoulFxArt.Shield(pal), actor.BodyPosition, 1.9f, 16, SoulFx.High, WithAlpha(Color.white, .9f), true, false, 0, .9f, actor.BodyAnchor);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = i * 60 + UnityEngine.Random.Range(-15f, 15f);
+                        Vector3 way = OnCircle(Vector3.zero, 1, a);
+                        Later(fx, i * .03f, () =>
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Fissure(SoulFxPalette.Stone), o, reach, 14, SoulFx.Ground, null, false, false, a, 0, null, .7f);
+                            SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), o + way * reach + Vector3.up * .2f, 1f, 16, SoulFx.Air, WithAlpha(Color.white, .55f));
+                        });
+                    }
+                    for (int i = 0; i < 12; i++)
+                    {
+                        float a = i * 30 + 15;
+                        Vector3 edge = OnCircle(o, reach, a) + up;
+                        float inward = a + 180;
+                        Later(fx, .15f, () =>
+                        {
+                            SoulFx.Particles(fx, SoulFxArt.Mote, edge, 3, reach / .35f, Tone(pal, 0), Tone(pal, 2), .35f, 0, .1f, inward, 6, .2f, SoulFx.High, true, 0);
+                            if ((int)a % 60 == 15) SoulFx.Anim(fx, SoulFxArt.Gust(pal), edge, 1.2f, 18, SoulFx.Air, WithAlpha(Color.white, .6f), true, false, inward);
+                        });
+                    }
+                    CameraShaker.Impulse(.45f, o);
+                    return true;
+                }
+                case "ult_sirius":
+                {
+                    // a star flares over the bow, then arrows of starlight fan out over the whole cone at its true
+                    // angle, each to the full reach (each one struck is pinned where it stands: Victim)
+                    float degrees = evt.AreaWidth > 0 ? evt.AreaWidth : SoulDungeonSession.BreathAngle(skill);
+                    SoulFx.Anim(fx, SoulFxArt.Rays(pal), body + dir * .3f, 2f, 22, SoulFx.High, null, true);
+                    const int arrows = 11;
+                    for (int i = 0; i < arrows; i++)
+                    {
+                        float a = angle - degrees / 2 + degrees * i / (arrows - 1);
+                        Vector3 end = OnCircle(o, reach, a) + up;
+                        Later(fx, Mathf.Abs(i - arrows / 2) * .03f, () => StarShot(fx, pal, body, end, .7f));
+                    }
+                    CameraShaker.Impulse(.3f, o + dir * reach * .5f);
+                    return true;
+                }
+                case "ult_archangel":
+                {
+                    // a column of light over the caster, a great spread of rays behind it like wings, and feathers of
+                    // light drifting down over the whole ground the blessing reaches (each ally's shield: Victim)
+                    SoulFx.Anim(fx, SoulFxArt.Pillar(pal), o, 1.6f, 16, SoulFx.High, WithAlpha(Color.white, .7f), true, false, 0, 0, null, 5f);
+                    SoulFx.Anim(fx, SoulFxArt.Rays(pal), body + Vector3.up * .3f, 3.4f, 16, SoulFx.Air, WithAlpha(Color.white, .6f), true);
+                    int feathers = Mathf.Clamp(Mathf.RoundToInt(reach * 4), 10, 30);
+                    for (int i = 0; i < feathers; i++)
+                    {
+                        Vector3 at = InDisc(o, reach, i, feathers) + Vector3.up * (1.6f + UnityEngine.Random.Range(0, .8f));
+                        Later(fx, UnityEngine.Random.Range(0, .5f), () =>
+                            SoulFx.Particles(fx, SoulFxArt.Star, at, 1, .15f, Tone(pal, 0), Tone(pal, 1), 1.5f, 1f, .13f, -90, 40, .1f, SoulFx.High, true, 2f));
+                    }
+                    return true;
+                }
+                case "ult_skyfall_fist":
+                {
+                    // the fist comes down: the ground breaks over the whole circle, rock bursting up from all of it,
+                    // the nearest first
+                    SoulFx.Anim(fx, SoulFxArt.Impact(pal), o + Vector3.up * .3f, 2.6f, 20, SoulFx.High, null, true);
+                    SoulFx.Anim(fx, SoulFxArt.Crack(pal), o, reach * 2, 12, SoulFx.Ground, null, false, false);
+                    int spots = Mathf.Clamp(Mathf.RoundToInt(reach * 4), 8, 18);
+                    for (int i = 0; i < spots; i++)
+                    {
+                        Vector3 at = InDisc(o, reach * .95f, i, spots);
+                        float delay = Vector3.Distance(at, o) / reach * .3f;
+                        Later(fx, delay, () =>
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Spikes(SoulFxPalette.Stone), at, .85f, 20, SoulFx.High, null, false);
+                            SoulFx.Particles(fx, SoulFxArt.Rock, at + Vector3.up * .1f, 4, 2.6f, Tone(pal, 1), Tone(pal, 3), .5f, 6f, .11f, 90, 70, .1f, SoulFx.High, false, 1, true);
+                        });
+                    }
+                    CameraShaker.Impulse(.5f, o);
+                    return true;
+                }
+                case "ult_arcane_tide":
+                case "ult_true_dragon_breath":
+                {
+                    // the cone itself, at its true reach and angle
+                    float degrees = evt.AreaWidth > 0 ? evt.AreaWidth : SoulDungeonSession.BreathAngle(skill);
+                    var cone = SoulFx.Anim(fx, SoulFxArt.ConeFlow(pal), body, reach, 16, SoulFx.High);
+                    if (cone != null) cone.gameObject.AddComponent<SoulBossBreathCone>().Setup(actor, o, evt.Direction, reach, degrees);
+                    if (Base(skill) == "ult_arcane_tide")
+                    {
+                        // a tide: crescents of force sweeping out across the whole fan, spray thrown up where each ends
+                        for (int i = 0; i < 7; i++)
+                        {
+                            float a = angle - degrees / 2 + degrees * i / 6f;
+                            Vector3 way = OnCircle(Vector3.zero, 1, a), end = o + way * reach + up;
+                            Later(fx, Mathf.Abs(i - 3) * .05f, () => SoulFxFlight.Spawn(fx, SoulFxArt.Wave(pal), body + way * .4f, end, 1.7f, 13f, Color.white,
+                                () => SoulFx.Particles(fx, SoulFxArt.Mote, end, 6, 2.4f, Tone(pal, 0), Tone(pal, 2), .45f, 0, .1f, a, 80), 0, pal));
+                        }
+                        CameraShaker.Impulse(.3f, o + dir * reach * .5f);
+                    }
+                    else
+                    {
+                        // the dragon's fire: the ground catches all over the fan after it, the near side first
+                        int spots = 12;
+                        for (int i = 0; i < spots; i++)
+                        {
+                            float d = reach * Mathf.Lerp(.25f, .95f, (i + .5f) / spots);
+                            float a = angle + UnityEngine.Random.Range(-degrees / 2, degrees / 2) * .9f;
+                            Vector3 at = OnCircle(o, d, a);
+                            Later(fx, .12f + d / reach * .35f, () =>
+                            {
+                                SoulFx.Anim(fx, SoulFxArt.Blast(pal), at + Vector3.up * .3f, .9f, 22, SoulFx.High, null, true);
+                                SoulFx.Anim(fx, SoulFxArt.Flame(pal), at, .7f, 14, SoulFx.High, null, true, false, 0, 1.2f);
+                            });
+                        }
+                        CameraShaker.Impulse(.35f, o + dir * reach * .5f);
+                    }
+                    return true;
+                }
+                case "ult_hunt_begins":
+                {
+                    // the horn: a blast of wind up from the caster and leaves swept across all the ground it carries
+                    // over (each ally's sharpened eye: Victim)
+                    if (actor != null)
+                    {
+                        SoulFx.Anim(fx, SoulFxArt.Gust(pal), actor.transform.position + Vector3.up * .3f, 1.6f, 16, SoulFx.Air, null, true, false, 90, 0, actor.transform);
+                        SoulFx.Particles(fx, SoulFxArt.Spark, actor.HeadPosition, 8, 2.4f, Tone(pal, 0), Tone(pal, 1), .4f, 0, .1f, 90, 120);
+                    }
+                    int leaves = Mathf.Clamp(Mathf.RoundToInt(reach * 4), 10, 26);
+                    for (int i = 0; i < leaves; i++)
+                    {
+                        Vector3 at = InDisc(o, reach, i, leaves) + Vector3.up * .3f;
+                        float way = dir.x < 0 ? 180 : 0;
+                        Later(fx, UnityEngine.Random.Range(0, .35f), () =>
+                            SoulFx.Particles(fx, SoulFxArt.Mote, at, 1, 1.6f, Tone(pal, 0), Tone(pal, 2), 1.1f, -.4f, .1f, way, 30, .2f, SoulFx.High, true, .6f));
+                    }
+                    return true;
+                }
+                case "ult_breakthrough":
+                {
+                    // the charge along the whole line from where it set off: the lance's streak, the air torn behind
+                    // it, dust thrown out to both sides, a burst where it comes through
+                    SoulFx.Anim(fx, SoulFxArt.Lance(pal), o + up, reach, 24, SoulFx.High, null, true, false, angle, 0, null, Mathf.Max(.45f, half * .8f));
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float t = (i + .5f) / 5;
+                        Vector3 at = o + dir * reach * t;
+                        Later(fx, t * .2f, () =>
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Gust(pal), at + up, 1.2f, 18, SoulFx.Air, WithAlpha(Color.white, .7f), true, false, angle);
+                            SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), at + Vector3.up * .15f, .9f, 16, SoulFx.Air, WithAlpha(Color.white, .45f));
+                            SoulFx.Particles(fx, SoulFxArt.Rock, at, 3, 2.2f, Tone(SoulFxPalette.Stone, 1), Tone(SoulFxPalette.Stone, 3), .4f, 4f, .09f, Angle(side), 40, .1f, SoulFx.High, false, 1, true);
+                            SoulFx.Particles(fx, SoulFxArt.Rock, at, 3, 2.2f, Tone(SoulFxPalette.Stone, 1), Tone(SoulFxPalette.Stone, 3), .4f, 4f, .09f, Angle(-side), 40, .1f, SoulFx.High, false, 1, true);
+                        });
+                    }
+                    Vector3 end = o + dir * reach + up;
+                    Later(fx, .22f, () =>
+                    {
+                        SoulFx.Anim(fx, SoulFxArt.Pierce(pal), end, 2f, 24, SoulFx.High, null, true, false, angle);
+                        CameraShaker.Impulse(.4f, end);
+                    });
+                    return true;
+                }
+                case "ult_sunfall":
+                {
+                    // a small sun drops onto the spot and bursts over exactly its circle; the ground burns all over it
+                    Vector3 sky = o + Vector3.up * 5.5f;
+                    SoulFxFlight.Spawn(fx, new[] { SoulFxArt.Glow }, sky, o + up, 2.6f, 11f, WithAlpha(Tone(pal, 1), .95f), () =>
+                    {
+                        SoulFx.Anim(fx, SoulFxArt.Blast(pal), o + Vector3.up * reach * .45f, reach * 2.1f, 18, SoulFx.High, null, false);
+                        SoulFx.Anim(fx, SoulFxArt.Blast(pal), o + Vector3.up * reach * .3f, reach * 1.2f, 24, SoulFx.High, null, true);
+                        SoulFx.Anim(fx, SoulFxArt.Pillar(pal), o, 2.2f, 16, SoulFx.High, null, true, false, 0, 0, null, 5.5f);
+                        SoulFx.Anim(fx, SoulFxArt.Crack(pal), o, reach * 2, 12, SoulFx.Ground, WithAlpha(Color.white, .8f), false, false);
+                        int fires = Mathf.Clamp(Mathf.RoundToInt(reach * 3), 8, 16);
+                        for (int i = 0; i < fires; i++)
+                            SoulFx.Anim(fx, SoulFxArt.Flame(pal), InDisc(o, reach * .9f, i, fires), .75f, 14, SoulFx.High, null, true, false, 0, 1.6f);
+                        SoulFx.Particles(fx, SoulFxArt.Ember, o + up, 30, 5f, Tone(pal, 0), Tone(pal, 3), .9f, 2f, .13f, 90, 360, reach * .3f);
+                        CameraShaker.Impulse(.5f, o);
+                    }, 0, pal);
+                    return true;
+                }
+                case "ult_absolute_zero":
+                {
+                    // everything freezes from the caster out to the edge: ice bursting up over the whole circle, the
+                    // nearest first, frost hanging in the air after
+                    SoulFx.Anim(fx, SoulFxArt.Spikes(pal), o, 1.7f, 20, SoulFx.High, null, false);
+                    int spots = Mathf.Clamp(Mathf.RoundToInt(reach * 4.5f), 10, 22);
+                    for (int i = 0; i < spots; i++)
+                    {
+                        Vector3 at = InDisc(o, reach * .95f, i, spots);
+                        float d = Vector3.Distance(at, o) / reach;
+                        Later(fx, d * .45f, () =>
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Spikes(pal), at, Mathf.Lerp(1.2f, .8f, d), 20, SoulFx.High, null, false);
+                            SoulFx.Particles(fx, SoulFxArt.Shard, at + Vector3.up * .2f, 3, 2.4f, Tone(pal, 0), Tone(pal, 2), .45f, 4f, .1f, 90, 120);
+                        });
+                    }
+                    for (int i = 0; i < 6; i++)
+                    {
+                        Vector3 at = InDisc(o, reach * .8f, i, 6) + Vector3.up * .3f;
+                        Later(fx, .45f, () => SoulFx.Anim(fx, SoulFxArt.Puff(pal), at, 1.4f, 10, SoulFx.Air, WithAlpha(Color.white, .5f)));
+                    }
+                    Later(fx, .45f, () => CameraShaker.Impulse(.35f, o));
+                    return true;
+                }
+                case "ult_shadow_dance":
+                {
+                    // out of the shadows behind it: smoke round the spot it lands on, cut after cut from every side
+                    // over that small circle, then a last cross
+                    for (int i = 0; i < 4; i++)
+                        SoulFx.Anim(fx, SoulFxArt.Puff(pal), OnCircle(o, reach, i * 90 + 45) + Vector3.up * .3f, 1.1f, 14, SoulFx.Air, WithAlpha(Color.white, .8f));
+                    for (int i = 0; i < 10; i++)
+                    {
+                        Vector3 at = InDisc(o, reach * .8f, i, 10) + up;
+                        float tilt = UnityEngine.Random.Range(0f, 360f);
+                        Later(fx, .05f + i * .055f, () =>
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Slash(pal), at, 1.5f, 34, SoulFx.High, null, true, false, tilt);
+                            SoulFx.Particles(fx, SoulFxArt.Mote, at, 3, 2f, Tone(pal, 0), Tone(pal, 2), .4f, -.5f, .09f, tilt + 90, 90);
+                        });
+                    }
+                    Later(fx, .65f, () =>
+                    {
+                        SoulFx.Anim(fx, SoulFxArt.Slash(pal), o + up, 2.6f, 30, SoulFx.High, null, true, false, 45);
+                        SoulFx.Anim(fx, SoulFxArt.Slash(pal), o + up, 2.6f, 30, SoulFx.High, null, true, false, 135);
+                        CameraShaker.Impulse(.3f, o);
+                    });
+                    return true;
+                }
+                case "ult_crusade":
+                {
+                    // the war declared: a banner of light over the caster, sparks of gold coming down over all the
+                    // ground the cry reaches (each ally's zeal: Victim)
+                    SoulFx.Anim(fx, SoulFxArt.Pillar(pal), o, 1.3f, 16, SoulFx.High, WithAlpha(Color.white, .75f), true, false, 0, 0, null, 4f);
+                    if (actor != null) SoulFx.Anim(fx, SoulFxArt.Fury(pal), actor.transform.position, 1.4f, 12, SoulFx.Air, null, true, false, 0, .8f, actor.transform);
+                    int sparks = Mathf.Clamp(Mathf.RoundToInt(reach * 4), 10, 26);
+                    for (int i = 0; i < sparks; i++)
+                    {
+                        Vector3 at = InDisc(o, reach, i, sparks) + Vector3.up * 2.2f;
+                        Later(fx, UnityEngine.Random.Range(0, .4f), () =>
+                            SoulFx.Particles(fx, SoulFxArt.Spark, at, 1, 3f, Tone(pal, 0), Tone(pal, 2), .6f, 2f, .11f, -90, 10, 0, SoulFx.High, true, 0));
+                    }
+                    return true;
+                }
+                case "ult_ruin_curse":
+                {
+                    // the mark of ruin cut into exactly the cursed ground, hands of shadow clawing up out of it
+                    SoulFx.Anim(fx, SoulFxArt.Sigil(pal), o, reach * 2, 12, SoulFx.Ground, WithAlpha(Color.white, .8f), true, false, 0, 1.3f)?.FadeIn(.2f);
+                    int hands = Mathf.Clamp(Mathf.RoundToInt(reach * 2), 5, 9);
+                    for (int i = 0; i < hands; i++)
+                    {
+                        Vector3 at = InDisc(o, reach * .85f, i, hands);
+                        bool flip = i % 2 == 1;
+                        Later(fx, .2f + i * .06f, () =>
+                        {
+                            var hand = SoulFx.Anim(fx, SoulFxArt.SpiritHand(pal), at, 1.1f, 14, SoulFx.High, null, true);
+                            if (hand != null && flip) hand.transform.localScale = new Vector3(-hand.transform.localScale.x, hand.transform.localScale.y, 1);
+                            SoulFx.Particles(fx, SoulFxArt.Mote, at + Vector3.up * .2f, 4, .6f, Tone(pal, 0), Tone(pal, 2), .9f, -1.4f, .09f, 90, 40, .2f);
+                        });
+                    }
+                    Later(fx, .2f, () => CameraShaker.Impulse(.25f, o));
+                    return true;
+                }
+                case "ult_great_spirit":
+                {
+                    // the great spirit comes up out of a column of fire where it will stand
+                    SoulFx.Anim(fx, SoulFxArt.Pillar(pal), o, 1.8f, 16, SoulFx.High, null, true, false, 0, 0, null, 5f);
+                    SoulFx.Anim(fx, SoulFxArt.Tornado(pal), o + Vector3.up * .6f, 1.8f, 16, SoulFx.High, WithAlpha(Color.white, .85f), true, false, 0, .8f);
+                    for (int i = 0; i < 5; i++)
+                        SoulFx.Anim(fx, SoulFxArt.Flame(pal), OnCircle(o, .9f, i * 72 + 18), .7f, 14, SoulFx.High, null, true, false, 0, 1f);
+                    SoulFx.Particles(fx, SoulFxArt.Ember, o, 26, 1.6f, Tone(pal, 0), Tone(pal, 3), 1.1f, -3f, .12f, 90, 50, .6f);
+                    CameraShaker.Impulse(.3f, o);
+                    return true;
+                }
+                case "ult_death_lord":
+                {
+                    // a grave torn open at each place a knight climbs out (beside and behind the caster, as they are
+                    // raised), bones thrown up, a cold column over each
+                    if (actor == null || actor.Unit == null) return false;
+                    Vector2 facing = actor.Unit.Facing.sqrMagnitude > 1e-4f ? actor.Unit.Facing.normalized : Vector2.right;
+                    Vector2 back = -facing, across = new Vector2(-back.y, back.x);
+                    Vector2[] seats = { across * .9f, -across * .9f, back * .9f + across * .6f };
+                    for (int i = 0; i < seats.Length; i++)
+                    {
+                        Vector3 at = World(actor.Unit.Position + seats[i]); // raised round the caster (the event points at its foe)
+                        Later(fx, i * .15f, () =>
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Rift(pal), at, 1.4f, 12, SoulFx.Ground, null, false, true);
+                            SoulFx.Anim(fx, SoulFxArt.Pillar(pal), at, .9f, 16, SoulFx.High, WithAlpha(Color.white, .7f), true, false, 0, 0, null, 3.2f);
+                            SoulFx.Particles(fx, SoulFxArt.Rock, at, 7, 2.6f, Tone(SoulFxPalette.Steel, 1), Tone(SoulFxPalette.Stone, 2), .6f, 6, .1f, 90, 70, .2f, SoulFx.High, false, 1, true);
+                        });
+                    }
+                    Later(fx, .3f, () => CameraShaker.Impulse(.3f, o));
+                    return true;
+                }
+                case "ult_element_dance":
+                {
+                    // fire and frost turning opposite ways over the whole circle, both drawn in from its edge, blades of
+                    // each by turns
+                    SoulFx.Anim(fx, SoulFxArt.Spin(SoulFxPalette.Fire), o + up, reach * 2, 26, SoulFx.High, null, true, false);
+                    Later(fx, .1f, () =>
+                    {
+                        var frost = SoulFx.Anim(fx, SoulFxArt.Spin(SoulFxPalette.Ice), o + up, reach * 1.6f, 26, SoulFx.High, null, true, false);
+                        if (frost != null) frost.transform.localScale = new Vector3(-frost.transform.localScale.x, frost.transform.localScale.y, 1);
+                    });
+                    for (int i = 0; i < 16; i++)
+                    {
+                        float a = i * 22.5f;
+                        bool fire = i % 2 == 0;
+                        Vector3 edge = OnCircle(o, reach, a) + up;
+                        SoulFx.Particles(fx, fire ? SoulFxArt.Ember : SoulFxArt.Shard, edge, 2, reach / .4f, Tone(fire ? SoulFxPalette.Fire : SoulFxPalette.Ice, 0),
+                            Tone(fire ? SoulFxPalette.Fire : SoulFxPalette.Ice, 2), .4f, 0, .11f, a + 180, 8, .1f, SoulFx.High, true, 0);
+                    }
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float a = i * 45 + 20;
+                        Vector3 at = OnCircle(o, reach * .55f, a) + up;
+                        var kind = i % 2 == 0 ? SoulFxPalette.Fire : SoulFxPalette.Ice;
+                        Later(fx, .1f + i * .05f, () => SoulFx.Anim(fx, SoulFxArt.Slash(kind), at, 1.6f, 32, SoulFx.High, null, true, false, a + 100));
+                    }
+                    CameraShaker.Impulse(.35f, o);
+                    return true;
+                }
+                case "ult_soul_procession":
+                {
+                    // the dead walk the line: wisp after wisp passes from the caster to the far end within its width
+                    // and thins away there (nothing laid on the ground)
+                    for (int i = 0; i < 8; i++)
+                    {
+                        Vector3 offset = side * half * (i % 2 == 0 ? .5f : -.5f) * ((i % 4) < 2 ? 1 : .3f);
+                        Vector3 from = o + up + offset, to = o + dir * reach + up + offset + Vector3.up * .4f;
+                        Later(fx, i * .1f, () => SoulFxFlight.Spawn(fx, SoulFxArt.SoulWisp(pal), from, to, .9f, 8f, WithAlpha(Color.white, .9f),
+                            () => SoulFx.Particles(fx, SoulFxArt.Mote, to, 4, .7f, Tone(pal, 0), Tone(pal, 2), .6f, -1f, .08f), 0, pal));
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // 천랑성: one arrow of the volley, a streak of starlight to `to`, a star bursting where it ends.
+        static void StarShot(Transform fx, SoulFxPalette pal, Vector3 from, Vector3 to, float burst)
+        {
+            Vector3 gap = to - from;
+            float length = Mathf.Max(.5f, gap.magnitude);
+            SoulProjectileFx.Spawn(fx, SoulFxArt.Arrow, from, to, 34f);
+            SoulFx.Anim(fx, SoulFxArt.Beam(pal), from, length, 24, SoulFx.High, WithAlpha(Color.white, .9f), true, false, Angle(gap), 0, null, .32f);
+            SoulFxLater.Run(fx, length / 34f, () =>
+            {
+                SoulFx.Anim(fx, SoulFxArt.Rays(pal), to, burst, 22, SoulFx.High, null, true);
+                SoulFx.Particles(fx, SoulFxArt.Star, to, 8, 2.2f, Tone(pal, 0), Tone(pal, 1), .5f, 0, .12f);
+            });
+        }
+
+        // An ally touched by a blessing ultimate: its own sign, not the usual light from under it.
+        static bool UltimateBlessed(Transform fx, Style style, SoulActiveSkillData skill, SoulUnitView actor, SoulUnitView target)
+        {
+            if (target == null) return false;
+            var pal = style.Palette;
+            switch (Base(skill))
+            {
+                case "ult_archangel": // a shield of light on each, a feather over it
+                    SoulFx.Anim(fx, SoulFxArt.Shield(pal), target.BodyPosition, 1.2f, 16, SoulFx.High, WithAlpha(Color.white, .85f), true, false, 0, .6f, target.BodyAnchor);
+                    SoulFx.Particles(fx, SoulFxArt.Star, target.HeadPosition + Vector3.up * .3f, 2, .2f, Tone(pal, 0), Tone(pal, 1), 1f, .8f, .12f, -90, 40);
+                    return true;
+                case "ult_crusade": // zeal burning up round each
+                    SoulFx.Anim(fx, SoulFxArt.Fury(pal), target.transform.position, .9f, 12, SoulFx.Air, WithAlpha(Color.white, .85f), true, false, 0, .6f, target.transform);
+                    return true;
+                case "ult_hunt_begins": // a gust up its back and a glint at the eyes
+                    SoulFx.Anim(fx, SoulFxArt.Streak(pal), target.transform.position, .45f, 10, SoulFx.Air, WithAlpha(Color.white, .7f), true, false, 0, 0, target.transform, 1.6f);
+                    SoulFx.Particles(fx, SoulFxArt.Spark, target.HeadPosition, 3, 1.4f, Tone(pal, 0), Tone(pal, 1), .3f, 0, .09f);
+                    return true;
+            }
+            return false;
         }
 
         // Light coming up from under one blessed body: a soft column behind it that rises and fades, and a few motes.
         static void Uplift(Transform fx, SoulFxPalette pal, Vector3 feet, Transform follow)
         {
-            SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, feet + Vector3.up * .35f, .9f, 8, SoulFx.Ground, WithAlpha(Tone(pal, 1), .45f), true, false, 0, .35f, follow, 1.4f)
+            SoulFx.Anim(fx, new[] { SoulFxArt.Glow }, feet + Vector3.up * .35f, .9f, 8, SoulFx.Ground, WithAlpha(Tone(pal, 1), .25f), true, false, 0, .35f, follow, 1.4f)
                 .FadeIn(.25f).Rise(.6f);
             SoulFx.Particles(fx, SoulFxArt.Mote, feet + Vector3.up * .05f, 6, .4f, Tone(pal, 0), Tone(pal, 2), .9f, -1.6f, .07f, 90, 16, .3f);
+            // a twinkle over the head
+            if (follow != null) SoulFxLater.Run(fx, .2f, () => { if (follow != null) SoulFx.Particles(fx, SoulFxArt.Star, follow.position + Vector3.up * 1.15f, 2, .5f, Tone(pal, 0), Tone(pal, 1), .45f, -.4f, .1f); });
+        }
+
+        // 영혼술사's ground: souls slipping out of it, not anything lying on it (a glowing patch reads as a poison pool).
+        // Wisps rise from a few spots of the area and thin away up — or, given `to`, are drawn there.
+        static void SoulsRise(Transform fx, SoulFxPalette pal, Vector3 point, float radius, int count, Vector3? to = null, float every = .06f)
+        {
+            var frames = SoulFxArt.SoulWisp(pal);
+            for (int i = 0; i < count; i++)
+            {
+                float a = i * 2.4f + UnityEngine.Random.Range(-.4f, .4f), r = radius * Mathf.Sqrt((i + .5f) / count);
+                Vector3 from = point + new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r * .5f, 0);
+                Vector3 end = to ?? from + new Vector3(UnityEngine.Random.Range(-.35f, .35f), 1.3f + UnityEngine.Random.Range(0, .6f), 0);
+                bool drawn = to.HasValue;
+                SoulFxLater.Run(fx, i * every, () => SoulFxFlight.Spawn(fx, frames, from, end, .5f, drawn ? 5f : 2.4f, WithAlpha(Color.white, .85f),
+                    () => SoulFx.Particles(fx, SoulFxArt.Mote, end, 3, .5f, Tone(pal, 0), Tone(pal, 2), .4f, -.6f, .07f), 0, null));
+            }
         }
 
         // Only a strong skill (grade 4, or a signature drawn bigger) shakes the screen; everyday skills land quietly.

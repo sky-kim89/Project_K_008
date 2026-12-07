@@ -20,7 +20,7 @@ namespace SoulMercenaries
         readonly TextMeshProUGUI title, subtitle, summary;
         bool challenge; // the boss portal: the parties picked, together, floor by floor against the bosses
         readonly HashSet<SoulParty> picked = new HashSet<SoulParty>();
-        readonly Button allButton;
+        readonly Button allButton, settings;
         readonly Action<List<SoulExpedition>> onSent;
         readonly Action<SoulExpedition> watch;
         readonly Action<SoulTripReport> openReports, openResult;
@@ -70,9 +70,13 @@ namespace SoulMercenaries
             title.fontStyle = FontStyles.Bold;
             SoulUi.Place(title.rectTransform, new Vector2(0, .5f), new Vector2(.6f, 1), new Vector2(114, -2), new Vector2(0, -8));
             subtitle = SoulUi.Text(header, "", 19, SoulUi.SubText, TextAlignmentOptions.TopLeft);
-            SoulUi.Place(subtitle.rectTransform, Vector2.zero, new Vector2(.75f, .5f), new Vector2(116, 8), new Vector2(0, -4));
+            SoulUi.FitLine(subtitle, 18);
+            SoulUi.Place(subtitle.rectTransform, Vector2.zero, new Vector2(1, .5f), new Vector2(116, 8), new Vector2(-480, -4));
             var close = SoulUi.Button(header, "닫기", SoulUi.TabInactive, Hide, 22);
             SoulUi.Place((RectTransform)close.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-180, -40), new Vector2(-18, 40));
+            // 파티 설정 of the party looked at, beside 닫기 (the side keeps its height for the provisions)
+            settings = SoulUi.Button(header, "파티 설정", SoulUi.TabActive, () => { if (focus != null) SoulPartyPopup.Open(focus); }, 22, SoulIconSet.Ui("gear"));
+            SoulUi.Place((RectTransform)settings.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-460, -40), new Vector2(-196, 40));
 
             // body: the parties | the provisions of the one looked at
             var left = SoulUi.Rect("Parties", box);
@@ -98,7 +102,7 @@ namespace SoulMercenaries
         public void Show(bool challenge = false)
         {
             this.challenge = challenge;
-            title.text = challenge ? "보스 포탈" : "출정";
+            title.text = challenge ? "보스 훈련소" : "출정";
             focus = null;
             picked.Clear();
             shade.gameObject.SetActive(true);
@@ -115,6 +119,7 @@ namespace SoulMercenaries
                 focus = Campaign.Parties.Find(party => Block(party) == null) ?? Campaign.Parties[0];
             picked.RemoveWhere(party => !Campaign.Parties.Contains(party) || party.Members.Count == 0 || Block(party) != null);
             Subtitle();
+            SoulUi.SetLabel(settings, $"파티 설정 · {focus.Name}");
             SoulUi.Clear(parties);
             trips.Clear();
             FirstDepart = null;
@@ -142,7 +147,9 @@ namespace SoulMercenaries
         void Subtitle()
         {
             float clock = Campaign.Clock, back = SoulClock.ReturnTime(clock);
-            subtitle.text = $"{SoulClock.Text(clock)}   ·   지금 출정하면 {SoulClock.HourMinute(back)} 귀환 (던전 {SoulClock.DungeonHoursLeft(clock, back):0}시간)";
+            subtitle.text = challenge ? Campaign.ChallengeFloorLimit == 0 ? "1차 웨이브 격퇴 후 해금됩니다"
+                : $"1–{Campaign.ChallengeFloorLimit}층 · 보스 ×{SoulDungeonSession.ChallengePower:0.#} · 특수 장비 최초 확정/이후 {SoulDungeonSession.ChallengeDropChance * 100:0}% · 영혼 ×{SoulDungeonSession.ChallengeSoulBoost:0.#}"
+                : $"{SoulClock.Text(clock)} · {SoulClock.HourMinute(back)} 귀환 · 탐험 1시간당 컨디션 −{SoulCondition.PerDungeonHour:0.#} (던전 시간)";
         }
 
         // A party whose last trip's result is still unread stays home until it is looked at (결과 확인).
@@ -290,7 +297,7 @@ namespace SoulMercenaries
                 SoulUi.Stretch(wash.rectTransform);
             }
             SoulBuildingPopup.HeroVitals(face, hero);
-            SoulKit.JobBadge(face, hero, 30, Vector2.one);
+            SoulKit.JobBadge(face, hero, 30);
             var name = SoulUi.Name(column, hero.Name, stuck ? SoulUi.Bad : Color.white);
             SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(-4, -MemberFace - 2 - SoulUi.NameHeight), new Vector2(4, -MemberFace - 2));
             bool slumping = SoulCondition.Slumping(hero);
@@ -312,19 +319,45 @@ namespace SoulMercenaries
         void Provisions(SoulParty party)
         {
             bool away = Campaign.IsAway(party);
-            SoulKit.Action(provisions, $"파티 설정 · {party.Name}", SoulUi.TabActive, true, () => SoulPartyPopup.Open(party), 64, SoulIconSet.Ui("gear"));
-            SoulKit.Section(provisions, $"준비물 · {party.Name}", $"{party.Carry.Count}/{Campaign.CarryKinds}종 · 종류당 {Campaign.CarryLimit}개");
+            SoulKit.Section(provisions, $"준비물 · {party.Name}", $"{party.LastCarry.Count}/{Campaign.CarryKinds}종 고정 · 보유/설정 수량");
             var kinds = new List<SoulSupply>();
             foreach (var def in SoulSupplies.All)
-                if (SoulSupplies.Packed(def.Id) && (Campaign.Supply(def.Id) > 0 || Campaign.Carried(party, def.Id) > 0)) kinds.Add(def);
+                if (SoulSupplies.Packed(def.Id) && (Campaign.Supply(def.Id) > 0 || Campaign.Carried(party, def.Id) > 0 || Campaign.CarryWanted(party, def.Id) > 0)) kinds.Add(def);
             kinds.Sort((a, b) => a.Kind != b.Kind ? a.Kind.CompareTo(b.Kind) : a.Priority.CompareTo(b.Priority));
             foreach (var def in kinds) Kind(party, def, away);
+            var recipes = Campaign.FinishedRecipes;
+            if (Campaign.AlchemyLevel <= 0 || recipes.Count == 0) return;
+            SoulKit.Section(provisions, $"영약 · {party.Name}", "1병 = 파티 전원");
+            foreach (var recipe in recipes) Elixir(party, recipe, away);
+        }
+
+        // An elixir: the party's or not (one bottle going down, every member gets its stats; it ends back in the village).
+        void Elixir(SoulParty party, SoulElixirRecipe recipe, bool away)
+        {
+            bool chosen = party.Elixir == recipe.Serial;
+            var cell = SoulUi.Framed("Elixir", provisions, SoulKit.CardBg, chosen ? SoulUi.Accent : SoulUi.PanelBorder, chosen ? 3 : 2);
+            SoulUi.Layout(cell.gameObject, -1, KindHeight);
+            cell.GetComponent<Image>().raycastTarget = true;
+            var icon = SoulUi.Icon(cell, SoulAlchemyPopup.PotionOf(recipe), 64);
+            SoulUi.Place(icon.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(8, -32), new Vector2(72, 32));
+            var name = SoulUi.Text(cell, recipe.Name, 16, recipe.GradeColor, TextAlignmentOptions.BottomLeft);
+            name.fontSize = 24;
+            SoulUi.FitLine(name, 18);
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            SoulUi.Place(name.rectTransform, new Vector2(0, .5f), new Vector2(1, 1), new Vector2(80, 0), new Vector2(-140, -6));
+            var store = SoulUi.Text(cell, $"보유 {recipe.Stock}", 16, recipe.Stock <= 0 ? SoulUi.Bad : SoulUi.SubText, TextAlignmentOptions.TopLeft);
+            store.fontSize = 20;
+            SoulUi.Place(store.rectTransform, Vector2.zero, new Vector2(1, .5f), new Vector2(80, 6), new Vector2(-140, 0));
+            SoulTooltip.Attach(cell, SoulAlchemyPopup.PotionOf(recipe), SoulAlchemyPopup.Title(recipe), () => SoulAlchemyPopup.ElixirLines(Campaign, recipe));
+            var toggle = SoulUi.Button(cell, chosen ? "해제" : "선택", chosen ? SoulUi.TabActive : SoulUi.TabInactive, () => Campaign.PickElixir(party, recipe.Serial), 22);
+            SoulUi.Place((RectTransform)toggle.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-128, -30), new Vector2(-8, 30));
+            toggle.interactable = !away;
         }
 
         void Kind(SoulParty party, SoulSupply def, bool away)
         {
-            int held = Campaign.Carried(party, def.Id), stock = Campaign.Supply(def.Id);
-            var cell = SoulUi.Framed("Provision", provisions, SoulKit.CardBg, held > 0 ? SoulUi.Accent : SoulUi.PanelBorder, held > 0 ? 3 : 2);
+            int held = Campaign.Carried(party, def.Id), wanted = Campaign.CarryWanted(party, def.Id), stock = Campaign.Supply(def.Id);
+            var cell = SoulUi.Framed("Provision", provisions, SoulKit.CardBg, wanted > 0 ? SoulUi.Accent : SoulUi.PanelBorder, wanted > 0 ? 3 : 2);
             SoulUi.Layout(cell.gameObject, -1, KindHeight);
             cell.GetComponent<Image>().raycastTarget = true;
             var icon = SoulUi.Icon(cell, SoulIconSet.Ui(def.Icon), 64);
@@ -339,16 +372,16 @@ namespace SoulMercenaries
             SoulUi.Place(store.rectTransform, Vector2.zero, new Vector2(1, .5f), new Vector2(80, 6), new Vector2(-204, 0));
             SoulTooltip.Attach(cell, SoulIconSet.Ui(def.Icon), def.Name, () => new List<SoulLine> { new SoulLine(null, def.Description) });
 
-            bool room = held > 0 || party.Carry.Count < Campaign.CarryKinds;
-            var minus = SoulUi.Button(cell, "−", SoulUi.TabInactive, () => Campaign.SetCarryCount(party, def.Id, held - 1), 22);
+            bool room = wanted > 0 || party.LastCarry.Count < Campaign.CarryKinds;
+            var minus = SoulUi.Button(cell, "−", SoulUi.TabInactive, () => Campaign.SetCarryCount(party, def.Id, wanted - 1), 22);
             SoulUi.Place((RectTransform)minus.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-196, -30), new Vector2(-136, 30));
-            minus.interactable = !away && held > 0;
-            var count = SoulUi.Text(cell, $"{held}", 22, held > 0 ? SoulUi.Accent : SoulUi.SubText, TextAlignmentOptions.Center);
+            minus.interactable = !away && wanted > 0;
+            var count = SoulUi.Text(cell, $"{held}/{wanted}", 22, held < wanted ? SoulUi.Bad : wanted > 0 ? SoulUi.Accent : SoulUi.SubText, TextAlignmentOptions.Center);
             count.fontStyle = FontStyles.Bold;
             SoulUi.Place(count.rectTransform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-132, -30), new Vector2(-72, 30));
-            var plus = SoulUi.Button(cell, "+", SoulUi.TabInactive, () => Campaign.SetCarryCount(party, def.Id, held + 1), 22);
+            var plus = SoulUi.Button(cell, "+", SoulUi.TabInactive, () => Campaign.SetCarryCount(party, def.Id, wanted + 1), 22);
             SoulUi.Place((RectTransform)plus.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-68, -30), new Vector2(-8, 30));
-            plus.interactable = !away && room && held < Campaign.CarryMax(party, def.Id);
+            plus.interactable = !away && room && wanted < Campaign.CarryLimit;
         }
 
         SoulExpedition Depart(SoulParty party) => challenge ? Campaign.DepartChallenge(party) : Campaign.Depart(party, Campaign.DaySeed);

@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 618f5400839a2194e950ef86d6bbbb19, type: 3}
+  m_Script: {fileID: 11500000, guid: e3219c785f2a4ab7ba18b20c05255de0, type: 3}
   m_Name: BossActionDragon_cataclysm
   m_EditorClassIdentifier: 
   Skill: {fileID: 11400000, guid: 41039c431afffc4469c6899019f5395e, type: 2}
@@ -31,10 +31,10 @@ MonoBehaviour:
   OriginForward: 0
   PrepareFrames: 3
   RecoveryFrames: 2
-  ActiveTime: 0.3
-  Recovery: 1.1
-  PulseInterval: 0
-  HitAtEnd: 1
+  ActiveTime: 3.45
+  Recovery: 1.4
+  PulseInterval: 0.1
+  HitAtEnd: 0
   HitEachTargetOnce: 0
   Reverse: 0
   Airborne: 0

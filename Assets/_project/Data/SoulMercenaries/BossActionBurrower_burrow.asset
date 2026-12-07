@@ -39,7 +39,7 @@ MonoBehaviour:
   OriginForward: 0
   PrepareFrames: 4
   RecoveryFrames: 4
-  ActiveTime: 2.05
+  ActiveTime: 1.1
   Recovery: 0.7
   PulseInterval: 0.1
   HitAtEnd: 0
@@ -68,6 +68,7 @@ MonoBehaviour:
   Interval: 0.95
   FollowLead: 1.2
   BurrowTravelTime: 0.65
+  EmergeTime: 0.25
   RockFlightTime: 0.6
   ClawAngle: 18
   EnrageRestScale: 0.65

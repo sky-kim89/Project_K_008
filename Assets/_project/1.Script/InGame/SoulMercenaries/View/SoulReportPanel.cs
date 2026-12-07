@@ -133,7 +133,9 @@ namespace SoulMercenaries
             if (!hero.Alive) face.gameObject.AddComponent<CanvasGroup>().alpha = .45f;
 
             string level = hero.LevelTo > hero.LevelFrom ? $"{SoulMercenary.LevelLabel(hero.LevelFrom, hero.Trained)} → {SoulUi.Colored(SoulMercenary.LevelLabel(hero.LevelTo, hero.Trained), SoulUi.Good)}" : SoulMercenary.LevelLabel(hero.LevelTo, hero.Trained);
-            var name = SoulUi.Text(top, $"<b>{hero.Name}</b>\n<size=20>{level}</size>" + (hero.Alive ? "" : "   " + SoulUi.Colored(Campaign.Permadeath ? "사망" : "쓰러짐", SoulUi.Bad)), 23, Color.white, TextAlignmentOptions.MidlineLeft);
+            string job = JobOf(hero.Id);
+            if (!string.IsNullOrEmpty(job)) level += $" · {SoulUi.Colored(job, SoulUi.SubText)}";
+            var name = SoulUi.Text(top, $"<b>{hero.Name}</b>\n<size=20>{level}</size>" + (hero.Alive ? string.IsNullOrEmpty(hero.Revived) ? "" : "   " + SoulUi.Colored(hero.Revived, SoulUi.Accent) : "   " + SoulUi.Colored(Campaign.FallTag(hero.Id), SoulUi.Bad)), 23, Color.white, TextAlignmentOptions.MidlineLeft);
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
             SoulUi.Layout(name.gameObject, NameWidth, FaceSize);
@@ -164,6 +166,12 @@ namespace SoulMercenaries
             return campaign.FindHero(id)?.Name ?? campaign.Records.Find(r => r.Id == id)?.Name ?? "";
         }
 
+        static string JobOf(string id)
+        {
+            var campaign = SoulCampaign.Current;
+            return campaign.FindHero(id)?.Job ?? campaign.Records.Find(r => r.Id == id)?.Job ?? "";
+        }
+
         static readonly string[] FindIcons = { "equipment", "skill", "soul", "potion" };
         static readonly Color Parchment = new Color(.85f, .75f, .5f);
 
@@ -180,7 +188,8 @@ namespace SoulMercenaries
                 var tile = SoulKit.Tile(parent, SoulDescribe.ItemIcon(item), size, item.GradeColor);
                 SoulBuildingPopup.OptionMarks(tile, item, size);
                 SoulBuildingPopup.SpecialMarks(tile, item, size);
-                if (find.Worn) CornerTag(tile, "장착");
+                if (find.Sold) CornerTag(tile, "판매", SoulUi.Bad);
+                else if (find.Worn) CornerTag(tile, "장착");
                 SoulTooltip.Attach(tile, SoulDescribe.ItemIcon(item), item.Name, () => SoulDescribe.EquipmentLines(item, SoulCampaign.Current.Rules, null));
                 return tile;
             }
@@ -241,12 +250,12 @@ namespace SoulMercenaries
         }
 
         // A small worded tag in a tile's top-left corner (장착).
-        static void CornerTag(RectTransform tile, string text)
+        static void CornerTag(RectTransform tile, string text, Color? color = null)
         {
             var pill = SoulUi.Panel("Tag", tile, new Color(0, 0, 0, .78f), true);
             pill.raycastTarget = false;
             SoulUi.Place(pill.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(3, -27), new Vector2(9 + text.Length * 18, -3));
-            var label = SoulUi.Text(pill.transform, text, 15, SoulUi.SubText, TextAlignmentOptions.Center);
+            var label = SoulUi.Text(pill.transform, text, 15, color ?? SoulUi.SubText, TextAlignmentOptions.Center);
             label.fontSize = 17;
             label.fontStyle = FontStyles.Bold;
             label.textWrappingMode = TextWrappingModes.NoWrap;

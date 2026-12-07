@@ -94,7 +94,8 @@ namespace SoulMercenaries
 
         public SoulFloorRoster Roster(int floor)
         {
-            var own = Floors != null && floor >= 1 && floor <= Floors.Length ? Floors[floor - 1] : null;
+            // a floor past the list (9–10 on 어려움·최상) borrows the deepest one's monsters until it has its own
+            var own = Floors != null && Floors.Length > 0 && floor >= 1 ? Floors[Mathf.Min(floor, Floors.Length) - 1] : null;
             return own != null && !own.IsEmpty ? own : new SoulFloorRoster { Name = name, Singles = Singles, Elites = Elites, Packs = Packs, Boss = Boss };
         }
 
@@ -114,7 +115,7 @@ namespace SoulMercenaries
         [Tooltip("The passive every guardian (boss) gets on a floor of this dungeon, the portal's too (index = floor - 1): how briefly control holds it, what it shrugs off.")]
         public SoulPassiveSkillData[] GuardianPassives = Array.Empty<SoulPassiveSkillData>();
         public SoulPassiveSkillData GuardianPassive(int floor)
-            => GuardianPassives != null && floor >= 1 && floor <= GuardianPassives.Length ? GuardianPassives[floor - 1] : null;
+            => GuardianPassives != null && GuardianPassives.Length > 0 && floor >= 1 ? GuardianPassives[Mathf.Min(floor, GuardianPassives.Length) - 1] : null;
 
         [Header("Boss portal")]
         [Tooltip("The boss of each floor of the boss portal (index = floor - 1): stronger than the dungeon's, more patterns, summons.")]
@@ -122,7 +123,7 @@ namespace SoulMercenaries
         [Tooltip("The unique piece each boss-portal boss drops (index = floor - 1).")]
         public SoulEquipmentData[] ChallengeRewards = Array.Empty<SoulEquipmentData>();
 
-        public SoulMonsterData ChallengeBoss(int floor) => ChallengeBosses != null && floor >= 1 && floor <= ChallengeBosses.Length ? ChallengeBosses[floor - 1] : null;
+        public SoulMonsterData ChallengeBoss(int floor) => ChallengeBosses != null && ChallengeBosses.Length > 0 && floor >= 1 ? ChallengeBosses[Mathf.Min(floor, ChallengeBosses.Length) - 1] : null; // 9–10: the deepest one's, stronger by floor
         public SoulEquipmentData ChallengeReward(int floor) => ChallengeRewards != null && floor >= 1 && floor <= ChallengeRewards.Length ? ChallengeRewards[floor - 1] : null;
     }
 }

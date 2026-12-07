@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_regina
+  m_EditorClassIdentifier: 
+  Id: regina
+  DisplayName: "\uB808\uAE30\uB098"
+  Template: {fileID: 11400000, guid: 3470d4a371bb357468992d8290eeb298, type: 2}
+  Race: {fileID: 11400000, guid: 8adb698eb1918454887fa5719c2fdbb6, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Title: "\uD654\uB8E1\uC758 \uBB34\uB140"
+  Concept: "\uC6A9\uC758 \uBD88\uC744 \uD488\uC740 \uCC3D\uC73C\uB85C \uC804\uC7A5\uC744
+    \uD0DC\uC6C1\uB2C8\uB2E4."
+  Synopsis: "\uD654\uB8E1\uC744 \uC12C\uAE30\uB294 \uBD80\uC871\uC758 \uBB34\uB140\uC774\uC790
+    \uC804\uC0AC. \uBD80\uC871\uC774 \uC0AC\uB77C\uC9C8 \uB54C \uD654\uB8E1\uC758
+    \uBD88\uC528\uB97C \uCC3D\uC5D0 \uB2F4\uC544 \uB098\uC654\uB2E4. \uADF8 \uBD88\uC774
+    \uAEBC\uC9C0\uAE30 \uC804\uC5D0 \uC0C8 \uC8FC\uC778\uC744 \uCC3E\uC544\uC57C
+    \uD55C\uB2E4\uACE0 \uD55C\uB2E4."
+  Up: 20
+  Down: 19
+  Stats:
+  - Stat: 20
+    Value: 8
+  - Stat: 16
+    Value: 7
+  - Stat: 17
+    Value: 5
+  Growth:
+  - Stat: 16
+    Value: 2
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 3b5bcdc3e66657540bb5949a3a40dba8, type: 2}
+  - {fileID: 11400000, guid: 7ce74f8df85731744bbd696f637825cf, type: 2}
+  - {fileID: 11400000, guid: df61b52bf8da48a408302d25605e947f, type: 2}
+  - {fileID: 11400000, guid: aa7ca54702c8f294eba43748d150e8bd, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: a20608e2736955f4397877d067e8f5ae, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair8#E04020
+    Horns: 
+    Armor: HornsKnight
+    Helmet: 
+    Mask: 
+    Cape: Cape#C04010
+    Weapon: 
+    Shield: 

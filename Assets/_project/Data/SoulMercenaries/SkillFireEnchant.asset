@@ -103,7 +103,7 @@ MonoBehaviour:
     Flat: 10
     Terms:
     - Stat: 19
-      Factor: 0.3
+      Factor: 0.1
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0
@@ -138,10 +138,10 @@ MonoBehaviour:
   SelfBuffs:
   - Stat: 2
     Amount:
-      Flat: 3
+      Flat: 4.5
       Terms:
       - Stat: 19
-        Factor: 0.3
+        Factor: 0.075
       Minimum: -1e+9
       Maximum: 1e+9
   Technique: 0

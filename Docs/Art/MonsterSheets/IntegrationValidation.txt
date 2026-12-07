@@ -1,0 +1,19 @@
+PASSED: 15 authored monster libraries / 225 frames / portraits
+wraith: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/wraith/SpriteLibrary.asset
+soul_hound: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/soul_hound/SpriteLibrary.asset
+ash_slime: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/ash_slime/SpriteLibrary.asset
+soul_reaper: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/soul_reaper/SpriteLibrary.asset
+shadow: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/shadow/SpriteLibrary.asset
+night_beast: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/night_beast/SpriteLibrary.asset
+void_eye: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/void_eye/SpriteLibrary.asset
+void_slime: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/void_slime/SpriteLibrary.asset
+boar: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/boar/SpriteLibrary.asset
+frost_slime: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/frost_slime/SpriteLibrary.asset
+fire_slime: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/fire_slime/SpriteLibrary.asset
+plague_slime: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/plague_slime/SpriteLibrary.asset
+blood_slime: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/blood_slime/SpriteLibrary.asset
+lava_troll: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/lava_troll/SpriteLibrary.asset
+shadow_wolf: 15 frames, white tint, point/uncompressed/16 PPU, portrait, Assets/_project/3.Textures/MonsterSheets/shadow_wolf/SpriteLibrary.asset
+
+Saved project references rechecked after application: 15 monsters / 225 frames / white tint.
+Additional isolated Unity runtime-bridge check did not run: licensing IPC connection refused in the restricted shell. Live combat playback and APK rebuild have not been verified.

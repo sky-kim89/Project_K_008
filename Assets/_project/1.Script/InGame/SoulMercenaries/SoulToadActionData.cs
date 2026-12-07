@@ -23,6 +23,7 @@ namespace SoulMercenaries
         {
             public bool Cancelled;
             public Vector2 TongueHit;
+            public float Progress;
             public readonly HashSet<SoulCombatant> Hit = new HashSet<SoulCombatant>();
             public readonly List<SoulBossAftermath> Blooms = new List<SoulBossAftermath>();
         }
@@ -90,11 +91,14 @@ namespace SoulMercenaries
             }
             if (Kind == SoulToadMove.Sweep)
             {
-                Vector2 direction = TongueDirection(cast, progress);
+                float previous = state.Progress;
+                Vector2 direction = TongueDirection(cast, (previous + progress) * .5f);
                 var slice = new SoulTelegraph { Shape = SoulAreaShape.Cone, Anchor = SoulAreaAnchor.Forward,
-                    Origin = area.Origin, Direction = direction, Size = area.Size, Width = TongueWidth / Mathf.Max(1, area.Size) * Mathf.Rad2Deg + 10 };
+                    Origin = area.Origin, Direction = direction, Size = area.Size,
+                    Width = area.Width * (progress - previous) + TongueWidth / Mathf.Max(1, area.Size) * Mathf.Rad2Deg + 10 };
                 foreach (var hero in context.Session.Shared.Heroes)
                     if (hero.Alive && slice.Contains(hero.Position, hero.Stats.Radius) && context.Session.Map.Sight(area.Origin, hero.Position) && state.Hit.Add(hero)) context.Hit(hero);
+                state.Progress = progress;
                 return true;
             }
             foreach (var hero in context.Session.Shared.Heroes)

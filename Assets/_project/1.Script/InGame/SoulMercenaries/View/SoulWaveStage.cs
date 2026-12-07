@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -54,11 +54,18 @@ namespace SoulMercenaries
             var campaign = Campaign;
             var session = Session;
             var boss = session.Monsters.Find(m => m.Data.Guardian && m.Alive);
-            var world = hud != null ? hud.World : null;
             int horde = session.Monsters.FindAll(m => m.Alive && !m.Data.Guardian).Count;
             int wave = session.WavePlan.Number;
+            yield return Entrance(root, hud != null ? hud.World : null, boss, $"{wave}차 웨이브", boss != null ? boss.Data.Name : $"{wave}층의 군단",
+                $"{wave}층 {SoulFloorTheme.For(wave).Name}의 군단  ·  {horde}마리", "방어 시작!", () => campaign?.ReleaseWave());
+        }
 
-            var layer = Layer("WaveOpening", true);
+        // A boss's entrance (a wave's; one met in the dungeon or the boss portal, SoulBossStage): black bars close in,
+        // the camera goes over to the boss, its name comes down with a roar and a shake (`small` over it, `note` under
+        // it), the camera comes back to the party with `go` — `release` lets the field move at that moment.
+        public static IEnumerator Entrance(Transform root, SoulWorldView world, SoulMonster boss, string small, string title, string note, string go, System.Action release)
+        {
+            var layer = Layer(root, "BossEntrance", true);
             var flash = SoulUi.Panel("Flash", layer, new Color(.6f, .05f, .03f, 0));
             flash.raycastTarget = false;
             SoulUi.Stretch(flash.rectTransform);
@@ -75,13 +82,13 @@ namespace SoulMercenaries
             SoulUi.Place(edgeTop.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(0, -4), Vector2.zero);
             var edgeBottom = SoulUi.Panel("Edge", band.transform, SoulUi.Bad);
             SoulUi.Place(edgeBottom.rectTransform, Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 4));
-            var small = Line(layer, $"{wave}차 웨이브", 34, Amber, 74, 136);
-            var name = Line(layer, boss != null ? boss.Data.Name : $"{wave}층의 군단", 96, Color.white, -40, 84);
-            var note = Line(layer, $"{wave}층 {SoulFloorTheme.For(wave).Name}의 군단  ·  {horde}마리", 28, SoulUi.SubText, -130, -60);
+            var over = Line(layer, small ?? "", 34, Amber, 74, 136);
+            var name = Line(layer, title, 96, Color.white, -40, 84);
+            var under = Line(layer, note ?? "", 28, SoulUi.SubText, -130, -60);
             band.gameObject.SetActive(false);
-            small.gameObject.SetActive(false);
+            over.gameObject.SetActive(false);
             name.gameObject.SetActive(false);
-            note.gameObject.SetActive(false);
+            under.gameObject.SetActive(false);
 
             // 1: the bars close in, the camera goes over to the boss
             for (float t = 0; t < 1.1f; t += Time.unscaledDeltaTime)
@@ -94,30 +101,30 @@ namespace SoulMercenaries
 
             // 2: its name, with a roar
             band.gameObject.SetActive(true);
-            small.gameObject.SetActive(true);
+            over.gameObject.SetActive(true);
             name.gameObject.SetActive(true);
-            note.gameObject.SetActive(true);
+            under.gameObject.SetActive(true);
             AudioManager.Instance?.Play(SfxKey.SKILL_BossEnrage);
             if (boss != null) CameraShaker.Impulse(.45f, SoulWorldView.ToWorld(boss.Position));
             for (float t = 0; t < 2.4f; t += Time.unscaledDeltaTime)
             {
                 band.rectTransform.localScale = new Vector3(1, Ease(t / .25f), 1);
                 name.rectTransform.localScale = Vector3.one * Punch(Mathf.Clamp01(t / .4f));
-                small.alpha = Mathf.Clamp01((t - .2f) * 5);
-                note.alpha = Mathf.Clamp01((t - .45f) * 5);
+                over.alpha = Mathf.Clamp01((t - .2f) * 5);
+                under.alpha = Mathf.Clamp01((t - .45f) * 5);
                 flash.color = new Color(.6f, .05f, .03f, .35f * Mathf.Max(0, 1 - t / .6f));
                 if (world != null && boss != null) world.FocusOn(boss.Position);
                 yield return null;
             }
 
-            // 3: back to the defenders; the horde goes
+            // 3: back to the party; the field goes
             world?.Follow();
-            small.gameObject.SetActive(false);
-            note.gameObject.SetActive(false);
-            name.text = "방어 시작!";
+            over.gameObject.SetActive(false);
+            under.gameObject.SetActive(false);
+            name.text = go;
             name.color = new Color(1f, .82f, .36f);
             AudioManager.Instance?.Play(SfxKey.SKILL_WarBanner);
-            campaign?.ReleaseWave();
+            release?.Invoke();
             for (float t = 0; t < .9f; t += Time.unscaledDeltaTime)
             {
                 name.rectTransform.localScale = Vector3.one * Punch(Mathf.Clamp01(t / .35f));
@@ -164,7 +171,9 @@ namespace SoulMercenaries
 
         // ── parts ──
 
-        RectTransform Layer(string name, bool block)
+        RectTransform Layer(string name, bool block) => Layer(root, name, block);
+
+        internal static RectTransform Layer(Transform root, string name, bool block)
         {
             var shade = SoulUi.Panel(name, root, new Color(0, 0, 0, 0));
             shade.raycastTarget = block;
@@ -173,7 +182,7 @@ namespace SoulMercenaries
             return shade.rectTransform;
         }
 
-        static TextMeshProUGUI Line(Transform layer, string text, float size, Color color, float from, float to)
+        internal static TextMeshProUGUI Line(Transform layer, string text, float size, Color color, float from, float to)
         {
             var line = SoulUi.Text(layer, text, size, color, TextAlignmentOptions.Center);
             line.fontStyle = FontStyles.Bold;
@@ -194,6 +203,6 @@ namespace SoulMercenaries
         static float Ease(float k) { k = Mathf.Clamp01(k); return 1 - (1 - k) * (1 - k); }
 
         // Past full size and back: 0 → 1 gives .4 → 1.15 → 1.
-        static float Punch(float k) => k < .7f ? Mathf.Lerp(.4f, 1.15f, k / .7f) : Mathf.Lerp(1.15f, 1f, (k - .7f) / .3f);
+        internal static float Punch(float k) => k < .7f ? Mathf.Lerp(.4f, 1.15f, k / .7f) : Mathf.Lerp(1.15f, 1f, (k - .7f) / .3f);
     }
 }

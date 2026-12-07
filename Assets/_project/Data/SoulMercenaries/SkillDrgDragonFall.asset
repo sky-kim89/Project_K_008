@@ -1,0 +1,223 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0f20b8e9f122e64993b922e75eb9293, type: 3}
+  m_Name: SkillDrgDragonFall
+  m_EditorClassIdentifier: 
+  SkillName: "\uC6A9\uC655 \uAC15\uB9BC"
+  Description: "\uD558\uB298 \uB05D\uAE4C\uC9C0 \uC19F\uAD6C\uCCE4\uB2E4\uAC00 \uBD88\uAE38\uC744
+    \uB450\uB974\uACE0 \uB0B4\uB824\uAF42\uD799\uB2C8\uB2E4. \uB113\uC740 \uBC94\uC704\uB97C
+    \uBD88\uD0DC\uC6B0\uACE0 \uB118\uC5B4\uB728\uB9BD\uB2C8\uB2E4. \uACF5\uC911\uC5D0
+    \uC788\uB294 \uB3D9\uC548\uC740 \uC5B4\uB5A4 \uACF5\uACA9\uB3C4 \uB2FF\uC9C0
+    \uC54A\uC2B5\uB2C8\uB2E4."
+  Cooldown: 28
+  SoulId: drg_dragon_fall
+  Trigger: 3
+  Grade: 3
+  RequiredTalent: {fileID: 11400000, guid: 86056421356961f44a7e5da35e211660, type: 2}
+  TalentTier: 1
+  Weapons:
+  - spear
+  Basic: 0
+  Motion: {fileID: 0}
+  Animation: 4
+  CastTween:
+    Style: 8
+    Strength: 1.6
+    Duration: 0.72
+    Keys: []
+  StartFx: 2
+  ImpactFx: 58
+  Costs:
+  - Resource: 0
+    Amount: 28
+  DamageSchool: 0
+  DamageKind: 5
+  Damage:
+    Flat: 28
+    Terms:
+    - Stat: 16
+      Factor: 2.4
+    - Stat: 18
+      Factor: 0.6
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  HealsWounds: 0
+  Barrier:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  SpiritLook: 
+  Minions: []
+  SpiritInterval: 1.2
+  WoundChance:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  RequiredJob: "\uC6A9\uAE30\uC0AC"
+  OriginJob: "\uC6A9\uAE30\uC0AC"
+  Imbue:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  ReviveRatio: 0
+  BookTier: 3
+  MasterLevel: 0
+  Chance:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Radius:
+    Flat: 3.2
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Duration:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Knockback: 0.8
+  KnockDown: 0.7
+  KnockDownTime: 0
+  Range: 7
+  Advance: 0
+  ProjectileSpeed: 0
+  ProjectileRadius: 0.12
+  CastTime: 0.4
+  Status:
+    Kind: 3
+    Chance:
+      Flat: 0.6
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 4
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 3
+      Terms:
+      - Stat: 16
+        Factor: 0.2
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 2
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Icon: {fileID: 21300000, guid: f8b79ac6c1624114d8820572c94b8f56, type: 3}
+  SelfBuffs: []
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Technique: 0
+  ExecuteBelow: 0
+  DrainMana: 0
+  Line: 0
+  Chain: 0
+  Field: 0
+  GuardShare: 0
+  Cleanse: 0
+  HpCost: 0
+  Shortcut: 0
+  Instant: 0
+  AtTarget: 0
+  Width: 0
+  Pull: 0
+  Drain: 0
+  Sap: 0
+  Steal: 0
+  Dispel: 0
+  Behind: 0
+  Retreat: 0
+  Extra:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Burst: 0
+  Mass: 0
+  OncePerFloor: 0
+  LeapToTarget: 1
+  WeightThreshold: 0
+  AirTime: 2.2
+  SharedJobs: []
+  Untouchable: 0

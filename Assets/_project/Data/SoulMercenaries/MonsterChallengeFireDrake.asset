@@ -33,7 +33,7 @@ MonoBehaviour:
   Passives: []
   Height: 2.6
   Weight: 450
-  Experience: 30
+  Experience: 32
   Gold: 40
   DroppedSoul: {fileID: 11400000, guid: 003512708f302ec48908e59f433bdead, type: 2}
   Guardian: 1
@@ -62,10 +62,12 @@ MonoBehaviour:
   ShedMinions: []
   ShedEvery: 0.12
   ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uB300\uD654\uAD6C\uC758 \uC544\uADC0"
   BossVisual: {fileID: 11400000, guid: b22bb9866f1d3554c917d2d45c85e403, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Drakosha
     Head: Drakosha
@@ -82,4 +84,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: 351839829, guid: 48bf2a8bd0ecd74458aeb2113f5953e6, type: 3}
+  Portrait: {fileID: 7734856462644694875, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

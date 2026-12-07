@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_sonya
+  m_EditorClassIdentifier: 
+  Id: sonya
+  DisplayName: "\uC18C\uB0D0"
+  Template: {fileID: 11400000, guid: a29b58bff27cd7b4680af92411d53cc2, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uC601\uD63C \uC0AC\uB0E5\uAFBC"
+  Concept: "\uC801\uC758 \uC601\uD63C\uC744 \uC9DC\uB0B4 \uBC84\uD301\uB2C8\uB2E4.
+    \uBAB8\uC740 \uC57D\uD569\uB2C8\uB2E4."
+  Synopsis: "\uC601\uD63C\uC744 \uC0AC\uACE0\uD30C\uB294 \uB4B7\uACE8\uBAA9\uC5D0\uC11C
+    \uC790\uB790\uB2E4. \uC601\uD63C\uC744 \uB2E4\uB8E8\uB294 \uC190\uC774 \uB204\uAD6C\uBCF4\uB2E4
+    \uBE60\uB974\uB2E4. \uC774\uC81C\uB294 \uD314\uC9C0 \uC54A\uACE0 \uBA39\uB294\uB2E4."
+  Up: 19
+  Down: 17
+  Stats:
+  - Stat: 19
+    Value: 7
+  - Stat: 20
+    Value: 3
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: c6fb5b083aafc9f41abd9b58d6ca193f, type: 2}
+  - {fileID: 11400000, guid: 118250284e4ee5849b8fab698a7f12b0, type: 2}
+  - {fileID: 11400000, guid: 5c8e0df56adc800428ed389d529358c3, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: b134777c025ec2f42a65d4e6e6c01a76, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair9#3A2A3A
+    Horns: 
+    Armor: ThiefTunic
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

@@ -101,7 +101,7 @@ MonoBehaviour:
     Flat: 10
     Terms:
     - Stat: 19
-      Factor: 0.3
+      Factor: 0.1
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0

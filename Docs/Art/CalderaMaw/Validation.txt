@@ -1,0 +1,2 @@
+PASSED
+Seven actions / preserved identity and rewards / authored mouth and vent anchors / impact counts / simulation-step-independent recoil and pulses / delayed second warnings / real projectile release timing / walls / control pause / death cleanup / state isolation.

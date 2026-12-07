@@ -73,7 +73,7 @@ namespace SoulMercenaries
         public static string Blocked(SoulCombatant owner, SoulActiveSkillData skill)
         {
             if (owner is SoulMercenary hero) return hero.SkillBlock(skill);
-            if (skill.JobOnly) return $"{skill.RequiredJob}만 사용";
+            if (skill.JobOnly) return $"{skill.JobNames}만 사용";
             return null;
         }
 
@@ -167,20 +167,28 @@ namespace SoulMercenaries
         public static string Id(SoulActiveSkillData skill) => string.IsNullOrEmpty(skill.SoulId) ? skill.name : skill.SoulId;
 
         // Skill level (library): +20% effect and −10% cost a level above 1. Monsters stay at 1.
-        // Its talent adds its own share on top (검술 5단계: 검 스킬 피해 +30% …).
-        public const float PowerPerLevel = .2f, CostCutPerLevel = .1f;
+        // A spell (paid with MP) goes the other way (user 2026-11-19): its damage +35% a level, its MP +20% a level —
+        // a high level is one heavy blow the MP runs short for, high 마력 (a deep, quick pool) is many lighter casts.
+        // Its heals, barriers and blessings keep +20% a level. Its talent adds its own share on top (검술 5단계: 검 스킬 피해 +30% …).
+        public const float PowerPerLevel = .2f, CostCutPerLevel = .1f, SpellPowerPerLevel = .35f, SpellCostPerLevel = .2f;
         public static int Level(SoulCombatant owner, SoulActiveSkillData skill) => owner is SoulMercenary hero ? hero.SkillLevel(skill) : 1;
+        // What its level multiplies — the base and every stat factor of its numbers alike (Lv.2: ×120%, a spell's blow ×135%).
+        public static float LevelScale(SoulCombatant owner, SoulActiveSkillData skill, bool support = false)
+            => 1 + LevelStep(skill, support) * (Level(owner, skill) - 1);
+        public static float LevelStep(SoulActiveSkillData skill, bool support = false) => !support && Magical(skill) ? SpellPowerPerLevel : PowerPerLevel;
         // Power: what it deals · SupportPower: its heals, barriers, revives and buffs (talent 치유·강화 효과, not 피해).
-        public static float Power(SoulCombatant owner, SoulActiveSkillData skill) => BasePower(owner, skill) * owner.Boost(skill).DamageScale;
-        public static float SupportPower(SoulCombatant owner, SoulActiveSkillData skill) => BasePower(owner, skill) * owner.Boost(skill).SupportScale;
-        static float BasePower(SoulCombatant owner, SoulActiveSkillData skill)
-            => (1 + PowerPerLevel * (Level(owner, skill) - 1)) * (Magical(skill) ? SpellPower(owner) : 1)
+        public static float Power(SoulCombatant owner, SoulActiveSkillData skill) => BasePower(owner, skill, false) * owner.Boost(skill).DamageScale
+            * (skill.LeapToTarget || skill.AirTime > 0 ? 1 + Mathf.Max(0, owner.Stats.Total(StatType.LeapDamage)) : 1); // 하늘의 지배자
+        public static float SupportPower(SoulCombatant owner, SoulActiveSkillData skill) => BasePower(owner, skill, true) * owner.Boost(skill).SupportScale;
+        static float BasePower(SoulCombatant owner, SoulActiveSkillData skill, bool support)
+            => LevelScale(owner, skill, support) * (Magical(skill) ? SpellPower(owner) : 1)
                * (Magical(skill) && owner.FocusPower > 1 && skill.Damage != null && skill.Damage.Evaluate(owner.Stats.Combat) > 0 ? owner.FocusPower : 1)
                * (skill.DamageKind == SoulDamageKind.Fire || skill.DamageKind == SoulDamageKind.Burn ? 1 + Mathf.Max(0, owner.Stats.Total(StatType.FireFocus)) : 1);
 
         // ── magic ──
         // A skill paid with MP is magic: its damage, healing, buffs and statuses scale with the caster's spell power -
-        // 1 + SpellPower (+4% a point of magic) - times its focus: a staff, a wand or a holy symbol in hand is full power,
+        // 1 + SpellPower (traits, passives, guild, gear — no longer 마력 itself: user 2026-11-19, 마력 already sits in every
+        // spell's own numbers, so it counted twice) - times its focus: a staff, a wand or a holy symbol in hand is full power,
         // empty hands 80%, any other weapon (a bow, a sword...) half.
         public const float BareHandsFocus = .8f, OtherWeaponFocus = .5f;
         static readonly string[] FocusTags = { "staff", "wand", "holy" };
@@ -209,7 +217,8 @@ namespace SoulMercenaries
         // Durations grow half as fast as the power; a status gains a grade at x1.6 and another at x2.2.
         public static float DurationScale(float power) => 1 + .5f * (power - 1);
         public static int GradeBonus(float power) => power >= 2.2f ? 2 : power >= 1.6f ? 1 : 0;
-        public static float CostScale(SoulCombatant owner, SoulActiveSkillData skill) => 1 - CostCutPerLevel * (Level(owner, skill) - 1);
+        public static float CostScale(SoulCombatant owner, SoulActiveSkillData skill)
+            => Magical(skill) ? 1 + SpellCostPerLevel * (Level(owner, skill) - 1) : 1 - CostCutPerLevel * (Level(owner, skill) - 1);
 
         public static bool NeedsTarget(SoulActiveSkillData skill)
             => skill.Advance > 0 || skill.Damage != null && (skill.Damage.Flat > 0 || skill.Damage.Terms.Length > 0);
@@ -239,9 +248,20 @@ namespace SoulMercenaries
             // 아드레날린: cheaper when close to falling
             if (actor.Hp < actor.Stats.Total(StatType.MaxHp) * LowHealth) reduce += actor.Stats.Total(StatType.LowHpCostReduce);
             float talent = actor.Boost(pattern).CostScale; // the skill's talent (궁술 → 활쏘기)
-            stamina = pattern.StaminaCost * (1 - Mathf.Clamp(reduce, 0, MaxTotalCostReduce)) * WoundCostScale(actor)
+            stamina = (pattern.StaminaCost + MagicBreath(actor, pattern)) * (1 - Mathf.Clamp(reduce, 0, MaxTotalCostReduce)) * WoundCostScale(actor)
                 * SoulItemRules.LoadCostScale(actor.Stats.Total(StatType.LoadRatio)) * FatigueCostScale(actor) * talent;
             mana = pattern.ManaCost * WoundCostScale(actor) * talent;
+        }
+
+        // A spell costs MP only. The magic-minded actions that are no spell — 마력 호흡, 주문 집중, 자연 교감, 기도:
+        // magic-school support paid with stamina — take a mercenary twice their stamina, and drawing MP back in costs
+        // more on top (마력 호흡: 10% MP → +12; 3 → 18). User 2026-11-14: so mages, priests and summoners mind it too.
+        public const float MagicActionStamina = 2f, ManaDrawStamina = 120f;
+        public static float MagicBreath(SoulCombatant actor, SoulPatternData pattern)
+        {
+            if (!(actor is SoulMercenary) || pattern == null || pattern.Category != SoulPatternCategory.Support
+                || pattern.DamageSchool != SoulDamageSchool.Magic || pattern.ManaCost > 0) return 0;
+            return pattern.StaminaCost * (MagicActionStamina - 1) + Mathf.Round(pattern.ManaRatio * ManaDrawStamina);
         }
 
         // Wounds: +15% stamina and MP per wound; from the fourth wound a pattern fails 7% a wound (4: 7%, 5: 14%).
@@ -312,6 +332,7 @@ namespace SoulMercenaries
         {
             if (!actor.Alive) return;
             if (actor.DownTime > 0) actor.DownTime = Mathf.Max(0, actor.DownTime - dt);
+            if (actor.Untouchable > 0) actor.Untouchable = Mathf.Max(0, actor.Untouchable - dt);
             actor.Cooldown = Mathf.Max(0, actor.Cooldown - dt);
             actor.MoveTime = Mathf.Max(0, actor.MoveTime - dt);
             if (!(actor is SoulMercenary torn) || torn.Regenerates)
@@ -565,9 +586,18 @@ namespace SoulMercenaries
             // 위기의 일격: the lower the attacker's HP, the harder it hits
             float desperate = attacker.Stats.Total(StatType.LowHpDamage);
             if (desperate > 0) raw *= 1 + desperate * (1 - Mathf.Clamp01(attacker.Hp / Mathf.Max(1, attacker.Stats.Total(StatType.MaxHp))));
+            // 약점 사격·산산조각: a foe already under a status (burning, frozen, slowed …) is hit harder — not by the status's own ticking
+            float afflicted = attacker.Stats.Total(StatType.AfflictedDamage);
+            if (afflicted > 0 && hit.School != SoulDamageSchool.Other && target.Statuses.Count > 0) raw *= 1 + afflicted;
             // 치명타 (blows and spells, not a status's ticking)
             float crit = Mathf.Clamp01(attacker.Stats.Total(StatType.CritChance) + hit.CritBonus);
-            if (crit > 0 && hit.School != SoulDamageSchool.Other && random.NextDouble() < crit) { raw *= CritScale(attacker); result.Critical = true; }
+            if (crit > 0 && hit.School != SoulDamageSchool.Other && random.NextDouble() < crit)
+            {
+                raw *= CritScale(attacker); result.Critical = true;
+                // 피 냄새: a critical blow makes the next ones likelier for a while
+                float frenzy = attacker.Stats.Total(StatType.CritFrenzy);
+                if (frenzy > 0) attacker.AddTimedBuff(CritFrenzyKey, new[] { new SoulStatBonus { Stat = StatType.CritChance, Value = frenzy } }, CritFrenzyTime);
+            }
             float resist;
             if (hit.School == SoulDamageSchool.Physical)
             {
@@ -705,7 +735,11 @@ namespace SoulMercenaries
 
         // Each element on the weapon adds its value as damage (less the target's resist to it) and may bring its
         // status: fire burns, cold chills, lightning stuns briefly, earth slows, poison poisons, wind pushes.
-        // The status chance is 2% a point (a 최상급 +12 enchant: 24%).
+        // The status chance is 2% a point (a 최상급 +12 enchant: 24%); wind pushes at twice that.
+        // The statuses are the attacker's (By) so their ticking counts as its damage in the battle report.
+        public const float ElementStatusPerPoint = .02f, ElementBurnShare = .5f, ElementWindPush = .3f;
+        public const float ElementBurnTime = 4, ElementChillTime = 3, ElementStunTime = .6f, ElementSlowTime = 3, ElementPoisonTime = 5;
+
         static float ElementDamage(SoulCombatant attacker, SoulCombatant target, System.Random random, ref float knockback)
         {
             float total = 0;
@@ -714,15 +748,16 @@ namespace SoulMercenaries
                 float value = attacker.Stats.Total(stat);
                 if (value <= 0) continue;
                 total += value * (1 - ElementResist(target, kind));
-                float chance = value * .02f;
+                float chance = value * ElementStatusPerPoint;
+                string source = SoulStatRules.CombatName(stat);
                 switch (kind)
                 {
-                    case SoulDamageKind.Fire: ApplyStatus(target, SoulStatus.Burn, chance, 4, value * .5f, random); break;
-                    case SoulDamageKind.Cold: ApplyStatus(target, SoulStatus.Chill, chance, 3, 0, random); break;
-                    case SoulDamageKind.Lightning: ApplyStatus(target, SoulStatus.Stun, chance, .6f, 0, random); break;
-                    case SoulDamageKind.Stone: ApplyStatus(target, SoulStatus.Slow, chance, 3, 0, random); break;
-                    case SoulDamageKind.Poison: ApplyStatus(target, SoulStatus.Poison, chance, 5, 0, random); break;
-                    case SoulDamageKind.Wind: if (random.NextDouble() < chance * 2) knockback += .3f; break;
+                    case SoulDamageKind.Fire: ApplyStatus(target, SoulStatus.Burn, chance, ElementBurnTime, value * ElementBurnShare, random, 1, attacker, source); break;
+                    case SoulDamageKind.Cold: ApplyStatus(target, SoulStatus.Chill, chance, ElementChillTime, 0, random, 1, attacker, source); break;
+                    case SoulDamageKind.Lightning: ApplyStatus(target, SoulStatus.Stun, chance, ElementStunTime, 0, random, 1, attacker, source); break;
+                    case SoulDamageKind.Stone: ApplyStatus(target, SoulStatus.Slow, chance, ElementSlowTime, 0, random, 1, attacker, source); break;
+                    case SoulDamageKind.Poison: ApplyStatus(target, SoulStatus.Poison, chance, ElementPoisonTime, 0, random, 1, attacker, source); break;
+                    case SoulDamageKind.Wind: if (random.NextDouble() < chance * 2) knockback += ElementWindPush; break;
                 }
             }
             return total;
@@ -743,6 +778,8 @@ namespace SoulMercenaries
         public static float FatigueCostScale(SoulCombatant unit) => unit is SoulMercenary hero ? SoulFatigue.CostScale(hero.Fatigue) : 1f;
 
         public const float ExecuteThreshold = .35f;
+        public const string CritFrenzyKey = "trait_crit_frenzy";
+        public const float CritFrenzyTime = 3f;
 
         // 사냥 본능 (beastkin): melee hits on targets under 35% HP gain ExecuteBonus.
         public static float ExecuteScale(SoulCombatant attacker, SoulCombatant target, bool melee)

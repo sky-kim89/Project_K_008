@@ -40,6 +40,8 @@ public abstract class PopupBase : MonoBehaviour
     [Header("팝업 타입")]
     [SerializeField] PopupType _popupType;
     public PopupType PopupType => _popupType;
+    /// <summary>코드로 만든 팝업 틀(PopupManager.EnsureBuilt)에 타입을 붙인다.</summary>
+    internal void SetPopupType(PopupType type) => _popupType = type;
 
     [Header("애니메이션")]
     [SerializeField] PopupAnimation _openAnimation  = PopupAnimation.FadeScale;

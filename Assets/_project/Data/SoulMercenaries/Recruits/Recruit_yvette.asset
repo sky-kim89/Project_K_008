@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_yvette
+  m_EditorClassIdentifier: 
+  Id: yvette
+  DisplayName: "\uC774\uBCA0\uD2B8"
+  Template: {fileID: 11400000, guid: 6a22dc06edf939a4897609a81e33dedc, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uC21C\uBC31\uC758 \uAE30\uC0AC"
+  Concept: "\uC544\uD508 \uB3D9\uB8CC\uBD80\uD130 \uCC59\uAE41\uB2C8\uB2E4. \uC190\uC774
+    \uBB34\uB525\uB2C8\uB2E4."
+  Synopsis: "\uC804\uC7A5 \uAD6C\uD638\uC18C\uC5D0\uC11C \uBD80\uC0C1\uBCD1\uC744
+    \uB3CC\uBCF4\uB2E4 \uAE30\uC0AC\uAC00 \uB418\uC5C8\uB2E4. \uAC11\uC637 \uC704\uC5D0
+    \uB298 \uBD95\uB300\uB97C \uAC10\uC544 \uB2E4\uB2CC\uB2E4. \uC4F0\uB7EC\uC9C4
+    \uC0AC\uB78C\uC744 \uB450\uACE0\uB294 \uD55C \uAC78\uC74C\uB3C4 \uC6C0\uC9C1\uC774\uC9C0
+    \uC54A\uB294\uB2E4."
+  Up: 20
+  Down: 16
+  Stats:
+  - Stat: 20
+    Value: 6
+  - Stat: 17
+    Value: 3
+  - Stat: 16
+    Value: -2
+  Growth:
+  - Stat: 20
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 11ee15e1b9af662448886b3eb5475178, type: 2}
+  - {fileID: 11400000, guid: 49836b8a951f3254bbf3e58f415e28bb, type: 2}
+  - {fileID: 11400000, guid: 6b35070ac8c292645b4fd0e4d2ebe40c, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: a26efe36b5770d642865a210db909c7d, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair12#E8E0D0
+    Horns: 
+    Armor: BlueKnight
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

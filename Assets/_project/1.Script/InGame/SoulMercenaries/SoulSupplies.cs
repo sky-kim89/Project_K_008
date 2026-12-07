@@ -17,12 +17,16 @@ namespace SoulMercenaries
         public int ShopLevel;      // 0: never in the shop
         public int MaxStack = 5;   // per belt / pouch slot
         public bool Rare;          // the return scroll: drops only (and the odd wandering merchant)
+        public bool ExtremeOnly;   // sold only where death is final (최상), never found
         public int Priority;       // auto belt / pouch order (low first)
     }
 
     public static class SoulSupplies
     {
-        public const string HealPotion = "potion_heal", ReturnScroll = "scroll_return", CampKit = "camp_kit", SoulStone = "soul_stone", MendScroll = "scroll_mend";
+        public const string HealPotion = "potion_heal", ReturnScroll = "scroll_return", CampKit = "camp_kit", SoulStone = "soul_stone", MendScroll = "scroll_mend", ReviveScroll = "scroll_revive";
+        // 부활의 두루마리: the fallen comrade comes back with this share of its HP, read by itself once one has been down
+        // ReviveDelay seconds (a priest's 소생 gets the first chance).
+        public const float ReviveHealth = .4f, ReviveDelay = 3f;
 
         public static readonly SoulSupply[] All =
         {
@@ -54,6 +58,8 @@ namespace SoulMercenaries
                 Description = "정화 — 파티 전원의 상태이상을 모두 풀고 10초 동안 막음" },
             new SoulSupply { Id = MendScroll, Item = eItem.ScrollMend, Name = "봉합의 두루마리", Icon = "scroll_heal", Kind = SoulSupplyKind.Scroll, Price = 160, ShopLevel = 2, MaxStack = 3, Priority = 6,
                 Description = "부상 — 파티 전원의 부상 1 치료. 부상으로 탈출하기 직전이면 자동 탐험도 먼저 읽습니다" },
+            new SoulSupply { Id = ReviveScroll, Item = eItem.ScrollRevive, Name = "부활의 두루마리", Icon = "scroll_heal", Kind = SoulSupplyKind.Scroll, Price = 600, ShopLevel = 2, MaxStack = 2, ExtremeOnly = true, Priority = 5,
+                Description = "동료가 쓰러지면 3초 뒤 자동으로 읽습니다: 쓰러진 동료 1명이 최대 HP 40%로 되살아납니다 (보스 훈련소에서는 자동으로 읽지 않습니다)" },
             new SoulSupply { Id = ReturnScroll, Item = eItem.ScrollReturn, Name = "귀환의 두루마리", Icon = "scroll_return", Kind = SoulSupplyKind.Scroll, Price = 1500, ShopLevel = 0, MaxStack = 1, Rare = true, Priority = 8,
                 Description = "전투 중이 아닐 때만: 10초 동안 주문을 외워 파티 전원이 전리품을 들고 마을로 돌아갑니다. 전투가 시작되면 끊깁니다. 매우 귀합니다" },
             // tools
@@ -202,8 +208,8 @@ namespace SoulMercenaries
         }
 
         // Enhancement scrolls (fury, guard, …): read by whoever watches, straight from the store — never packed.
-        public static bool PlayerScroll(string id) { var def = Get(id); return def != null && def.Kind == SoulSupplyKind.Scroll && id != ReturnScroll && id != MendScroll; }
-        // What a party takes down as provisions: potions, tools, and the scrolls it reads itself (return, mending).
+        public static bool PlayerScroll(string id) { var def = Get(id); return def != null && def.Kind == SoulSupplyKind.Scroll && id != ReturnScroll && id != MendScroll && id != ReviveScroll; }
+        // What a party takes down as provisions: potions, tools, and the scrolls it reads itself (return, mending, revival).
         public static bool Packed(string id) => Get(id) != null && !PlayerScroll(id);
 
         public static readonly SoulSupplyKind[] BeltKinds = { SoulSupplyKind.Potion };

@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b201ebbbf2decd45b0626102d7fd6f2, type: 3}
+  m_Name: BossActionDeep_ferry_river_flood
+  m_EditorClassIdentifier: 
+  Skill: {fileID: 11400000, guid: 2f033ffe5e61bf64da3ac0ad4b4caf27, type: 2}
+  Frames:
+  - {fileID: -1217549940, guid: 219062fedc712f64b84bc0e7dc84be71, type: 3}
+  - {fileID: -1556515533, guid: 219062fedc712f64b84bc0e7dc84be71, type: 3}
+  - {fileID: -1180837694, guid: 219062fedc712f64b84bc0e7dc84be71, type: 3}
+  - {fileID: 1560689151, guid: 219062fedc712f64b84bc0e7dc84be71, type: 3}
+  - {fileID: 1640182306, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -1842552854, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  FlightFrames: []
+  TakeoffFrames: []
+  LandingFrames: []
+  FlightLoopStart: 0
+  FlightLoopCount: 0
+  Effects: {fileID: 0}
+  OriginForward: 0
+  PrepareFrames: 2
+  RecoveryFrames: 2
+  ActiveTime: 2.4
+  Recovery: 1
+  PulseInterval: 1
+  HitAtEnd: 0
+  HitEachTargetOnce: 0
+  Reverse: 0
+  Airborne: 0
+  RetargetZones: 0
+  ContactReach: 1.4
+  FlybyTime: 3.2
+  FlightLaneSpacing: 6
+  FlightFps: 8
+  WarningLead: 0
+  ApproachLead: 0
+  LandingRadius: 6
+  LandingPower: 3
+  LandingKnockback: 1.2
+  LandingAt: 0.8
+  InvulnerableFrom: 0.4
+  LandingSchool: 0
+  LandingKind: 1
+  SweepAngle: 0
+  Move: 0
+  Travel: 6
+  JumpHeight: 2
+  Volleys:
+  - At: 0
+    Power: 0.9
+    Shape: 2
+    Angle: 90
+    Width: 3
+    Spacing: 6.5
+    Phase: 0
+    Size: 0
+    Drag: 1.8
+    Grid: 0
+  - At: 1.15
+    Power: 0.9
+    Shape: 2
+    Angle: 0
+    Width: 3
+    Spacing: 6.5
+    Phase: 0.5
+    Size: 0
+    Drag: 1.8
+    Grid: 0
+  - At: 2.3
+    Power: 1.1
+    Shape: 2
+    Angle: 45
+    Width: 3.2
+    Spacing: 6.8
+    Phase: 0.25
+    Size: 0
+    Drag: 2.2
+    Grid: 0

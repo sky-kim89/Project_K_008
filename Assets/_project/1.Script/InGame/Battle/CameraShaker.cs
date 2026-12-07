@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 
 // ============================================================
@@ -47,6 +47,7 @@ public class CameraShaker : MonoBehaviour
     /// <summary>화면을 흔든다. amount 0.2 = 가벼운 타격, 0.6 = 큰 폭발.</summary>
     public static void Impulse(float amount)
     {
+        if (!BattleSettingsData.ScreenShake) return; // 설정: 화면 흔들림 끔
         var shaker = Ensure();
         if (shaker != null) shaker.Add(amount);
     }
@@ -57,6 +58,7 @@ public class CameraShaker : MonoBehaviour
     /// </summary>
     public static void Impulse(float amount, Vector3 worldPos)
     {
+        if (!BattleSettingsData.ScreenShake) return;
         var shaker = Ensure();
         if (shaker == null) return;
 

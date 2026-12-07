@@ -19,7 +19,11 @@ namespace SoulMercenaries
         public int Seed;                    // the day's dungeon it went into
         public bool Settled;                // back in the village (reported)
         public bool Challenge;              // through the boss portal
+        public int ChallengeDay = -1;      // the departure day identifies all parties in the same boss run
         public bool Tournament;             // the company's team in the tournament (SoulTournament): its match on screen, never in Away
+        // Put out by the dungeon (22:00, its time up): watched, that end is shown (SoulTripEndStage).
+        public string ThrownOut, ThrownNote;
+        public const string DayOver = "하루가 지났습니다";
 
         public bool Over => Session.Finished || Session.Defeated || Session.Recalled;
         // The last floor is cleared: the party waits below until it is thrown out.
@@ -31,11 +35,11 @@ namespace SoulMercenaries
             get
             {
                 var session = Session;
-                string floor = Wave > 0 ? $"{Wave}차 웨이브" : Challenge ? $"보스 포탈 {session.Floor}층" : $"{session.Floor}층";
+                string floor = Wave > 0 ? $"{Wave}차 웨이브" : Challenge ? $"보스 훈련소 {session.Floor}층" : $"{session.Floor}층";
                 if (session.Defeated) return "전멸";
                 if (session.Recalled) return Wave > 0 ? "탈출" : "귀환";
                 if (Wave > 0) return session.Finished ? $"{floor} 격퇴" : session.EscapeOrdered ? $"{floor} · 탈출 중" : session.Plan == SoulPartyPlan.Fallback ? $"{floor} · 후퇴 중" : $"{floor} · 방어 중";
-                if (Waiting) return "최종층 돌파 — 귀환 대기";
+                if (Waiting) return Challenge ? $"보스 훈련소 {session.Floor}층 도전 완료" : "최종층 돌파 — 귀환 대기";
                 if (session.Finished) return $"{floor} 돌파";
                 if (session.Plan == SoulPartyPlan.Stranded) return $"{floor} · 탐색 불가";
                 if (session.RecallLeft > 0 || session.Plan == SoulPartyPlan.Escape || session.Plan == SoulPartyPlan.Retreat) return $"{floor} · 탈출 중";
@@ -47,7 +51,7 @@ namespace SoulMercenaries
     }
 
     // Expeditions and the village clock (SoulClock): every open party can be down at once (six at most). A party leaves the
-    // roster while it is away (nothing in the village can touch it) and comes back at 19:00 — earlier if it
+        // roster while it is away (nothing in the village can touch it) and comes back by 22:00 — earlier if it
     // escapes or falls.
     public sealed partial class SoulCampaign
     {
@@ -63,7 +67,7 @@ namespace SoulMercenaries
         // The day's dungeon: every party that goes down the same day finds the same floors.
         public int WorldSeed;
         public int DaySeed => WorldSeed + SoulClock.Day(Clock) * 7919;
-        // Today's dungeon: every party going down today shares its floors (a new one after midnight).
+        // Today's dungeon: every party going down today shares its floors (a new one every morning).
         public SoulDungeonDay Today { get; private set; }
         // Everyone the company has, home or away (the guild's roster limit counts both).
         public int HeadCount { get { int count = Roster.Count; foreach (var trip in Away) count += trip.Party.Count; return count; } }
@@ -84,7 +88,7 @@ namespace SoulMercenaries
             int scrolls = Carried(party, SoulSupplies.MendScroll), kits = Carried(party, SoulSupplies.CampKit), camp = ExpeditionPerks().CampWounds;
             int small = party.Orders.PotionForWounds ? Carried(party, SoulSupplies.HealPotion) : 0, great = party.Orders.PotionForWounds ? Carried(party, "potion_greater") : 0;
             void Mend(int count) { for (int i = 0; i < wounds.Count; i++) wounds[i] = Mathf.Max(0, wounds[i] - count); }
-            int limit = SoulDungeonSession.RetreatWoundsFor(wounds.Count, small + great);
+            int limit = SoulDungeonSession.RetreatWoundsFor(wounds.Count, small + great, party.Orders.Strategy);
             while (wounds.Exists(count => count >= limit) && scrolls + kits + small + great > 0)
             {
                 if (scrolls > 0) { scrolls--; Mend(1); }
@@ -95,7 +99,7 @@ namespace SoulMercenaries
                     wounds[worst] = Mathf.Max(0, wounds[worst] - (great > 0 ? 2 : 1));
                     if (great > 0) great--; else small--;
                 }
-                limit = SoulDungeonSession.RetreatWoundsFor(wounds.Count, small + great);
+                limit = SoulDungeonSession.RetreatWoundsFor(wounds.Count, small + great, party.Orders.Strategy);
             }
             for (int i = 0; i < wounds.Count; i++) if (wounds[i] >= limit) stuck.Add(party.Members[i]);
             return stuck;
@@ -103,6 +107,8 @@ namespace SoulMercenaries
 
         string GateBlock(SoulParty party)
         {
+            if (DayResultPending != null) return "하루 정산을 확인해 주세요";
+            if (SoulClock.TimeOfDay(Clock) < SoulClock.Start || SoulClock.TimeOfDay(Clock) >= SoulClock.End) return "출정 시간은 08:00–22:00입니다";
             if (party.Members.Count == 0) return "파티원이 없습니다";
             if (party.Members.Exists(InTournament)) return "토너먼트 출전 중";
             if (WaveActive) return "웨이브 방어 중";
@@ -129,10 +135,12 @@ namespace SoulMercenaries
         public int ChallengedOn = -1;                                        // the day the boss portal was last used
         public readonly HashSet<int> ChallengeCleared = new HashSet<int>(); // floors whose boss the company has beaten
         public bool ChallengedToday => ChallengedOn == SoulClock.Day(Clock);
+        public int ChallengeFloorLimit => Mathf.Clamp(WavesCleared, 0, FinalFloor);
 
         public string ChallengeBlock(SoulParty party)
         {
-            if (Data.Dungeon == null || Data.Dungeon.ChallengeBosses == null || Data.Dungeon.ChallengeBosses.Length == 0) return "보스 포탈이 닫혀 있습니다";
+            if (Data.Dungeon == null || Data.Dungeon.ChallengeBosses == null || Data.Dungeon.ChallengeBosses.Length == 0) return "보스 훈련소가 닫혀 있습니다";
+            if (ChallengeFloorLimit == 0) return "1차 웨이브 격퇴 후 도전할 수 있습니다";
             if (ChallengedToday) return "오늘은 이미 도전했습니다";
             return GateBlock(party); // no turning back from a boss: no wound stops it
         }
@@ -145,6 +153,7 @@ namespace SoulMercenaries
             var sent = new List<SoulExpedition>();
             var going = parties.FindAll(party => party != null && ChallengeBlock(party) == null);
             if (going.Count == 0) return sent;
+            ChallengeResults.Clear();
             var hall = new SoulDungeonDay();
             foreach (var party in going)
             {
@@ -155,18 +164,20 @@ namespace SoulMercenaries
             return sent;
         }
 
-        // The party goes down with its belt and pouch (bought first with auto-buy) and its soul stones. The
+        // The party goes down with its provisions from owned stock and its soul stones. The
         // church's blessing goes with the first party that leaves. challenge: through the boss portal instead (`day`:
         // the halls it shares with the parties that went in with it).
         public SoulExpedition Depart(SoulParty party, int seed, SoulDungeonData dungeon = null, bool challenge = false, SoulDungeonDay day = null)
         {
             dungeon = dungeon != null ? dungeon : Data.Dungeon;
             if (party == null || IsAway(party) || party.Members.Count == 0 || dungeon == null) return null;
+            if (challenge && ChallengeBlock(party) != null) return null;
+            DoseElixirs(party); // 연금술 공방: each member drinks the party's elixirs on the way down
             foreach (var hero in party.Members)
-                if (Blessing != null) hero.Buffs[BlessingKey] = Blessing.Bonuses;
+                if (Blessing != null) hero.Buffs[BlessingKey] = BlessingBonuses(Blessing);
             Blessing = null; // spent on this party
             var expedition = Launch(party, party.Members, seed, dungeon, challenge, null, day ?? (challenge ? new SoulDungeonDay() : Today ?? (Today = new SoulDungeonDay())));
-            Changed(challenge ? $"{expedition.Name} 보스 포탈 도전! — {SoulClock.HourMinute(expedition.ReturnAt)} 귀환"
+            Changed(challenge ? $"{expedition.Name} 보스 훈련소 도전! — {SoulClock.HourMinute(expedition.ReturnAt)} 귀환"
                 : $"{expedition.Name} 출정! — 목표 {party.TargetFloor}층 {SoulParty.ModeName(party.TargetMode)} · 던전 시간 {SoulClock.DungeonHoursLeft(Clock, expedition.ReturnAt):0}시간, {SoulClock.HourMinute(expedition.ReturnAt)} 귀환");
             return expedition;
         }
@@ -183,7 +194,7 @@ namespace SoulMercenaries
             }
             var expedition = new SoulExpedition
             {
-                Number = party.Number, Squad = party, Seed = seed, Challenge = challenge, Wave = wave?.Number ?? 0,
+                Number = party.Number, Squad = party, Seed = seed, Challenge = challenge, ChallengeDay = challenge ? SoulClock.Day(Clock) : -1, Wave = wave?.Number ?? 0,
                 ReturnAt = wave != null ? float.MaxValue : SoulClock.ReturnTime(Clock),
             };
             expedition.Party.AddRange(members);
@@ -191,19 +202,24 @@ namespace SoulMercenaries
             var session = new SoulDungeonSession(dungeon, Rules, expedition.Party, seed + 101, wave?.Number ?? 1, 0, day, challenge, wave)
             {
                 Orders = party.Orders,
-                TargetFloor = challenge ? SoulDungeonSession.FinalFloor : party.TargetFloor, TargetMode = challenge || wave != null ? SoulExploreMode.Hunt : party.TargetMode,
+                ChallengeLimit = challenge ? ChallengeFloorLimit : FinalFloor,
+                FinalFloor = FinalFloor,
+                JobBundles = JobBundles,
+                SoulCap = SoulCap,
+                TargetFloor = challenge ? ChallengeFloorLimit : party.TargetFloor, TargetMode = challenge || wave != null ? SoulExploreMode.Hunt : party.TargetMode,
                 ExploreMode = wave != null ? SoulExploreMode.Hunt : SoulExploreMode.Advance, // on the way down: straight for the portal (a pathfinder knows it)
             };
             if (challenge)
-                for (int floor = 1; floor <= SoulDungeonSession.FinalFloor; floor++) if (!ChallengeCleared.Contains(floor)) session.ChallengeFirsts.Add(floor);
+                for (int floor = 1; floor <= ChallengeFloorLimit; floor++) if (!ChallengeCleared.Contains(floor)) session.ChallengeFirsts.Add(floor);
             expedition.Session = session;
             if (wave == null) session.AutoExplore = BattleSettingsData.AutoExplore;
             session.Perks = ExpeditionPerks();
+            Away.Add(expedition);
             Pack(party, session);
             session.AddFreeStones(session.Perks.FreeStones); // 영혼석 보급
             session.AddFreeKits(session.Perks.FreeKits);     // 야영 보급
             foreach (var hero in members) { PauseDrill(hero); Roster.Remove(hero); } // a drill waits until it is back
-            Away.Add(expedition);
+            Changed();
             return expedition;
         }
 
@@ -211,28 +227,62 @@ namespace SoulMercenaries
         // the frame budget lasts; the watched one every frame (smooth), at the village's slowed pace.
         public void Advance(float realSeconds, float budgetMs = 8f)
         {
+            if (DayResultPending != null) return;
             bool watching = Watching != null && !Watching.Settled;
             // (a tournament match runs on the village's own time: watching it does not slow the village)
-            float minutes = realSeconds * (watching && !Watching.Tournament ? SoulClock.WatchRate : 1f);
-            int day = SoulClock.Day(Clock);
+            float minutes = Mathf.Min(Mathf.Max(0, realSeconds) * (watching && !Watching.Tournament ? SoulClock.WatchRate : 1f), Mathf.Max(0, SoulClock.DayEnd(Clock) - Clock));
             int hour = Mathf.FloorToInt(Clock / 60);
             Clock += minutes;
-            if (SoulClock.Day(Clock) != day) NewDay();
             MendAtHome(Mathf.FloorToInt(Clock / 60) - hour);
             RestAtHome(minutes / 60f);
             FinishDrills();
             FinishTreatments();
             var budget = System.Diagnostics.Stopwatch.StartNew();
             TickTournament(minutes, budget, budgetMs);
-            if (Away.Count == 0) return;
+            if (Away.Count == 0) { if (Clock >= SoulClock.DayEnd(Clock)) CloseDay(); return; }
             var parties = Away.ToArray();
             turn = (turn + 1) % parties.Length;
             for (int i = 0; i < parties.Length; i++)
             {
                 var trip = parties[(turn + i) % parties.Length];
-                if (HoldWave(trip)) continue; // the boss's entrance first: the field stands still
+                if (HoldWave(trip) || HoldBoss(trip)) continue; // the boss's entrance first: the field stands still
                 Run(trip, minutes * SoulClock.DungeonRate, trip == Watching, budget, budgetMs);
             }
+            // Move the whole hall only after all parties' last combat events have been counted.
+            foreach (var trip in parties)
+                if (!trip.Settled && trip.Challenge && trip.Session.Finished)
+                {
+                    if (trip.Session.HasNextFloor) NextFloor(trip);
+                    else
+                    {
+                        var shared = trip.Session.Shared;
+                        foreach (var ally in Away.ToArray())
+                            if (ally.Challenge && ally.Session.Shared == shared && ally.Session.Finished) Return(ally);
+                    }
+                }
+            if (Clock >= SoulClock.DayEnd(Clock)) CloseDay();
+        }
+
+        // 보스 등장 on screen (SoulBossStage): the watched party has just met a boss (in the dungeon, through the boss
+        // portal) — its floor, every party and monster on it, stands still until the show is over (ReleaseBoss).
+        // Unwatched parties meet theirs without a stop. Not saved.
+        public SoulMonster BossEntrance { get; private set; }
+        SoulDungeonSession.SharedFloor bossFloor;
+        float bossHeldAt;
+        public const float MaxBossHold = 12f; // real seconds: a show nobody takes up lets the floor go by itself
+        public bool BossHeldOn(SoulDungeonSession session) => BossEntrance != null && session != null && session.Shared == bossFloor;
+        public void KeepBoss() => bossHeldAt = Time.realtimeSinceStartup; // the show has begun: the clock from there
+        public void ReleaseBoss() { BossEntrance = null; bossFloor = null; }
+
+        bool HoldBoss(SoulExpedition trip)
+        {
+            if (BossEntrance == null) return false;
+            if (Watching == null || Watching.Settled || Watching.Session.Shared != bossFloor || Time.realtimeSinceStartup - bossHeldAt > MaxBossHold)
+            {
+                ReleaseBoss();
+                return false;
+            }
+            return trip.Session.Shared == bossFloor;
         }
 
         void Run(SoulExpedition trip, float seconds, bool watched, System.Diagnostics.Stopwatch budget, float budgetMs)
@@ -242,19 +292,30 @@ namespace SoulMercenaries
             trip.Backlog = trip.Over ? 0 : Mathf.Min(trip.Backlog + seconds, MaxBacklog);
             while (!trip.Over && trip.Backlog > (watched ? 0 : Step - 1e-4f) && (watched || budget.Elapsed.TotalMilliseconds < budgetMs))
             {
+                if (session.MeetBoss() is SoulMonster met && watched)
+                {
+                    BossEntrance = met; bossFloor = session.Shared; bossHeldAt = Time.realtimeSinceStartup; // the show first
+                    trip.Backlog = 0;
+                    break;
+                }
                 float dt = Mathf.Min(trip.Backlog, Step);
+                float explored = session.DungeonMinutes;
                 session.Tick(dt);
+                if (!session.Wave) TodayResult.DungeonMinutes += session.DungeonMinutes - explored;
                 trip.Backlog -= dt;
             }
             // Under automatic control the party goes down by itself (it only reaches the exit when fit to fight).
             // A retreating party goes home through the portal it reached instead of down.
             if (trip.Wave > 0) { if (trip.Over) Settle(trip); return; } // a wave: over when the fight is, or it has run from it
-            if (session.Finished && (session.Plan == SoulPartyPlan.Retreat || trip.Challenge && !session.HasNextFloor)) Escape(trip); // (the boss portal's last floor: home)
+            if (trip.Challenge && session.Finished) return; // the entire hall moves together after this frame's simulation
+            if (session.Finished && session.Plan == SoulPartyPlan.Retreat) Escape(trip);
             else if (session.HasNextFloor && session.AutoControl) NextFloor(trip);
             else if (session.Defeated || session.Recalled) Settle(trip);
             if (!trip.Settled && Clock >= trip.ReturnAt)
             {
                 trip.Session.LeaveDungeon("던전의 시간이 다 되었습니다 — 던전 밖으로 튕겨 나갑니다");
+                trip.ThrownOut = Clock >= SoulClock.DayEnd(Clock) ? SoulExpedition.DayOver : "원정 시간이 끝났습니다";
+                trip.ThrownNote = "던전 밖으로 나왔습니다";
                 Settle(trip);
             }
         }
@@ -280,13 +341,15 @@ namespace SoulMercenaries
             }
         }
 
-        // Midnight: everyone out, the dungeon starts over.
+        // 22:00: every dungeon expedition comes home before the night is skipped.
         void ClearDungeon()
         {
             foreach (var trip in Away.ToArray())
             {
                 if (trip.Wave > 0) continue; // the village's own fight goes on
-                trip.Session.LeaveDungeon("자정 — 던전이 초기화되어 밖으로 나왔습니다");
+                trip.Session.LeaveDungeon("22:00 — 오늘의 던전 탐험을 마쳤습니다");
+                trip.ThrownOut = SoulExpedition.DayOver;
+                trip.ThrownNote = "던전이 새로 바뀌어 밖으로 나왔습니다";
                 Settle(trip);
             }
             Today = null;
@@ -296,7 +359,13 @@ namespace SoulMercenaries
         {
             var old = trip.Session;
             if (trip.Settled || !old.HasNextFloor) return;
-            trip.Session = old.NextFloor(trip.Seed + (old.Floor + 1) * 101); // the day's floor: the same for every party
+            var going = trip.Challenge ? Away.FindAll(ally => ally.Challenge && ally.Session.Shared == old.Shared && ally.Session.HasNextFloor)
+                : new List<SoulExpedition> { trip };
+            foreach (var ally in going)
+            {
+                ally.Session = ally.Session.NextFloor(ally.Seed + (old.Floor + 1) * 101);
+                ally.Backlog = 0;
+            }
         }
 
         // The village's 탈출: the party is told to head for the way out, on its feet (again: it carries on). Nothing
@@ -326,7 +395,7 @@ namespace SoulMercenaries
 
         // The party comes back up: loot, gold, stones and potions left, quest progress. Whoever fell down there is
         // carried home with FallenWounds wounds (everything it had kept) — at 최상 it is dead, gone for good with
-        // everything it carried (equipment, absorbed souls).
+        // everything it carried (equipment, absorbed souls), unless it fell in the boss portal (Kills).
         public List<string> Return(SoulExpedition trip)
         {
             var session = trip.Session;
@@ -334,12 +403,17 @@ namespace SoulMercenaries
             Away.Remove(trip);
             trip.Settled = true;
             Expeditions++;
-            MakeReport(trip);
+            var tripReport = MakeReport(trip);
+            TodayResult.Trips++;
+            TodayResult.Gear += session.Tally.Items.Count;
+            TodayResult.Souls += session.Vault.Count + session.Tally.Absorbed.Count + session.Stash.FindAll(drop => drop.Preserved).Count;
+            foreach (var member in tripReport.Heroes) TodayResult.Kills += member.Kills;
             foreach (int floor in session.ChallengeWins) ChallengeCleared.Add(floor);
             Wallet.Add(eItem.Gold, session.Gold);
             // what the party found and nobody wore yet: one last look for who needs it (those who fell too, unless at
             // 최상); the rest goes to the storehouse
-            var takers = trip.Party.FindAll(hero => session.Mercenaries.Contains(hero) && hero.Alive || !Permadeath);
+            bool kills = Kills(trip.Challenge);
+            var takers = trip.Party.FindAll(hero => session.Mercenaries.Contains(hero) && hero.Alive || !kills);
             for (int i = session.Inventory.Count - 1; i >= 0; i--)
             {
                 var item = session.Inventory[i];
@@ -350,6 +424,7 @@ namespace SoulMercenaries
                 report.Add($"{taker.Name}: {item.Name} 장착");
             }
             Inventory.AddRange(session.Inventory);
+            session.FeastOnLeftovers(); // 영혼 포식: a 영혼술사 still standing eats the loose souls
             foreach (var drop in session.Stash) if (drop.Preserved) session.Vault.Add(drop.Soul); // (a stone holds its soul even when the party fell)
             session.Stash.Clear();
             Vault.AddRange(session.Vault);
@@ -362,7 +437,8 @@ namespace SoulMercenaries
             foreach (var hero in trip.Party)
             {
                 FloorsCleared = Mathf.Max(FloorsCleared, hero.HighestFloorCleared);
-                SoulCondition.Spend(hero, trip.Wave > 0, ConditionSpendScale);
+                ClearElixirs(hero); // out of the dungeon: the elixirs wear off
+                if (trip.Wave > 0) SoulCondition.SpendWave(hero, ConditionSpendScale);
                 if (session.Mercenaries.Contains(hero) && hero.Alive)
                 {
                     Roster.Add(hero); // still in its party: ready to go again together
@@ -375,7 +451,7 @@ namespace SoulMercenaries
                     RestoreAll(hero);
                     continue;
                 }
-                if (!Permadeath)
+                if (!kills)
                 {
                     Roster.Add(hero); // carried out: back in the village, badly hurt
                     hero.Buffs.Remove(BlessingKey);
@@ -388,19 +464,27 @@ namespace SoulMercenaries
                     hero.Rebuild(Rules);
                     RestoreAll(hero);
                     report.Add($"{hero.Name} 쓰러짐 — 부상 {hero.Wounds}로 실려 왔습니다");
+                    Chronicle(hero, trip.Wave > 0 ? $"{trip.Wave}차 웨이브에서 쓰러짐" : $"{session.Floor}층에서 쓰러짐");
                     continue;
                 }
                 trip.Squad?.Members.Remove(hero);
                 Fallen.Add(hero.Name);
+                Chronicle(hero, trip.Wave > 0 ? $"{trip.Wave}차 웨이브에서 전사" : $"{session.Floor}층에서 전사");
                 Record(hero).Status = SoulRecordStatus.Fallen; // also those who fell on a floor above the last
                 report.Add($"{hero.Name} 사망 — 동료를 잃었습니다");
             }
             if (fled) report.Add($"{trip.Name} 웨이브에서 탈출 — 전원 부상 +{FleeWounds}");
             // back in their old places: the roster keeps the order people joined in (the codex's order)
             Roster.Sort((a, b) => Records.FindIndex(r => r.Id == a.Id).CompareTo(Records.FindIndex(r => r.Id == b.Id)));
-            ClearOverflow(report); // (the party is home: what it would wear is kept)
+            ClearOverflow(report, tripReport); // (the party is home: what it would wear is kept)
             AfterReturn(session, report);
-            if (Away.Count == 0) RepackLast();
+            SoulHall.Trip(this, trip, tripReport);
+            string guild = NoteGuildLevel();
+            if (guild != null) report.Add(SoulUi.Colored(guild, SoulUi.Good));
+            CountFeats(trip, tripReport);
+            var flags = NoteFlags();
+            if (flags != null) foreach (var news in flags) report.Add(SoulUi.Colored(news, SoulUi.Accent));
+
             Note(report);
             Changed(report.Exists(line => line.Contains("사망")) ? $"{trip.Name} 귀환 — 잃은 동료가 있습니다" : $"{trip.Name} 귀환");
             AfterWave(trip);

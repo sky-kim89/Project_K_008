@@ -25,12 +25,22 @@ public sealed class ConfirmPopup : PopupBase
 
     static BattleSettingsData Settings => UserDataManager.Instance.Get<BattleSettingsData>();
 
+    RectTransform _check;
+
     public static void Ask(string kind, string question, Action yes)
     {
         if (Settings != null && Settings.SkipsConfirm(kind)) { yes?.Invoke(); return; }
         var popup = PopupManager.Instance != null ? PopupManager.Instance.Open<ConfirmPopup>(PopupType.Confirm) : null;
         if (popup == null) { yes?.Invoke(); return; }
         popup.Show(kind, question, yes);
+    }
+
+    // A question asked every time (no "다시 묻지 않기"): the company wiped out (SoulVillageView).
+    public static void AskAlways(string question, Action yes)
+    {
+        var popup = PopupManager.Instance != null ? PopupManager.Instance.Open<ConfirmPopup>(PopupType.Confirm) : null;
+        if (popup == null) return;
+        popup.Show(null, question, yes);
     }
 
     void Show(string kind, string question, Action yes)
@@ -40,6 +50,7 @@ public sealed class ConfirmPopup : PopupBase
         _yes = yes;
         _skip = false;
         _tick.enabled = false;
+        _check.gameObject.SetActive(kind != null);
         _question.text = question;
     }
 
@@ -51,14 +62,14 @@ public sealed class ConfirmPopup : PopupBase
         SoulUi.Stretch(shade.rectTransform);
         shade.gameObject.AddComponent<Button>().onClick.AddListener(() => Close());
 
-        var window = SoulUi.Framed("Window", transform, SoulUi.PanelBg, SoulUi.Accent, 3);
+        var window = SoulUi.Framed("Window", transform, SoulUi.PanelBg, SoulUi.PanelBorder, 2);
         window.anchorMin = window.anchorMax = new Vector2(.5f, .5f);
         window.sizeDelta = new Vector2(1000, 480);
         window.GetComponent<Image>().raycastTarget = true;
         _question = SoulUi.Text(window, "", 28, Color.white, TextAlignmentOptions.Center);
         SoulUi.Place(_question.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(36, -250), new Vector2(-36, -32));
 
-        var check = SoulUi.Rect("DontAsk", window);
+        var check = _check = SoulUi.Rect("DontAsk", window);
         SoulUi.Place(check, Vector2.zero, Vector2.zero, new Vector2(36, 136), new Vector2(500, 216));
         check.gameObject.AddComponent<Image>().color = Color.clear;
         var box = SoulUi.Framed("Box", check, SoulUi.SlotBg, SoulUi.PanelBorder, 2);
@@ -71,13 +82,13 @@ public sealed class ConfirmPopup : PopupBase
 
         var no = SoulUi.Button(window, "아니오", SoulUi.TabInactive, () => Close(), 22);
         SoulUi.Place((RectTransform)no.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-280, 28), new Vector2(-36, 108));
-        var ok = SoulUi.Button(window, "예", new Color(.2f, .5f, .28f), Accept, 22);
+        var ok = SoulUi.Button(window, "예", SoulUi.Confirm, Accept, 22);
         SoulUi.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-540, 28), new Vector2(-296, 108));
     }
 
     void Accept()
     {
-        if (_skip && Settings != null)
+        if (_skip && _kind != null && Settings != null)
         {
             Settings.SetSkipConfirm(_kind, true);
             UserDataManager.Instance.RequestSave();

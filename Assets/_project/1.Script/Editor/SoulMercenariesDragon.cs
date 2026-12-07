@@ -84,9 +84,10 @@ public static partial class SoulMercenariesContentCreator
             }
             bool fire = air || id == "breath" || id == "sweep" || id == "meteors" || id == "pools" || id == "cataclysm";
             var skill = Asset("BossSkillDragon_" + id, (SoulActiveSkillData s) => {
-                s.SkillName = title; s.SoulId = "boss_dragon_" + id; s.Description = "심연의 고룡 전용 행동";
+                s.SkillName = title; s.SoulId = "boss_dragon_" + id;
+                s.Description = id == "cataclysm" ? "포효로 지각을 중심부터 외곽까지 세 차례 붕괴시킨 뒤, 중심의 피난 공간을 남기고 광역 화염을 분출합니다." : "심연의 고룡 전용 행동";
                 s.Trigger = SoulTrigger.InRange; s.Range = 26; s.CastTime = windup + active + recovery;
-                s.Cooldown = 0; s.Costs = Array.Empty<SoulResourceCost>(); s.BookTier = 0;
+                s.Cooldown = id == "cataclysm" ? 24 : 0; s.Costs = Array.Empty<SoulResourceCost>(); s.BookTier = 0;
                 s.DamageSchool = fire ? SoulDamageSchool.Magic : SoulDamageSchool.Physical;
                 s.DamageKind = fire ? SoulDamageKind.Fire : SoulDamageKind.Impact;
                 s.Damage = Value(0, Term(StatType.Attack, power));
@@ -101,7 +102,8 @@ public static partial class SoulMercenariesContentCreator
                 s.Status = fire ? Afflict(SoulStatus.Burn, .3f, 2, .015f) : new SoulStatusApply();
                 s.Knockback = id == "gust" ? 3.5f : id == "leap" ? 2 : id == "charge" ? 3 : 0;
             });
-            var motion = Asset("BossActionDragon_" + id, (SoulBossActionData a) => {
+            void ConfigureMotion(SoulBossActionData a)
+            {
                 a.Skill = skill; a.Frames = allFrames[air ? "rise" : id == "pools" ? "meteors" : id]; a.PrepareFrames = 3; a.RecoveryFrames = 2;
                 a.Airborne = air; a.RetargetZones = air || id == "meteors";
                 a.FlightFrames = air ? allFrames["glide"] : Array.Empty<Sprite>();
@@ -117,7 +119,10 @@ public static partial class SoulMercenariesContentCreator
                 a.ContactReach = 2.2f;
                 a.SweepAngle = sweep;
                 a.OriginForward = skill.Line ? 3.8f : 0;
-            });
+            }
+            SoulBossActionData motion = id == "cataclysm"
+                ? Asset("BossActionDragon_" + id, (SoulDragonCataclysmActionData a) => ConfigureMotion(a))
+                : Asset("BossActionDragon_" + id, (SoulBossActionData a) => ConfigureMotion(a));
             return Asset("TelegraphDragon_" + id, (SoulTelegraphData t) => {
                 t.Id = "dragon_" + id; t.SkillName = title; t.Action = motion;
                 t.Shape = shape; t.Anchor = anchor; t.Size = size; t.Width = width;
@@ -138,7 +143,7 @@ public static partial class SoulMercenariesContentCreator
         var charge = Action("charge", "뿔 돌진", B, A, 4.4f, 5, .65f, .38f, .65f, .24f, .0125f, SoulBossMove.Charge, 16);
         var gust = Action("gust", "날갯짓 후퇴", F, A, 8, 130, .55f, .45f, .5f, .12f, move: SoulBossMove.Retreat, travel: 5);
         var leap = Action("leap", "비상 강하", C, T, 5.5f, 1, .95f, .7f, .8f, .3f, move: SoulBossMove.Leap, travel: 15, endHit: true);
-        var cataclysm = Action("cataclysm", "왕좌의 대재앙", SoulAreaShape.Ring, S, 14, 4.3f, 1.4f, .3f, 1.1f, .42f, endHit: true);
+        var cataclysm = Action("cataclysm", "왕좌의 대재앙", SoulAreaShape.Ring, S, 14, 4.3f, 2.2f, 3.45f, 1.4f, .42f, .1f);
         var skyFlame = Action("sky_flame", "비행 화염 장판", B, S, 34, 11, 2.1f, 4.8f, 2.4f, .18f, 2.4f);
         var skyBomb = Action("sky_bomb", "공중 폭격", C, T, 4.8f, 1, 2.1f, 4.8f, 2.4f, .16f, 2.4f, zones: 5);
         // 기여도: bites and claws for whoever hugs it, charge and leap for those who keep away, fire from the sky on a

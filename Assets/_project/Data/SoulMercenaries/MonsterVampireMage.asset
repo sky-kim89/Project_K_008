@@ -29,7 +29,7 @@ MonoBehaviour:
   Passives: []
   Height: 1.8
   Weight: 65
-  Experience: 8
+  Experience: 9
   Gold: 5
   DroppedSoul: {fileID: 11400000, guid: 88bd12ebe1c637d49a2dcb5f0e3eddf5, type: 2}
   Guardian: 0
@@ -39,9 +39,15 @@ MonoBehaviour:
   Telegraphs: []
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uD761\uD608 \uB9C8\uB3C4\uC0AC"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Vampire
     Head: Vampire

@@ -30,7 +30,7 @@ MonoBehaviour:
   Passives: []
   Height: 1.9
   Weight: 100
-  Experience: 8
+  Experience: 10
   Gold: 5
   DroppedSoul: {fileID: 11400000, guid: 3daef82e8b83b4f408f6fab3ca63f252, type: 2}
   Guardian: 0
@@ -40,9 +40,15 @@ MonoBehaviour:
   Telegraphs: []
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uB291\uB300\uC778\uAC04"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Werewolf
     Head: Werewolf

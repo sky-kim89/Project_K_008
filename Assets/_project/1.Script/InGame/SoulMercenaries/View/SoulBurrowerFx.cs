@@ -20,19 +20,91 @@ namespace SoulMercenaries
             }
             if (evt.Phase == SoulFxPhase.Victim)
             {
-                SoulFx.Anim(fx, SoulFxArt.Nova(SoulFxPalette.Stone), SoulWorldView.ToWorld(evt.Point), 1.1f, 24, SoulFx.High);
+                bool heavy = action.Kind != SoulBurrowerMove.Dust && action.Kind != SoulBurrowerMove.Combo;
+                SoulBossHitFx.Victim(fx, target != null ? target.BodyPosition : SoulWorldView.ToWorld(evt.Point), SoulFxPalette.Stone, SoulFxArt.Rock,
+                    Earth, Earth * .5f, heavy);
                 return true;
             }
             if (evt.Phase == SoulFxPhase.Land)
             {
                 Vector3 point = SoulWorldView.ToWorld(evt.Point);
-                if (action.Kind == SoulBurrowerMove.Combo) point += new Vector3(evt.Direction.x, -evt.Direction.y) * evt.Amount * .55f;
-                if (action.Kind == SoulBurrowerMove.Plough && actor != null) point = SoulWorldView.ToWorld(actor.Unit.Position);
-                SoulFx.Particles(fx, SoulFxArt.Rock, point + Vector3.up * .3f,
-                    action.Kind == SoulBurrowerMove.Collapse ? 28 : 12, 5, new Color(.6f, .48f, .3f), new Color(.3f, .28f, .25f), .5f, 5, .2f);
-                CameraShaker.Impulse(action.Kind == SoulBurrowerMove.Collapse ? .45f + evt.BossPulse * .1f : .18f, point);
+                Vector3 way = new Vector3(evt.Direction.x, -evt.Direction.y).normalized;
+                float rotation = Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg;
+                switch (action.Kind)
+                {
+                    case SoulBurrowerMove.Combo:
+                        // a digging claw rakes the floor: gashes, a burst of grit, a crack
+                        point += way * evt.Amount * .55f;
+                        SoulBossFx.GroundImpact(fx, point, 2, Earth, 1);
+                        SoulFx.Anim(fx, SoulFxArt.Claw(SoulFxPalette.Stone), point + Vector3.up * .3f, 2.8f, 26, SoulFx.High, new Color(1, .95f, .85f), true, angle: rotation);
+                        SoulBossHitFx.Scorch(fx, point, 2.4f, SoulFxPalette.Stone, .7f);
+                        CameraShaker.Impulse(.28f, point);
+                        break;
+                    case SoulBurrowerMove.Plough:
+                        // the body ploughs ahead through rock: a bow wave of rubble and dust
+                        if (actor != null) point = SoulWorldView.ToWorld(actor.Unit.Position);
+                        SoulBossFx.GroundImpact(fx, point + way, 2.2f, Earth, 1.2f);
+                        SoulFx.Anim(fx, SoulFxArt.Gust(SoulFxPalette.Smoke), point + way * 1.5f, 3.4f, 22, SoulFx.Air, new Color(.8f, .7f, .55f, .8f), angle: rotation);
+                        SoulFx.Particles(fx, SoulFxArt.Rock, point + way, 16, 6, Earth, Earth * .5f, .5f, 6, .14f, rotation, 90, spin: true);
+                        CameraShaker.Impulse(.35f, point);
+                        break;
+                    case SoulBurrowerMove.Throw:
+                        // the boulder smashes down: shock ring, crack, rock chips flung wide
+                        SoulBossFx.GroundImpact(fx, point, evt.Amount * 1.2f, Earth, 1.4f);
+                        SoulFx.Anim(fx, SoulFxArt.Nova(SoulFxPalette.Stone), point, evt.Amount * 2.4f, 22, SoulFx.Air, new Color(1, .95f, .85f, .9f), true);
+                        SoulBossHitFx.Ring(fx, point, evt.Amount, new Color(.85f, .75f, .55f, .8f));
+                        SoulBossHitFx.Scorch(fx, point, evt.Amount * 2.4f, SoulFxPalette.Stone);
+                        CameraShaker.Impulse(.42f, point);
+                        break;
+                    case SoulBurrowerMove.Rift:
+                        // the ground vein bursts along its stretch: a crack runs it, stone spikes jut up, dust hangs
+                        SoulFx.Anim(fx, SoulFxArt.Fissure(SoulFxPalette.Stone), point, evt.Amount, 18, SoulFx.Ground, null, false, angle: rotation, height: evt.AreaWidth);
+                        for (float along = .6f; along < evt.Amount; along += 1.3f)
+                        {
+                            SoulFx.Anim(fx, SoulFxArt.Spikes(SoulFxPalette.Stone), point + way * along, evt.AreaWidth * 1.3f, 16, SoulFx.Air);
+                            SoulFx.Particles(fx, SoulFxArt.Rock, point + way * along, 3, 4, Earth, Earth * .5f, .45f, 7, .11f, 90, 60, spin: true);
+                        }
+                        SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), point + way * evt.Amount * .5f, evt.Amount, 12, SoulFx.Air, new Color(.85f, .75f, .6f, .55f));
+                        CameraShaker.Impulse(.3f + evt.BossPulse * .05f, point);
+                        break;
+                    case SoulBurrowerMove.Burrow:
+                        // it bursts up out of the floor: the ground erupts, a ring, rubble thrown high
+                        SoulBossFx.GroundImpact(fx, point, Mathf.Min(3, evt.Amount) * 1.2f, Earth, 1.5f);
+                        SoulFx.Anim(fx, SoulFxArt.Spikes(SoulFxPalette.Stone), point, evt.Amount * 1.6f, 16, SoulFx.Air);
+                        SoulBossHitFx.Ring(fx, point, evt.Amount, new Color(.85f, .75f, .55f, .8f), .3f);
+                        SoulBossHitFx.Scorch(fx, point, evt.Amount * 2.4f, SoulFxPalette.Stone, 1.4f);
+                        SoulFx.Particles(fx, SoulFxArt.Rock, point, 18, 7, Earth, Earth * .5f, .7f, 9, .14f, 90, 70, spin: true);
+                        CameraShaker.Impulse(.5f, point);
+                        break;
+                    case SoulBurrowerMove.Dust:
+                        // petrifying dust billows where the breath reaches
+                        SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), point + way * evt.Amount * .6f, evt.Amount * .7f, 12, SoulFx.Air, new Color(.8f, .78f, .7f, .55f))?.Rise(.2f);
+                        CameraShaker.Impulse(.08f, point);
+                        break;
+                    case SoulBurrowerMove.Collapse:
+                        // a slab of ceiling crashes down: the floor breaks, dust rolls out, each slab heavier than the last
+                        point += way * evt.Amount * .5f;
+                        SoulBossFx.GroundImpact(fx, point, evt.AreaWidth * 1.3f, Earth, 1.6f);
+                        SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), point, evt.Amount * 1.1f, 10, SoulFx.Air, new Color(.85f, .75f, .6f, .7f))?.Grow(1.3f);
+                        SoulBossHitFx.Ring(fx, point, evt.AreaWidth * 1.2f, new Color(.85f, .75f, .55f, .85f), .3f);
+                        SoulBossHitFx.Scorch(fx, point, evt.Amount * 1.1f, SoulFxPalette.Stone, 1.6f);
+                        SoulFx.Particles(fx, SoulFxArt.Rock, point + Vector3.up * .5f, 20, 6, Earth, Earth * .5f, .7f, 8, .15f, spin: true);
+                        CameraShaker.Impulse(.55f + evt.BossPulse * .1f, point);
+                        break;
+                }
             }
             return true;
+        }
+
+        static readonly Color Earth = new Color(.65f, .53f, .38f);
+
+        // the floor rumbles before the heavy moves; the boulder and the dust gather first
+        public override void PlayWindup(Transform fx, SoulCombatEvent evt, SoulUnitView actor)
+        {
+            if (!(actor?.Unit is SoulMonster boss) || !(boss.BossCast?.Action is SoulBurrowerActionData action)) return;
+            if (action.Kind == SoulBurrowerMove.Throw) SoulBossChargeFx.Gather(fx, actor, "claw", Earth, SoulFxArt.Rock, false);
+            else if (action.Kind == SoulBurrowerMove.Dust) SoulBossChargeFx.Gather(fx, actor, "mouth", new Color(.85f, .82f, .72f), SoulFxArt.Mote, false);
+            else SoulBossChargeFx.Rumble(fx, actor, Earth);
         }
     }
 
@@ -41,6 +113,7 @@ namespace SoulMercenaries
     {
         SoulUnitView actor; SoulBossCast cast; SoulBurrowerActionData action; SoulBurrowerFx art;
         SpriteRenderer[] pieces; MeshRenderer dustSurface; Vector3 launchPoint; bool launched;
+        Vector3 lastTrail; bool trailed;
         public static void Spawn(Transform parent, SoulUnitView actor, SoulBurrowerFx art)
         {
             var root = new GameObject("Burrower Sequence"); root.transform.SetParent(parent, false);
@@ -76,6 +149,17 @@ namespace SoulMercenaries
             if (actor == null || !actor.Unit.Alive || ((SoulMonster)actor.Unit).BossCast != cast) { Destroy(gameObject); return; }
             if (dustSurface != null) dustSurface.enabled = false;
             float elapsed = cast.Elapsed;
+            if (action.Kind == SoulBurrowerMove.Burrow
+                && elapsed >= cast.WindUp && elapsed < cast.WindUp + action.ActiveTime)
+            {
+                Vector3 point = SoulWorldView.ToWorld(actor.Unit.Position);
+                if (!trailed || Vector3.Distance(lastTrail, point) >= .7f)
+                {
+                    SoulFx.Anim(transform.parent, SoulFxArt.Puff(SoulFxPalette.Smoke), point, 2, 20, SoulFx.Ground + 1,
+                        new Color(.65f, .55f, .4f, .4f));
+                    lastTrail = point; trailed = true;
+                }
+            }
             for (int i = 0; i < pieces.Length; i++)
             {
                 var render = pieces[i];
@@ -122,6 +206,8 @@ namespace SoulMercenaries
                 {
                     if (age < 0 || age > .55f) continue;
                     bool rift = action.Kind == SoulBurrowerMove.Rift;
+                    if (action.Kind == SoulBurrowerMove.Combo)
+                        centre = SoulWorldView.ToWorld(area.Origin + direction * area.Size * .55f);
                     Draw(render, rift ? art.Rift : art.Dust, rift ? 2 : 0, Mathf.Min(3, Mathf.FloorToInt(age * 8)), centre,
                         new Vector2(rift ? area.Size : 3.2f, rift ? area.Width : 2), direction, Mathf.Clamp01((.55f - age) * 4));
                 }

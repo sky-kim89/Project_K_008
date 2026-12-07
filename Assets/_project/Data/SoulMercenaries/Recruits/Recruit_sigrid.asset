@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_sigrid
+  m_EditorClassIdentifier: 
+  Id: sigrid
+  DisplayName: "\uC2DC\uADF8\uB9AC\uB4DC"
+  Template: {fileID: 11400000, guid: e8e76b69a7504e647b1f52d131998572, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uB1CC\uAC80"
+  Concept: "\uBC88\uAC1C\uCC98\uB7FC \uBE60\uB974\uAC8C \uBCB1\uB2C8\uB2E4. \uBAB8\uC740
+    \uC57D\uD569\uB2C8\uB2E4."
+  Synopsis: "\uD3ED\uD48D\uC6B0 \uCE58\uB294 \uBC24\uC5D0 \uBCBC\uB77D \uB9DE\uC740
+    \uAC80\uC744 \uC8FC\uC6E0\uB2E4. \uADF8\uB0A0\uBD80\uD130 \uAC80\uC744 \uD718\uB450\uB97C
+    \uB54C\uB9C8\uB2E4 \uC190\uB05D\uC774 \uCC0C\uB9BF\uD558\uB2E4. \uBE60\uB978
+    \uAC83\uB9CC\uD07C\uC740 \uB204\uAD6C\uC5D0\uAC8C\uB3C4 \uC9C0\uC9C0 \uC54A\uB294\uB2E4."
+  Up: 18
+  Down: 17
+  Stats:
+  - Stat: 18
+    Value: 6
+  - Stat: 19
+    Value: 4
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 18
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ef4c01db47eb2fa43aa6960f4f32b252, type: 2}
+  - {fileID: 11400000, guid: 2c559ce5db71ea04d8b5f0565cc1ecc2, type: 2}
+  - {fileID: 11400000, guid: a08fd92ce10ae534da86a4036bebf273, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 6dfcc2a45780c794fb77c29e1a633f18, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair9#E8E060
+    Horns: 
+    Armor: Samurai
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

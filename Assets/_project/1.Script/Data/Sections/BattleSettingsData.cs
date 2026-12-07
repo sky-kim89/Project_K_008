@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 // ============================================================
@@ -12,6 +12,9 @@ using UnityEngine;
 //  AutoExplore: 던전 자동 탐험 ON/OFF.
 //  TripsFolded: 마을의 '원정 중' 패널 접힘.
 //  Show...Areas: 공격 장판 표시 — 몬스터 · 보스 · 아군 따로.
+//  ShowDamageNumbers / ShowHealNumbers: 피해 · 회복 숫자 표시.
+//  ShowLootNames: 떨어진 장비 · 영혼 이름 표시.
+//  ScreenShake: 화면 흔들림.
 //  BossTempo  : 보스 템포 (난이도) — 보스의 공격·패턴 속도 배율. 0.9 = 모두 0.9배 (느긋), 1.1 = 1.1배 (빠름).
 //  SfxVolume  : 효과음 볼륨 (0~1).
 //  BgmVolume  : 배경음 볼륨 (0~1).
@@ -67,6 +70,11 @@ public class BattleSettingsData : ISaveSection
     public static bool ShowMonsterAreas { get; private set; } = new RawData().ShowMonsterAreas;
     public static bool ShowBossAreas { get; private set; } = new RawData().ShowBossAreas;
     public static bool ShowAllyAreas { get; private set; } = new RawData().ShowAllyAreas;
+    public static bool ShowDamageNumbers { get; private set; } = new RawData().ShowDamageNumbers;
+    public static bool ShowHealNumbers { get; private set; } = new RawData().ShowHealNumbers;
+    public static bool ShowLootNames { get; private set; } = new RawData().ShowLootNames;
+    public static bool ScreenShake { get; private set; } = new RawData().ScreenShake;
+    public static bool SkipForgeFx { get; private set; } = new RawData().SkipForgeFx; // 무기고 강화: 망치질 생략 (결과 연출은 그대로)
 
     /// <summary>
     /// 보스 템포 (난이도). 보스의 기본 공격·스킬 속도와 패턴(예고·공격·회복·패턴 사이 휴식)이 모두 이 배율로 진행된다.
@@ -110,10 +118,17 @@ public class BattleSettingsData : ISaveSection
     public void SetShowMonsterAreas(bool on) { _raw.ShowMonsterAreas = on; ShowMonsterAreas = on; }
     public void SetShowBossAreas(bool on)    { _raw.ShowBossAreas = on;    ShowBossAreas = on; }
     public void SetShowAllyAreas(bool on)    { _raw.ShowAllyAreas = on;    ShowAllyAreas = on; }
+    public void SetShowDamageNumbers(bool on) { _raw.ShowDamageNumbers = on; ShowDamageNumbers = on; }
+    public void SetShowHealNumbers(bool on)   { _raw.ShowHealNumbers = on;   ShowHealNumbers = on; }
+    public void SetShowLootNames(bool on)     { _raw.ShowLootNames = on;     ShowLootNames = on; }
+    public void SetScreenShake(bool on)       { _raw.ScreenShake = on;       ScreenShake = on; }
+    public void SetSkipForgeFx(bool on)       { _raw.SkipForgeFx = on;       SkipForgeFx = on; }
     public void SetBossTempo(float tempo)    { _raw.BossTempo = Mathf.Clamp(tempo, MinBossTempo, MaxBossTempo); BossTempo = _raw.BossTempo; }
 
     // "다시 묻지 않기" — 확인 창(ConfirmPopup)을 건너뛸 행동 종류 (해고·고용·구매·판매)
     public bool SkipsConfirm(string kind) => _raw.SkipConfirm.Contains(kind);
+    public bool SkipsAnyConfirm => _raw.SkipConfirm.Count > 0;
+    public void ResetSkipConfirm() => _raw.SkipConfirm.Clear();
     public void SetSkipConfirm(string kind, bool skip)
     {
         _raw.SkipConfirm.Remove(kind);
@@ -163,6 +178,11 @@ public class BattleSettingsData : ISaveSection
         ShowMonsterAreas = _raw.ShowMonsterAreas;
         ShowBossAreas    = _raw.ShowBossAreas;
         ShowAllyAreas    = _raw.ShowAllyAreas;
+        ShowDamageNumbers = _raw.ShowDamageNumbers;
+        ShowHealNumbers  = _raw.ShowHealNumbers;
+        ShowLootNames    = _raw.ShowLootNames;
+        ScreenShake      = _raw.ScreenShake;
+        SkipForgeFx      = _raw.SkipForgeFx;
         BossTempo        = Mathf.Clamp(_raw.BossTempo, MinBossTempo, MaxBossTempo);
         SfxVolume        = Mathf.Clamp01(_raw.SfxVolume);
         BgmVolume        = Mathf.Clamp01(_raw.BgmVolume);
@@ -205,6 +225,11 @@ public class BattleSettingsData : ISaveSection
         public bool ShowBossAreas    = true;
         public bool ShowAllyAreas    = false;
         public float BossTempo       = 1f;    // 보스 템포 — 기본 1배 (옛 저장에 없으면 1배)
+        public bool ShowDamageNumbers = true; // 피해 숫자
+        public bool ShowHealNumbers   = true; // 회복 숫자
+        public bool ShowLootNames     = true; // 떨어진 장비 · 영혼 이름
+        public bool ScreenShake       = true; // 화면 흔들림
+        public bool SkipForgeFx       = false; // 강화 연출 생략 (무기고 강화 창의 체크)
 
         // ⚠ 필드 초기값이 곧 '옛 저장 파일의 기본값' 이다
         //   JsonUtility 는 JSON 에 없는 필드를 건드리지 않으므로, 이 두 줄이

@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_roy
+  m_EditorClassIdentifier: 
+  Id: roy
+  DisplayName: "\uB85C\uC774"
+  Template: {fileID: 11400000, guid: e8e76b69a7504e647b1f52d131998572, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 0
+  Title: 
+  Concept: "\uAC80\uC5D0 \uBD88\uC744 \uBD99\uC774\uB294 \uC7AC\uC8FC\uB9CC\uC740
+    \uD655\uC2E4\uD55C \uC6A9\uBCD1\uC785\uB2C8\uB2E4."
+  Synopsis: "\uB300\uC7A5\uAC04 \uC9D1 \uC544\uB4E4. \uB2F4\uAE08\uC9C8\uD558\uB358
+    \uC1E0\uC5D0 \uBD88\uC774 \uC62E\uACA8\uBD99\uB294 \uAC83\uC744 \uBCF4\uACE0
+    \uAC80\uC5D0 \uBD88\uC744 \uB450\uB974\uB294 \uBC95\uC744 \uD63C\uC790 \uAE68\uCCE4\uB2E4.
+    \uB2E4\uB978 \uC6D0\uC18C\uB294 \uC544\uC9C1 \uC11C\uD234\uB2E4."
+  Up: 16
+  Down: 20
+  Stats: []
+  Growth: []
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 9aa593220eb05f749916722eb783c26f, type: 2}
+  Passives: []
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair2#B04020
+    Horns: 
+    Armor: MilitiamanArmor
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_serana
+  m_EditorClassIdentifier: 
+  Id: serana
+  DisplayName: "\uC138\uB77C\uB098"
+  Template: {fileID: 11400000, guid: 6a22dc06edf939a4897609a81e33dedc, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uBE5B\uC758 \uBC29\uD328"
+  Concept: "\uB3D9\uB8CC\uAC00 \uB2E4\uCE58\uAE30 \uC804\uC5D0 \uB9C9\uC544 \uC90D\uB2C8\uB2E4.
+    \uBAB8\uC740 \uAC00\uBCCD\uC2B5\uB2C8\uB2E4."
+  Synopsis: "\uC5D8\uD504 \uC2E0\uC804\uC758 \uBC29\uD328 \uBB34\uB140. \uBE5B\uC73C\uB85C
+    \uC5EE\uC740 \uBC29\uD328\uB97C \uB204\uAD6C\uBCF4\uB2E4 \uBE68\uB9AC \uC138\uC6B4\uB2E4.
+    \uC9C0\uCF1C \uB0B8 \uC0AC\uB78C\uC758 \uC774\uB984\uC744 \uD558\uB098\uB3C4
+    \uBE60\uC9D0\uC5C6\uC774 \uAE30\uC5B5\uD55C\uB2E4."
+  Up: 20
+  Down: 17
+  Stats:
+  - Stat: 20
+    Value: 7
+  - Stat: 19
+    Value: 3
+  - Stat: 17
+    Value: -2
+  Growth:
+  - Stat: 20
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 11ee15e1b9af662448886b3eb5475178, type: 2}
+  - {fileID: 11400000, guid: 134c9c536dec97649983279ece05398b, type: 2}
+  - {fileID: 11400000, guid: ffa5efe1ec0ae6348ab8fb99a995e1c9, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 12a6bdcc8987a754884879eeeba326f5, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair11#F0E0B0
+    Horns: 
+    Armor: Priest
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

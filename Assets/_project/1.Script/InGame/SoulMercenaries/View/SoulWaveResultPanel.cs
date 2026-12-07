@@ -8,7 +8,7 @@ namespace SoulMercenaries
 {
     // A wave over: one result for the whole defence, not one a party. How it ended (방어 성공 / 실패) and the totals;
     // one 딜 / 힐 / 탱 choice for the panel; a card a party — its share of the wave's total and every member's share of
-    // the party's. A party clicked: its own return summary over this (SoulReturnPanel, 전투 통계 from there). 확인 marks
+    // the party's. A party clicked: its 전투 통계 over this at once (SoulReportPanel). 확인 marks
     // the wave's reports read and hands them on for the level-ups (SoulVillageView).
     public sealed class SoulWaveResultPanel
     {
@@ -24,6 +24,8 @@ namespace SoulMercenaries
         Action<List<SoulTripReport>> done;
         List<SoulTripReport> shown = new List<SoulTripReport>();
         int wave;
+        int challengeDay;
+        bool challenge;
         SoulMeterKind kind;
         float openedAt;
 
@@ -75,7 +77,22 @@ namespace SoulMercenaries
         {
             if (Campaign == null) return;
             wave = number;
+            challenge = false;
             shown = Campaign.WaveReports(number);
+            Open(onDone);
+        }
+
+        public void ShowChallenge(int day, Action<List<SoulTripReport>> onDone)
+        {
+            if (Campaign == null) return;
+            challenge = true;
+            challengeDay = day;
+            shown = Campaign.ChallengeReports(day);
+            Open(onDone);
+        }
+
+        void Open(Action<List<SoulTripReport>> onDone)
+        {
             if (shown.Count == 0) return;
             done = onDone;
             kind = SoulMeterKind.Damage;
@@ -108,9 +125,12 @@ namespace SoulMercenaries
 
         void Build()
         {
-            bool held = Campaign.WavesCleared >= wave || shown.Exists(r => r.Outcome.Contains("격퇴"));
+            bool held = challenge ? shown.Exists(r => r.ChallengeCompleted)
+                : Campaign.WavesCleared >= wave || shown.Exists(r => r.Outcome.Contains("격퇴"));
             var tone = held ? SoulUi.Good : SoulUi.Bad;
-            title.text = held ? "방어 성공" : "방어 실패";
+            int limit = 1;
+            foreach (var report in shown) limit = Mathf.Max(limit, report.ChallengeLimit > 0 ? report.ChallengeLimit : report.Floor);
+            title.text = challenge ? (held ? limit == Campaign.FinalFloor ? "보스 훈련소 완전 정복" : "보스 훈련소 도전 성공" : "보스 훈련소 도전 종료") : held ? "방어 성공" : "방어 실패";
             title.color = tone;
             band.color = new Color(tone.r * .16f + .03f, tone.g * .16f + .035f, tone.b * .16f + .06f, 1f);
             bandEdge.color = new Color(tone.r, tone.g, tone.b, .7f);
@@ -120,7 +140,8 @@ namespace SoulMercenaries
                 gold += report.Gold;
                 foreach (var hero in report.Heroes) { members++; if (hero.Alive) alive++; kills += hero.Kills; }
             }
-            subtitle.text = $"<b>{wave}차 웨이브</b>  ·  {shown.Count}파티  ·  생존 {SoulUi.Colored($"{alive}/{members}", alive < members ? SoulUi.Bad : SoulUi.Good)}"
+            string label = challenge ? $"{challengeDay}일차 보스 훈련소 · 1–{limit}층 누적" : $"{wave}차 웨이브";
+            subtitle.text = $"<b>{label}</b>  ·  {shown.Count}파티  ·  생존 {SoulUi.Colored($"{alive}/{members}", alive < members ? SoulUi.Bad : SoulUi.Good)}"
                 + $"  ·  처치 {kills:N0}  ·  금화 {SoulUi.Colored($"+{gold:N0}", new Color(1f, .82f, .36f))}";
 
             SoulUi.Clear(body);
@@ -157,7 +178,8 @@ namespace SoulMercenaries
             SoulUi.Clickable(card.gameObject).onClick.AddListener(() => openParty?.Invoke(report));
 
             bool wiped = report.Outcome == "전멸", fled = report.Outcome == "탈출";
-            string outcome = wiped ? SoulUi.Colored("전멸", SoulUi.Bad) : fled ? SoulUi.Colored("탈출", SoulUi.Accent) : SoulUi.Colored("격퇴", SoulUi.Good);
+            string outcome = wiped ? SoulUi.Colored("전멸", SoulUi.Bad) : fled ? SoulUi.Colored("탈출", SoulUi.Accent)
+                : SoulUi.Colored(challenge ? (report.ChallengeCompleted ? $"{report.Floor}층 돌파" : report.Outcome) : "격퇴", SoulUi.Good);
             var head = SoulUi.Text(card, $"<b>{report.Party}파티</b>  <size=24>{outcome}</size>", 32, Color.white, TextAlignmentOptions.MidlineLeft);
             head.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Place(head.rectTransform, new Vector2(0, 1), new Vector2(.4f, 1), new Vector2(16, -HeadHeight + 6), new Vector2(0, -6));
@@ -177,7 +199,8 @@ namespace SoulMercenaries
                 face.sizeDelta = new Vector2(Face, Face);
                 if (!hero.Alive) face.gameObject.AddComponent<CanvasGroup>().alpha = .45f;
                 foreach (var graphic in face.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
-                var name = SoulUi.Name(row, hero.Name, hero.Alive ? Color.white : SoulUi.Bad, TextAlignmentOptions.MidlineLeft);
+                var name = SoulUi.Name(row, hero.Alive && !string.IsNullOrEmpty(hero.Revived) ? $"{hero.Name} {SoulUi.Colored(hero.Revived, SoulUi.Accent)}" : hero.Name,
+                    hero.Alive ? Color.white : SoulUi.Bad, TextAlignmentOptions.MidlineLeft);
                 name.raycastTarget = false;
                 SoulUi.Place(name.rectTransform, new Vector2(0, .5f), new Vector2(.36f, .5f), new Vector2(Face + 16, -SoulUi.NameHeight / 2), new Vector2(0, SoulUi.NameHeight / 2));
                 float amount = SoulMeterView.Amount(hero.Meter, kind);

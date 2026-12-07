@@ -92,8 +92,7 @@ namespace SoulMercenaries
         {
             var campaign = SoulCampaign.Current;
             if (campaign == null || trip == null || trip == Expedition || trip.Settled) return;
-            campaign.Watching = trip;
-            Reload();
+            Reload(() => campaign.Watching = trip);
         }
 
         // Enhancement scrolls, watching an expedition: read straight from the village store.
@@ -126,18 +125,31 @@ namespace SoulMercenaries
             else Session.Pouch[id] = count - 1;
         }
 
-        // Back to the village. `escape`: a party that stopped after a floor comes up with it now. Otherwise it
-        // stays down (exploring, or waiting to be thrown out) and the village only stops watching it.
+        // Back to the village (under the loading cover). `escape`: a party that stopped after a floor comes up with it
+        // now — and its return summary opens there at once, as for any trip that ended on screen (ShowReturn).
+        // Otherwise it stays down (exploring, or waiting to be thrown out) and the village only stops watching it.
         public void ReturnToVillage(bool escape = false)
         {
             var campaign = SoulCampaign.Current;
-            if (campaign == null) return;
-            if (escape && Expedition != null) campaign.Escape(Expedition);
-            campaign.Watching = null;
+            if (campaign == null || reloading || SoulLoading.Busy) return;
+            if (escape && Expedition != null)
+            {
+                campaign.Escape(Expedition);
+                if (Expedition.Settled) campaign.ReturnResultPending = Expedition.Number;
+            }
+            reloading = true; // (nothing reloads this scene under the cover)
             carried = null;
             PopupManager.Instance?.CloseAll();
             SoulTooltip.Hide();
-            SceneManager.LoadScene(campaign.Data.VillageScene);
+            SoulLoading.Go(campaign.Data.VillageScene, () => campaign.Watching = null);
+        }
+
+        // The trip on screen is over (SoulTripEndStage): the village, and the party's return summary there at once.
+        public void ShowReturn()
+        {
+            var campaign = SoulCampaign.Current;
+            if (campaign != null && Expedition != null && Expedition.Settled) campaign.ReturnResultPending = Expedition.Number;
+            ReturnToVillage();
         }
 
         public void Restart()
@@ -146,13 +158,15 @@ namespace SoulMercenaries
             Reload();
         }
 
-        void Reload()
+        // The whole scene again (another party, the next floor): the map's tilemaps, every unit and the HUD are rebuilt,
+        // a long hitch — so under the loading cover, which comes off once frames run smooth again.
+        void Reload(System.Action prepare = null)
         {
-            if (reloading) return;
+            if (reloading || SoulLoading.Busy) return;
             reloading = true;
             PopupManager.Instance?.CloseAll();
             SoulTooltip.Hide();
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SoulLoading.Go(SceneManager.GetActiveScene().name, prepare);
         }
     }
 }

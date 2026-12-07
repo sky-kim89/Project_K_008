@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67deb1c9581b9434bb20a2fa0ee4e38e, type: 3}
+  m_Name: MonsterDeadFerryman
+  m_EditorClassIdentifier: 
+  Id: "\uB9DD\uC790\uC758 \uC0AC\uACF5"
+  Stats:
+  - Stat: 17
+    Value: 140
+  - Stat: 16
+    Value: 16
+  - Stat: 23
+    Value: 10
+  - Stat: 2
+    Value: 6.4
+  - Stat: 20
+    Value: 12
+  - Stat: 49
+    Value: 2.5
+  Patterns:
+  - {fileID: 11400000, guid: 13c1a5506d2c338478c3d6f4005487d8, type: 2}
+  - {fileID: 11400000, guid: 3f7c4408278b39741be9ed1c2d687090, type: 2}
+  ActiveSkills: []
+  Passives: []
+  Height: 3.3
+  Weight: 300
+  Experience: 36
+  Gold: 40
+  DroppedSoul: {fileID: 11400000, guid: 4aea15b98b9f12c4a8193a863e76d2c4, type: 2}
+  Guardian: 1
+  Elite: 0
+  Evasive: 0
+  Undead: 1
+  Telegraphs:
+  - {fileID: 11400000, guid: b4a73c4c2acc93a48be1f184a533916c, type: 2}
+  - {fileID: 11400000, guid: 7ce0ce4e3521a2448881877c9525f9d8, type: 2}
+  - {fileID: 11400000, guid: 47b5e8514f9f948408c77c388952d5a4, type: 2}
+  - {fileID: 11400000, guid: 9ab5c75833cf73849b4d2ce7dabe69fb, type: 2}
+  - {fileID: 11400000, guid: b619ce16ac57a494ea801f4598755f57, type: 2}
+  - {fileID: 11400000, guid: c8608800cc5ffdc49a49eaaff9249fcb, type: 2}
+  - {fileID: 11400000, guid: be6940b227cce134fbcca7f27fe39435, type: 2}
+  - {fileID: 11400000, guid: e1b09724b4684df4486b90e069d1e718, type: 2}
+  - {fileID: 11400000, guid: a06fe99129ef4a64f9fd6c90796d59f2, type: 2}
+  - {fileID: 11400000, guid: a7b616c2b22dd2640805aa0051f5242a, type: 2}
+  EnrageTelegraphs:
+  - {fileID: 11400000, guid: 74f7fba895697b848abb155ee7eeb3a5, type: 2}
+  - {fileID: 11400000, guid: 52e395bcebc9f7e47ae8ba133fa77c28, type: 2}
+  - {fileID: 11400000, guid: 7ce0ce4e3521a2448881877c9525f9d8, type: 2}
+  - {fileID: 11400000, guid: 9ab5c75833cf73849b4d2ce7dabe69fb, type: 2}
+  - {fileID: 11400000, guid: 47b5e8514f9f948408c77c388952d5a4, type: 2}
+  - {fileID: 11400000, guid: b619ce16ac57a494ea801f4598755f57, type: 2}
+  - {fileID: 11400000, guid: c8608800cc5ffdc49a49eaaff9249fcb, type: 2}
+  - {fileID: 11400000, guid: be6940b227cce134fbcca7f27fe39435, type: 2}
+  - {fileID: 11400000, guid: e1b09724b4684df4486b90e069d1e718, type: 2}
+  - {fileID: 11400000, guid: a06fe99129ef4a64f9fd6c90796d59f2, type: 2}
+  - {fileID: 11400000, guid: b4a73c4c2acc93a48be1f184a533916c, type: 2}
+  - {fileID: 11400000, guid: a7b616c2b22dd2640805aa0051f5242a, type: 2}
+  EnrageBuff:
+  - Stat: 39
+    Value: 0.25
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
+  DisplayName: "\uB9DD\uC790\uC758 \uC0AC\uACF5"
+  BossVisual: {fileID: 11400000, guid: a2a5efeb2275c104d865169cdee60620, type: 2}
+  UseMonsterSprite: 1
+  MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
+  Appearance:
+    Body: Skeleton
+    Head: Skeleton
+    Ears: 
+    Eyes: Skeleton
+    Hair: 
+    Armor: DeathRobe
+    Helmet: DeathHood
+    Mask: 
+    Horns: 
+    Cape: 
+    Weapon: DeathScythe
+    Shield: 
+    Back: 
+    Firearm: 
+  Tint: {r: 1, g: 1, b: 1, a: 1}
+  Portrait: {fileID: 7661434486888711818, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

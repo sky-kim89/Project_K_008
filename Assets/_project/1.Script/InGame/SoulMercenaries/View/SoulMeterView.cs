@@ -98,10 +98,9 @@ namespace SoulMercenaries
         public void Pick(Member member)
         {
             var before = picked;
-            picked = member;
+            picked = member == before ? null : member; // the picked one again: closed
             if (before != null) { RenderBar(before); RenderDetail(before); }
-            RenderBar(member);
-            RenderDetail(member);
+            if (member != before) { RenderBar(member); RenderDetail(member); }
         }
 
         void PickKind(SoulMeterKind of)

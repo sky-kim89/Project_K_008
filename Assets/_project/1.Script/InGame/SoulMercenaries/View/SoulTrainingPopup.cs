@@ -17,7 +17,7 @@ namespace SoulMercenaries
         protected override void BuildBody(RectTransform body, int tab)
         {
             if (tab == 1) { Sparring(body); return; }
-            var (mainArea, sideArea) = SoulKit.Split(body, SummaryWidth);
+            var (mainArea, sideArea) = SoulKit.Split(body, 780);
             var main = SoulKit.Scroll(mainArea);
 
             SoulKit.Section(main, "훈련 슬롯", $"{Campaign.Drills.Count}/{Campaign.TrainingSlots}");
@@ -35,7 +35,7 @@ namespace SoulMercenaries
             var hero = Campaign.Roster[selected];
 
             SoulKit.Section(main, "용병");
-            var cards = SoulKit.FitGrid(main, 200, 256, 12);
+            var cards = SoulKit.FitGrid(main, HeroCardWidth, HeroCardHeight, 10);
             for (int i = 0; i < Campaign.Roster.Count; i++)
             {
                 int index = i;
@@ -46,20 +46,72 @@ namespace SoulMercenaries
                 if (drilling && !unfit) SoulAttackLoop.Attach(card, who);
             }
 
-            var side = SoulKit.Side(sideArea);
-            var header = HeroSummary(side, hero, row =>
+            // laid out like 서고 / 영혼 제단: who it is and the way to its sheet, the six main stats, the trainings done;
+            // the button pinned under the scroll — 훈련, and once it is training the same button is 스킵
+            var side = SoulKit.Side(sideArea, 52, out var foot);
+            var title = HeroTitleLine(side, hero);
+            if (Campaign.IsTraining(hero) && Campaign.DrillOf(hero) is { IsPaused: false }) SoulAttackLoop.Attach(title, hero);
+            var more = SoulUi.Button(title, "자세히 보기", SoulUi.TabInactive, () => OpenSheet(hero), 20, SoulIconSet.Ui("expand"));
+            SoulUi.Layout(more.gameObject, 190, 44);
+
+            var mainStats = SoulKit.FitGrid(side, 220, 72, 8, 3);
+            foreach (var stat in SoulSheetKit.MainStats) SoulSheetKit.StatTile(mainStats, hero, stat, Campaign.Rules);
+
+            SoulKit.Section(side, "훈련", $"{hero.Trained}/{SoulCampaign.MaxTrainings}");
+            var pips = SoulKit.FitGrid(side, 56, 24, 6, SoulCampaign.MaxTrainings);
+            for (int i = 0; i < SoulCampaign.MaxTrainings; i++)
             {
-                // two lines: what it is, then its time and price (one long line read badly)
-                string block = Campaign.TrainBlock(hero);
-                string label = block ?? $"<b>훈련 {hero.Trained + 1}/{SoulCampaign.MaxTrainings}</b>\n<size=80%>{Hours(Campaign.TrainingMinutes(hero))}  ·  "
-                    + SoulUi.Colored($"{Campaign.TrainingCost(hero):N0} 금화", Campaign.Gold >= Campaign.TrainingCost(hero) ? SoulUi.Accent : SoulUi.Bad) + "</size>";
-                var train = SoulUi.Button(row, label, block == null ? new Color(.2f, .42f, .7f) : SoulUi.TabInactive,
-                    () => { Campaign.Train(hero); Message = null; }, 24, block == null ? SoulIconSet.Ui("level") : null);
-                train.interactable = block == null;
-                var text = train.GetComponentInChildren<TMP_Text>();
-                if (text != null) text.lineSpacing = -6;
-            }, () => OpenSheet(hero));
-            if (Campaign.IsTraining(hero)) SoulAttackLoop.Attach(header, hero);
+                var color = i < hero.Trained ? SoulUi.Accent : i == hero.Trained && Campaign.IsTraining(hero) ? TrainBlue : SoulUi.SlotBg;
+                SoulUi.Framed("Pip", pips, color, SoulUi.PanelBorder, 2);
+            }
+
+            if (Campaign.IsTraining(hero)) SkipButton(foot, hero, true);
+            else TrainButton(foot, hero);
+            foreach (Transform button in foot) SoulUi.Layout(button.gameObject, -1, 52, 1);
+        }
+
+        static readonly Color TrainBlue = new Color(.2f, .42f, .7f);
+
+        // 훈련 3/10 · 1분 (coin) 250 — or why it cannot start (MAX, wounds, no free slot).
+        void TrainButton(Transform parent, SoulMercenary hero)
+        {
+            string block = Campaign.TrainBlock(hero);
+            int cost = Campaign.TrainingCost(hero);
+            bool poor = block == "금화 부족";
+            bool open = block == null;
+            if (!open && !poor)
+            {
+                SoulKit.Action(parent, block, TrainBlue, false, null);
+                return;
+            }
+            var train = PriceButton(parent, $"훈련 {hero.Trained + 1}/{SoulCampaign.MaxTrainings} · {Hours(Campaign.TrainingMinutes(hero))}", cost, !poor,
+                open ? TrainBlue : SoulUi.TabInactive, () => { Campaign.Train(hero); Message = null; Refresh(); }, 22, out _, out _, out _);
+            train.interactable = open;
+        }
+
+        // 스킵 · 0:42 (coin) 37 — the time left and its price follow the clock; a paused drill (wounds, away) shows why it waits.
+        Button SkipButton(Transform parent, SoulMercenary hero, bool withTime, float size = 22)
+        {
+            var skip = PriceButton(parent, "스킵", Campaign.SkipCost(hero), true, TrainBlue,
+                () => Confirm("skip_training", $"훈련을 바로 끝낼까요?\n<size=24><color=#{SoulUi.Hex(SoulUi.Accent)}>{hero.Name}</color> · {Campaign.SkipCost(hero)} 금화</size>",
+                    () => Campaign.SkipTraining(hero)), size, out var label, out var coin, out var amount);
+            SoulLiveText.Bind(label, () =>
+            {
+                var drill = Campaign.DrillOf(hero);
+                if (drill == null) return "스킵";
+                return drill.IsPaused ? Campaign.SkipBlock(hero) : withTime ? $"스킵 · {Remaining(drill.Left(Campaign.Clock))}" : "스킵";
+            });
+            SoulLiveText.Bind(amount, () =>
+            {
+                var drill = Campaign.DrillOf(hero);
+                string block = Campaign.SkipBlock(hero);
+                bool paused = drill == null || drill.IsPaused;
+                skip.interactable = block == null;
+                if (coin.gameObject.activeSelf == paused) coin.gameObject.SetActive(!paused);
+                amount.color = block == "금화 부족" ? SoulUi.Bad : SoulUi.Accent;
+                return paused ? "" : $"<b>{Campaign.SkipCost(hero):N0}</b>";
+            });
+            return skip;
         }
 
         // A slot in use: who is in it, the time left, and the gold that ends it now.
@@ -82,16 +134,8 @@ namespace SoulMercenaries
             left.fontStyle = FontStyles.Bold;
             SoulUi.Place(left.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(150, -86), new Vector2(-10, -46));
             SoulLiveText.Bind(left, () => Remaining(drill.Left(Campaign.Clock)));
-            var skip = SoulUi.Button(card, "스킵", new Color(.2f, .42f, .7f), () => Confirm("skip_training", $"훈련을 바로 끝낼까요?\n<size=24><color=#{SoulUi.Hex(SoulUi.Accent)}>{hero.Name}</color> · {Campaign.SkipCost(hero)} 금화</size>", () => Campaign.SkipTraining(hero)), 16);
+            var skip = SkipButton(card, hero, false, 16);
             SoulUi.Place((RectTransform)skip.transform, Vector2.zero, new Vector2(1, 0), new Vector2(150, 10), new Vector2(-10, 54));
-            var price = skip.GetComponentInChildren<TMP_Text>();
-            price.textWrappingMode = TextWrappingModes.NoWrap;
-            SoulLiveText.Bind(price, () =>
-            {
-                string block = Campaign.SkipBlock(hero);
-                skip.interactable = block == null;
-                return drill.IsPaused ? block : $"스킵 {Campaign.SkipCost(hero)} 금화";
-            });
         }
 
         // A slot the training ground has not grown to yet.
@@ -127,34 +171,29 @@ namespace SoulMercenaries
             if (Campaign.Level(SoulBuildingKind.Training) < 3) { SoulKit.Section(main, "대련장", "훈련소 Lv.3"); return; }
             int maxFloor = 1;
             foreach (var hero in SparParty) maxFloor = Mathf.Max(maxFloor, hero.HighestFloorCleared + 1);
-            maxFloor = Mathf.Min(maxFloor, SoulDungeonSession.FinalFloor);
+            maxFloor = Mathf.Min(maxFloor, Campaign.FinalFloor);
             sparFloor = Mathf.Clamp(sparFloor, 1, maxFloor);
 
-            SoulKit.Section(main, "층", $"적 ×{SoulDungeonSession.MonsterPower(sparFloor):0.#}");
-            var floors = SoulKit.FitGrid(main, 64, 52, 8, SoulDungeonSession.FinalFloor);
-            for (int floor = 1; floor <= SoulDungeonSession.FinalFloor; floor++)
+            SoulKit.Section(main, "층");
+            var floors = SoulKit.FitGrid(main, 64, 52, 8, Campaign.FinalFloor);
+            for (int floor = 1; floor <= Campaign.FinalFloor; floor++)
             {
                 int f = floor;
                 var button = SoulUi.Button(floors, $"{f}층", f == sparFloor ? SoulUi.TabActive : SoulUi.TabInactive, () => { sparFloor = f; Refresh(); }, 18);
                 button.interactable = f <= maxFloor;
             }
+
+            // the floor's first pack, its elite, its guardian — drawn as they look in the dungeon
             SoulKit.Section(main, "상대");
-            var opponents = SoulKit.FitGrid(main, 260, 180, 16, System.Enum.GetValues(typeof(SoulSparOpponent)).Length);
+            var party = SparParty;
+            var opponents = SoulKit.FitGrid(main, 260, 300, 16, System.Enum.GetValues(typeof(SoulSparOpponent)).Length);
             foreach (SoulSparOpponent kind in System.Enum.GetValues(typeof(SoulSparOpponent)))
-            {
-                var opponent = kind;
-                var card = SoulUi.Framed("Opponent", opponents, SoulKit.CardBg, kind == SoulSparOpponent.Boss ? SoulUi.Soul : kind == SoulSparOpponent.Elite ? SoulUi.Bad : SoulUi.PanelBorder, 2);
-                var icon = SoulUi.Icon(card, SoulIconSet.Ui(kind == SoulSparOpponent.Boss ? "vault" : kind == SoulSparOpponent.Elite ? "kills" : "party"), 64);
-                icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(.5f, 1);
-                icon.rectTransform.anchoredPosition = new Vector2(0, -48);
-                var name = SoulUi.Text(card, SoulSparring.OpponentName(Campaign.Data.Dungeon, kind, sparFloor), 22, Color.white, TextAlignmentOptions.Center);
-                name.fontStyle = FontStyles.Bold;
-                SoulUi.Place(name.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 58), new Vector2(0, 92));
-                var start = SoulUi.Button(card, "대련", new Color(.2f, .42f, .7f),
-                    () => spar = SoulSparring.Run(Campaign, SparParty, opponent, sparFloor, System.Environment.TickCount & int.MaxValue), 18, SoulIconSet.Ui("kills"));
-                start.interactable = SparParty.Count > 0;
-                SoulUi.Place((RectTransform)start.transform, Vector2.zero, new Vector2(1, 0), new Vector2(14, 10), new Vector2(-14, 50));
-            }
+                OpponentCard(opponents, kind, party.Count > 0);
+
+            // who fights: the first party at home (two with 합동 대련)
+            SoulKit.Section(main, "출전", $"{party.Count}");
+            var cards = SoulKit.FitGrid(main, HeroCardWidth, HeroCardHeight, 10);
+            foreach (var who in party) { var one = who; HeroCard(cards, who, false, () => OpenSheet(one)); }
 
             var side = SoulKit.Side(sideArea);
             if (spar == null) { SoulKit.Section(side, "결과"); return; }
@@ -171,6 +210,37 @@ namespace SoulMercenaries
             for (int i = 0; i < spar.Lines.Count; i++) ResultRow(side, spar.Lines[i], members?[i], meter);
         }
 
+        // One opponent: its picture (a pack shows its kinds side by side), its name, 대련.
+        void OpponentCard(Transform parent, SoulSparOpponent kind, bool ready)
+        {
+            var card = SoulUi.Framed("Opponent", parent, SoulKit.CardBg, kind == SoulSparOpponent.Boss ? SoulUi.Soul : kind == SoulSparOpponent.Elite ? SoulUi.Bad : SoulUi.PanelBorder, 2);
+            var kinds = new List<SoulMonsterData>();
+            foreach (var monster in SoulSparring.Opponents(Campaign.Data.Dungeon, kind, sparFloor))
+                if (monster != null && !kinds.Contains(monster) && kinds.Count < 3) kinds.Add(monster);
+            var stage = SoulUi.Rect("Pictures", card);
+            SoulUi.Place(stage, new Vector2(0, 1), Vector2.one, new Vector2(12, -180), new Vector2(-12, -12));
+            float size = kinds.Count <= 1 ? 160 : kinds.Count == 2 ? 120 : 96;
+            for (int i = 0; i < kinds.Count; i++)
+            {
+                var box = SoulUi.Rect("Picture", stage);
+                float x = (i - (kinds.Count - 1) / 2f) * (size + 8);
+                SoulUi.Place(box, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(x - size / 2, 0), new Vector2(x + size / 2, size));
+                SoulKit.MonsterPicture(box, kinds[i], size);
+                var one = kinds[i];
+                SoulTooltip.Attach(box, one.Portrait, one.Name, () => new List<SoulLine>());
+            }
+            var name = SoulUi.Text(card, SoulSparring.OpponentName(Campaign.Data.Dungeon, kind, sparFloor), 22, Color.white, TextAlignmentOptions.Center);
+            name.fontStyle = FontStyles.Bold;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            SoulUi.FitLine(name, 20);
+            SoulUi.Place(name.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(8, 72), new Vector2(-8, 112));
+            var opponent = kind;
+            var start = SoulUi.Button(card, "대련", TrainBlue,
+                () => { spar = SoulSparring.Run(Campaign, SparParty, opponent, sparFloor, System.Environment.TickCount & int.MaxValue); Refresh(); }, 20, SoulIconSet.Ui("kills"));
+            start.interactable = ready;
+            SoulUi.Place((RectTransform)start.transform, Vector2.zero, new Vector2(1, 0), new Vector2(14, 12), new Vector2(-14, 64));
+        }
+
         // One mercenary's fight: portrait, damage taken, evasion and guard counts, what it used most; under it its
         // share of the picked 딜 / 힐 / 탱 (SoulMeterView); a click opens what it came from right under it.
         void ResultRow(Transform side, SoulSparLine line, SoulMeterView.Member member, SoulMeterView meter)
@@ -180,16 +250,16 @@ namespace SoulMercenaries
             SoulUi.Vertical(box.gameObject, 6, 8);
             var row = SoulUi.Rect("Head", box);
             SoulUi.Layout(row.gameObject, -1, 104);
-            var face = SoulUi.Portrait(row, who != null ? SoulPortraits.For(who) : null, 84, SoulIconSet.Ui("race"));
+            var face = SoulUi.Portrait(row, who != null ? SoulPortraits.For(who) : null, 84, SoulIconSet.Ui("race"), 2.6f, .38f);
             face.anchorMin = face.anchorMax = new Vector2(0, .5f);
             face.anchoredPosition = new Vector2(44, 0);
             var name = SoulUi.Text(row, line.Name, 18, Color.white, TextAlignmentOptions.TopLeft);
             name.fontStyle = FontStyles.Bold;
-            SoulUi.Place(name.rectTransform, new Vector2(0, 1), new Vector2(.6f, 1), new Vector2(96, -34), new Vector2(0, 0));
+            SoulUi.Place(name.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(108, -34), new Vector2(0, 0));
             var taken = SoulUi.Text(row, $"받은 피해 {line.Taken:N0}", 15, SoulUi.SubText, TextAlignmentOptions.TopLeft);
-            SoulUi.Place(taken.rectTransform, new Vector2(0, 1), new Vector2(.6f, 1), new Vector2(96, -68), new Vector2(0, -36));
+            SoulUi.Place(taken.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(108, -68), new Vector2(0, -36));
             var counts = SoulUi.Text(row, $"회피 {line.Evasions} · 막기 {line.Guards}", 15, SoulUi.SubText, TextAlignmentOptions.TopLeft);
-            SoulUi.Place(counts.rectTransform, new Vector2(0, 1), new Vector2(.6f, 1), new Vector2(96, -102), new Vector2(0, -70));
+            SoulUi.Place(counts.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(108, -102), new Vector2(0, -70));
             if (member != null)
             {
                 var share = SoulUi.Rect("Share", box);
@@ -200,20 +270,19 @@ namespace SoulMercenaries
                 box.GetComponent<Image>().raycastTarget = true;
                 SoulUi.Clickable(box.gameObject).onClick.AddListener(() => meter.Pick(member));
             }
-            // most used moves as icons
+            // most used moves as icons, on their own line under the name (they used to spill over the bar)
             var used = new List<KeyValuePair<string, int>>(line.Used);
             used.Sort((a, b) => b.Value.CompareTo(a.Value));
-            var moves = SoulUi.Rect("Moves", row);
-            SoulUi.Place(moves, new Vector2(.62f, 0), Vector2.one, new Vector2(0, 8), new Vector2(-8, -8));
-            var grid = SoulKit.Grid(moves, new Vector2(40, 40), 4);
-            SoulUi.Stretch(grid);
-            for (int i = 0; i < Mathf.Min(6, used.Count); i++)
+            if (used.Count == 0) return;
+            var grid = SoulUi.Row(box, 80, 6);
+            grid.SetSiblingIndex(1);
+            for (int i = 0; i < Mathf.Min(7, used.Count); i++)
             {
                 string key = used[i].Key;
                 Sprite icon = SoulIconSet.Ui("skill");
                 var skill = who?.AllActiveSkills().Find(s => s.SkillName == key);
                 if (skill != null && skill.Icon != null) icon = skill.Icon;
-                var tile = SoulKit.Tile(grid, icon, 40, SoulUi.PanelBorder, $"{used[i].Value}", pad: 2);
+                var tile = SoulKit.Tile(grid, icon, 80, SoulUi.PanelBorder, $"{used[i].Value}", pad: 4);
                 SoulTooltip.Attach(tile, icon, key, () => new List<SoulLine> { new SoulLine(null, $"{used.Find(u => u.Key == key).Value}회 사용") });
             }
         }

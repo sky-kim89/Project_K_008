@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5aadbafc5825f9e49915df67c981ef9c, type: 3}
+  m_Name: SoulVoidSlime
+  m_EditorClassIdentifier: 
+  Id: void_slime
+  OriginMonster: "\uACF5\uD5C8 \uC2AC\uB77C\uC784"
+  Source: {fileID: 11400000, guid: 5978fc6bd24e12b4c946ab5a14536c68, type: 2}
+  Grade: 10
+  CharacteristicStats:
+  - Stat: 17
+    Value: 3
+  - Stat: 20
+    Value: 1
+  ActiveSkills: []
+  Passives:
+  - {fileID: 11400000, guid: 572ae70b73b6c49449fb103a1bc70ce6, type: 2}
+  Talents: []
+  Appearance:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: 
+    Horns: 
+    Armor: 
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 
+  HeightMultiplier: 1
+  WeightMultiplier: 1
+  CoreSkill: {fileID: 0}

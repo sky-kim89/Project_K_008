@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using TMPro;
 using UnityEngine;
 
@@ -13,22 +13,52 @@ namespace SoulMercenaries
         static Sprite lava, door, chest, chestOpen;
         static readonly System.Collections.Generic.Dictionary<int, Sprite> floorGrounds = new System.Collections.Generic.Dictionary<int, Sprite>();
         static readonly System.Collections.Generic.Dictionary<int, Sprite[]> floorWalls = new System.Collections.Generic.Dictionary<int, Sprite[]>();
+        static readonly System.Collections.Generic.Dictionary<int, Sprite[]> floorGroundVariants = new System.Collections.Generic.Dictionary<int, Sprite[]>();
+        static readonly System.Collections.Generic.Dictionary<int, Sprite[]> floorDecorations = new System.Collections.Generic.Dictionary<int, Sprite[]>();
 
-        // Each floor's own ground (a seamless 128 px texture: 8×8 cells) and wall blocks (a 64×16 sheet of four
-        // 16 px variants), from Resources/SoulFloors. Null: none for that floor (the old look is used).
+        // Texture references and pixel density live in Resources/SoulFloorArt.
         public static Sprite FloorGround(int floor)
         {
             if (floorGrounds.TryGetValue(floor, out var sprite)) return sprite;
-            var texture = Resources.Load<Texture2D>($"SoulFloors/floor{floor}_ground");
+            var art = SoulFloorArt.For(floor);
+            var texture = art?.Ground;
             if (texture != null) texture.wrapMode = TextureWrapMode.Repeat;
-            sprite = texture != null ? Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f), 16, 0, SpriteMeshType.FullRect) : null;
+            sprite = texture != null ? Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f), art.GroundPixelsPerUnit, 0, SpriteMeshType.FullRect) : null;
             return floorGrounds[floor] = sprite;
+        }
+
+        public static Sprite[] FloorGroundVariants(int floor)
+        {
+            if (floorGroundVariants.TryGetValue(floor, out var sprites)) return sprites;
+            var art = SoulFloorArt.For(floor);
+            var loaded = new System.Collections.Generic.List<Sprite>();
+            if (art?.GroundVariants != null)
+                foreach (var texture in art.GroundVariants)
+                    if (texture != null)
+                        loaded.Add(Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(.5f, .5f), art.GroundPixelsPerUnit, 0, SpriteMeshType.FullRect));
+            return floorGroundVariants[floor] = loaded.ToArray();
+        }
+
+        public static Sprite[] FloorDecorations(int floor)
+        {
+            if (floorDecorations.TryGetValue(floor, out var sprites)) return sprites;
+            var art = SoulFloorArt.For(floor);
+            var texture = art?.Decorations;
+            sprites = Array.Empty<Sprite>();
+            if (texture != null && art.DecorationTileSize > 0)
+            {
+                int size = art.DecorationTileSize, columns = texture.width / size;
+                sprites = new Sprite[columns * (texture.height / size)];
+                for (int i = 0; i < sprites.Length; i++)
+                    sprites[i] = Sprite.Create(texture, new Rect(i % columns * size, texture.height - (i / columns + 1) * size, size, size), new Vector2(.5f, .5f), art.GroundPixelsPerUnit, 0, SpriteMeshType.FullRect);
+            }
+            return floorDecorations[floor] = sprites;
         }
 
         // ── 8-direction walls (47-tile blob autotile) ──
         // A wall cell's look comes from which of its 8 neighbours are rock too (bits: N 1, NE 2, E 4, SE 8, S 16,
         // SW 32, W 64, NW 128). A corner only counts when both sides next to it are rock, which leaves 47 shapes.
-        // The atlas (Resources/SoulFloors/floor{n}_walls, 8 columns, top row first) holds the 47 in ascending
+        // Each atlas (top row first) holds the 47 in ascending
         // mask order, then again for each further variant.
         public const int WallN = 1, WallNE = 2, WallE = 4, WallSE = 8, WallS = 16, WallSW = 32, WallW = 64, WallNW = 128, WallShapes = 47;
         static int[] blobIndex;
@@ -61,15 +91,17 @@ namespace SoulMercenaries
         {
             if (!floorWalls.TryGetValue(floor, out var sprites))
             {
-                var texture = Resources.Load<Texture2D>($"SoulFloors/floor{floor}_walls");
+                var art = SoulFloorArt.For(floor);
+                var texture = art?.Walls;
                 sprites = null;
                 if (texture != null)
                 {
-                    int columns = texture.width / 16, count = columns * (texture.height / 16);
+                    int size = art.WallTileSize;
+                    int columns = texture.width / size, count = columns * (texture.height / size);
                     count -= count % WallShapes;
                     sprites = new Sprite[count];
                     for (int i = 0; i < count; i++)
-                        sprites[i] = Sprite.Create(texture, new Rect(i % columns * 16, texture.height - (i / columns + 1) * 16, 16, 16), new Vector2(.5f, .5f), 16, 0, SpriteMeshType.FullRect);
+                        sprites[i] = Sprite.Create(texture, new Rect(i % columns * size, texture.height - (i / columns + 1) * size, size, size), new Vector2(.5f, .5f), size, 0, SpriteMeshType.FullRect);
                 }
                 floorWalls[floor] = sprites;
             }
@@ -346,6 +378,9 @@ namespace SoulMercenaries
         bool spell;
         SoulFxPalette palette;
         float burst; // how big it bursts where it lands (a spell bolt)
+        Sprite[] frames; // a bolt drawn as its own animation (영혼 화살: a soul in flight), not the orb
+        SpriteRenderer body;
+        float frameAge;
 
         public static void Spawn(Transform parent, Sprite sprite, Vector3 from, Vector3 to, float speed = 14f)
         {
@@ -382,6 +417,11 @@ namespace SoulMercenaries
 
         void Update()
         {
+            if (frames != null && body != null)
+            {
+                frameAge += Time.deltaTime;
+                body.sprite = frames[(int)(frameAge * 14) % frames.Length];
+            }
             if (spell && (trail -= Time.deltaTime) <= 0)
             {
                 trail = .025f;
@@ -401,7 +441,7 @@ namespace SoulMercenaries
 
         void Land()
         {
-            if (spell && transform.parent != null)
+            if (spell && frames == null && transform.parent != null)
             {
                 var colors = SoulFxArt.Colors(palette);
                 SoulFx.Anim(transform.parent, SoulFxArt.Blast(palette), transform.position, burst, 24, SoulFx.High, null, true);
@@ -415,12 +455,76 @@ namespace SoulMercenaries
         {
             if (sprite == null || shot.Finished) return;
             var direction = new Vector3(shot.Direction.x, -shot.Direction.y, 0);
-            var fx = Orb(parent, sprite, SoulSkillFx.PaletteOf(shot.Skill), SoulWorldView.ToWorld(shot.Position) + Vector3.up * .35f, direction, 1.2f);
+            var palette = SoulSkillFx.PaletteOf(shot.Skill);
+            var at = SoulWorldView.ToWorld(shot.Position) + Vector3.up * .35f;
+            if (SoulSkillFx.For(shot.Skill).Look == SoulSkillFx.Look.Wisp)
+            {
+                // a soul flies, it is no orb: its own frames, no burst where it lands (the skill's landing draws that)
+                var frames = SoulFxArt.SoulWisp(palette);
+                var renderer = SoulFx.Renderer("SoulBolt", parent, frames[0], Color.white, 851, true);
+                renderer.transform.localScale = Vector3.one * (.9f / Mathf.Max(.01f, frames[0].bounds.size.x));
+                renderer.transform.SetPositionAndRotation(at, Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg));
+                var wisp = renderer.gameObject.AddComponent<SoulProjectileFx>();
+                wisp.spell = true; wisp.palette = palette; wisp.frames = frames; wisp.body = renderer;
+                wisp.tracked = shot;
+                return;
+            }
+            var fx = Orb(parent, sprite, palette, at, direction, 1.2f);
             fx.tracked = shot;
         }
     }
 
     // Expanding ring for area hits (leap shockwave).
+    // A heal landing on someone: a green glow swells over the body and small + marks rise around it.
+    public sealed class SoulHealFx : MonoBehaviour
+    {
+        const float Life = .9f;
+        static readonly Color Green = new Color(.35f, 1f, .45f);
+        SpriteRenderer glow;
+        readonly System.Collections.Generic.List<(TextMeshPro mark, Vector3 from, float delay)> marks = new System.Collections.Generic.List<(TextMeshPro, Vector3, float)>();
+        float age, size;
+
+        // size: how big a heal it was (0 small … 1 a large share of max HP)
+        public static void Spawn(Transform parent, Vector3 feet, float height, float size)
+        {
+            var root = new GameObject("Heal");
+            root.transform.SetParent(parent, false);
+            root.transform.position = feet;
+            var fx = root.AddComponent<SoulHealFx>();
+            fx.size = Mathf.Clamp01(size);
+            fx.glow = SoulSprites.Renderer("Glow", root.transform, SoulFxArt.Glow, new Color(Green.r, Green.g, Green.b, .7f), 860);
+            fx.glow.transform.localPosition = new Vector3(0, height * .45f, 0);
+            int count = 5 + Mathf.RoundToInt(4 * fx.size);
+            for (int i = 0; i < count; i++)
+            {
+                var mark = SoulSprites.WorldText("Plus", root.transform, "+", 4.2f + 1.5f * fx.size, Green, 880);
+                mark.fontStyle = FontStyles.Bold;
+                mark.outlineWidth = .3f;
+                mark.outlineColor = new Color32(0, 50, 15, 220);
+                var from = new Vector3(UnityEngine.Random.Range(-.42f, .42f), UnityEngine.Random.Range(0, height * .7f), 0);
+                mark.transform.localPosition = from;
+                fx.marks.Add((mark, from, i * .06f));
+            }
+        }
+
+        void Update()
+        {
+            age += Time.deltaTime;
+            float t = Mathf.Clamp01(age / Life);
+            float zoom = SoulFloatingText.Zoom;
+            glow.transform.localScale = new Vector3(1.6f, 2.2f, 1) * (.8f + .5f * size) * Mathf.Lerp(.5f, 1.15f, Mathf.Sqrt(t));
+            glow.color = new Color(Green.r, Green.g, Green.b, .7f * (1 - t));
+            foreach (var (mark, from, delay) in marks)
+            {
+                float m = Mathf.Clamp01((age - delay) / (Life - delay));
+                mark.transform.localPosition = from + Vector3.up * (1.1f * m);
+                mark.transform.localScale = Vector3.one * zoom * (m <= 0 ? 0 : 1);
+                mark.alpha = Mathf.Sin(m * Mathf.PI);
+            }
+            if (age >= Life) Destroy(gameObject);
+        }
+    }
+
     public sealed class SoulRingFx : MonoBehaviour
     {
         const float Life = .45f;
@@ -505,13 +609,51 @@ namespace SoulMercenaries
             return floating;
         }
 
-        public static void Spawn(Transform parent, Vector3 position, string message, Color color, float size = 4f)
+        // life: how long it stays (0: a number's or a word's usual time).
+        public static void Spawn(Transform parent, Vector3 position, string message, Color color, float size = 4f, float life = 0)
         {
             if (string.IsNullOrEmpty(message)) return;
             bool number = char.IsDigit(message[0]); // a word (a skill's name, 막기 …) has to be read: larger, brighter and it stays longer
-            var floating = number ? Make(parent, message, color, size * NumberSize, NumberLife, 1.2f)
-                : Make(parent, message, Color.Lerp(color, Color.white, .25f), size * WordSize, WordLife, 1.35f);
+            var floating = number ? Make(parent, message, color, size * NumberSize, life > 0 ? life : NumberLife, 1.2f)
+                : Make(parent, message, Color.Lerp(color, Color.white, .25f), size * WordSize, life > 0 ? life : WordLife, 1.35f);
             floating.transform.position = position + new Vector3(UnityEngine.Random.Range(-.15f, .15f), 0, 0);
+        }
+
+        // Damage, told apart at a glance: a plain hit white, what our mercenaries take red, a critical hit much bigger in
+        // gold to orange with 치명타 over it, popping harder and staying longer. All with a thick dark outline.
+        static readonly Color HitColor = new Color(1f, .97f, .9f), TakenColor = new Color(1f, .36f, .3f),
+                              CritTop = new Color(1f, .95f, .35f), CritBottom = new Color(1f, .5f, .1f), CritTaken = new Color(1f, .2f, .45f);
+        const float HitSize = 5.2f, CritSize = 8.2f, CritLife = 1.25f, DamageOutline = .5f;
+
+        // HP given back: a green +N, as readable as a hit.
+        public static readonly Color HealColor = new Color(.35f, 1f, .45f);
+        public static void Heal(Transform parent, Vector3 position, float amount)
+        {
+            if (!BattleSettingsData.ShowHealNumbers || amount < 1) return; // 설정: 회복 숫자 끔
+            var heal = Make(parent, "+" + Mathf.FloorToInt(amount), HealColor, HitSize * NumberSize, NumberLife * 1.3f, 1.4f);
+            heal.text.outlineWidth = DamageOutline;
+            heal.text.outlineColor = new Color32(0, 40, 10, 230);
+            heal.transform.position = position + new Vector3(UnityEngine.Random.Range(-.25f, .25f), .1f, 0);
+        }
+
+        public static void Damage(Transform parent, Vector3 position, float amount, bool critical, bool taken)
+        {
+            if (!BattleSettingsData.ShowDamageNumbers) return; // 설정: 피해 숫자 끔
+            string number = Mathf.CeilToInt(amount).ToString();
+            var jitter = new Vector3(UnityEngine.Random.Range(-.25f, .25f), UnityEngine.Random.Range(0, .15f), 0);
+            if (!critical)
+            {
+                var plain = Make(parent, number, taken ? TakenColor : HitColor, HitSize * NumberSize, NumberLife, 1.35f);
+                plain.text.outlineWidth = DamageOutline;
+                plain.transform.position = position + jitter;
+                return;
+            }
+            var crit = Make(parent, $"<size=48%>치명타</size>\n{number}", Color.white, CritSize * NumberSize, CritLife, 2.1f);
+            crit.text.outlineWidth = DamageOutline;
+            crit.text.lineSpacing = -30;
+            crit.text.enableVertexGradient = true;
+            crit.text.colorGradient = taken ? new VertexGradient(CritTaken, CritTaken, TakenColor, TakenColor) : new VertexGradient(CritTop, CritTop, CritBottom, CritBottom);
+            crit.transform.position = position + jitter + Vector3.up * .2f;
         }
 
         // ! it saw the attack coming · ? it did not. Stands above the head, over the words that rise there.

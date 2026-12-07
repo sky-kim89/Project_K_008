@@ -1,0 +1,1 @@
+PASSED: ten floor styles; 9/10 dedicated textures; four mutually seamless 32px materials; eight decorations; all 256 wall-mask lookups; palace ambience only on floor 10.

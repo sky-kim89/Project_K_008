@@ -48,10 +48,12 @@ MonoBehaviour:
   ShedMinions: []
   ShedEvery: 0.12
   ShedFx: {fileID: 0}
+  HoverRadius: 4.5
   DisplayName: "\uC794\uC5F4 \uC0C8\uB07C"
   BossVisual: {fileID: 11400000, guid: 1bce980c07776364794e98474015b6fd, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: 
     Head: 
@@ -68,4 +70,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: 351839829, guid: 48bf2a8bd0ecd74458aeb2113f5953e6, type: 3}
+  Portrait: {fileID: 1809086261958534576, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

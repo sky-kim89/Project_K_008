@@ -65,7 +65,7 @@ namespace SoulMercenaries
             => !challenge ? dungeon.Roster(floor).Boss : floor >= 1 && floor <= dungeon.ChallengeBosses.Length ? dungeon.ChallengeBosses[floor - 1] : null;
         // Floors with a practicable boss, in the dungeon or the boss portal.
         public static int[] PracticeFloors(SoulDungeonData dungeon)
-            => Enumerable.Range(1, SoulDungeonSession.FinalFloor)
+            => Enumerable.Range(1, dungeon.Floors.Length)
                 .Where(f => Practicable(BossOf(dungeon, f, false)) || Practicable(BossOf(dungeon, f, true))).ToArray();
 
         // A floor button keeps the dungeon/portal choice when that floor has it, otherwise takes the one it has.
@@ -271,8 +271,10 @@ namespace SoulMercenaries
             Label(panel, (Challenge ? "도전 " : "") + Floor + "층 " + Boss.Name + " 패턴 테스트", 28, 36);
             var floors = Row(panel);
             var chosen = new Color(.62f, .42f, .16f);
+            int floorIndex = 0;
             foreach (int floor in Floors)
             {
+                if (Floors.Length > 8 && floorIndex++ == 5) floors = Row(panel);
                 int pick = floor;
                 Button(floors, floor + "층", () => PickFloor(pick), floor == Floor ? chosen : (Color?)null);
             }
@@ -282,14 +284,23 @@ namespace SoulMercenaries
             var modes = Row(panel);
             Button(modes, "패턴 관찰", () => SetBattleMode(false)); Button(modes, "5인 모의전투", () => SetBattleMode(true));
             modeLabel = Label(panel, "", 19, 28);
-            for (int i = 0; i < Patterns.Length; i += 2)
+            // Every pattern on screen at once (a scroll hid everything past the 10th, with no bar to show it was there):
+            // a long move set goes three to a row, its names shrinking to fit.
+            int columns = Patterns.Length > 12 ? 3 : 2;
+            for (int i = 0; i < Patterns.Length; i += columns)
             {
                 var row = Row(panel);
-                for (int j = i; j < Mathf.Min(i + 2, Patterns.Length); j++)
+                for (int j = i; j < Mathf.Min(i + columns, Patterns.Length); j++)
                 {
                     int pick = j;
-                    string shortName = Patterns[j].SkillName;
-                    Button(row, (pick + 1) + ". " + shortName, () => SelectPattern(pick));
+                    var label = Button(row, (pick + 1) + ". " + Patterns[j].SkillName, () => SelectPattern(pick));
+                    if (columns > 2) { label.enableAutoSizing = true; label.fontSizeMin = 12; label.fontSizeMax = 17; }
+                }
+                // keep the last row's buttons the same width as the rows above
+                for (int k = Patterns.Length - i; k < columns; k++)
+                {
+                    var spacer = new GameObject("Spacer", typeof(RectTransform), typeof(LayoutElement)).GetComponent<LayoutElement>();
+                    spacer.transform.SetParent(row, false); spacer.flexibleWidth = 1;
                 }
             }
             phase = Label(panel, "", 20, 56);

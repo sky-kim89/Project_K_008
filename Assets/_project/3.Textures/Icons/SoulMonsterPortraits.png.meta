@@ -287,6 +287,57 @@ TextureImporter:
   - first:
       213: 1828273263880610377
     second: MonsterChallengeToadLord
+  - first:
+      213: 1809086261958534576
+    second: MonsterCalderaSpawn
+  - first:
+      213: -7840560048619768132
+    second: MonsterHaloDrone
+  - first:
+      213: 3546556023714770472
+    second: MonsterAshSlime
+  - first:
+      213: 217323804449555621
+    second: MonsterDarkCaptain
+  - first:
+      213: -2773165734764212342
+    second: MonsterDarkKing
+  - first:
+      213: 8801018032036051253
+    second: MonsterDarkKnight
+  - first:
+      213: 7661434486888711818
+    second: MonsterDeadFerryman
+  - first:
+      213: 3941645235617071297
+    second: MonsterNightBeast
+  - first:
+      213: -6925575094344009677
+    second: MonsterOblivionPriest
+  - first:
+      213: 817327390539672722
+    second: MonsterRiverFerryman
+  - first:
+      213: 901055238731644565
+    second: MonsterShadow
+  - first:
+      213: 5138453661147809399
+    second: MonsterSoulHound
+  - first:
+      213: 1499059782642819439
+    second: MonsterSoulReaper
+  - first:
+      213: -6858609048113385864
+    second: MonsterVoidEye
+  - first:
+      213: -992175217870238196
+    second: MonsterVoidSlime
+  - first:
+      213: -6974756695332464124
+    second: MonsterWraith
+  - first:
+      213: 642016727732534076
+    second: MonsterLanternWisp
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -398,12 +449,12 @@ TextureImporter:
       name: MonsterAbyssLord
       rect:
         serializedVersion: 2
-        x: 0
-        y: 448
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 2
+        y: 581
+        width: 60
+        height: 54
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -417,11 +468,33 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterAshSlime
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 602
+        width: 15
+        height: 11
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82e6a81c9e5e73130800000000000000
+      internalID: 3546556023714770472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterBeastfolk
       rect:
         serializedVersion: 2
-        x: 64
-        y: 448
+        x: 128
+        y: 576
         width: 64
         height: 64
       alignment: 9
@@ -442,8 +515,8 @@ TextureImporter:
       name: MonsterBloodSlime
       rect:
         serializedVersion: 2
-        x: 152
-        y: 474
+        x: 216
+        y: 602
         width: 15
         height: 11
       alignment: 7
@@ -464,8 +537,8 @@ TextureImporter:
       name: MonsterBoar
       rect:
         serializedVersion: 2
-        x: 215
-        y: 474
+        x: 279
+        y: 602
         width: 17
         height: 11
       alignment: 7
@@ -486,12 +559,12 @@ TextureImporter:
       name: MonsterBoneKing
       rect:
         serializedVersion: 2
-        x: 256
-        y: 448
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 322
+        y: 587
+        width: 60
+        height: 42
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -508,8 +581,8 @@ TextureImporter:
       name: MonsterBoneKnight
       rect:
         serializedVersion: 2
-        x: 320
-        y: 448
+        x: 384
+        y: 576
         width: 64
         height: 64
       alignment: 9
@@ -527,15 +600,37 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterCalderaSpawn
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 588
+        width: 60
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b5e31cce5a2b1910800000000000000
+      internalID: 1809086261958534576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterChallengeAbyssLord
       rect:
         serializedVersion: 2
-        x: 384
-        y: 448
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 2
+        y: 517
+        width: 60
+        height: 54
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -552,12 +647,12 @@ TextureImporter:
       name: MonsterChallengeBoneKing
       rect:
         serializedVersion: 2
-        x: 448
-        y: 448
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 66
+        y: 523
+        width: 60
+        height: 42
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -574,12 +669,12 @@ TextureImporter:
       name: MonsterChallengeCrystalGolem
       rect:
         serializedVersion: 2
-        x: 0
-        y: 384
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 130
+        y: 519
+        width: 60
+        height: 50
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -596,12 +691,12 @@ TextureImporter:
       name: MonsterChallengeFallenDemigod
       rect:
         serializedVersion: 2
-        x: 64
-        y: 384
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 194
+        y: 515
+        width: 60
+        height: 57
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -618,12 +713,12 @@ TextureImporter:
       name: MonsterChallengeFireDrake
       rect:
         serializedVersion: 2
-        x: 151
-        y: 410
-        width: 17
-        height: 11
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 258
+        y: 522
+        width: 60
+        height: 44
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -640,12 +735,12 @@ TextureImporter:
       name: MonsterChallengeGuardian
       rect:
         serializedVersion: 2
-        x: 192
-        y: 384
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 322
+        y: 524
+        width: 60
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -662,12 +757,12 @@ TextureImporter:
       name: MonsterChallengeLakeDrake
       rect:
         serializedVersion: 2
-        x: 256
-        y: 384
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 386
+        y: 528
+        width: 60
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -684,12 +779,12 @@ TextureImporter:
       name: MonsterChallengeToadLord
       rect:
         serializedVersion: 2
-        x: 344
-        y: 410
-        width: 15
-        height: 11
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 450
+        y: 520
+        width: 60
+        height: 47
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -706,12 +801,12 @@ TextureImporter:
       name: MonsterCrystalGolem
       rect:
         serializedVersion: 2
-        x: 399
-        y: 401
-        width: 34
-        height: 29
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 2
+        y: 455
+        width: 60
+        height: 50
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -725,11 +820,33 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterDarkCaptain
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 448
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a4c37549d6140300800000000000000
+      internalID: 217323804449555621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterDarkElf
       rect:
         serializedVersion: 2
-        x: 448
-        y: 384
+        x: 128
+        y: 448
         width: 64
         height: 64
       alignment: 9
@@ -747,11 +864,77 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterDarkKing
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 452
+        width: 60
+        height: 56
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8f0814057cb389d0800000000000000
+      internalID: -2773165734764212342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDarkKnight
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 448
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 539f055354f732a70800000000000000
+      internalID: 8801018032036051253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterDeadFerryman
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 452
+        width: 60
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a86cde4e212e25a60800000000000000
+      internalID: 7661434486888711818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterDemon
       rect:
         serializedVersion: 2
-        x: 0
-        y: 320
+        x: 384
+        y: 448
         width: 64
         height: 64
       alignment: 9
@@ -772,8 +955,8 @@ TextureImporter:
       name: MonsterDemonGeneral
       rect:
         serializedVersion: 2
-        x: 64
-        y: 320
+        x: 448
+        y: 448
         width: 64
         height: 64
       alignment: 9
@@ -794,8 +977,8 @@ TextureImporter:
       name: MonsterDemonWarlock
       rect:
         serializedVersion: 2
-        x: 128
-        y: 320
+        x: 0
+        y: 384
         width: 64
         height: 64
       alignment: 9
@@ -816,12 +999,12 @@ TextureImporter:
       name: MonsterFallenDemigod
       rect:
         serializedVersion: 2
-        x: 192
-        y: 320
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 66
+        y: 387
+        width: 60
+        height: 57
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -838,8 +1021,8 @@ TextureImporter:
       name: MonsterFireCaller
       rect:
         serializedVersion: 2
-        x: 256
-        y: 320
+        x: 128
+        y: 384
         width: 64
         height: 64
       alignment: 9
@@ -860,12 +1043,12 @@ TextureImporter:
       name: MonsterFireDrake
       rect:
         serializedVersion: 2
-        x: 320
-        y: 320
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 194
+        y: 394
+        width: 60
+        height: 44
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -882,8 +1065,8 @@ TextureImporter:
       name: MonsterFireLizard
       rect:
         serializedVersion: 2
-        x: 384
-        y: 320
+        x: 256
+        y: 384
         width: 64
         height: 64
       alignment: 9
@@ -904,9 +1087,9 @@ TextureImporter:
       name: MonsterFireSlime
       rect:
         serializedVersion: 2
-        x: 472
-        y: 346
-        width: 15
+        x: 345
+        y: 410
+        width: 13
         height: 11
       alignment: 7
       pivot: {x: 0.5, y: 0}
@@ -926,8 +1109,8 @@ TextureImporter:
       name: MonsterFishCaller
       rect:
         serializedVersion: 2
-        x: 0
-        y: 256
+        x: 384
+        y: 384
         width: 64
         height: 64
       alignment: 9
@@ -948,8 +1131,8 @@ TextureImporter:
       name: MonsterFishSpear
       rect:
         serializedVersion: 2
-        x: 64
-        y: 256
+        x: 448
+        y: 384
         width: 64
         height: 64
       alignment: 9
@@ -970,8 +1153,8 @@ TextureImporter:
       name: MonsterFishWarden
       rect:
         serializedVersion: 2
-        x: 128
-        y: 256
+        x: 0
+        y: 320
         width: 64
         height: 64
       alignment: 9
@@ -992,8 +1175,8 @@ TextureImporter:
       name: MonsterFrogShooter
       rect:
         serializedVersion: 2
-        x: 192
-        y: 256
+        x: 64
+        y: 320
         width: 64
         height: 64
       alignment: 9
@@ -1014,8 +1197,8 @@ TextureImporter:
       name: MonsterFrogSpear
       rect:
         serializedVersion: 2
-        x: 256
-        y: 256
+        x: 128
+        y: 320
         width: 64
         height: 64
       alignment: 9
@@ -1036,10 +1219,10 @@ TextureImporter:
       name: MonsterFrostSlime
       rect:
         serializedVersion: 2
-        x: 344
-        y: 282
-        width: 15
-        height: 11
+        x: 218
+        y: 347
+        width: 12
+        height: 10
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1058,8 +1241,8 @@ TextureImporter:
       name: MonsterGoblinArcher
       rect:
         serializedVersion: 2
-        x: 384
-        y: 256
+        x: 256
+        y: 320
         width: 64
         height: 64
       alignment: 9
@@ -1080,8 +1263,8 @@ TextureImporter:
       name: MonsterGoblinChief
       rect:
         serializedVersion: 2
-        x: 448
-        y: 256
+        x: 320
+        y: 320
         width: 64
         height: 64
       alignment: 9
@@ -1102,8 +1285,8 @@ TextureImporter:
       name: MonsterGoblinMiner
       rect:
         serializedVersion: 2
-        x: 0
-        y: 192
+        x: 384
+        y: 320
         width: 64
         height: 64
       alignment: 9
@@ -1124,8 +1307,8 @@ TextureImporter:
       name: MonsterGoblinShaman
       rect:
         serializedVersion: 2
-        x: 64
-        y: 192
+        x: 448
+        y: 320
         width: 64
         height: 64
       alignment: 9
@@ -1146,8 +1329,8 @@ TextureImporter:
       name: MonsterGoblinWarrior
       rect:
         serializedVersion: 2
-        x: 128
-        y: 192
+        x: 0
+        y: 256
         width: 64
         height: 64
       alignment: 9
@@ -1168,12 +1351,12 @@ TextureImporter:
       name: MonsterGuardian
       rect:
         serializedVersion: 2
-        x: 207
-        y: 209
-        width: 34
-        height: 29
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
+        x: 66
+        y: 268
+        width: 60
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1187,15 +1370,37 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterHaloDrone
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 259
+        width: 60
+        height: 57
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb636e54d2cb03390800000000000000
+      internalID: -7840560048619768132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterLakeDrake
       rect:
         serializedVersion: 2
-        x: 256
-        y: 192
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 194
+        y: 272
+        width: 60
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1209,11 +1414,33 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterLanternWisp
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 260
+        width: 60
+        height: 55
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3b3b54ffc6e8e800800000000000000
+      internalID: 642016727732534076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterLavaBoar
       rect:
         serializedVersion: 2
         x: 343
-        y: 218
+        y: 282
         width: 17
         height: 11
       alignment: 7
@@ -1235,7 +1462,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 399
-        y: 209
+        y: 273
         width: 34
         height: 29
       alignment: 7
@@ -1257,7 +1484,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 448
-        y: 192
+        y: 256
         width: 64
         height: 64
       alignment: 9
@@ -1279,7 +1506,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 15
-        y: 145
+        y: 209
         width: 34
         height: 29
       alignment: 7
@@ -1297,11 +1524,55 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterNightBeast
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 217
+        width: 20
+        height: 13
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c00193457983b630800000000000000
+      internalID: 3941645235617071297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterOblivionPriest
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 192
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 338355c152a63ef90800000000000000
+      internalID: -6925575094344009677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterOrcChief
       rect:
         serializedVersion: 2
-        x: 64
-        y: 128
+        x: 192
+        y: 192
         width: 64
         height: 64
       alignment: 9
@@ -1322,8 +1593,8 @@ TextureImporter:
       name: MonsterOrcMiner
       rect:
         serializedVersion: 2
-        x: 128
-        y: 128
+        x: 256
+        y: 192
         width: 64
         height: 64
       alignment: 9
@@ -1344,8 +1615,8 @@ TextureImporter:
       name: MonsterOrcRaider
       rect:
         serializedVersion: 2
-        x: 192
-        y: 128
+        x: 320
+        y: 192
         width: 64
         height: 64
       alignment: 9
@@ -1366,10 +1637,10 @@ TextureImporter:
       name: MonsterPlagueSlime
       rect:
         serializedVersion: 2
-        x: 280
-        y: 154
+        x: 408
+        y: 219
         width: 15
-        height: 11
+        height: 10
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1385,10 +1656,32 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterRiverFerryman
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 192
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29c605a6eeab75b00800000000000000
+      internalID: 817327390539672722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterRotten
       rect:
         serializedVersion: 2
-        x: 320
+        x: 0
         y: 128
         width: 64
         height: 64
@@ -1410,7 +1703,7 @@ TextureImporter:
       name: MonsterSanctumGuard
       rect:
         serializedVersion: 2
-        x: 384
+        x: 64
         y: 128
         width: 64
         height: 64
@@ -1429,10 +1722,32 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterShadow
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 155
+        width: 15
+        height: 10
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59eba9337f0318c00800000000000000
+      internalID: 901055238731644565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterSkeleton
       rect:
         serializedVersion: 2
-        x: 448
+        x: 192
         y: 128
         width: 64
         height: 64
@@ -1454,8 +1769,8 @@ TextureImporter:
       name: MonsterSkeletonArcher
       rect:
         serializedVersion: 2
-        x: 0
-        y: 64
+        x: 256
+        y: 128
         width: 64
         height: 64
       alignment: 9
@@ -1476,8 +1791,8 @@ TextureImporter:
       name: MonsterSkeletonMage
       rect:
         serializedVersion: 2
-        x: 64
-        y: 64
+        x: 320
+        y: 128
         width: 64
         height: 64
       alignment: 9
@@ -1498,8 +1813,8 @@ TextureImporter:
       name: MonsterSlug
       rect:
         serializedVersion: 2
-        x: 152
-        y: 90
+        x: 408
+        y: 154
         width: 15
         height: 11
       alignment: 7
@@ -1517,10 +1832,54 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterSoulHound
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 153
+        width: 20
+        height: 13
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 776458f41647f4740800000000000000
+      internalID: 5138453661147809399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterSoulReaper
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 83
+        width: 34
+        height: 25
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f61ef711eeabdc410800000000000000
+      internalID: 1499059782642819439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterStone
       rect:
         serializedVersion: 2
-        x: 207
+        x: 79
         y: 81
         width: 34
         height: 29
@@ -1542,12 +1901,12 @@ TextureImporter:
       name: MonsterToadLord
       rect:
         serializedVersion: 2
-        x: 256
-        y: 64
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.125}
+        x: 130
+        y: 72
+        width: 60
+        height: 47
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1564,7 +1923,7 @@ TextureImporter:
       name: MonsterVampire
       rect:
         serializedVersion: 2
-        x: 320
+        x: 192
         y: 64
         width: 64
         height: 64
@@ -1586,7 +1945,7 @@ TextureImporter:
       name: MonsterVampireMage
       rect:
         serializedVersion: 2
-        x: 384
+        x: 256
         y: 64
         width: 64
         height: 64
@@ -1600,6 +1959,50 @@ TextureImporter:
       bones: []
       spriteID: 0163f9d9fcd537930800000000000000
       internalID: 4139755628767688208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterVoidEye
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 90
+        width: 12
+        height: 12
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87eebe1c86351d0a0800000000000000
+      internalID: -6858609048113385864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MonsterVoidSlime
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 91
+        width: 15
+        height: 10
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0e06e765e51b32f0800000000000000
+      internalID: -992175217870238196
       vertices: []
       indices: 
       edges: []
@@ -1633,7 +2036,7 @@ TextureImporter:
         x: 22
         y: 25
         width: 20
-        height: 14
+        height: 13
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -1649,10 +2052,32 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
+      name: MonsterWraith
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 26
+        width: 11
+        height: 11
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40a5eeb4dbfa43f90800000000000000
+      internalID: -6974756695332464124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
       name: MonsterZombie
       rect:
         serializedVersion: 2
-        x: 64
+        x: 128
         y: 0
         width: 64
         height: 64
@@ -1685,11 +2110,13 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       MonsterAbyssLord: -3033163363258271355
+      MonsterAshSlime: 3546556023714770472
       MonsterBeastfolk: -1329625290987522288
       MonsterBloodSlime: 1547982801698706287
       MonsterBoar: 2185184275625687675
       MonsterBoneKing: 8050367782236364218
       MonsterBoneKnight: 7895127874434159967
+      MonsterCalderaSpawn: 1809086261958534576
       MonsterChallengeAbyssLord: -1126573181572789525
       MonsterChallengeBoneKing: 3996459612304966201
       MonsterChallengeCrystalGolem: -472283807753458992
@@ -1699,7 +2126,11 @@ TextureImporter:
       MonsterChallengeLakeDrake: 5505805218673802158
       MonsterChallengeToadLord: 1828273263880610377
       MonsterCrystalGolem: -7353041455711304616
+      MonsterDarkCaptain: 217323804449555621
       MonsterDarkElf: 1891726002658101732
+      MonsterDarkKing: -2773165734764212342
+      MonsterDarkKnight: 8801018032036051253
+      MonsterDeadFerryman: 7661434486888711818
       MonsterDemon: -5749797827353149586
       MonsterDemonGeneral: 7988047406253478457
       MonsterDemonWarlock: 4488492445402383634
@@ -1720,27 +2151,38 @@ TextureImporter:
       MonsterGoblinShaman: -8345042860551272681
       MonsterGoblinWarrior: 3777550370422165475
       MonsterGuardian: 2420502398401906342
+      MonsterHaloDrone: -7840560048619768132
       MonsterLakeDrake: 1095076143333149325
+      MonsterLanternWisp: 642016727732534076
       MonsterLavaBoar: 1895289555857950038
       MonsterLavaTroll: 1252624776861050015
       MonsterLizard: -874831503195571030
       MonsterMossTroll: 6871243211323145997
+      MonsterNightBeast: 3941645235617071297
+      MonsterOblivionPriest: -6925575094344009677
       MonsterOrcChief: -2161074601534367972
       MonsterOrcMiner: 2487412729368265799
       MonsterOrcRaider: -1285896095493575250
       MonsterPlagueSlime: 840745572029331401
+      MonsterRiverFerryman: 817327390539672722
       MonsterRotten: -4109216774987975392
       MonsterSanctumGuard: 7125061858458637008
+      MonsterShadow: 901055238731644565
       MonsterSkeleton: -4595139785420558655
       MonsterSkeletonArcher: -4744865464069874793
       MonsterSkeletonMage: 8545106655934327706
       MonsterSlug: 2222010417751655062
+      MonsterSoulHound: 5138453661147809399
+      MonsterSoulReaper: 1499059782642819439
       MonsterStone: -3058186344756672067
       MonsterToadLord: -51100067553296248
       MonsterVampire: 1744167258001111
       MonsterVampireMage: 4139755628767688208
+      MonsterVoidEye: -6858609048113385864
+      MonsterVoidSlime: -992175217870238196
       MonsterWerewolf: -6880485018541043797
       MonsterWolf: 6521877049092347118
+      MonsterWraith: -6974756695332464124
       MonsterZombie: 2591080706138843404
       SoulMonsterPortraits_0: -5634327672903728677
       SoulMonsterPortraits_1: -62371039238545846

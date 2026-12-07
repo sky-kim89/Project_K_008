@@ -84,6 +84,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2709d3dd391298348bf1c8216a0d9bd4, type: 2}
   - {fileID: 11400000, guid: 0b527e16bd647d24dafe963188f8772e, type: 2}
   - {fileID: 11400000, guid: b0c91aaedd804e541890be2668b545b6, type: 2}
+  - {fileID: 11400000, guid: cebfa9997228f814daeb8c8d3c662cb1, type: 2}
   BossGatesExit: 1
   LootTable: []
   BossLoot: []
@@ -230,6 +231,60 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bd228dd366c4f644096485ba2372050a, type: 2}
   - {fileID: 11400000, guid: fc652a8ae3bdd5f4785413794fb2f952, type: 2}
   - {fileID: 11400000, guid: 5e67fe3b31032b04c9056ea4da26c818, type: 2}
+  - {fileID: 11400000, guid: 11ee15e1b9af662448886b3eb5475178, type: 2}
+  - {fileID: 11400000, guid: c610ea7cd1a0d0849afc9c05e477fec4, type: 2}
+  - {fileID: 11400000, guid: 1e910956c290d8e4cb6f0ff53afa5945, type: 2}
+  - {fileID: 11400000, guid: 26a0f2a049745754488ecb97bb458beb, type: 2}
+  - {fileID: 11400000, guid: 7367af49cffb89349860b770bd21227d, type: 2}
+  - {fileID: 11400000, guid: 94d9c17f5eef1994f8cfea385b490ab0, type: 2}
+  - {fileID: 11400000, guid: 49836b8a951f3254bbf3e58f415e28bb, type: 2}
+  - {fileID: 11400000, guid: e787cc4c56a461a4ca9795736bb58c8e, type: 2}
+  - {fileID: 11400000, guid: 1f5385b728a13e946863d85a4d6b8627, type: 2}
+  - {fileID: 11400000, guid: ef4c01db47eb2fa43aa6960f4f32b252, type: 2}
+  - {fileID: 11400000, guid: 9aa593220eb05f749916722eb783c26f, type: 2}
+  - {fileID: 11400000, guid: 7197c533bc3dca44083a5c284cf2d26f, type: 2}
+  - {fileID: 11400000, guid: 2c559ce5db71ea04d8b5f0565cc1ecc2, type: 2}
+  - {fileID: 11400000, guid: be92e57c1722c0b4e8e725244cbb2d0c, type: 2}
+  - {fileID: 11400000, guid: e5a5496a3ff24aa4e8afac808229e134, type: 2}
+  - {fileID: 11400000, guid: f2302523705c6344895824fdc62a9815, type: 2}
+  - {fileID: 11400000, guid: 1fa869586171ab44dbde0255847df0c2, type: 2}
+  - {fileID: 11400000, guid: 3db3b34ef1a90b847b6377d20a6b9c51, type: 2}
+  - {fileID: 11400000, guid: b7b4c07c802ec904b97e95d493e7ead5, type: 2}
+  - {fileID: 11400000, guid: 3b5bcdc3e66657540bb5949a3a40dba8, type: 2}
+  - {fileID: 11400000, guid: 3ab21a92dca103d41977edb62dcf8c52, type: 2}
+  - {fileID: 11400000, guid: df61b52bf8da48a408302d25605e947f, type: 2}
+  - {fileID: 11400000, guid: 175c753d40b8427468162cf82967397f, type: 2}
+  - {fileID: 11400000, guid: 80be166a9f9d23c42b9552529b2688d7, type: 2}
+  - {fileID: 11400000, guid: 7ce74f8df85731744bbd696f637825cf, type: 2}
+  - {fileID: 11400000, guid: aa7ca54702c8f294eba43748d150e8bd, type: 2}
+  - {fileID: 11400000, guid: c6fb5b083aafc9f41abd9b58d6ca193f, type: 2}
+  - {fileID: 11400000, guid: 5c8e0df56adc800428ed389d529358c3, type: 2}
+  - {fileID: 11400000, guid: 118250284e4ee5849b8fab698a7f12b0, type: 2}
+  - {fileID: 11400000, guid: 522a6df3f098c2b4db9ebf8b34575158, type: 2}
+  - {fileID: 11400000, guid: 8e6bc2c13bcd04040b8c05ff4955bb24, type: 2}
+  - {fileID: 11400000, guid: 62ddfb580a11d4840aa17dd7197d9799, type: 2}
+  - {fileID: 11400000, guid: 044e8e043aeb02943b18b081f16c6415, type: 2}
+  - {fileID: 11400000, guid: 872a6d5929dc589479f8970faf167f6d, type: 2}
+  - {fileID: 11400000, guid: 543524685f3f51c4faf6df90610840a9, type: 2}
+  - {fileID: 11400000, guid: a3d98face49eff047b0eb51e949e68e7, type: 2}
+  - {fileID: 11400000, guid: 7158e1bdc8d77fc44acec78b96d038e9, type: 2}
+  - {fileID: 11400000, guid: 6a3e511dc42ae4147858800871e1ade3, type: 2}
+  - {fileID: 11400000, guid: 33e9b2494b651524d941f5e2e50b05b3, type: 2}
+  - {fileID: 11400000, guid: 8107d54e37b5fc94fa889ef531f8f33b, type: 2}
+  - {fileID: 11400000, guid: 62590152f6081f043b98d7413b477962, type: 2}
+  - {fileID: 11400000, guid: e256f8a3a1795a6488c2df6beeb4126d, type: 2}
+  - {fileID: 11400000, guid: 7fa37f31dc7444e4e8ecbdef04a10706, type: 2}
+  - {fileID: 11400000, guid: a15031d8c23c1294b9de053aa5fc50c7, type: 2}
+  - {fileID: 11400000, guid: 6d2e0a6b3c0a47042873f987c3f82889, type: 2}
+  - {fileID: 11400000, guid: 7669ae94a04177e47a622e9ea82bf5ec, type: 2}
+  - {fileID: 11400000, guid: 695650b09e92f2641a07a6a04bc8319b, type: 2}
+  - {fileID: 11400000, guid: f994d4ec60711df469d170f141ca1556, type: 2}
+  - {fileID: 11400000, guid: 4251d5a6e57c9004bbb2efad79dabd44, type: 2}
+  - {fileID: 11400000, guid: a08fd92ce10ae534da86a4036bebf273, type: 2}
+  - {fileID: 11400000, guid: 685a6d92c427ffd45a5e3fd1dba66cc7, type: 2}
+  - {fileID: 11400000, guid: 74bb768f83b916d47b1e7be8ea2e5bc1, type: 2}
+  - {fileID: 11400000, guid: a78fbb5ffa0dc8b49b6ada05e8c71fee, type: 2}
+  - {fileID: 11400000, guid: aa52af89609326d4b8897a7bc2132184, type: 2}
   GuardianPassives: []
   ChallengeBosses: []
   ChallengeRewards: []

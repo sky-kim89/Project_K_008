@@ -8,7 +8,7 @@ namespace SoulMercenaries
     public enum SoulQuestBonus { None, Supply, SoulStone, Equipment, SkillBook, Soul }
 
     // A notice on the village board (게시판): a grade (D … S), a target on one floor, a reward — gold and one
-    // thing more (provisions, soul stones, a piece of gear, a skill book or a soul).
+    // thing more (provisions, soul stones, a piece of gear, a skill book or a soul). One notice a morning is 긴급.
     public sealed class SoulQuest
     {
         public SoulQuestKind Kind;
@@ -18,6 +18,8 @@ namespace SoulMercenaries
         public SoulQuestBonus Bonus;
         public string BonusId;
         public int BonusCount;
+        public bool Urgent;  // 긴급: pays half again and twice the 평판, but must be finished by Deadline
+        public int Deadline; // the last day (SoulClock.Day) an urgent notice can be finished
         public bool Done => Progress >= Goal;
 
         public static readonly string[] GradeNames = { "D", "C", "B", "A", "S" };
@@ -29,18 +31,43 @@ namespace SoulMercenaries
         public readonly List<SoulQuest> Board = new List<SoulQuest>();
         public readonly List<SoulQuest> Active = new List<SoulQuest>();
 
-        // Board level: 1 → 4 notices, 1 taken at a time, up to B; 2 → 6, 2, A; 3 → 8, 3, S.
+        // Board level: 1 → 6 notices, 2 taken at a time, up to B; 2 → 8, 3, A; 3 → 10, 4, S.
         public int BoardLevel => Mathf.Max(1, Level(SoulBuildingKind.Board));
-        public int QuestSlots => BoardLevel + ExtraQuestSlots; // 의뢰 확장
-        int BoardSize => 2 + 2 * BoardLevel;
+        public int QuestSlots => BoardLevel + 1 + ExtraQuestSlots; // 의뢰 확장
+        int BoardSize => 4 + 2 * BoardLevel;
         int TopGrade => 2 + BoardLevel;
 
         static readonly int[] FloorGrade = { 1, 1, 1, 2, 2, 3, 3, 4, 5 }; // by floor (index = floor)
         // Notices come from any floor the board's level covers, whatever the company has reached, all equally often:
         // level 1 the low floors (1–3), level 2 the middle ones too (to 6), level 3 every floor.
-        static readonly int[] BoardFloors = { 3, 6, SoulDungeonSession.FinalFloor };
+        static readonly int[] BoardFloors = { 3, 6, SoulDungeonSession.BaseFloors };
         public int BoardTopFloor => BoardFloors[Mathf.Clamp(BoardLevel - 1, 0, BoardFloors.Length - 1)];
-        static readonly int[] GradeGold = { 0, 150, 300, 550, 900, 1500 };
+        static readonly int[] GradeGold = { 0, 900, 1800, 3000, 4800, 7800 }; // ×3 on 2026-12-05 (quests take a bigger share of income)
+
+        // ── 의뢰 평판: claimed notices raise it; every level pays 5% more on every notice ──
+        public int BoardFame;
+        static readonly int[] FameSteps = { 0, 6, 16, 32, 55, 85, 125, 175, 240, 320 }; // points for Lv.1 … Lv.10
+        static readonly int[] GradeFame = { 0, 1, 2, 3, 5, 8 };
+        public const float FamePerLevel = .05f, BoardLevelPay = .15f, UrgentPay = 1.5f;
+        public static int FameMax => FameSteps.Length;
+        public int FameLevel { get { int level = 1; while (level < FameSteps.Length && BoardFame >= FameSteps[level]) level++; return level; } }
+        // Points into this level and what the next one wants (need 0: the top).
+        public (int have, int need) FameProgress
+        {
+            get
+            {
+                int level = FameLevel;
+                if (level >= FameSteps.Length) return (0, 0);
+                return (BoardFame - FameSteps[level - 1], FameSteps[level] - FameSteps[level - 1]);
+            }
+        }
+        public float FamePay => FamePerLevel * (FameLevel - 1);
+        public float BoardPay => BoardLevelPay * (BoardLevel - 1); // 게시판 Lv.2 +15%, Lv.3 +30%
+        public float QuestPay => (1 + FamePay + BoardPay) * QuestScale; // what every notice's gold is multiplied by
+        public static int QuestFame(SoulQuest quest)
+            => quest.Kind == SoulQuestKind.Explore ? 1 : GradeFame[Mathf.Clamp(quest.Grade, 1, 5)] * (quest.Urgent ? 2 : 1);
+        public int DayNumber => SoulClock.Day(Clock);
+        public int DaysLeft(SoulQuest quest) => quest.Urgent ? quest.Deadline - DayNumber : int.MaxValue;
 
         // 새로고침 (게시판): a new set of notices now, for gold (taken quests stay).
         public const int BoardRerollCost = 50;
@@ -63,7 +90,33 @@ namespace SoulMercenaries
                     var quest = RollQuest();
                     if (quest != null) Board.Add(quest);
                 }
+            // 긴급: one notice (of the higher grades when there is one) pays half again and is gone after tomorrow
+            if (Board.Count > 0)
+            {
+                var pick = Board.FindAll(q => q.Grade >= 2);
+                if (pick.Count == 0) pick = Board;
+                MakeUrgent(pick[random.Next(pick.Count)]);
+            }
             Changed();
+        }
+
+        void MakeUrgent(SoulQuest quest)
+        {
+            quest.Urgent = true;
+            quest.Deadline = DayNumber + 1;
+            quest.Reward = Mathf.RoundToInt(quest.Reward * UrgentPay / 10f) * 10;
+            if (quest.Bonus == SoulQuestBonus.SoulStone || quest.Bonus == SoulQuestBonus.Supply) quest.BonusCount += Mathf.Max(1, quest.BonusCount / 2);
+        }
+
+        // Morning: urgent notices taken but not finished in time are gone.
+        void ExpireQuests(List<string> report)
+        {
+            foreach (var quest in Active.ToArray())
+                if (quest.Urgent && !quest.Done && quest.Deadline < DayNumber)
+                {
+                    Active.Remove(quest);
+                    report.Add(SoulUi.Colored($"긴급 의뢰 '{quest.Title}' 기한이 지났습니다", SoulUi.Bad));
+                }
         }
 
         SoulQuest RollQuest()
@@ -106,27 +159,29 @@ namespace SoulMercenaries
                 quest.Kind = SoulQuestKind.Souls; quest.TargetId = monster.Id; quest.Goal = 1;
                 quest.Title = $"{monster.Name}의 영혼 확보"; quest.Grade++; gold = 1.2f;
             }
-            else if (roll < 93)
+            else if (roll < 97)
             {
                 quest.Kind = SoulQuestKind.Chests; quest.Goal = 2 + quest.Grade;
                 quest.Title = $"보물 상자 {quest.Goal}개 열기"; gold = .9f;
             }
             else
             {
+                // hidden rooms are luck without a pathfinder (user 2026-12-07): a rare notice (3%) that pays well,
+                // and its extra reward is never the plain end of the table (supplies, soul stones)
                 quest.Kind = SoulQuestKind.Hidden; quest.Goal = 1 + quest.Grade / 3;
-                quest.Title = $"숨겨진 방 {quest.Goal}곳 찾기"; gold = 1.1f;
+                quest.Title = $"숨겨진 방 {quest.Goal}곳 찾기"; gold = 2f;
             }
             quest.Grade = Mathf.Clamp(quest.Grade, 1, Mathf.Min(5, TopGrade));
             quest.Reward = Mathf.RoundToInt(GradeGold[quest.Grade] * gold / 10f) * 10;
-            RollBonus(quest, roster);
+            RollBonus(quest, roster, quest.Kind == SoulQuestKind.Hidden ? .75 : 1);
             return quest;
         }
 
-        // The extra reward: better and rarer with the grade.
-        void RollBonus(SoulQuest quest, SoulFloorRoster roster)
+        // The extra reward: better and rarer with the grade. A cap below 1 keeps the roll to the better rewards.
+        void RollBonus(SoulQuest quest, SoulFloorRoster roster, double cap = 1)
         {
             int grade = quest.Grade;
-            double roll = random.NextDouble();
+            double roll = random.NextDouble() * cap;
             SoulData soul = null;
             if (grade >= 3)
             {
@@ -134,13 +189,13 @@ namespace SoulMercenaries
                 if (souled.Count > 0) soul = souled[random.Next(souled.Count)].DroppedSoul;
             }
             var books = new List<SoulActiveSkillData>();
-            if (Data.Dungeon != null) foreach (var book in Data.Dungeon.SkillBooks) if (book != null && book.BookTier <= Mathf.Min(3, (grade + 1) / 2)) books.Add(book);
+            if (Data.Dungeon != null) foreach (var book in Data.Dungeon.SkillBooks) if (BookOpen(book) && book.BookTier <= Mathf.Min(3, (grade + 1) / 2)) books.Add(book);
 
             if (grade >= 4 && roll < .15) { quest.Bonus = SoulQuestBonus.Supply; quest.BonusId = SoulSupplies.ReturnScroll; quest.BonusCount = 1; return; }
             if (soul != null && roll < (grade >= 5 ? .6 : .3)) { quest.Bonus = SoulQuestBonus.Soul; quest.BonusId = soul.name; quest.BonusCount = 1; return; }
             if (grade >= 2 && books.Count > 0 && roll < .5) { quest.Bonus = SoulQuestBonus.SkillBook; quest.BonusId = books[random.Next(books.Count)].name; quest.BonusCount = 1; return; }
             if (grade >= 2 && roll < .75) { quest.Bonus = SoulQuestBonus.Equipment; quest.BonusCount = 1; return; }
-            if (roll < .88) { quest.Bonus = SoulQuestBonus.SoulStone; quest.BonusCount = grade; return; }
+            if (roll < .88) { quest.Bonus = SoulQuestBonus.SoulStone; quest.BonusCount = 2 * grade; return; }
             string[] supplies = grade <= 1 ? new[] { SoulSupplies.HealPotion, "potion_stamina", SoulSupplies.CampKit }
                 : grade <= 3 ? new[] { SoulSupplies.MendScroll, SoulSupplies.HealPotion, "scroll_fury", "scroll_guard" }
                 : new[] { "potion_greater", "panacea", SoulSupplies.MendScroll };
@@ -166,11 +221,31 @@ namespace SoulMercenaries
             switch (quest.Bonus)
             {
                 case SoulQuestBonus.Supply: return SoulIconSet.Ui(SoulSupplies.Get(quest.BonusId)?.Icon ?? "potion");
-                case SoulQuestBonus.SoulStone: return SoulIconSet.Ui("preserve");
+                case SoulQuestBonus.SoulStone: return SoulIconSet.Ui("soul_stone");
                 case SoulQuestBonus.Equipment: return SoulIconSet.Ui("equipment");
                 case SoulQuestBonus.SkillBook: { var book = FindAsset(Data.AllSkills, quest.BonusId); return book != null && book.Icon != null ? book.Icon : SoulIconSet.Ui("skill"); }
-                case SoulQuestBonus.Soul: return SoulIconSet.Ui("soul");
+                case SoulQuestBonus.Soul: return SoulKit.SoulIcon(FindAsset(Data.AllSouls, quest.BonusId));
                 default: return null;
+            }
+        }
+
+        // The monster a notice names (토벌, 처치, 영혼): its picture on the board.
+        public SoulMonsterData QuestMonster(SoulQuest quest)
+        {
+            if (string.IsNullOrEmpty(quest.TargetId) || Data.Dungeon == null) return null;
+            return Data.Dungeon.Roster(quest.Floor).All().Find(m => m.Id == quest.TargetId);
+        }
+
+        public static Sprite KindIcon(SoulQuestKind kind)
+        {
+            switch (kind)
+            {
+                case SoulQuestKind.Floor: return SoulIconSet.Ui("exit");
+                case SoulQuestKind.Chests: return SoulIconSet.Ui("gear_box");
+                case SoulQuestKind.Hidden: return SoulIconSet.Ui("look");
+                case SoulQuestKind.Explore: return SoulIconSet.Ui("map");
+                case SoulQuestKind.Souls: return SoulIconSet.Ui("soul");
+                default: return SoulIconSet.Ui("kills");
             }
         }
 
@@ -193,7 +268,20 @@ namespace SoulMercenaries
             Wallet.Add(eItem.Gold, reward);
             string bonus = GiveBonus(quest);
             Disgraced = false;
-            Changed($"의뢰 완료: [{quest.GradeName}] {quest.Title} (+{reward} 금화" + (bonus != null ? $" · {bonus}" : "") + ")");
+            int fameBefore = FameLevel;
+            BoardFame += QuestFame(quest);
+            SoulHall.QuestDone(this, reward);
+            string fame = FameLevel > fameBefore ? $" · 평판 Lv.{FameLevel}" : "";
+            Changed($"의뢰 완료: [{quest.GradeName}] {quest.Title} (+{reward} 금화" + (bonus != null ? $" · {bonus}" : "") + ")" + fame);
+            return true;
+        }
+
+        // 포기: a taken notice that is not finished leaves its place (던전 탐사 stays).
+        public bool Abandon(SoulQuest quest)
+        {
+            if (!Active.Contains(quest) || quest.Done || quest.Kind == SoulQuestKind.Explore) return false;
+            Active.Remove(quest);
+            Changed($"의뢰 포기: [{quest.GradeName}] {quest.Title}");
             return true;
         }
 

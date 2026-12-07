@@ -1,0 +1,2 @@
+PASSED
+45 restyled sheets; all normal boss poses mapped; fixed cell size and PPU; source-relative mouth/socket anchors; normal gameplay and shared actions preserved; floor six and all challenge bosses unchanged.

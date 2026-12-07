@@ -7,6 +7,7 @@ namespace SoulMercenaries
 {
     // ── 상점: 구매 | 보관품 ───────────────────────────────────────
     // 구매: goods as tiles with their price in the corner; the selected one is shown in the side panel with the button.
+    // Under them 오늘의 물건: a few random goods a day on the merchant's cards (SoulCampaign.ShopCounter), more by the shop's level.
     // 보관품: the supplies in stock and the kept souls.
     // Gear is sold in the armoury (무기고 → 일괄 판매); a shop has to stand for that.
 
@@ -15,6 +16,7 @@ namespace SoulMercenaries
         protected override SoulBuildingKind Kind => SoulBuildingKind.Shop;
         protected override string[] Tabs => new[] { "구매", "보관품" };
         SoulSupply selectedSupply;
+        SoulMerchantOffer selectedGood; // a pick on the counter (else the supply)
 
         protected override void BuildBody(RectTransform body, int tab)
         {
@@ -27,17 +29,36 @@ namespace SoulMercenaries
         {
             var stock = Campaign.SupplyStock();
             if (selectedSupply == null || !stock.Contains(selectedSupply)) selectedSupply = stock.Count > 0 ? stock[0] : null;
+            if (selectedGood != null && !Campaign.ShopCounter.Contains(selectedGood)) selectedGood = null;
 
             SoulKit.Section(main, "소모품", Campaign.Event == SoulVillageEvent.Festival ? SoulUi.Colored("축제 20% 할인", SoulUi.Good) : null);
             var supplies = SoulKit.FitGrid(main, GoodsWidth, GoodsHeight, 10);
             foreach (var supply in stock)
             {
                 var def = supply;
-                var tile = GoodsCard(supplies, SoulIconSet.Ui(supply.Icon), supply.Name, Campaign.SupplyPrice(supply), SoulUi.PanelBorder, selectedSupply == supply,
-                    () => { selectedSupply = def; Refresh(); });
+                var tile = GoodsCard(supplies, SoulIconSet.Ui(supply.Icon), supply.Name, Campaign.SupplyPrice(supply), SoulUi.PanelBorder, selectedGood == null && selectedSupply == supply,
+                    () => { selectedSupply = def; selectedGood = null; Refresh(); });
                 SoulTooltip.Attach(tile, SoulIconSet.Ui(def.Icon), def.Name, () => new List<SoulLine> { new SoulLine(null, def.Description), new SoulLine(null, $"보유 {Campaign.Supply(def.Id)}") });
             }
 
+            var counter = Campaign.ShopCounter;
+            if (counter.Count > 0)
+            {
+                SoulKit.Section(main, "오늘의 물건", $"{counter.FindAll(o => !o.Sold).Count}/{counter.Count}");
+                var goods = SoulKit.FitGrid(main, OfferWidth, OfferHeight, 12);
+                foreach (var offer in counter)
+                {
+                    var good = offer;
+                    OfferCard(goods, offer, selectedGood == offer, () => { selectedGood = good; Refresh(); }, Campaign.ShopGoodPrice(offer));
+                }
+            }
+
+            if (selectedGood != null)
+            {
+                var bought = selectedGood;
+                OfferDetail(side, bought, Campaign.ShopGoodPrice(bought), null, () => Campaign.BuyShopGood(bought));
+                return;
+            }
             if (selectedSupply == null) return;
             var chosen = selectedSupply;
             var picked = SoulKit.Tile(side, SoulIconSet.Ui(chosen.Icon), 88, SoulUi.PanelBorder);

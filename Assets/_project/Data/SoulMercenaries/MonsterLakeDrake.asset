@@ -33,7 +33,7 @@ MonoBehaviour:
   Passives: []
   Height: 2.8
   Weight: 220
-  Experience: 30
+  Experience: 32
   Gold: 40
   DroppedSoul: {fileID: 11400000, guid: 1f3f230fff9d1774db40b82ff8b04b2a, type: 2}
   Guardian: 1
@@ -60,10 +60,12 @@ MonoBehaviour:
   ShedMinions: []
   ShedEvery: 0.12
   ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uD638\uC218\uC758 \uC8FC\uC778"
   BossVisual: {fileID: 11400000, guid: 884e3174a7f1f594ba9adbb15939b8a5, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Merman
     Head: Merman
@@ -80,4 +82,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: -107117722, guid: 63227e1ce05bedd419d8daa39e98b2d7, type: 3}
+  Portrait: {fileID: 1095076143333149325, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

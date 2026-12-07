@@ -47,9 +47,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 76fdecbcb0cebe94fa1814f9912fc10e, type: 2}
   EnrageTelegraphs: []
   EnrageBuff: []
+  ShedMinions: []
+  ShedEvery: 0.12
+  ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uD574\uACE8 \uAE30\uC0AC"
+  BossVisual: {fileID: 0}
   UseMonsterSprite: 0
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Skeleton
     Head: Skeleton

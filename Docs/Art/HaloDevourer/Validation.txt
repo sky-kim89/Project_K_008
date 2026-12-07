@@ -1,0 +1,4 @@
+PASSED
+Eight actions / authored triple-contact frames / simultaneous X with overlap deduplication / step-independent pulses / 12 falling minions and landing damage / cap 24 / control pause / death cleanup / swarm beam command and release / aggro distance / geometric exits.
+This is not proof of guaranteed AI evasion or final balance.
+Small-drone update: WorldWidth 1.6, collision radius 0.2, landing radius 0.8; 12 random separated clear positions inside radius 7; warnings remain fixed after reveal; fresh deployments differ; ordinary combat remains mortal. Play Mode checks also passed lethal hit, ongoing and direct damage survival in observation and live combat with HP upkeep disabled.

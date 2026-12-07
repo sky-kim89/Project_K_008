@@ -160,7 +160,7 @@ namespace SoulMercenaries
             band.color = new Color(tone.r * .16f + .03f, tone.g * .16f + .035f, tone.b * .16f + .06f, 1f);
             bandGlow.color = new Color(tone.r, tone.g, tone.b, .7f);
             foreach (var rule in rules) rule.color = new Color(tone.r, tone.g, tone.b, .8f);
-            string where = wave ? $"{report.Wave}차 웨이브" : report.Challenge ? "보스 포탈" : "던전";
+            string where = wave ? $"{report.Wave}차 웨이브" : report.Challenge ? "보스 훈련소" : "던전";
             subtitle.text = $"<b>{report.Party}파티</b>  ·  {report.Day}일차  ·  {where}"
                 + $"  ·  생존 {SoulUi.Colored($"{report.Heroes.Count - fallen}/{report.Heroes.Count}", fallen > 0 ? SoulUi.Bad : SoulUi.Good)}";
 
@@ -185,6 +185,8 @@ namespace SoulMercenaries
             var gear = report.Found.FindAll(f => f.Kind == SoulFindKind.Item);
             gear.Sort((a, b) => b.Grade.CompareTo(a.Grade));
             Loot("장비", gear, SoulUi.Accent, ref delay);
+            if (report.SoldCount > 0) // the storehouse was full: say so, so it gets emptied
+                Heading("무기고 가득", report.Dumped ? $"{report.SoldCount}개 버림" : $"{report.SoldCount}개 자동 판매 +{report.SoldGold:N0}", SoulUi.Bad);
             Loot("영혼", report.Found.FindAll(f => f.Kind == SoulFindKind.Soul), SoulUi.Soul, ref delay);
             Loot("기타", report.Found.FindAll(f => f.Kind == SoulFindKind.Book || f.Kind == SoulFindKind.Supply), SoulUi.SubText, ref delay);
         }
@@ -274,9 +276,11 @@ namespace SoulMercenaries
         RectTransform Member(Transform grid, SoulTripHero hero)
         {
             bool grew = hero.Alive && hero.LevelTo > hero.LevelFrom;
-            var tone = !hero.Alive ? SoulUi.Bad : grew ? SoulUi.Good : SoulUi.PanelBorder;
-            var card = SoulUi.Framed("Member", grid, CardFill, grew || !hero.Alive ? tone : SoulUi.PanelBorder, grew ? 3 : 2);
-            if (grew || !hero.Alive)
+            bool revived = hero.Alive && !string.IsNullOrEmpty(hero.Revived);
+            bool marked = grew || revived || !hero.Alive;
+            var tone = !hero.Alive ? SoulUi.Bad : revived ? SoulUi.Accent : grew ? SoulUi.Good : SoulUi.PanelBorder;
+            var card = SoulUi.Framed("Member", grid, CardFill, marked ? tone : SoulUi.PanelBorder, grew || revived ? 3 : 2);
+            if (marked)
             {
                 var wash = SoulUi.Panel("Tint", card, new Color(tone.r, tone.g, tone.b, .07f), true);
                 wash.raycastTarget = false;
@@ -297,9 +301,10 @@ namespace SoulMercenaries
                 wash.raycastTarget = false;
                 SoulUi.Stretch(wash.rectTransform);
             }
-            if (grew || !hero.Alive)
+            if (marked)
             {
-                string tag = !hero.Alive ? (Campaign.Permadeath ? "사망" : "쓰러짐") : hero.LevelTo - hero.LevelFrom > 1 ? $"레벨업 +{hero.LevelTo - hero.LevelFrom}" : "레벨업";
+                string up = hero.LevelTo - hero.LevelFrom > 1 ? $"레벨업 +{hero.LevelTo - hero.LevelFrom}" : "레벨업";
+                string tag = !hero.Alive ? Campaign.FallTag(hero.Id) : revived ? (grew ? $"{hero.Revived} · {up}" : hero.Revived) : up;
                 float width = 36 + tag.Length * 22;
                 var ribbon = SoulUi.Panel("Ribbon", card, tone, true);
                 ribbon.raycastTarget = false;

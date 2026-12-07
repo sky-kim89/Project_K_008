@@ -11,11 +11,13 @@ namespace SoulMercenaries
     {
         public SoulBurrowerMove Kind;
         [Min(.05f)] public float Interval = .95f, FollowLead = .85f, BurrowTravelTime = .65f, RockFlightTime = .6f;
+        // 잠행 습격: from arriving under the warning to bursting out (the ridge cracks, the head rises)
+        [Min(.05f)] public float EmergeTime = .25f;
         [Range(0, 45)] public float ClawAngle = 18;
         [Range(.1f, 1)] public float EnrageRestScale = .65f;
         public int Impacts => Kind == SoulBurrowerMove.Combo ? 2 : Kind == SoulBurrowerMove.Rift || Kind == SoulBurrowerMove.Collapse ? 3 : 1;
         public sealed class Execution { public readonly HashSet<SoulCombatant> Hit = new HashSet<SoulCombatant>(); }
-        public float ImpactAt(float windUp, int index) => windUp + (Kind == SoulBurrowerMove.Burrow ? BurrowTravelTime + FollowLead : index * Interval);
+        public float ImpactAt(float windUp, int index) => windUp + (Kind == SoulBurrowerMove.Burrow ? BurrowTravelTime + EmergeTime : index * Interval);
 
         static Vector2 Turn(Vector2 direction, float degrees)
         {
@@ -31,10 +33,10 @@ namespace SoulMercenaries
             if (Kind == SoulBurrowerMove.Burrow)
             {
                 cast.Destination = context.Reach(cast.Start + Vector2.ClampMagnitude(cast.Area.Target.Position - cast.Start, Travel));
+                // the warning stands where it will come up from the start, filling until it bursts out on arrival
                 cast.Area.Origin = cast.Destination;
-                cast.Area.WindUp = FollowLead;
-                cast.Area.Elapsed = FollowLead - ImpactAt(cast.WindUp, 0);
-                context.Session.Shared.BossWarnings.Remove(cast.Area);
+                cast.Area.WindUp = ImpactAt(cast.WindUp, 0);
+                cast.Area.Elapsed = 0;
             }
             else if (Kind == SoulBurrowerMove.Combo || Kind == SoulBurrowerMove.Rift || Kind == SoulBurrowerMove.Collapse)
             {
@@ -82,7 +84,7 @@ namespace SoulMercenaries
         public override float NextPulseAfter(SoulBossCast cast)
         {
             if (Kind == SoulBurrowerMove.Plough) return base.NextPulseAfter(cast);
-            if (Kind == SoulBurrowerMove.Burrow) return cast.Pulses == 1 ? BurrowTravelTime + FollowLead : float.PositiveInfinity;
+            if (Kind == SoulBurrowerMove.Burrow) return cast.Pulses == 1 ? BurrowTravelTime + EmergeTime : float.PositiveInfinity;
             return cast.Pulses < Impacts ? cast.Pulses * Interval : float.PositiveInfinity;
         }
 
@@ -124,7 +126,7 @@ namespace SoulMercenaries
             {
                 if (elapsed < windUp) return Mathf.Min(3, Mathf.FloorToInt(elapsed / windUp * 4));
                 if (elapsed < windUp + BurrowTravelTime) return 4 + Mathf.Min(3, Mathf.FloorToInt((elapsed - windUp) / BurrowTravelTime * 4));
-                if (elapsed < ImpactAt(windUp, 0)) return 8 + Mathf.Min(2, Mathf.FloorToInt((elapsed - windUp - BurrowTravelTime) / FollowLead * 3));
+                if (elapsed < ImpactAt(windUp, 0)) return 8 + Mathf.Min(3, Mathf.FloorToInt((elapsed - windUp - BurrowTravelTime) / EmergeTime * 4));
                 if (elapsed < windUp + ActiveTime) return 12;
                 return Mathf.Min(15, 13 + Mathf.FloorToInt((elapsed - windUp - ActiveTime) / Mathf.Max(.01f, Recovery) * 3));
             }

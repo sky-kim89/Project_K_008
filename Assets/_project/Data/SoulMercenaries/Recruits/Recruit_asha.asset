@@ -40,7 +40,7 @@ MonoBehaviour:
     Tier: 1
   Actives:
   - {fileID: 11400000, guid: 3b320e7119fc33c49896531095b2c019, type: 2}
-  - {fileID: 11400000, guid: c23d5dd850405a7479ae5a363e15a6c4, type: 2}
+  - {fileID: 11400000, guid: 7158e1bdc8d77fc44acec78b96d038e9, type: 2}
   - {fileID: 11400000, guid: d36749a4061f8c1429c4629f7e4a35d8, type: 2}
   Passives:
   - {fileID: 11400000, guid: 137d61c0c648c2b458aacc1433d2f31b, type: 2}

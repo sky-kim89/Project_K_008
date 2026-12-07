@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace SoulMercenaries
@@ -9,13 +9,14 @@ namespace SoulMercenaries
     // passives, souls and 숙련 (each kind of monster it knows). 레벨업 opens the level-up's cards (SoulLevelUpPopup).
     public sealed class SoulHeroPopup : SoulHeroWindow
     {
-        const float LeftWidth = 680;
+        const float LeftWidth = 760; // three stat rows to a line ("최대 스태미나" and its number)
 
         // the dungeon popup's 주요 스탯, with HP · stamina · MP in front (no bars here)
         static readonly StatType[] KeyStats =
         {
             StatType.MaxHp, StatType.MaxStamina, StatType.MaxMp, StatType.Attack, StatType.Armor, StatType.ActionSpeed,
             StatType.MoveSpeed, StatType.Accuracy, StatType.Evasion, StatType.PhysicalResist, StatType.MagicResist, StatType.SpellPower,
+            StatType.CritChance, StatType.CritDamage,
         };
 
         bool dismissable; // the guild's roster: 해고 at the info line's right end, away from the other buttons
@@ -62,13 +63,15 @@ namespace SoulMercenaries
                 }
             });
 
-            // laid out like the dungeon's mercenary popup: big main-stat tiles, stat rows, icon tiles on the right
-            var left = HeroColumn(body, 0, LeftWidth);
+            // laid out like the dungeon's mercenary popup: big main-stat tiles, stat rows, icon tiles on the right.
+            // The left side fits without scrolling (≈725 tall, the column is ≥ 735 even on a 21:9 phone): main stats 3×2,
+            // key stats 3×4, gear one row; wounds go to the right.
+            var left = HeroColumn(body, 0, LeftWidth, true);
             SoulSheetKit.Section(left, "기본 스탯", null);
-            var main = SoulKit.FitGrid(left, 200, SoulSheetKit.StatTileSize.y, 12, 3);
+            var main = SoulKit.FitGrid(left, 200, 84, 12, 3);
             foreach (var stat in SoulSheetKit.MainStats) SoulSheetKit.StatTile(main, hero, stat, rules);
             SoulSheetKit.Section(left, "주요 스탯", null);
-            var key = SoulKit.FitGrid(left, 300, 56, 8, 2);
+            var key = SoulKit.FitGrid(left, 200, 56, 8, 3);
             foreach (var stat in KeyStats) SoulSheetKit.StatRow(key, hero, stat, rules);
             var gearRow = SoulSheetKit.Section(left, $"장비 {hero.Equipment.Count}", Campaign.IsAway(hero) ? "원정 중" : null); // gear waits for home
             SoulUi.Layout(SoulUi.Rect("Gap", gearRow).gameObject, -1, -1, 1);
@@ -83,9 +86,8 @@ namespace SoulMercenaries
                 if (item != null) ItemTile(gear, item, 96, false, equip, hero);
                 else SoulKit.Tile(gear, SlotIcon(slot), 96, SoulKit.Empty, null, null, false, true, equip);
             }
-            HeroWounds(left, hero, owned);
-
             var right = HeroColumn(body, LeftWidth + 24, 0);
+            HeroWounds(right, hero, owned);
             SoulSheetKit.Abilities(right, hero, rules, Refresh);
             SoulSheetKit.Section(right, $"영혼 {hero.Souls.Count}/{hero.SoulSlots}", hero.Souls.Count == 0 ? "없음" : null);
             var souls = SoulUi.Flow(right, new Vector2(SoulSheetKit.AbilityTile, SoulSheetKit.AbilityTile), 10);
@@ -93,7 +95,7 @@ namespace SoulMercenaries
             {
                 var kept = soul;
                 var tile = SoulSheetKit.MonsterTile(souls, soul.Source, SoulSheetKit.AbilityTile, $"Lv.{hero.SoulLevel(soul)}");
-                SoulTooltip.Attach(tile, SoulKit.SoulIcon(kept), $"{kept.OriginMonster}의 영혼  <size=24>{kept.Grade}등급</size>", () => SoulLinesFor(kept));
+                SoulTooltip.Attach(tile, SoulKit.SoulIcon(kept), $"{kept.OriginMonster}의 영혼  <size=24>{kept.Grade}등급</size>", () => SoulLinesFor(kept, hero.SoulLevel(kept)));
             }
             Mastery(right, hero);
         }

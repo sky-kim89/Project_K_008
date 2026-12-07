@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_bellona
+  m_EditorClassIdentifier: 
+  Id: bellona
+  DisplayName: "\uBCA8\uB85C\uB098"
+  Template: {fileID: 11400000, guid: a29b58bff27cd7b4680af92411d53cc2, type: 2}
+  Race: {fileID: 11400000, guid: 8adb698eb1918454887fa5719c2fdbb6, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Title: "\uC601\uD63C \uD3EC\uC2DD\uC790"
+  Concept: "\uC601\uD63C\uC744 \uBA39\uC744\uC218\uB85D \uAC15\uD574\uC9C0\uB294
+    \uAD76\uC8FC\uB9B0 \uC220\uC0AC\uC785\uB2C8\uB2E4."
+  Synopsis: "\uC601\uD63C\uC744 \uBA39\uC5B4\uC57C \uC0AC\uB294 \uC800\uC8FC\uB97C
+    \uD0C0\uACE0\uB09C \uC218\uC778. \uAD76\uC8FC\uB9BC\uC744 \uC774\uAE30\uB824
+    \uB358\uC804\uC758 \uC601\uD63C\uC744 \uCAD3\uB294\uB2E4. \uBC30\uAC00 \uBD80\uB97C
+    \uB54C\uC758 \uADF8\uB140\uB294 \uB204\uAD6C\uBCF4\uB2E4 \uC0C1\uB0E5\uD558\uB2E4."
+  Up: 19
+  Down: 18
+  Stats:
+  - Stat: 19
+    Value: 9
+  - Stat: 17
+    Value: 6
+  - Stat: 20
+    Value: 5
+  Growth:
+  - Stat: 19
+    Value: 2
+  - Stat: 17
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: 5c8e0df56adc800428ed389d529358c3, type: 2}
+  - {fileID: 11400000, guid: 044e8e043aeb02943b18b081f16c6415, type: 2}
+  - {fileID: 11400000, guid: 8e6bc2c13bcd04040b8c05ff4955bb24, type: 2}
+  - {fileID: 11400000, guid: 872a6d5929dc589479f8970faf167f6d, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: c5b281472b4973444a51b6963bd4a919, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair8#4A2A4A
+    Horns: 
+    Armor: DarkNecromant
+    Helmet: 
+    Mask: 
+    Cape: Cape#5A1A2A
+    Weapon: 
+    Shield: 

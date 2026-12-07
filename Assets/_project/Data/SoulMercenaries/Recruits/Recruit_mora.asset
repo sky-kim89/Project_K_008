@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_mora
+  m_EditorClassIdentifier: 
+  Id: mora
+  DisplayName: "\uBAA8\uB77C"
+  Template: {fileID: 11400000, guid: a29b58bff27cd7b4680af92411d53cc2, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uC6D0\uD63C\uC758 \uBAA9\uC18C\uB9AC"
+  Concept: "\uC6D0\uD55C \uB9FA\uD78C \uC601\uD63C\uC73C\uB85C \uC801\uC744 \uAC81\uC90D\uB2C8\uB2E4."
+  Synopsis: "\uC5B5\uC6B8\uD558\uAC8C \uC8FD\uC740 \uC601\uD63C\uB4E4\uC758 \uC774\uC57C\uAE30\uB97C
+    \uB4E4\uC5B4 \uC8FC\uB294 \uC0AC\uB78C. \uC601\uD63C\uB4E4\uC740 \uADF8\uB140\uB97C
+    \uC704\uD574 \uAE30\uAEBC\uC774 \uC801\uC5D0\uAC8C \uB2EC\uB824\uB4E0\uB2E4.
+    \uADF8\uB140\uAC00 \uC6B0\uB294 \uAC83\uC744 \uBCF8 \uC0AC\uB78C\uC740 \uC5C6\uB2E4."
+  Up: 19
+  Down: 21
+  Stats:
+  - Stat: 19
+    Value: 6
+  - Stat: 20
+    Value: 3
+  - Stat: 21
+    Value: -2
+  Growth:
+  - Stat: 19
+    Value: 1
+  - Stat: 20
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: c6fb5b083aafc9f41abd9b58d6ca193f, type: 2}
+  - {fileID: 11400000, guid: a78fbb5ffa0dc8b49b6ada05e8c71fee, type: 2}
+  - {fileID: 11400000, guid: 5c8e0df56adc800428ed389d529358c3, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 7334d278cbfd8694aa642a1b814dc1f8, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair1#1A1A1A
+    Horns: 
+    Armor: DarkNecromant
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

@@ -2,16 +2,14 @@
 
 namespace SoulMercenaries
 {
-    // Village time: one real second is one game minute (a day is 24 real minutes). The dungeon portal in the
-    // village square is always open; a party comes back six hours after it went in, and at midnight everyone is
-    // thrown out (the dungeon starts over the next day). Down there time runs eight times faster: six hours up
-    // here are 48 hours down there (one dungeon minute = one simulated second). Going in late in the evening
-    // leaves less time below.
+    // Only 08:00–22:00 is played; the night skips to the next morning. Absolute dates still use 24-hour days
+    // so training, treatments and saved deadlines keep their meaning. Dungeon time runs eight times faster.
     public static class SoulClock
     {
         public const float MinutesPerSecond = 1;            // village minutes per real second (Advance)
         public const float DayMinutes = 24 * 60;
         public const float Start = 8 * 60;                  // a new company wakes at 08:00 on day 1
+        public const float End = 22 * 60, ActiveMinutes = End - Start;
         public const float StayMinutes = 6 * 60;            // village minutes a party stays down
         public const float DungeonRate = 8;                 // dungeon minutes per village minute
         public const float WatchRate = 1 / DungeonRate;     // watching a party, the village slows to its pace
@@ -19,8 +17,13 @@ namespace SoulMercenaries
         public static int Day(float clock) => Mathf.FloorToInt(clock / DayMinutes) + 1;
         public static float TimeOfDay(float clock) => clock - (Day(clock) - 1) * DayMinutes;
 
-        // Six hours after going in — midnight at the latest.
-        public static float ReturnTime(float departed) => Mathf.Min(departed + StayMinutes, Day(departed) * DayMinutes);
+        public static float DayEnd(float clock) => (Day(clock) - 1) * DayMinutes + End;
+        public static float NextMorning(float clock) => Day(clock) * DayMinutes + Start;
+        public static float PlayedMinutes(float clock) => (Day(clock) - 1) * ActiveMinutes + Mathf.Clamp(TimeOfDay(clock) - Start, 0, ActiveMinutes);
+        public static float ActiveElapsed(float from, float to) => Mathf.Max(0, PlayedMinutes(to) - PlayedMinutes(from));
+
+        // Six hours after going in — 22:00 at the latest.
+        public static float ReturnTime(float departed) => Mathf.Min(departed + StayMinutes, DayEnd(departed));
 
         // Dungeon hours left for a party due back at `returnAt`.
         public static float DungeonHoursLeft(float clock, float returnAt) => Mathf.Max(0, returnAt - clock) * DungeonRate / 60;

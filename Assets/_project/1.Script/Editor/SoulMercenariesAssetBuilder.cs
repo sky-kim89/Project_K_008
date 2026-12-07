@@ -580,6 +580,9 @@ public static class SoulMercenariesAssetBuilder
         Popup<SoulHeroStylePopup>("SoulHeroStylePopup", PopupType.SoulHeroStyle);
         Popup<SoulLevelUpPopup>("SoulLevelUpPopup", PopupType.SoulLevelUp);
         Popup<SoulPartyPopup>("SoulPartyPopup", PopupType.SoulParty);
+        Popup<SoulHallPopup>("SoulHallPopup", PopupType.SoulHall);
+        Popup<SoulCodexPopup>("SoulCodexPopup", PopupType.SoulCodex);
+        Popup<SoulAlchemyPopup>("SoulAlchemyPopup", PopupType.SoulAlchemy);
         Popup<ConfirmPopup>("ConfirmPopup", PopupType.Confirm);
     }
 

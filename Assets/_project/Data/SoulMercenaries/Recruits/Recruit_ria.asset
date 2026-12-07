@@ -18,12 +18,11 @@ MonoBehaviour:
   Race: {fileID: 0}
   PriceShift: 0
   Rarity: 0
-  Founder: 1
   Title: 
-  Concept: "\uC6A9\uBCD1\uB2E8\uC744 \uD568\uAED8 \uC138\uC6B4 \uAC80\uC0AC\uC785\uB2C8\uB2E4."
-  Synopsis: "\ubcc0\uacbd \ub9c8\uc744 \uacbd\ube44\ub300\uc5d0\uc11c \uac80\uc744 \ubc30\uc6e0\ub2e4. \ub9c8\uc744\uc774 \ub358\uc804\uc5d0 \uc0bc\ucf1c\uc9c4 \ub0a0, \uc0b4\uc544\ub0a8\uc740 \ud1a0\ub974\uc640 \ud568\uaed8 \uc6a9\ubcd1\ub2e8\uc744 \uc138\uc6e0\ub2e4. \ub3d9\ub8cc\ub97c \uba3c\uc800 \ucc59\uae30\ub2e4 \ub298 \uc790\uae30 \ubaab\uc744 \uc78a\ub294\ub2e4."
-  Up: 16
-  Down: 16
+  Concept: "변경 마을 경비대 출신의 검사입니다."
+  Synopsis: "변경 마을 경비대에서 검을 배웠다. 마을이 던전에 삼켜진 날 홀로 살아남아, 그 뒤로 칼 한 자루로 끼니를 번다. 동료를 먼저 챙기다 늘 자기 몫을 잊는다."
+  Up: 18
+  Down: 19
   Stats: []
   Growth: []
   Talents: []

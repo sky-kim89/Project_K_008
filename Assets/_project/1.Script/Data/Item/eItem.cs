@@ -38,7 +38,9 @@ public enum eItem
     ScrollPurify        = 315,
     ScrollReturn        = 316,
     ScrollMend          = 317,
+    ScrollRevive        = 318,
     CampKit             = 320,
+    // 330~335: 연금술 공방의 첫 설계(고정 영약) — 영약은 이제 레시피(SoulElixirRecipe)로 캠페인 세이브에 있다. 번호 재사용 금지
 }
 
 // ── 표시 이름 ────────────────────────────────────────────────
@@ -64,6 +66,7 @@ public static class ItemExtensions
         eItem.ScrollPurify  => "정화의 두루마리",
         eItem.ScrollReturn  => "귀환 두루마리",
         eItem.ScrollMend    => "봉합의 두루마리",
+        eItem.ScrollRevive  => "부활의 두루마리",
         eItem.CampKit       => "야영 도구",
         _                   => item.ToString(),
     };

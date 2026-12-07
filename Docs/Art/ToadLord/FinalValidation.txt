@@ -1,0 +1,32 @@
+PASSED
+Unity 6000.0.71f1, final batch process exit code 0.
+Log: .unity_generate/LakeMawCheck/ToadLordFinal.log
+Final centered battle capture and repeated Play validation: .unity_generate/LakeMawCheck/ToadLordCapture.log, exit code 0.
+Entry: SoulMercenariesContentCreator.BuildAndCheckToadLord
+
+Core: 124 body frames; seven actions in normal/enraged phases; first-contact tongue; once-only swept tongue; reachable warned leap landing; backward kick; two warned acid fields with separate damage; three independently warned one-shot blooms; death/interruption cleanup; original identity, stats, rewards and challenge boss preserved.
+Play: all seven selected animations and effects; near/far/enraged five-person battles; all seven patterns observed; boss movement; boss/mercenary death protection. Render trace shows constant body scale across selected actions.
+Regression: dragon pressure, boss framework and abyss dragon checks passed.
+Integration: 25 generated data assets, six atlases, six import specifications; 28 unique asset GUID references resolved; 11 checked source files match the verified clone. Only owned presentation/behaviour fields were patched into the original floor-two monster.
+
+The initial full verification hit an editor-native crash loading the practice prefab after core checks. Scheduling the Play checks on the next editor callback avoided it in the final successful full run.
+The first Play run found invisible delayed bloom artwork; its premature fade state was corrected, and all delayed bloom captures passed in the final run.
+Scope: shared practice arena and targeted simulation checks. Full campaign progression and every procedural room/party combination were not tested.
+
+Installed-data correction:
+The original hand-integrated MonsterToadLord.asset loaded with Visual: False despite seven action patterns; floor two was therefore excluded. The BossVisual reference was moved from the trailing blank-separated section into the normal appearance fields.
+CheckInstalledToadLord now validates the actual installed assets before any generation or application. Before the fix: Visual False, Patterns 7, Floors 3,4,5,6,7,8. After the fix: Visual True, Patterns 7, Floors 2,3,4,5,6,7,8.
+Log: .unity_generate/LakeMawCheck/ToadInstalledFixed.log; exit code 0; installed-data check and all seven selected effects plus near/far/enraged five-person battles passed. The root monster asset matches the tested file.
+The currently open editor window could not be inspected because Computer Use access to Unity was denied; validation used the real project data in the isolated Unity process.
+
+Presentation revision:
+Log: .unity_generate/LakeMawCheck/ToadPresentation.log; entry BuildAndCheckToadPresentation; exit code 0.
+Straight, forward-only harpoon mesh verified at launch, end of strike and retraction; actual open-mouth art retained through both tongue actions. Acid flight 0.22s. New eight-frame landing starts exactly on contact; referenced body frame count is now 126. Ground footprint 5.1x1.7. New mud/spore artwork and back-socket emission inspected in captures.
+Installed data still reports Visual True, Patterns 7, Floors 2,3,4,5,6,7,8. All seven effects and near/far/enraged five-person battles passed. Dragon pressure/framework/abyss regressions passed. Six revised data assets and seven source files match the tested clone; two new atlases/specs copied with metadata. The original monster asset was not rewritten for this revision.
+
+Whip and spore-bomb revision:
+Log: .unity_generate/LakeMawCheck/ToadWhipBomb.log; entry BuildAndCheckToadWhipAndBomb; exit code 0.
+Replaced slow growing ground mushrooms with a fixed small spore pod and eight-frame 32 FPS rupture; confirmed new pod and burst sprites in actual Play captures. Harpoon extends in 0.08s and immediately retracts in 0.09s, with no long windback or extended hold. The mouth stays open until retraction ends; the ribbon disappears afterwards. First-body-only contact passed at 0.02s and 0.2s simulation steps.
+Installed floor two remains selectable with seven patterns. All seven rendered patterns and near/far/enraged five-person battles passed, including movement and death protection. Root runtime/editor scripts, three revised data assets, and the new atlas/import spec match the tested clone. Existing monster data was unchanged. Nine atlases/specs, 126 body frames and 28 selected effect frames are installed.
+The first launch encountered a deleted UI script left only in the validation clone. Removing that obsolete clone file allowed compilation and the complete Play run to pass; root UI scripts were not changed.
+Scope: selected boss presentation and practice simulation; full campaign difficulty and all party/room combinations were not re-tested.

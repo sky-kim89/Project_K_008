@@ -19,6 +19,8 @@ public enum SaveKey
     BattleSettings  = 13,  // 플레이어 설정
     Tutorial        = 15,  // 튜토리얼 노출 기록 (영구 — 새 용병단을 만들어도 남는다)
     SoulCampaign    = 18,  // 영혼 용병단 — 마을·용병·장비·의뢰
+    SoulLegacy      = 19,  // 회차 해금 (영구 — 새 용병단을 만들어도 남는다)
+    SoulHall        = 20,  // 업적·기록·명예의 전당 (영구 — 새 용병단을 만들어도 남는다)
 }
 
 public interface ISaveSection

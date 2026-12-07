@@ -20,6 +20,18 @@ namespace SoulMercenaries
         static readonly Color Bone = new Color(1f, .95f, .82f, .9f);
         const float BoulderSize = 2.8f;
 
+        // the giant's weight shakes the floor before every blow; the bell gathers ghost-light in the ribcage before it tolls,
+        // and the bone it throws or sheds glows a moment in its fist
+        public override void PlayWindup(Transform fx, SoulCombatEvent evt, SoulUnitView actor)
+        {
+            if (actor == null || evt.Started == null || !evt.Started.SoulId.StartsWith("boss_ossuary_")) return;
+            string id = evt.Started.SoulId.Substring("boss_ossuary_".Length);
+            var bone = new Color(.8f, .75f, .65f);
+            if (id.StartsWith("toll")) { SoulBossChargeFx.Gather(fx, actor, null, new Color(.55f, .82f, 1f), SoulFxArt.Mote); SoulBossChargeFx.Rumble(fx, actor, bone); }
+            else if (id.StartsWith("hurl")) SoulBossChargeFx.Gather(fx, actor, "mouth", new Color(.55f, .82f, 1f), SoulFxArt.Mote, false);
+            else if (id != "shed") SoulBossChargeFx.Rumble(fx, actor, bone);
+        }
+
         public override bool PlaySkill(Transform fx, SoulCombatEvent evt, SoulUnitView actor, SoulUnitView target)
         {
             if (evt.Skill == null || !evt.Skill.SoulId.StartsWith("boss_ossuary_")) return false;
@@ -35,7 +47,8 @@ namespace SoulMercenaries
                     if (sequence != null && sequence.Steps.Length > 0 && !Mathf.Approximately(evt.Amount, sequence.Steps[0].Size)) return true;
                     // the boulder leaves the fist and drops on the middle of the landing warning
                     float flight = sequence != null && sequence.HitTimes.Length > 0 ? sequence.HitTimes[0] : .5f;
-                    SoulOssuaryThrown.Spawn(fx, Boulder.Take(2), actor.MouthPosition, point - way * evt.Amount * .5f, BoulderSize, flight, 2.2f);
+                    actor.SyncBossPose();
+                    SoulOssuaryThrown.Spawn(fx, actor, Boulder.Take(2), actor.MouthPosition, point - way * evt.Amount * .5f, BoulderSize, flight, 2.2f);
                     return true;
                 case SoulFxPhase.Victim:
                     // every body it strikes: a white burst, bone chips, a small jolt
@@ -104,7 +117,7 @@ namespace SoulMercenaries
                             var path = thrown.Steps[1];
                             Vector3 from = point + way * (path.Offset.x - thrown.Steps[0].Offset.x);
                             float rolling = Mathf.Max(.2f, (thrown.HitAt(1) - thrown.HitAt(0)) * 2);
-                            SoulOssuaryThrown.Spawn(fx, Boulder.Take(2), middle, from + way * path.Size, BoulderSize * .9f, rolling, 0);
+                            SoulOssuaryThrown.Spawn(fx, actor, Boulder.Take(2), middle, from + way * path.Size, BoulderSize * .9f, rolling, 0);
                         }
                     }
                     else
@@ -114,7 +127,7 @@ namespace SoulMercenaries
                     return true;
                 case "shed":
                     // a chunk of bone breaks off the giant and lands in a heap, where a skeleton gets up
-                    if (actor != null) SoulOssuaryThrown.Spawn(fx, Boulder.Take(1), actor.BodyPosition, point, 1.1f, .35f, 1.2f);
+                    if (actor != null) SoulOssuaryThrown.Spawn(fx, actor, Boulder.Take(1), actor.BodyPosition, point, 1.1f, .35f, 1.2f);
                     SoulFx.Anim(fx, Shards, point + Vector3.up * .2f, 1.4f, 8, SoulFx.Air);
                     SoulFx.Anim(fx, SoulFxArt.Puff(SoulFxPalette.Smoke), point, 1.6f, 10, SoulFx.Air, new Color(1, .95f, .85f, .6f));
                     SoulFx.Particles(fx, SoulFxArt.Rock, point, 8, 3, Bone, new Color(.45f, .4f, .32f), .5f, 6, .14f);
@@ -196,24 +209,33 @@ namespace SoulMercenaries
     sealed class SoulOssuaryThrown : MonoBehaviour
     {
         Vector3 from, to;
-        float seconds, age, arc;
+        float seconds, started, arc;
+        SoulMonster actor;
+        SoulBossCast cast;
+        SpriteRenderer body;
+        Sprite[] frames;
 
-        public static void Spawn(Transform parent, System.Collections.Generic.IEnumerable<Sprite> pieces, Vector3 from, Vector3 to, float size, float seconds, float arc)
+        public static void Spawn(Transform parent, SoulUnitView source, System.Collections.Generic.IEnumerable<Sprite> pieces, Vector3 from, Vector3 to, float size, float seconds, float arc)
         {
             var frames = pieces?.ToArray();
-            if (frames == null || frames.Length == 0) return;
-            var anim = SoulFx.Anim(parent, frames, from, size, 8, SoulFx.High, loop: seconds + .1f);
-            if (anim == null) return;
-            var thrown = anim.gameObject.AddComponent<SoulOssuaryThrown>();
+            if (source == null || frames == null || frames.Length == 0) return;
+            var body = SoulFx.Renderer("Ossuary Boulder", parent, frames[0], Color.white, SoulFx.High, false);
+            body.transform.position = from; body.transform.localScale = Vector3.one * size / frames[0].bounds.size.x;
+            var thrown = body.gameObject.AddComponent<SoulOssuaryThrown>();
             thrown.from = from; thrown.to = to; thrown.seconds = Mathf.Max(.05f, seconds); thrown.arc = arc;
+            thrown.actor = (SoulMonster)source.Unit; thrown.cast = thrown.actor.BossCast;
+            thrown.started = thrown.cast != null ? thrown.cast.Elapsed : thrown.actor.BossMotionTime;
+            thrown.body = body; thrown.frames = frames;
         }
 
         void Update()
         {
-            age += SoulFx.Delta;
+            if (!actor.Alive || actor.BossCast != cast) { Destroy(gameObject); return; }
+            float age = (cast != null ? cast.Elapsed : actor.BossMotionTime) - started;
             float t = Mathf.Clamp01(age / seconds);
             transform.position = Vector3.Lerp(from, to, t) + Vector3.up * arc * 4 * t * (1 - t);
-            transform.Rotate(0, 0, (to.x >= from.x ? -1 : 1) * 420 * SoulFx.Delta);
+            body.sprite = frames[Mathf.FloorToInt(age * 8) % frames.Length];
+            transform.rotation = Quaternion.Euler(0, 0, (to.x >= from.x ? -1 : 1) * 420 * age);
             if (t >= 1) Destroy(gameObject);
         }
     }

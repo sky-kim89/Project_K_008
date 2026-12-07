@@ -66,7 +66,7 @@ public static partial class SoulMercenariesContentCreator
         });
         var drone = Asset("MonsterHaloDrone", (SoulMonsterData m) => {
             m.Id = "halo_drone"; m.DisplayName = "성환 파편기"; m.BossVisual = droneVisual; m.UseMonsterSprite = true;
-            m.Height = .9f; m.Weight = 18; m.Tint = Color.white; m.Guardian = m.Elite = false;
+            m.Height = .9f; m.Weight = 18; m.Tint = Color.white; m.Guardian = m.Elite = false; m.HoverRadius = 5;
             m.Stats = boss.Stats.Select(b => Bonus(b.Stat, b.Value * (b.Stat == StatType.Attack ? .25f : .1f)))
                 .Concat(new[] { Bonus(StatType.MoveSpeed, 2) }).ToArray();
             m.Patterns = new[] { droneClaw, AssetDatabase.LoadAssetAtPath<SoulPatternData>(DataPath + "/Approach.asset") };

@@ -28,4 +28,8 @@ public enum PopupType
     SoulHeroStyle   = 34,  // 용병: 전투 스타일 (성향·방어·공격·포지션·숙련)
     SoulLevelUp     = 35,  // 용병: 레벨업 선택 (카드 3장)
     SoulParty       = 36,  // 파티: 파티 설정 (목표·포션·야영)
+    SoulHall        = 37,  // 마을: 업적 (업적·기록·명예의 전당)
+    SoulCodex       = 38,  // 마을: 도감 (용병·스킬·몬스터)
+    SoulAlchemy     = 39,  // 마을: 연금술 공방 (영약 제조)
+    SoulFlagStand   = 40,  // 마을: 깃발대 (길드 깃발) — 프리팹 없이 코드로 만든다 (PopupManager.EnsureBuilt)
 }

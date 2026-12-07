@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>심연의 고룡 · 동작 검수</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11141d;color:#e9e7e1;font:16px/1.6 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:32px}h1{margin:0;font-size:28px}p{color:#bcbfc9}section{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:24px}canvas{width:100%;background:repeating-conic-gradient(#1b2130 0 25%,#181d29 0 50%) 0/24px 24px;border:1px solid #394154;border-radius:12px;image-rendering:pixelated}select,button,input{font:inherit}select,button{padding:8px;background:#252b3b;color:#f4eee3;border:1px solid #687082;border-radius:6px}select{width:100%}button{cursor:pointer}label{display:block;margin-top:18px}input[type=range]{width:100%}.controls{display:flex;gap:8px;margin:12px 0}.pill{color:#ffb78d}small{color:#bcbfc9}@media(max-width:700px){section{grid-template-columns:1fr}main{padding:20px}}
+</style>
+<main><h1>심연의 고룡</h1><p>14패턴 · 새로 그린 16프레임 보행. 패턴을 선택해 준비 자세, 공격, 회복을 확인하세요.</p>
+<section><div><canvas id="stage" width="640" height="520" aria-label="드래곤 애니메이션"></canvas><div class="controls"><button id="play">일시정지</button><button id="back">이전 프레임</button><button id="next">다음 프레임</button></div><input id="frame" type="range" min="0" max="7" value="0" aria-label="프레임"><small id="counter"></small></div>
+<aside><select id="motion" aria-label="동작 선택"></select><p class="pill" id="phase"></p><h2 id="title"></h2><p id="description"></p><label>재생 속도 <input id="speed" type="range" min="0.25" max="2" step="0.25" value="1"></label><p><small>시트의 동작 검수용입니다. 실제 이동 경로·범위 판정·불꽃 이펙트는 Unity 전투에서 함께 재생됩니다.</small></p><a style="color:#b9cdfb" href="UnityActionPreview.png">Unity에서 렌더한 12동작 보기</a></aside></section></main>
+<script src="Frames.js"></script><script>
+const motions=[
+["대기","Base",0,5,0.167,0.166,0.167,"호흡과 날개·꼬리의 작은 움직임."],
+["준비","Base",1,5,0.167,0.166,0.167,"경계 자세."],
+["이동","WalkWide",0,4,0.334,0.333,0.333,"가로로 넓힌 프레임에서 꼬리를 펴고 목을 내민 16프레임 보행. 어깨와 골반의 하중 이동을 그림에 반영."],
+["기본 물기","Base",3,5,0.167,0.166,0.167,"기본 물기 동작."],
+["사망","Base",4,5,0.4,0.4,0.4,"쓰러진 몸을 남김."],
+["쌍아 물어뜯기","Melee",0,4,0.5,0.32,0.35,"길이 5.5, 70도. 두 차례 공격."],
+["앞발 갈퀴","Melee",1,4,0.6,0.22,0.5,"길이 6.5, 135도 앞발 공격."],
+["꼬리 휩쓸기","Melee",2,4,0.65,0.3,0.6,"후방 길이 8.5, 200도 공격."],
+["꼬리 내려찍기","Melee",3,4,0.7,0.25,0.65,"후방 반지름 3.6 강타."],
+["심연 화염 브레스","Breath",0,4,0.95,1.6,0.65,"길이 14, 85도 브레스."],
+["휩쓸어오는 숨결","Breath",1,4,1.05,2.1,0.75,"길이 14, 165도 예고 안에서 불길 회전."],
+["화염 운석 낙하","Breath",2,4,0.9,1.81,0.45,"반지름 3.4 원 4개씩 3차, 총 12개."],
+["용암 둥지","Breath",2,4,0.7,0.18,0.22,"반지름 4.5 장판 3개를 18초 유지. 보스는 이동·공격 가능. 실제 장판은 Unity에서 확인."],
+["뿔 돌진","Travel",0,4,0.65,0.38,0.65,"폭 5, 거리 16을 .38초에 돌진. 벽에서 정지."],
+["날갯짓 후퇴","Travel",1,4,0.55,0.45,0.5,"길이 8의 바람 공격과 5단위 후퇴."],
+["비상 강하","Travel",2,4,0.95,0.7,0.8,"최대 15단위 강하와 반지름 5.5 착지 공격."],
+["왕좌의 대재앙","Travel",3,4,1.4,0.3,1.1,"바깥 14, 안쪽 4.3의 고리 공격."],
+["정면 이륙·착지","Flight",0,2,1.2,4.8,1.2,"정면 이륙과 착지 자세. 화면 밖 이동은 Unity에서 확인."],
+["정면 포효","Flight",1,2,1,1,1,"정면 날갯짓과 포효."],
+["측면 비행","Flyby",0,2,1,1,1,"측면 비행 전환."],
+["공중 공격 비행","Flyby",1,2,1,1,1,"비행 중 아래를 공격하는 자세. 두 공중 패턴 공유."]];
+const $=id=>document.getElementById(id),ctx=$('stage').getContext('2d'),images={};let time=0,playing=true,last=0,index=0;
+for(const name of ['Base','Melee','Breath','Travel','Flight','Flyby','WalkWide']){const img=new Image();img.src='Applied/'+name+'.png';images[name]=img;}
+motions.forEach((m,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=m[0];$('motion').append(opt)});
+function frameCount(){return selected()[1]==='WalkWide'?16:8}function selected(){return motions[Number($('motion').value)]}function choose(){time=0;index=0;$('frame').max=frameCount()-1;$('title').textContent=selected()[0];$('description').textContent=selected()[7];}
+function timeline(m){const total=m[4]+m[5]+m[6],t=time%total;if(Number($('motion').value)<5)return Math.min(frameCount()-1,Math.floor(t/total*frameCount()));return t<m[4]?Math.min(2,Math.floor(t/m[4]*3)):t<m[4]+m[5]?3+Math.min(2,Math.floor((t-m[4])/m[5]*3)):6+Math.min(1,Math.floor((t-m[4]-m[5])/m[6]*2))}
+const names={Base:['idle','ready','run','attack','death'],Melee:['bite','claw','tail','hammer'],Breath:['breath','sweep','meteors','pools'],Travel:['charge','gust','leap','cataclysm'],Flight:['rise','roar'],Flyby:['flyby','glide'],WalkWide:['walk_0','walk_1','walk_2','walk_3']};
+function draw(now){if(last&&playing)time+=(now-last)/1000*Number($('speed').value);last=now;const m=selected();if(playing)index=timeline(m);const image=images[m[1]];ctx.clearRect(0,0,640,520);ctx.imageSmoothingEnabled=false;if(image.complete&&image.naturalWidth){const w=image.naturalWidth/(m[1]==='WalkWide'?4:8),h=image.naturalHeight/m[3],scale=Math.min(560/w,420/h);const columns=m[1]==='WalkWide'?4:8,col=index%columns,row=m[2]+(m[1]==='WalkWide'?Math.floor(index/columns):0);const pivot=window.dragonPivots?.Items.find(p=>p.Sheet===m[1]&&p.Name===names[m[1]][row]+'_'+col)||{X:.5,Y:.08};ctx.drawImage(image,col*w,row*h,w,h,320-w*scale*pivot.X,450-h*scale*(1-pivot.Y),w*scale,h*scale)}$('frame').value=index;$('counter').textContent=(index+1)+' / '+frameCount();$('phase').textContent=Number($('motion').value)<5?'기본 동작':index<3?'준비':index<6?'공격':'회복 · 반격 기회';requestAnimationFrame(draw)}
+$('motion').onchange=choose;$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'일시정지':'재생'};function manual(v){playing=false;$('play').textContent='재생';index=(Number(v)+frameCount())%frameCount()}$('frame').oninput=e=>manual(e.target.value);$('back').onclick=()=>manual(index-1);$('next').onclick=()=>manual(index+1);choose();requestAnimationFrame(draw);
+</script></html>

@@ -21,6 +21,8 @@ MonoBehaviour:
   AlwaysBonuses:
   - Stat: 30
     Value: 20
+  - Stat: 36
+    Value: 1
   Damage:
     Flat: 0
     Terms: []

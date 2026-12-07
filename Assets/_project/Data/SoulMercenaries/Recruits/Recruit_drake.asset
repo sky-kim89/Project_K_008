@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_drake
+  m_EditorClassIdentifier: 
+  Id: drake
+  DisplayName: "\uB4DC\uB808\uC774\uD06C"
+  Template: {fileID: 11400000, guid: 3470d4a371bb357468992d8290eeb298, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uBE44\uB298 \uAC11\uC8FC"
+  Concept: "\uC6A9 \uBE44\uB298 \uAC11\uC637\uC744 \uC785\uACE0 \uBC84\uD301\uB2C8\uB2E4.
+    \uBC1C\uC774 \uB290\uB9BD\uB2C8\uB2E4."
+  Synopsis: "\uC5B4\uB514\uC11C \uB0AC\uB294\uC9C0 \uBAA8\uB97C \uC6A9 \uBE44\uB298
+    \uAC11\uC637\uC744 \uBB3C\uB824\uBC1B\uC558\uB2E4. \uAC11\uC637\uC774 \uBB34\uAC70\uC6CC
+    \uB6F0\uC5B4\uC624\uB974\uB294 \uB370 \uB0A8\uBCF4\uB2E4 \uD798\uC774 \uB4E0\uB2E4.
+    \uB300\uC2E0 \uB5A8\uC5B4\uC9C8 \uB54C \uB545\uC774 \uB354 \uD06C\uAC8C \uD754\uB4E4\uB9B0\uB2E4."
+  Up: 17
+  Down: 18
+  Stats:
+  - Stat: 17
+    Value: 6
+  - Stat: 16
+    Value: 4
+  - Stat: 18
+    Value: -2
+  Growth:
+  - Stat: 17
+    Value: 2
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: b7b4c07c802ec904b97e95d493e7ead5, type: 2}
+  - {fileID: 11400000, guid: 74bb768f83b916d47b1e7be8ea2e5bc1, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: d3616f79c0e46d249a768097544b7096, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair2#5A2A1A
+    Horns: 
+    Armor: HornsKnight
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

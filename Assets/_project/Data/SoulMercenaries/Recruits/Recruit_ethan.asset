@@ -22,7 +22,11 @@ MonoBehaviour:
   Title: "\uC804\uC124\uC758 \uD0D0\uD5D8\uAC00"
   Concept: "\uC9C0\uCE58\uC9C0 \uC54A\uB294 \uBC1C\uAC78\uC74C. \uC5B4\uB5A4 \uAE38\uB3C4
     \uB450\uB835\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."
-  Synopsis: "\ub300\ub959\uc758 \ub05d\uae4c\uc9c0 \uac78\uc5b4 \ubd24\ub2e4\ub294 \uc804\uc124\uc758 \ud0d0\ud5d8\uac00. \uc9c0\ub3c4\ub97c \uadf8\ub9ac\ub2e4 \uc9c0\uce5c \uc801\uc774 \uc5c6\ub2e4. \ub358\uc804\uc758 \uac00\uc7a5 \uae4a\uc740 \uacf3\uc774 \uc544\uc9c1 \uadf8\uc758 \uc9c0\ub3c4\uc5d0 \uc5c6\ub294 \ub9c8\uc9c0\ub9c9 \uc7a5\uc18c\ub2e4."
+  Synopsis: "\uB300\uB959\uC758 \uB05D\uAE4C\uC9C0 \uAC78\uC5B4 \uBD24\uB2E4\uB294
+    \uC804\uC124\uC758 \uD0D0\uD5D8\uAC00. \uC9C0\uB3C4\uB97C \uADF8\uB9AC\uB2E4
+    \uC9C0\uCE5C \uC801\uC774 \uC5C6\uB2E4. \uB358\uC804\uC758 \uAC00\uC7A5 \uAE4A\uC740
+    \uACF3\uC774 \uC544\uC9C1 \uADF8\uC758 \uC9C0\uB3C4\uC5D0 \uC5C6\uB294 \uB9C8\uC9C0\uB9C9
+    \uC7A5\uC18C\uB2E4."
   Up: 18
   Down: 16
   Stats:
@@ -41,7 +45,9 @@ MonoBehaviour:
     Value: 1
   - Stat: 20
     Value: 1
-  Talents: []
+  Talents:
+  - Talent: {fileID: 11400000, guid: cebfa9997228f814daeb8c8d3c662cb1, type: 2}
+    Tier: 1
   Actives:
   - {fileID: 11400000, guid: f9e431770af5afc47a3055ea39b8b2a8, type: 2}
   - {fileID: 11400000, guid: e68815c787744e64e831c2ed9f1d0554, type: 2}

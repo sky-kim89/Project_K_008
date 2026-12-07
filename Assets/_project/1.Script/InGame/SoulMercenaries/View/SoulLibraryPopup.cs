@@ -6,8 +6,9 @@ using UnityEngine.UI;
 namespace SoulMercenaries
 {
     // ── 서고: 용병을 고르고, 그 용병의 스킬을 보며 스킬북을 쓴다 ─────────
-    // Left: the company. Right: the chosen mercenary's skills (each at its own level), then the books on hand — a book
-    // shows what it would do for this one (learn, a level up, the stronger form); picked, it is spent or sold.
+    // Left: the company. Right: the chosen mercenary's stats and skills (each at its own level), then the books on hand, the usable ones first — a book
+    // shows what it would do for this one (learn, a level up, the stronger form); picked (the first one on its own), it is spent or sold with the
+    // buttons pinned under the panel's scroll.
 
     public sealed class SoulLibraryPopup : SoulBuildingPopup
     {
@@ -23,11 +24,11 @@ namespace SoulMercenaries
             if (reader != null && !Campaign.Roster.Contains(reader)) reader = null;
             if (reader == null && Campaign.Roster.Count > 0) reader = Campaign.Roster[0];
             if (book != null && !Campaign.Books.Contains(book)) book = null;
-            var (mainArea, sideArea) = SoulKit.Split(body, 600);
+            var (mainArea, sideArea) = SoulKit.Split(body, 780);
             var main = SoulKit.Scroll(mainArea);
 
             SoulKit.Section(main, "용병", $"{Campaign.Roster.Count}");
-            var cards = SoulKit.FitGrid(main, 200, 256, 12);
+            var cards = SoulKit.FitGrid(main, HeroCardWidth, HeroCardHeight, 10);
             foreach (var hero in Campaign.Roster)
             {
                 var one = hero;
@@ -37,32 +38,47 @@ namespace SoulMercenaries
                 HeroCard(cards, hero, hero == reader, () => { reader = one; Refresh(); }, usable > 0 ? $"책 {usable}" : null, SoulUi.Good);
             }
 
-            var side = SoulKit.Side(sideArea);
-            if (reader == null) return;
-            HeroHeader(side, reader);
+            if (reader == null) { SoulKit.Side(sideArea); return; }
+
+            // the books this one can use now (learn or level up) first, the rest after them
+            var books = DistinctBooks();
+            var ready = books.FindAll(b => Campaign.BookBlock(reader, b, out _) == null);
+            books.RemoveAll(ready.Contains);
+            books.InsertRange(0, ready);
+            if (book == null && books.Count > 0) book = books[0];
+
+            // 배우기·팔기 sit under the scroll, always in view
+            var side = SoulKit.Side(sideArea, book != null ? 52 : 0, out var foot);
+            HeroTitleLine(side, reader);
+
+            // skills grow with these: the six main stats and what the skill numbers lean on
+            var mainStats = SoulKit.FitGrid(side, 220, 72, 8, 3);
+            foreach (var stat in SoulSheetKit.MainStats) SoulSheetKit.StatTile(mainStats, reader, stat, Campaign.Rules);
+            var keys = SoulKit.FitGrid(side, 340, 40, 6, 2);
+            foreach (var stat in new[] { StatType.Attack, StatType.SpellPower, StatType.ActionSpeed, StatType.MaxMp })
+                SoulSheetKit.StatRow(keys, reader, stat, Campaign.Rules);
 
             var skills = SoulCampaign.KnownSkills(reader);
             SoulKit.Section(side, "보유 스킬", $"{skills.Count}");
-            var grid = SoulKit.Grid(side, new Vector2(84, 84), 8);
+            var grid = SoulKit.Grid(side, new Vector2(94, 94), 8);
             foreach (var skill in skills)
             {
                 var known = skill;
                 int level = SoulCampaign.HeroSkillLevel(reader, skill);
-                var tile = SoulKit.Tile(grid, Icon(skill), 84, Color.clear, $"Lv{level}", level >= known.MaxLevel ? SoulUi.Accent : Color.white, false, false,
+                var tile = SoulKit.Tile(grid, Icon(skill), 94, Color.clear, $"Lv{level}", level >= known.MaxLevel ? SoulUi.Accent : Color.white, false, false,
                     () => { book = Campaign.Books.Contains(known) ? known : book; Refresh(); }, pad: 4);
                 SoulTooltip.Attach(tile, Icon(known), SoulDescribe.SkillTitle(reader, known), () => SoulDescribe.SkillLines(reader, known, Campaign.Rules));
             }
 
-            var books = DistinctBooks();
             SoulKit.Section(side, "스킬북", $"{Campaign.Books.Count}");
-            var shelf = SoulKit.Grid(side, new Vector2(84, 84), 8);
+            var shelf = SoulKit.Grid(side, new Vector2(94, 94), 8);
             foreach (var b in books)
             {
                 var one = b;
                 int count = Campaign.Books.FindAll(x => x == b).Count;
                 string block = Campaign.BookBlock(reader, b, out var use);
                 string badge = block != null ? null : use == SoulCampaign.BookUse.Learn ? "배움" : "Lv+1";
-                var tile = SoulKit.Tile(shelf, Icon(b), 84, Parchment, badge ?? (count > 1 ? $"×{count}" : null), block == null ? SoulUi.Good : Color.white, book == b, block != null,
+                var tile = SoulKit.Tile(shelf, Icon(b), 94, Parchment, badge ?? (count > 1 ? $"×{count}" : null), block == null ? SoulUi.Good : Color.white, book == b, block != null,
                     () => { book = one; Refresh(); }, pad: 4);
                 SoulTooltip.Attach(tile, Icon(one), $"스킬북 '{one.SkillName}'" + (count > 1 ? $"  <size=24>×{count}</size>" : ""), () =>
                 {
@@ -78,7 +94,7 @@ namespace SoulMercenaries
             // the book picked: what it does for this one, spend it or sell it
             string reason = Campaign.BookBlock(reader, book, out var action);
             var picked = book;
-            var row = SoulUi.Row(side, 52, 10);
+            var row = foot;
             var spend = SoulKit.Action(row, reason ?? UseText(picked, action), new Color(.2f, .42f, .7f), reason == null,
                 () => Confirm("usebook", $"스킬북을 사용할까요?\n<size=24><color=#{SoulUi.Hex(SoulUi.Accent)}>{reader.Name}</color> · {UseText(picked, action)}</size>",
                     () => { Campaign.UseBook(reader, picked, out _); }), 52, SoulIconSet.Ui("level"));

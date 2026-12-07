@@ -6,11 +6,11 @@ using UnityEngine.UI;
 namespace SoulMercenaries
 {
     // 창단 (a new company, over the village before anything runs): the three drawn mercenaries with a die under each
-    // to swap that one (SoulCampaign.DiceLeft), 결정; then the guild's name, typed (a die fills in a recommendation), 창단.
+    // to swap that one (as often as wanted), 결정; then the guild's name, typed (a die fills in a recommendation), 창단.
     // A click on a card opens the mercenary sheet.
     public sealed class SoulFoundingPanel
     {
-        static readonly Color Confirm = new Color(.2f, .5f, .28f);
+        static readonly Color Confirm = SoulUi.Confirm;
         const float Pad = 28, Gap = 18;
 
         readonly SoulCampaign campaign;
@@ -38,7 +38,7 @@ namespace SoulMercenaries
         {
             this.campaign = campaign;
             this.done = done;
-            shade = SoulUi.Panel("Founding", root, new Color(.035f, .04f, .07f)); // the title's backdrop: the village waits behind it
+            shade = SoulUi.Panel("Founding", root, SoulUi.Inset); // the title's backdrop: the village waits behind it
             SoulUi.Stretch(shade.rectTransform);
             shade.raycastTarget = true;
         }
@@ -46,10 +46,10 @@ namespace SoulMercenaries
         RectTransform Window(string title, Vector2 size)
         {
             if (window != null) { SoulUi.Clear(window); UnityEngine.Object.Destroy(window.gameObject); }
-            window = SoulUi.Framed("Window", shade.transform, SoulUi.PanelBg, SoulUi.Accent, 3);
+            window = SoulUi.Framed("Window", shade.transform, SoulUi.PanelBg, SoulUi.PanelBorder, 2);
             window.anchorMin = window.anchorMax = new Vector2(.5f, .5f);
             window.sizeDelta = size;
-            var head = SoulUi.Text(window, title, 30, SoulUi.Accent, TextAlignmentOptions.Center);
+            var head = SoulUi.Text(window, title, 30, Color.white, TextAlignmentOptions.Center);
             head.fontStyle = FontStyles.Bold;
             SoulUi.Place(head.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(0, -78), new Vector2(0, -14));
             return window;
@@ -65,10 +65,6 @@ namespace SoulMercenaries
             picking = true;
             var body = Window("용병 선택", new Vector2(1840, 1020));
 
-            // the dice left, top right
-            var count = SoulUi.Chip(body, Dice, $"{campaign.DiceLeft}", campaign.DiceLeft > 0 ? Color.white : SoulUi.SubText, 56);
-            SoulUi.Place(count, Vector2.one, Vector2.one, new Vector2(-Pad - 120, -74), new Vector2(-Pad, -18));
-
             int n = campaign.Candidates.Count;
             for (int i = 0; i < n; i++)
             {
@@ -79,8 +75,7 @@ namespace SoulMercenaries
                     new Vector2(i == 0 ? Pad : Gap / 2, Bottom), new Vector2(i == n - 1 ? -Pad : -Gap / 2, -Top));
                 Card(column, offer);
                 // the swap, top right of its card (over the name line's empty end)
-                var reroll = SoulUi.Button(column, "교체", campaign.DiceLeft > 0 ? SoulUi.TabActive : SoulUi.TabInactive, () => Reroll(slot), 20, Dice);
-                reroll.interactable = campaign.DiceLeft > 0;
+                var reroll = SoulUi.Button(column, "교체", SoulUi.TabActive, () => Reroll(slot), 20, Dice);
                 SoulUi.Place((RectTransform)reroll.transform, Vector2.one, Vector2.one, new Vector2(-10 - 132, -10 - 56), new Vector2(-10, -10));
             }
 
@@ -112,7 +107,7 @@ namespace SoulMercenaries
             var head = SoulUi.Row(list, Face, 14);
             var face = SoulUi.Portrait(head, SoulPortraits.For(hero), Face, SoulIconSet.Ui("race"), 2.6f, .38f);
             SoulUi.Layout(face.gameObject, Face, Face);
-            SoulKit.JobBadge(face, hero, 36, Vector2.one);
+            SoulKit.JobBadge(face, hero, 36);
             SoulUi.Clickable(face.gameObject).onClick.AddListener(() =>
                 SoulHeroPopup.Open(() => campaign.Founding && campaign.Candidates.Contains(offer) ? offer.Preview(rules) : null));
             var more = SoulUi.Icon(face, SoulIconSet.Ui("expand"), 32, "Detail");
@@ -157,7 +152,9 @@ namespace SoulMercenaries
             input.textComponent.color = Color.white;
             input.textComponent.alignment = TextAlignmentOptions.Center;
             if (input.placeholder is TMP_Text hint) hint.text = "";
+            if (!Named) name = RandomName(); // a rolled name to start with; tap the field to change it
             input.text = name;
+            input.onFocusSelectAll = true;
             SoulUi.Place((RectTransform)field.transform, new Vector2(0, 1), Vector2.one, new Vector2(Pad, -96 - SoulUi.TouchSize), new Vector2(-Pad - SoulUi.TouchSize - Gap, -96));
 
             var found = SoulUi.Button(body, "창단", Confirm, Found, 26);
@@ -165,11 +162,7 @@ namespace SoulMercenaries
             SoulUi.Place((RectTransform)found.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(10, Pad), new Vector2(370, Pad + SoulUi.TouchSize));
             input.onValueChanged.AddListener(value => { name = value; found.interactable = Named; });
 
-            var roll = SoulUi.Button(body, "", SoulUi.TabActive, () =>
-            {
-                var (front, back) = SoulGuildNames.Roll(new System.Random());
-                input.text = SoulGuildNames.Of(front, back); // onValueChanged keeps the name
-            }, 22, Dice);
+            var roll = SoulUi.Button(body, "", SoulUi.TabActive, () => input.text = RandomName(), 22, Dice); // onValueChanged keeps the name
             SoulUi.Place((RectTransform)roll.transform, Vector2.one, Vector2.one, new Vector2(-Pad - SoulUi.TouchSize, -96 - SoulUi.TouchSize), new Vector2(-Pad, -96));
 
             var previous = SoulUi.Button(body, "이전", SoulUi.TabInactive, Pick, 26);
@@ -178,6 +171,12 @@ namespace SoulMercenaries
 
         const int NameLimit = 16;
         bool Named => !string.IsNullOrWhiteSpace(name);
+
+        static string RandomName()
+        {
+            var (front, back) = SoulGuildNames.Roll(new System.Random());
+            return SoulGuildNames.Of(front, back);
+        }
 
         void Found()
         {

@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_ludvik
+  m_EditorClassIdentifier: 
+  Id: ludvik
+  DisplayName: "\uB8E8\uB4DC\uBE45"
+  Template: {fileID: 11400000, guid: e8e76b69a7504e647b1f52d131998572, type: 2}
+  Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
+  PriceShift: 0
+  Rarity: 1
+  Title: "\uB9C8\uB825 \uC0AC\uB0E5\uAFBC"
+  Concept: "\uC801\uC758 \uB9C8\uB825\uC744 \uBE7C\uC557\uC544 \uC624\uB798 \uC2F8\uC6C1\uB2C8\uB2E4."
+  Synopsis: "\uB9C8\uBC95\uC0AC \uC0AC\uB0E5\uAFBC \uC9D1\uB2E8\uC5D0\uC11C \uC790\uB790\uB2E4.
+    \uC801\uC758 \uB9C8\uB825\uC744 \uAC80\uC73C\uB85C \uBE68\uC544\uB4E4\uC774\uB294
+    \uBC95\uC744 \uBC30\uC6E0\uB2E4. \uC815\uC791 \uC790\uC2E0\uB3C4 \uB9C8\uBC95\uC744
+    \uC4F4\uB2E4\uB294 \uAC83\uC740 \uBE44\uBC00\uC774\uB2E4."
+  Up: 20
+  Down: 21
+  Stats:
+  - Stat: 20
+    Value: 5
+  - Stat: 19
+    Value: 4
+  - Stat: 21
+    Value: -2
+  Growth:
+  - Stat: 20
+    Value: 1
+  - Stat: 19
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ef4c01db47eb2fa43aa6960f4f32b252, type: 2}
+  - {fileID: 11400000, guid: 1fa869586171ab44dbde0255847df0c2, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: a6f39fcef9f581b4c9b4f90d73e395ea, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair6#3A3A3A
+    Horns: 
+    Armor: Gladiator
+    Helmet: 
+    Mask: 
+    Cape: 
+    Weapon: 
+    Shield: 

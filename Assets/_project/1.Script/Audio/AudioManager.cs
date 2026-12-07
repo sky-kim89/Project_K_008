@@ -161,8 +161,8 @@ public class AudioManager : Singleton<AudioManager>
         // (음소거는 Stop 이 아니라 mute 다 — 다시 켜면 끊긴 자리에서 이어진다)
         if (_bgmSource != null)
         {
-            _bgmSource.mute   = !BattleSettingsData.BgmEnabled;
-            _bgmSource.volume = _bgmVolume * _masterVolume * BattleSettingsData.BgmVolume;
+            _bgmSource.mute = !BattleSettingsData.BgmEnabled;
+            ApplyBgmVolume();
         }
 
         float now = Time.unscaledTime;
@@ -239,12 +239,15 @@ public class AudioManager : Singleton<AudioManager>
     /// <summary>
     /// 배경음을 바꾼다. 이미 같은 곡이 흐르고 있으면 그대로 둔다 —
     /// 로비 안에서 화면을 옮길 때마다 곡이 처음부터 다시 시작하면 안 된다.
+    ///
+    /// 바뀔 때는 흐르던 곡을 줄여 끄고(_bgmFadeOut) 새 곡을 키운다(_bgmFadeIn).
+    /// SoulWorldView 는 매 프레임 같은 키로 부르므로, 이미 그 곡으로 가는 중이면 손대지 않는다.
     /// </summary>
     public void PlayBgm(BgmKey key)
     {
         if (key == BgmKey.None) { StopBgm(); return; }
         if (_bgmSource == null) return;
-        if (_currentBgm == key && _bgmSource.isPlaying) return;
+        if (_bgmTarget == key && (_bgmRoutine != null || _bgmSource.isPlaying)) return;
 
         if (!_bgmMap.TryGetValue(key, out var clip))
         {
@@ -254,16 +257,73 @@ public class AudioManager : Singleton<AudioManager>
             return;
         }
 
-        _currentBgm       = key;
-        _bgmSource.clip   = clip;
-        _bgmSource.volume = _bgmVolume * _masterVolume * BattleSettingsData.BgmVolume;
-        _bgmSource.Play();
+        _bgmTarget = key;
+        if (_bgmRoutine != null) StopCoroutine(_bgmRoutine);
+        _bgmRoutine = StartCoroutine(SwitchBgm(key, clip));
     }
 
     public void StopBgm()
     {
-        _currentBgm = BgmKey.None;
-        _bgmSource?.Stop();
+        if (_bgmSource == null) return;
+        _bgmTarget = BgmKey.None;
+        if (_bgmRoutine != null) StopCoroutine(_bgmRoutine);
+        _bgmRoutine = StartCoroutine(SwitchBgm(BgmKey.None, null));
+    }
+
+    [Header("배경음 전환 (초, 일시정지·배속과 무관)")]
+    [SerializeField] float _bgmFadeOut = 0.6f;
+    [SerializeField] float _bgmFadeIn  = 1.2f;
+
+    BgmKey    _bgmTarget = BgmKey.None;  // 가는 중인 곡 (전환이 끝나면 _currentBgm 과 같다)
+    float     _bgmFade   = 1f;           // 0~1, 배경음 볼륨에 곱해진다
+    Coroutine _bgmRoutine;
+
+    IEnumerator SwitchBgm(BgmKey key, AudioClip clip)
+    {
+        // 같은 곡으로 되돌아왔으면(줄이던 중에 다시 요청) 끄지 않고 바로 다시 키운다
+        bool same = key != BgmKey.None && _currentBgm == key && _bgmSource.isPlaying;
+        if (!same)
+        {
+            if (_bgmSource.isPlaying)
+                yield return FadeBgm(0f, _bgmFadeOut);
+            RememberBgm();
+            _bgmSource.Stop();
+            _currentBgm = key;
+            if (key == BgmKey.None) { _bgmRoutine = null; yield break; }
+
+            _bgmFade        = 0f;
+            _bgmSource.clip = clip;
+            ApplyBgmVolume();
+            _bgmSource.Play();
+            // 마을 ↔ 던전을 오갈 때마다 곡 첫머리만 듣지 않도록 멈췄던 자리에서 잇는다.
+            // (Play 뒤에 옮긴다 — 스트리밍 클립은 Play 전에 준 위치를 무시한다)
+            if (_bgmResume.TryGetValue(key, out int at) && clip.samples > 0)
+                _bgmSource.timeSamples = at % clip.samples;
+        }
+        yield return FadeBgm(1f, _bgmFadeIn);
+        _bgmRoutine = null;
+    }
+
+    IEnumerator FadeBgm(float to, float seconds)
+    {
+        while (!Mathf.Approximately(_bgmFade, to))
+        {
+            _bgmFade = seconds <= 0f ? to : Mathf.MoveTowards(_bgmFade, to, Time.unscaledDeltaTime / seconds);
+            ApplyBgmVolume();
+            yield return null;
+        }
+    }
+
+    void ApplyBgmVolume() =>
+        _bgmSource.volume = _bgmVolume * _masterVolume * BattleSettingsData.BgmVolume * _bgmFade;
+
+    // 곡마다 마지막으로 들린 자리 (샘플). 매니저가 씬을 넘어 살아 있으므로 게임 내내 유지된다.
+    readonly Dictionary<BgmKey, int> _bgmResume = new();
+
+    void RememberBgm()
+    {
+        if (_currentBgm == BgmKey.None || _bgmSource == null || _bgmSource.clip == null) return;
+        _bgmResume[_currentBgm] = _bgmSource.timeSamples;
     }
 
     // ── 내부 — 예산 ──────────────────────────────────────────

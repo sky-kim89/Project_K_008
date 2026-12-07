@@ -33,7 +33,7 @@ MonoBehaviour:
   Passives: []
   Height: 2.5
   Weight: 110
-  Experience: 30
+  Experience: 32
   Gold: 40
   DroppedSoul: {fileID: 11400000, guid: 1f3f230fff9d1774db40b82ff8b04b2a, type: 2}
   Guardian: 1
@@ -62,10 +62,12 @@ MonoBehaviour:
   ShedMinions: []
   ShedEvery: 0.12
   ShedFx: {fileID: 0}
+  HoverRadius: 0
   DisplayName: "\uC2EC\uD638\uC758 \uC8FC\uC778"
   BossVisual: {fileID: 11400000, guid: b16069acfff0a9240b7857f07a7d17fa, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: Elf
     Head: Elf
@@ -82,4 +84,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: 1239088805, guid: adf344d080c7ead4ca43871517befa78, type: 3}
+  Portrait: {fileID: 5505805218673802158, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

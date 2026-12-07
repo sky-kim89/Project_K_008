@@ -1,0 +1,10 @@
+﻿{
+    "effect_frames":  24,
+    "other_monsters_and_dungeon_preserved":  true,
+    "root_matches_tested_clone":  true,
+    "body_frames":  120,
+    "atlases":  6,
+    "specs":  6,
+    "unique_resolved_guids":  39,
+    "data_assets":  25
+}

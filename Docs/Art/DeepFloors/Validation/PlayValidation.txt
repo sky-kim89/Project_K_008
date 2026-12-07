@@ -1,0 +1,2 @@
+PASSED
+Floors 8/9/10 rendered / wall and ground references / palace light animation / fixed 75-renderer pool / unseen effects hidden / combat warnings above ambience.

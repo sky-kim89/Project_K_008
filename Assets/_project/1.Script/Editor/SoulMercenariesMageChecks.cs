@@ -13,13 +13,13 @@ public static partial class SoulMercenariesContentCreator
         var rules = village.StatRules;
         foreach (string job in new[] { "화염마법사", "빙결마법사", "저주술사" })
         {
-            Require(Array.Exists(village.HireTemplates, t => t.Job == job) && Array.Exists(village.Recruits, r => r.Job == job && !r.Founder), job + " is hireable");
+            Require(Array.Exists(village.HireTemplates, t => t.Job == job) && Array.Exists(village.Recruits, r => r.Job == job), job + " is hireable");
             int count = 0;
             foreach (var skill in village.TrainingActives)
             {
                 if (skill.OriginJob != job) continue;
                 count++;
-                Require(Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0, skill.name + " has a book");
+                Require((skill.Ultimate || Array.IndexOf(village.Dungeon.SkillBooks, skill) >= 0), skill.name + " has a book");
                 Require(skill.Grade == 1 ? !skill.JobOnly : skill.RequiredJob == job, skill.name + " access rules");
             }
             Require(count >= 7, job + " has basic and specialized spells");
@@ -27,7 +27,7 @@ public static partial class SoulMercenariesContentCreator
         foreach (var recruit in village.Recruits)
         {
             foreach (var skill in recruit.Actives)
-                Require(skill == null || !skill.JobOnly || skill.RequiredJob == recruit.Job, recruit.Id + " starts with usable job skills");
+                Require(skill == null || skill.AllowsJob(recruit.Job), recruit.Id + " starts with usable job skills");
             Require(Array.FindAll(village.Recruits, r => r.DisplayName == recruit.DisplayName).Length == 1, recruit.DisplayName + " remains unique");
         }
 

@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59b1f292f7696a24cba561eb9f2a4c79, type: 3}
+  m_Name: BossVisualLanternWisp
+  m_EditorClassIdentifier: 
+  Idle:
+  - {fileID: 1640182306, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -1842552854, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: 1829171845, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -857448439, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  Ready:
+  - {fileID: 749589501, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: 179359333, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: 595672947, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -1268117742, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  Run:
+  - {fileID: 1640182306, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -1842552854, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: 1829171845, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -857448439, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  Attack:
+  - {fileID: 1755784585, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -1292753143, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -1863675973, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -364548781, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  Death:
+  - {fileID: -915899108, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: 27268060, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -339757747, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  - {fileID: -412334742, guid: cd22fdb5e9ae1354ea8552f49426dd9b, type: 3}
+  WorldWidth: 2.6
+  Fps: 10
+  ShadowSize: {x: 0, y: 0}
+  Effects: {fileID: 11400000, guid: ec62f5e8938bc4f41bea82f7d6d84a37, type: 2}
+  CollisionRadius: 0.25
+  RepositionDistance: 0
+  RepositionSpeed: 5.5
+  WalkPushRadius: 0
+  WalkPushDistance: 0
+  WalkStagger: 0
+  Mouth: {x: 0.25, y: 0.8}
+  Mouths: []
+  Sockets: []
+  ArtFrames: []
+  SharedArtwork: {fileID: 0}

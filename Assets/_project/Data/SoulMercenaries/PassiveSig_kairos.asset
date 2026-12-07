@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2059dbcade6e660458581368c2f38641, type: 3}
+  m_Name: PassiveSig_kairos
+  m_EditorClassIdentifier: 
+  SkillName: "\uC77C\uC12C"
+  Description: "\uACF5\uACA9\uC774 15% \uD655\uB960\uB85C \uB450 \uBC88 \uB4E4\uC5B4\uAC00\uACE0,
+    \uCE58\uBA85\uD0C0 \uD655\uB960\uC774 10%, \uCE58\uBA85\uD0C0 \uD53C\uD574\uAC00
+    25% \uC624\uB985\uB2C8\uB2E4."
+  Icon: {fileID: 21300000, guid: ccc0c843059602b40830d596756921ae, type: 3}
+  SoulId: sig_kairos
+  SoulEvent: 0
+  Every: 1
+  AlwaysBonuses:
+  - Stat: 72
+    Value: 0.15
+  - Stat: 6
+    Value: 0.1
+  - Stat: 7
+    Value: 0.25
+  Damage:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Heal:
+    Flat: 0
+    Terms: []
+    Minimum: -1e+9
+    Maximum: 1e+9
+  Stamina: 0
+  MapTraits: 0
+  ControlTaken: 1
+  Immune: 
+  Unshaken: 0
+  Grade: 1
+  RequiredTalent: {fileID: 0}
+  TalentTier: 1
+  RequiredJob: 
+  OriginJob: 
+  MasterLevel: 0
+  Motions: []
+  Growth: 0

@@ -1,0 +1,2 @@
+PASSED
+Width 12 / walk 9.5 / meteor 4 x 3 = 12 / lava 3 x 18 seconds while moving and attacking / charge 16 units in 0.38 seconds, width 5 / walk push and stagger / newly drawn 16-frame grounded walk / neutral visual root / attack transition.

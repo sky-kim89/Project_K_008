@@ -33,7 +33,7 @@ MonoBehaviour:
   Passives: []
   Height: 2.6
   Weight: 150
-  Experience: 30
+  Experience: 34
   Gold: 40
   DroppedSoul: {fileID: 11400000, guid: 96c97f82d1ca33047b841f2fa03efd7a, type: 2}
   Guardian: 1
@@ -69,10 +69,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4e4a31ffd460a5d4886badd2a366079d, type: 2}
   ShedEvery: 0.1
   ShedFx: {fileID: 11400000, guid: 17a52bce424b4de43af8e48c047bb3cf, type: 2}
+  HoverRadius: 0
   DisplayName: "\uB0A9\uACE8 \uAD70\uC8FC"
   BossVisual: {fileID: 11400000, guid: 272c6f459e33d554cbf544ab67c83f8d, type: 2}
   UseMonsterSprite: 1
   MonsterRace: 16
+  MonsterLibrary: {fileID: 0}
   Appearance:
     Body: ZombieA
     Head: ZombieA
@@ -89,4 +91,4 @@ MonoBehaviour:
     Back: 
     Firearm: 
   Tint: {r: 1, g: 1, b: 1, a: 1}
-  Portrait: {fileID: -1275901269, guid: 6a3cd9ae7b6b44547b965bad3d3096d2, type: 3}
+  Portrait: {fileID: 3996459612304966201, guid: c0641e628e7e9164e8cc2ed024df6ce2, type: 3}

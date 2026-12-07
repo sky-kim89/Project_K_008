@@ -20,7 +20,16 @@ namespace SoulMercenaries
     {
         public string CombatId;
         public float DownTime; // knocked down (on the ground, cannot act) for this many seconds
-        public Vector2 Position;
+        Vector2 position;
+        public Vector2 Position
+        {
+            get => position;
+            set
+            {
+                position = value;
+                if (this is SoulMonster monster) monster.SearchFloor?.MoveMonster(monster);
+            }
+        }
         float hp;
         // Practice preserves hit reactions and damage while keeping the boss and test mercenaries alive.
         public bool PreventDeath;
@@ -35,7 +44,13 @@ namespace SoulMercenaries
         public Vector2 Facing = Vector2.right; // last direction of movement or attack (forward patterns)
         public SoulStatBuild Stats { get; protected set; }
         public bool Alive => Hp > 0;
-        public bool Invulnerable => this is SoulMonster boss && boss.BossCast != null && boss.BossCast.InFlight;
+        public bool Invulnerable => AirTime > 0 || Untouchable > 0 || this is SoulMonster boss && boss.BossCast != null && boss.BossCast.InFlight;
+        // 용기사's leap (SoulActiveSkillData.AirTime): up in the air for AirTime (of AirTotal), nothing reaches it; then it lands
+        // on AirTarget (or AirSpot, where that one last stood) with AirSkill. Untouchable: 신의 가호, no harm for that long.
+        public float AirTime, AirTotal, Untouchable;
+        public SoulActiveSkillData AirSkill;
+        public SoulCombatant AirTarget;
+        public Vector2 AirSpot;
         public readonly Dictionary<string, float> SkillCooldowns = new Dictionary<string, float>();
         public readonly Dictionary<string, int> PassiveCounters = new Dictionary<string, int>();
         public readonly List<SoulStatusState> Statuses = new List<SoulStatusState>();
@@ -121,6 +136,10 @@ namespace SoulMercenaries
         // What the user's talents add to a skill, or to the action of a skill (monsters have no talents).
         public virtual SoulTalentBoost Boost(SoulActiveSkillData skill) => SoulTalentBoost.None;
         public virtual SoulTalentBoost Boost(SoulPatternData motion) => SoulTalentBoost.None;
+        // SoulDungeonSession.AttackReach, kept (< 0: not worked out): asked dozens of times a tick and it walks every
+        // action and skill. It comes of the kit alone — a mercenary forgets it with its boosts (ForgetBoosts: talents,
+        // skills, gear, locks), a monster's never changes.
+        public float ReachCache = -1, BlowCache = -1; // (BlowReach: the same, a blow's own reach)
     }
 
     public sealed class SoulTimedBuff
@@ -234,8 +253,15 @@ namespace SoulMercenaries
             => soul == null || !Souls.Contains(soul) ? 0 : SoulLevels.TryGetValue(soul.Id, out int level) ? Mathf.Max(1, level) : 1;
         public bool Holds(SoulData soul) => soul != null && Souls.Contains(soul);
         // Why absorbing this soul again cannot raise it (null: it can, or it is not held yet).
-        public string SoulLevelBlock(SoulData soul)
-            => !Holds(soul) ? null : SoulLevel(soul) >= soul.MaxLevel ? $"{soul.OriginMonster}의 영혼은 이미 Lv.{SoulLevel(soul)} (최대)" : null;
+        // cap: how high the company's altar lets a soul climb (SoulCampaign.SoulCap; none outside a company).
+        public string SoulLevelBlock(SoulData soul, int cap = int.MaxValue)
+        {
+            if (!Holds(soul)) return null;
+            int level = SoulLevel(soul);
+            if (level >= soul.MaxLevel) return $"{soul.OriginMonster}의 영혼은 이미 Lv.{level} (최대)";
+            if (level >= cap) return $"영혼 제단 Lv.{SoulCampaign.AltarLevelFor(level + 1)} 필요";
+            return null;
+        }
 
         public bool LearnSkill(SoulActiveSkillData skill)
         {
@@ -329,9 +355,11 @@ namespace SoulMercenaries
 
         // Asked many times a second (every cost, every swing): kept until talents, skills or gear change (Rebuild).
         readonly Dictionary<UnityEngine.Object, SoulTalentBoost> boosts = new Dictionary<UnityEngine.Object, SoulTalentBoost>();
-        void ForgetBoosts() { boosts.Clear(); for (int i = 0; i < StyleCache.Length; i++) StyleCache[i] = -1; }
+        void ForgetBoosts() { boosts.Clear(); ReachCache = BlowCache = -1; for (int i = 0; i < StyleCache.Length; i++) StyleCache[i] = RecommendCache[i] = -1; }
         // The style each axis comes to (SoulTemper.Chosen), kept with the boosts: its kit decides the recommendation.
         public readonly int[] StyleCache = { -1, -1, -1, -1, -1 };
+        // What the job would choose on each axis (SoulTemper.Recommended), of the kit alone: kept the same way.
+        public readonly int[] RecommendCache = { -1, -1, -1, -1, -1 };
 
         // An action counts as the skill it belongs to (베기's swing gets what 베기 gets); a talent's own action
         // (막기, 거리 유지) gets nothing.
@@ -371,7 +399,7 @@ namespace SoulMercenaries
         public string SkillBlock(SoulActiveSkillData skill)
         {
             if (skill == null) return "없음";
-            if (skill.JobOnly && skill.RequiredJob != Job) return $"{skill.RequiredJob} 전용";
+            if (!skill.AllowsJob(Job)) return $"{skill.JobNames} 전용";
             if (skill.RequiredTalent != null && TalentTier(skill.RequiredTalent) < skill.TalentTier)
                 return $"재능 필요: {skill.RequiredTalent.Name}" + (skill.TalentTier > 1 ? $" Lv.{skill.TalentTier}" : "");
             if (!skill.NeedsWeapon(WeaponInHand)) return "무기 필요: " + SoulItemRules.WeaponNames(skill.Weapons);
@@ -482,13 +510,23 @@ namespace SoulMercenaries
         public int Level { get; private set; } = 1;
         public int Experience { get; private set; }
         public const int MaxLevel = 20, MilestoneLevels = 5;
-        public int ExperienceToNext => Level >= MaxLevel ? 0 : ExperienceFor(Level);
+        public int ExperienceToNext => Level < MaxLevel ? ExperienceFor(Level) : Beyond < MaxBeyond ? BeyondExperienceFor(Beyond) : 0;
 
-        // Experience from level L to L+1 (index L-1): every level is a long way. A first trip brings 380–940 (first kills,
-        // measured on floor 1) and three in all 850–2,300: level 2 from one trip, level 3 from two or three.
+        // Past Lv.20 (user 2026-11-19): a great deal more experience still brings a level, but it grows nothing —
+        // no stats, no soul slot, no reaction — it only leaves a level-up pick. Level stays the growth level (20);
+        // Beyond counts the levels above it and ShownLevel is what the player reads.
+        public const int MaxBeyond = 79; // Lv.99 at most
+        public const int BeyondExperienceBase = 300000;
+        public const float BeyondExperienceGrowth = 1.15f;
+        public int Beyond { get; private set; }
+        public int ShownLevel => Level + Beyond;
+        public static int BeyondExperienceFor(int beyond) => Mathf.RoundToInt(BeyondExperienceBase * Mathf.Pow(BeyondExperienceGrowth, Mathf.Max(0, beyond)) / 1000f) * 1000;
+
+        // Slower early growth leaves time to farm and train: Lv.5 needs 8,300 XP, Lv.10 needs 49,400.
+        // Costs from Lv.10 onward stay unchanged so the final stretch is not lengthened again.
         static readonly int[] ExperienceTable =
         {
-            350, 600, 1100, 1700, 2500, 3500, 5000, 7000, 10000, 13000,
+            900, 1500, 2400, 3500, 4800, 6300, 8000, 10000, 12000, 13000,
             17000, 22000, 28000, 36000, 46000, 62000, 82000, 108000, 142000,
         };
         public static int ExperienceFor(int level) => ExperienceTable[Mathf.Clamp(level, 1, MaxLevel - 1) - 1];
@@ -499,7 +537,13 @@ namespace SoulMercenaries
         public const float GrowthAtMax = 1f;
         public float GrowthShare => (Level - 1) / (float)(MaxLevel - 1) * GrowthAtMax;
         public float Grown(StatType stat) // whole numbers, as every stat
-            => BaseStats.TryGetValue(stat, out float value) && value > 0 ? Mathf.Round(value * GrowthShare * (GrowthRates.TryGetValue(stat, out float rate) ? rate : 1)) : 0;
+            => BaseStats.TryGetValue(stat, out float value) && value > 0 ? Mathf.Round(value * GrowthShare * (GrowthRates.TryGetValue(stat, out float rate) ? rate : 1) * JobGrowthRate(Job, stat)) : 0;
+
+        // A job that leans on a stat it starts low in grows it faster: archers and assassins draw their bow and drive the
+        // blade with 근력 (공격력) though they start with little of it (user 2026-11-19: their blows fell behind as they grew).
+        public const float AgileJobStrengthGrowth = 1.6f;
+        public static float JobGrowthRate(string job, StatType stat)
+            => stat == StatType.Strength && (job == "궁수" || job == "암살자") ? AgileJobStrengthGrowth : 1f;
 
         // Nobody is quite like another: each base stat a little off the job's (StatSpread, at least 1 either way) and
         // growing by its own measure (GrowthSpread either way: a start of 10 ends at 18–22). The same seed, the same
@@ -544,7 +588,7 @@ namespace SoulMercenaries
         // beside the level. It is not a level: no growth, no soul slot.
         public int Trained;
         public void GainTraining() { Trained++; PendingLevels++; }
-        public string LevelText => LevelLabel(Level, Trained);
+        public string LevelText => LevelLabel(ShownLevel, Trained);
         public static string LevelLabel(int level, int trained) => trained > 0 ? $"Lv.{level}(+{trained})" : $"Lv.{level}";
 
         // 컨디션 (0–100): not the dungeon's 피로 (one trip's length) but trip after trip — every trip takes some, time
@@ -560,7 +604,9 @@ namespace SoulMercenaries
         public int AptitudeBonus;
 
         // Every MilestoneLevels levels: one more soul slot.
-        public int SoulSlots => 1 + Level / MilestoneLevels;
+        public int SoulSlots => 1 + Level / MilestoneLevels + SoulJobGrowth.ExtraSoulSlots(this);
+        // 영구 성장 (SoulJobGrowth): the stacks of each growth passive it carries (영혼 포식, 용혈 …), never lost.
+        public readonly Dictionary<SoulGrowthKind, int> GrowthStacks = new Dictionary<SoulGrowthKind, int>();
         public bool HasFreeSoulSlot => Souls.Count < SoulSlots;
 
         // Dungeon floors cleared: grade 9 at the start, one grade up per floor, grade 1 after the last floor.
@@ -593,12 +639,12 @@ namespace SoulMercenaries
             Stamina = Mathf.Min(Stamina, Stats.Total(StatType.MaxStamina));
         }
 
-        public bool Absorb(SoulData soul, SoulStatRules rules)
+        public bool Absorb(SoulData soul, SoulStatRules rules, int cap = int.MaxValue)
         {
             if (Holds(soul))
             {
                 // the same soul again: a level up, no slot
-                if (SoulLevelBlock(soul) != null) return false;
+                if (SoulLevelBlock(soul, cap) != null) return false;
                 SoulLevels[soul.Id] = SoulLevel(soul) + 1;
                 Rebuild(rules);
                 return true;
@@ -623,7 +669,7 @@ namespace SoulMercenaries
         // Returns how many levels were gained.
         public int AddExperience(int amount, SoulStatRules rules)
         {
-            if (Level >= MaxLevel) return 0;
+            if (Level >= MaxLevel) return AddBeyondExperience(amount);
             Experience += Math.Max(0, amount);
             int gained = 0;
             while (Level < MaxLevel && Experience >= ExperienceToNext)
@@ -643,12 +689,30 @@ namespace SoulMercenaries
             return gained;
         }
 
+        // Past Lv.20: only a pick a level, nothing rebuilt (nothing grows).
+        int AddBeyondExperience(int amount)
+        {
+            if (Beyond >= MaxBeyond) { Experience = 0; return 0; }
+            Experience += Math.Max(0, amount);
+            int gained = 0;
+            while (Beyond < MaxBeyond && Experience >= ExperienceToNext)
+            {
+                Experience -= ExperienceToNext;
+                Beyond++;
+                gained++;
+                PendingLevels++;
+            }
+            if (Beyond >= MaxBeyond) Experience = 0;
+            return gained;
+        }
+
         // Loading a saved game puts the progress back as it was (no level-up rolls).
-        public void RestoreProgress(int level, int experience, int pending, int wounds, float woundDamage)
+        public void RestoreProgress(int level, int experience, int pending, int wounds, float woundDamage, int beyond = 0)
         {
             Level = Mathf.Clamp(level, 1, MaxLevel);
+            Beyond = Level >= MaxLevel ? Mathf.Clamp(beyond, 0, MaxBeyond) : 0;
             Experience = Mathf.Max(0, experience);
-            PendingLevels = Mathf.Clamp(pending, 0, Level - 1 + Trained);
+            PendingLevels = Mathf.Clamp(pending, 0, Level - 1 + Beyond + Trained);
             Wounds = Mathf.Clamp(wounds, 0, MaxWounds);
             WoundDamage = Mathf.Max(0, woundDamage);
             ApplyWoundLock();
@@ -784,6 +848,9 @@ namespace SoulMercenaries
 
     public sealed class SoulMonster : SoulCombatant
     {
+        internal SoulDungeonSession.SharedFloor SearchFloor;
+        internal Vector2Int SearchCell;
+        internal int SearchOrder;
         public readonly SoulMonsterData Data;
         public int Group; // pack / horde: one engaged, all engage (0 = alone)
         public bool Summoned; // called up by a boss: no soul, no loot
@@ -794,6 +861,7 @@ namespace SoulMercenaries
         public float Lifetime;
         public bool Allied => Master != null;
         public SoulBossCast CommandedBy;
+        public float Hover; // flits about its Summoner within this radius (Data.HoverRadius, or set when it is called up)
         public bool Enraged;  // 광폭화: below half health, for good
         public SoulBossCast BossCast;
         public Vector2 BossMoveGoal;
@@ -810,15 +878,22 @@ namespace SoulMercenaries
         public SoulTelegraphData[] Rotation => Enraged && Data.CanEnrage ? Data.EnrageTelegraphs : Data.Telegraphs;
         public SoulMonster(SoulMonsterData data, Vector2 position, SoulStatRules rules, string id, float power = 1)
         {
-            Data = data; CombatId = id; Position = position; Home = position;
+            Data = data; CombatId = id; Position = position; Home = position; Hover = data.HoverRadius;
             Stats = HeroStatPipeline.Build(data, rules);
             // Deeper floors: health and attack multiply, armor grows with the square root (a boss's minion: below 1).
+            // Each kind leans its own way as it deepens (Tilt): heavy bodies more health and armor, quick and spell-casting
+            // ones more attack, slimes health without armor.
             if (power != 1)
             {
-                Stats.Combat.Add(StatType.MaxHp, Stats.Total(StatType.MaxHp) * (power - 1), "floor");
-                Stats.Combat.Add(StatType.Attack, Stats.Total(StatType.Attack) * (power - 1), "floor");
-                Stats.Combat.Add(StatType.Armor, Stats.Total(StatType.Armor) * (Mathf.Sqrt(power) - 1), "floor");
+                var tilt = Tilt(data);
+                Stats.Combat.Add(StatType.MaxHp, Stats.Total(StatType.MaxHp) * (Mathf.Pow(power, 1 + tilt.hp) - 1), "floor");
+                Stats.Combat.Add(StatType.Attack, Stats.Total(StatType.Attack) * (Mathf.Pow(power, 1 + tilt.atk) - 1), "floor");
+                Stats.Combat.Add(StatType.Armor, Stats.Total(StatType.Armor) * (Mathf.Pow(Mathf.Sqrt(power), 1 + tilt.armor) - 1), "floor");
             }
+            Stats.Combat.Add(StatType.Attack, Stats.Total(StatType.Attack) * (MonsterAttackScale - 1), "floor"); // user 2026-12-05: −10%
+            // Monsters keep the old body-driven pool (35 + 체력×9): the fixed 100 is the mercenaries' rule, and the
+            // bosses were tuned on the old numbers.
+            Stats.Combat.Add(StatType.MaxStamina, 35 + Stats.Total(StatType.Vitality) * 9 - SoulStatRules.BaseStamina, "monster:body");
             // Monsters fight on a deeper breath than mercenaries: one whole encounter without running dry.
             Stats.Combat.Add(StatType.MaxStamina, Stats.Total(StatType.MaxStamina) * (MonsterStaminaScale - 1), "monster:stamina");
             Stats.Combat.Add(StatType.StaminaRegen, Stats.Total(StatType.StaminaRegen) * (MonsterStaminaScale - 1), "monster:stamina");
@@ -828,6 +903,34 @@ namespace SoulMercenaries
             foreach (var passive in Data.Passives) HoldControl(passive);
         }
         public const float MonsterStaminaScale = 1.6f;
+        public const float MonsterAttackScale = .9f;
+
+        // How a kind grows with the floor, from its body and its own stats: −1…1 for health, attack and armor, times
+        // TiltStrength in the floor power's exponent (floor 8, power ×44: ±1 ≈ ±25%; floor 1 none). Guardians keep the
+        // plain curve: the bosses are tuned by hand.
+        public const float TiltStrength = .06f;
+        public static (float hp, float atk, float armor) Tilt(SoulMonsterData data)
+        {
+            if (data == null || data.Guardian) return (0, 0, 0);
+            float s = 0, v = 0, a = 0, m = 0;
+            foreach (var stat in data.Stats)
+                switch (stat.Stat)
+                {
+                    case StatType.Strength: s += stat.Value; break;
+                    case StatType.Vitality: v += stat.Value; break;
+                    case StatType.Agility: a += stat.Value; break;
+                    case StatType.Magic: m += stat.Value; break;
+                }
+            float hp = 0, atk = 0, armor = 0;
+            string id = ((data.Id ?? "") + " " + data.name).ToLowerInvariant();
+            if (id.Contains("slime") || id.Contains("슬라임")) { hp += .8f; atk -= .4f; armor -= 1f; }        // soft, but slow to finish
+            else if (data.Weight >= 120) { hp += .8f; atk -= .4f; armor += .8f; } // heavy bodies: trolls, golems, stone
+            if (m > s && m >= a) { hp -= .7f; atk += .8f; armor -= .5f; }          // casters
+            else if (data.Evasive || a > s) { hp -= .5f; atk += .6f; armor -= .3f; } // quick ones: archers, wolves, elves
+            if (data.Undead) { hp += .2f; armor += .3f; }
+            if (v > 0 && s > 0) { float lean = (v - s) / (v + s) * .3f; hp += lean; atk -= lean; } // its own build
+            return (Mathf.Clamp(hp, -1, 1) * TiltStrength, Mathf.Clamp(atk, -1, 1) * TiltStrength, Mathf.Clamp(armor, -1, 1) * TiltStrength);
+        }
         readonly List<SoulPassiveSkillData> granted = new List<SoulPassiveSkillData>();
         // A passive the dungeon gives it on top of its own: a guardian's floor (SoulDungeonData.GuardianPassives).
         public void Grant(SoulPassiveSkillData passive)
@@ -870,24 +973,32 @@ public static partial class HeroStatPipeline
         for (int i = 0; i < hero.Equipment.Count; i++) Add(build.Upper, hero.Equipment[i].Bonuses, "equipment:" + i);
         // A soul is meant to be felt the moment it goes in, so what it carries lands at full weight — the
         // characteristic stats of the monster it came from, multiplied, not sprinkled on. Rarity pays for it.
-        for (int i = 0; i < hero.Souls.Count; i++) Add(build.Upper, hero.Souls[i].CharacteristicStats, "soul:" + i, SoulPower);
+        // A higher grade carries more, and each level (the same soul absorbed again) adds to it (SoulScale).
+        for (int i = 0; i < hero.Souls.Count; i++) Add(build.Upper, hero.Souls[i].CharacteristicStats, "soul:" + i, SoulScaleFor(hero, hero.Souls[i], hero.SoulLevel(hero.Souls[i])));
         foreach (var entry in hero.EffectiveTalents())
             if (entry.Key != null && entry.Key.Tiers != null)
                 for (int i = 0; i < Mathf.Min(entry.Value, entry.Key.MaxTier); i++)
                     if (entry.Key.Tiers[i] != null) Add(build.Upper, entry.Key.Tiers[i].Bonuses, "talent:" + entry.Key.Id);
-        foreach (var passive in hero.Passives()) Add(build.Upper, passive.AlwaysBonuses, "passive:" + passive.SoulId, SoulSkillLevels.PassiveScale(hero, passive));
+        foreach (var passive in hero.Passives())
+        {
+            Add(build.Upper, passive.AlwaysBonuses, "passive:" + passive.SoulId, SoulSkillLevels.PassiveScale(hero, passive));
+            if (passive.Growth != SoulGrowthKind.None) Add(build.Upper, SoulJobGrowth.Stats(hero, passive.Growth), "passive:" + passive.SoulId); // what its stacks have built
+        }
         foreach (var entry in hero.Buffs) Add(build.Upper, entry.Value, "buff:" + entry.Key);
 
         var keys = new List<string>(build.Upper.GetKeys());
         foreach (string key in keys)
-            foreach (StatType id in Enum.GetValues(typeof(StatType)))
+            foreach (StatType id in AllStatTypes)
             {
                 float value = build.Upper.GetLayer(key, id);
                 if (value != 0) build.Combat.Add(id, value, key);
             }
 
         Convert(build, rules, keys);
-
+        // Mercenaries are hardier than the formula (+25%) and gain a little more with every level (+1.5% a level to Lv.20),
+        // folded into the base line so no entry of its own shows (user 2026-12-05).
+        float hpScale = HeroHpScale * (1 + HeroHpPerLevel * (Mathf.Min(hero.Level, SoulMercenary.MaxLevel) - 1));
+        build.Combat.Add(StatType.MaxHp, build.Combat.Get(StatType.MaxHp) * (hpScale - 1), "conversion:base");
         build.Height = hero.Race.Height;
         build.Weight = hero.Race.Weight;
         build.Appearance = JsonUtility.FromJson<UnitAppearanceData>(JsonUtility.ToJson(hero.Race.Appearance ?? new UnitAppearanceData()));
@@ -919,13 +1030,17 @@ public static partial class HeroStatPipeline
         return build;
     }
 
+    static readonly StatType[] AllStatTypes = (StatType[])Enum.GetValues(typeof(StatType)); // (made once: the same order every time)
+    public const float HeroHpScale = 1.25f, HeroHpPerLevel = .015f;
+
+
     public static SoulStatBuild Build(SoulMonsterData monster, SoulStatRules rules)
     {
         var build = new SoulStatBuild();
         Add(build.Upper, monster.Stats, "monster:" + monster.Id);
         var keys = new List<string>(build.Upper.GetKeys());
         foreach (string key in keys)
-            foreach (StatType id in Enum.GetValues(typeof(StatType)))
+            foreach (StatType id in AllStatTypes)
             {
                 float value = build.Upper.GetLayer(key, id);
                 if (value != 0) build.Combat.Add(id, value, key);
@@ -961,6 +1076,14 @@ public static partial class HeroStatPipeline
     // How hard an absorbed soul hits the stat sheet. Souls are rare and permanent (only the church can take
     // one back out), so each one is a build-defining jump rather than a small increment.
     public const float SoulPower = 2.5f;
+
+    // Grade and level on top of it: each grade above the first +12% (grade 8 = x1.84: deeper souls are clearly
+    // better, not a different game), each soul level above the first +20% (the same rate as skill and passive levels).
+    public const float SoulGradeStep = .12f, SoulLevelStep = .2f;
+    public static float SoulScale(SoulData soul, int level)
+        => SoulPower * (1 + SoulGradeStep * (Mathf.Max(1, soul != null ? soul.Grade : 1) - 1)) * (1 + SoulLevelStep * (Mathf.Max(1, level) - 1));
+    // The same for one mercenary: 영혼 포식 makes every soul it holds weigh more (SoulJobGrowth.SoulBoost).
+    public static float SoulScaleFor(SoulMercenary hero, SoulData soul, int level) => SoulScale(soul, level) * SoulJobGrowth.SoulBoost(hero);
 
     static void Add(UnitStat stats, SoulStatBonus[] values, string key, float scale = 1f)
     {

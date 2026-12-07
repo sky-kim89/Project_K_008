@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f158035f3a1ffd1499f7b14b93998486, type: 3}
+  m_Name: Recruit_igraine
+  m_EditorClassIdentifier: 
+  Id: igraine
+  DisplayName: "\uC774\uADF8\uB808\uC778"
+  Template: {fileID: 11400000, guid: e8e76b69a7504e647b1f52d131998572, type: 2}
+  Race: {fileID: 11400000, guid: 7c4eaeaed77cbab45894055079391426, type: 2}
+  PriceShift: 0
+  Rarity: 2
+  Title: "\uC6D0\uC18C\uC758 \uAC80\uD76C"
+  Concept: "\uC138 \uC6D0\uC18C\uB97C \uBAA8\uB450 \uAC80\uC5D0 \uB450\uB974\uB294
+    \uC804\uC124\uC758 \uAC80\uC0AC\uC785\uB2C8\uB2E4."
+  Synopsis: "\uBD88\uACFC \uC5BC\uC74C\uACFC \uBC88\uAC1C\uB97C \uD55C \uAC80\uC5D0
+    \uB2F4\uC558\uB2E4\uB294 \uC5D8\uD504 \uAC80\uD76C. \uADF8\uB140\uC758 \uAC80\uC740
+    \uD718\uB450\uB97C \uB54C\uB9C8\uB2E4 \uB2E4\uB978 \uC0C9\uC73C\uB85C \uBE5B\uB09C\uB2E4.
+    \uB358\uC804\uC758 \uC6D0\uC18C\uB4E4\uC774 \uADF8\uB140\uB97C \uC2DC\uD5D8\uD558\uB7EC
+    \uBD80\uB978\uB2E4\uACE0 \uD55C\uB2E4."
+  Up: 19
+  Down: 17
+  Stats:
+  - Stat: 19
+    Value: 9
+  - Stat: 18
+    Value: 5
+  - Stat: 16
+    Value: 4
+  - Stat: 20
+    Value: 2
+  Growth:
+  - Stat: 19
+    Value: 2
+  - Stat: 18
+    Value: 1
+  Talents: []
+  Actives:
+  - {fileID: 11400000, guid: ef4c01db47eb2fa43aa6960f4f32b252, type: 2}
+  - {fileID: 11400000, guid: 9aa593220eb05f749916722eb783c26f, type: 2}
+  - {fileID: 11400000, guid: 2c559ce5db71ea04d8b5f0565cc1ecc2, type: 2}
+  - {fileID: 11400000, guid: 3db3b34ef1a90b847b6377d20a6b9c51, type: 2}
+  Passives:
+  - {fileID: 11400000, guid: 92cccd9f63e4b8445b50eda2392ddc14, type: 2}
+  Frontline: 0
+  Weapon: {fileID: 0}
+  Look:
+    Body: 
+    Head: 
+    Ears: 
+    Eyes: 
+    Hair: Hair13#E0F0FF
+    Horns: 
+    Armor: Samurai
+    Helmet: 
+    Mask: 
+    Cape: Cape#4060C0
+    Weapon: 
+    Shield: 
