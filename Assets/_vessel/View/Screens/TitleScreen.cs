@@ -1,105 +1,97 @@
 namespace Vessel.View
 {
     using System;
+    using SoulMercenaries;
+    using TMPro;
     using UnityEngine;
+    using UnityEngine.UI;
     using Vessel.Core.Meta;
 
     /// <summary>
-    /// S01 부팅 · S02 타이틀 (기획서 12.3). 배경은 원작 타이틀 배경 Resources/SoulTitleBackground
-    /// (원작 SoulTitleView.cs 69행이 Resources.Load&lt;Sprite&gt;("SoulTitleBackground")로 씀), 없으면 어두운 바탕.
-    /// 로고는 원작 SoulTitleLogo(원작 UI 이미지에 붙는 컴포넌트)를 못 써서 글자로: "소울 베슬" + 부제 "한 명의 그릇".
-    /// 버튼: 시작(저장 없음)/이어하기 · 설정 · 종료. 저장이 깨졌으면 "백업으로 복구 / 새로 시작" 2택 창.
+    /// S01 부팅 · S02 타이틀 (기획서 12.3) — M7b: **원작 타이틀 그대로**(원작 SoulTitleView.BuildFront 방식):
+    /// 배경 Resources/SoulTitleBackground(화면을 덮게) + 원작 로고 Resources/Title/soul_vessel_ko("소울 베슬" 로고 그림) +
+    /// 원작 배경 움직임 SoulTitleAmbience(포털 흐름·화로 불꽃·떠도는 혼·먼지). 원작 SoulTitleLogo 컴포넌트는 LocalizationManager 싱글턴을 불러
+    /// 안 붙이고 같은 그림을 직접 넣음. 로고 아래 부제 "한 명의 그릇".
+    /// 메뉴는 원작처럼 가운데 판(PanelBg + 테두리) 안 버튼: 시작(저장 없음)/이어하기 · 설정 · 종료. 저장이 깨졌으면 "백업으로 복구 / 새로 시작".
+    /// 부팅(S01)은 같은 배경 + 로고만 0.8초(아무 키나 누르면 건너뜀).
     /// </summary>
-    public sealed class TitleScreen
+    public sealed class TitleScreen : MenuScreen
     {
-        Sprite background;
-        bool triedBackground;
+        public bool Boot;
+        Image logo;
+        float shownAt;
 
-        public void Enter(VesselGame g)
+        protected override void OnEnter() { shownAt = Time.unscaledTime; G.Nav.Reset(0); }
+
+        protected override void Build(RectTransform root)
         {
-            g.Nav.Reset(0);
-        }
+            Image backdrop = Backdrop(root, 0f);
+            var area = VUi.Rect(root, "Front");
+            VUi.Stretch(area);
+            logo = VUi.Panel(area, Color.white, false, "TitleLogo");
+            Sprite art = null;
+            try { art = Resources.Load<Sprite>("Title/soul_vessel_ko"); } catch (Exception) { art = null; }
+            logo.sprite = art;
+            logo.preserveAspect = true;
+            SoulUi.Place(logo.rectTransform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-450, 140), new Vector2(450, 500)); // 원작 BuildFront 자리
+            if (art == null)
+            {
+                logo.enabled = false;
+                var name = VUi.Line(area, "소울 베슬", 96f, new Color(0.85f, 0.92f, 1f), TextAlignmentOptions.Center);
+                name.fontStyle = FontStyles.Bold;
+                SoulUi.Place(name.rectTransform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-450, 260), new Vector2(450, 400));
+            }
+            if (backdrop != null)
+            {
+                try { SoulTitleAmbience.Build(backdrop.rectTransform, logo.rectTransform); }   // 원작 배경 움직임
+                catch (Exception e) { Debug.LogWarning("[Vessel] 원작 타이틀 움직임 실패(정지 그림으로): " + e.Message); }
+            }
+            var sub = VUi.Line(area, "한 명의 그릇", 34f, new Color(0.82f, 0.88f, 1f), TextAlignmentOptions.Center);
+            SoulUi.Place(sub.rectTransform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(-300, 104), new Vector2(300, 150));
 
-        Sprite Background()
-        {
-            if (triedBackground) return background;
-            triedBackground = true;
-            try { background = Resources.Load<Sprite>("SoulTitleBackground"); }
-            catch (Exception) { background = null; }
-            return background;
-        }
+            if (Boot) return;
+            Flow f = G.Flow;
+            MetaState m = G.Meta;
 
-        void DrawBackground()
-        {
-            Sprite bg = Background();
-            if (bg == null) return;
-            // 화면을 덮도록(비율 유지, 넘치는 쪽 자름) — 원작 AspectRatioFitter.EnvelopeParent와 같은 모양
-            float aspect = bg.rect.width / bg.rect.height;
-            float w = Screen.width, h = Screen.width / aspect;
-            if (h < Screen.height) { h = Screen.height; w = h * aspect; }
-            Bridge.IconBridge.Draw(new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h), bg, Color.white);
-            GuiKit.Dim(0.35f);
-        }
-
-        void DrawLogo(float alpha)
-        {
-            float sc = GuiKit.Scale;
-            Color old = GuiKit.Title.normal.textColor;
-            GuiKit.Title.normal.textColor = new Color(0.85f, 0.92f, 1f, alpha);
-            GuiKit.Shadowed(new Rect(0, 230 * sc, Screen.width, 110 * sc), "소울 베슬", GuiKit.Title);
-            GuiKit.Title.normal.textColor = old;
-            Color o2 = GuiKit.Big.normal.textColor;
-            GuiKit.Big.normal.textColor = new Color(0.75f, 0.85f, 1f, alpha * 0.9f);
-            GuiKit.Shadowed(new Rect(0, 350 * sc, Screen.width, 50 * sc), "한 명의 그릇", GuiKit.Big);
-            GuiKit.Big.normal.textColor = o2;
-        }
-
-        /// <summary>S01: 로고 0.8초(아무 키나 누르면 건너뜀) → 저장 불러오기는 Start에서 이미 끝남 → 타이틀.</summary>
-        public void DrawBoot(VesselGame g)
-        {
-            DrawBackground();
-            DrawLogo(Mathf.Clamp01(Time.unscaledTime * 2f));
-        }
-
-        public void Draw(VesselGame g)
-        {
-            DrawBackground();
-            DrawLogo(1f);
-            float sc = GuiKit.Scale;
-            Flow f = g.Flow;
-            MetaState m = g.Meta;
-
+            var stage = VUi.Stage(root);
             if (f.ProblemOpen)
             {
-                var box = GuiKit.Centered(760, 330, 470);
-                GuiKit.Rect(box, GuiKit.Panel);
-                GuiKit.Frame(box, new Color(1f, 0.6f, 0.3f), 2f * sc);
                 bool backup = f.LoadOutcome == SaveLoadOutcome.MainBrokenBackupOk;
-                GUI.Label(new Rect(box.x + 30 * sc, box.y + 24 * sc, box.width - 60 * sc, 110 * sc),
-                    backup ? "저장을 읽지 못했어.\n바로 전 저장(백업)은 읽을 수 있어." : "저장과 백업을 둘 다 읽지 못했어.\n깨진 파일은 vessel_save.json.broken으로 남겨 둠.", GuiKit.Label);
-                float bw = box.width - 60 * sc, bh = 64 * sc, by = box.y + 150 * sc;
-                if (backup && g.Nav.Item(new Rect(box.x + 30 * sc, by, bw, bh), "백업으로 복구", true, true))
+                var box = VUi.Framed(stage, VUi.PanelBg, new Color(1f, 0.6f, 0.3f), 2f, "Problem");
+                VUi.Place(box, 960f - 380f, 470f, 760f, backup ? 340f : 250f);
+                VUi.Paragraph(box, backup ? "저장을 읽지 못했어.\n바로 전 저장(백업)은 읽을 수 있어." : "저장과 백업을 둘 다 읽지 못했어.\n깨진 파일은 vessel_save.json.broken으로 남겨 둠.", 30f, 24f, 700f, 24f, Color.white);
+                float by = 130f;
+                if (backup)
                 {
-                    g.Click();
-                    if (f.ResolveProblem(true)) g.ReplaceMetaWithNew();
-                    return;
+                    G.Nav.Button(box, "백업으로 복구", 30f, by, 700f, 80f, VUi.Confirm, () => { G.Click(); if (f.ResolveProblem(true)) G.ReplaceMetaWithNew(); MarkDirty(); });
+                    by += 96f;
                 }
-                if (g.Nav.Item(new Rect(box.x + 30 * sc, backup ? by + bh + 14 * sc : by, bw, bh), "새로 시작", true, !backup))
-                {
-                    g.Click();
-                    if (f.ResolveProblem(false)) g.ReplaceMetaWithNew();
-                }
+                G.Nav.Button(box, "새로 시작", 30f, by, 700f, 80f, backup ? VUi.Quiet : VUi.Blue, () => { G.Click(); if (f.ResolveProblem(false)) G.ReplaceMetaWithNew(); MarkDirty(); });
                 return;
             }
 
-            float w = 460, h = 70, y0 = 520, gap = 16;
+            // 원작 메뉴 판: 가운데, 로고 아래
             bool progress = f.HasProgress(m);
-            if (g.Nav.Item(GuiKit.Centered(w, h, y0), progress ? "이어하기" : "시작", true, true)) { g.Click(); f.TitleStart(m); return; }
-            if (g.Nav.Item(GuiKit.Centered(w, h, y0 + (h + gap)), "설정")) { g.Click(); g.OpenSettings(); return; }
-            if (g.Nav.Item(GuiKit.Centered(w, h, y0 + 2 * (h + gap)), "종료")) { g.Click(true); g.Quit(); return; }
+            float h = progress ? 420f : 330f;
+            var frame = VUi.Framed(stage, VUi.PanelBg, VUi.Border, 2f, "MenuPanel");
+            VUi.Place(frame, 960f - 280f, 470f, 560f, h);
+            float y = 24f;
             if (progress)
-                GUI.Label(GuiKit.Centered(800, 30, y0 + 3 * (h + gap) + 10), "<color=#9fc6ff>혼불 " + m.Embers + " · 환생 " + m.Reincarnations + " · 윤회 " + m.RebirthStage + "단계</color>", GuiKit.Center);
-            GUI.Label(new Rect(16 * sc, Screen.height - 34 * sc, 900 * sc, 30 * sc), "<color=#888888>↑↓·스틱 이동 · Enter·A 고름 · Esc·B 뒤로</color>", GuiKit.Small);
+            {
+                var info = VUi.Line(frame, "혼불 " + m.Embers + "  ·  환생 " + m.Reincarnations + "  ·  윤회 " + m.RebirthStage + "단계", 22f, VUi.Sub, TextAlignmentOptions.Center);
+                VUi.Place(info.rectTransform, 24f, y, 512f, 38f);
+                y += 50f;
+            }
+            G.Nav.Button(frame, progress ? "이어하기" : "시작", 24f, y, 512f, 80f, progress ? VUi.Confirm : VUi.Blue, () => { G.Click(); f.TitleStart(m); });
+            y += 92f;
+            G.Nav.Button(frame, "설정", 24f, y, 250f, 80f, VUi.Quiet, () => { G.Click(); G.OpenSettings(); }, true, Icon("ui:gear"));
+            G.Nav.Button(frame, "종료", 286f, y, 250f, 80f, VUi.Quiet, () => { G.Click(true); G.Quit(); }, true, Icon("ui:exit"));
+            KeyHint(stage, "↑↓←→·스틱 이동 · Enter·A 고름 · Esc·B 뒤로");
+        }
+
+        protected override void OnUpdate()
+        {
+            if (Boot && logo != null) logo.color = new Color(1f, 1f, 1f, Mathf.Clamp01((Time.unscaledTime - shownAt) * 2f));
         }
     }
 }

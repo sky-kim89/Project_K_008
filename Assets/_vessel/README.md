@@ -1,6 +1,14 @@
 # Assets/_vessel — 소울 베슬: 한 명의 그릇
 
-첫 플레이어블(1구역 12분 + 결정 골렘 + 환생 고리) 코드 전부 — M0~M6 + M7a(하늘 첫 플레이 피드백 1차). **유니티로는 한 번도 안 열어 봄**(이 PC는 dotnet 검사만).
+첫 플레이어블(1구역 12분 + 결정 골렘 + 환생 고리) 코드 전부 — M0~M6 + M7a(하늘 첫 플레이 피드백 1차) + M7b(UI 전면 개편). **유니티로는 한 번도 안 열어 봄**(이 PC는 dotnet 검사만).
+
+## M7b에서 바뀐 것 — 확인할 것 (먼저 **`Tools/Vessel/카탈로그 갱신`** 한 번: 콘솔에 "UI 글꼴: LiberationSans SDF + 한글 TDS_RPG_2", 아이콘 약 146)
+1. **UI 전부 원작 방식(uGUI, 원작 SoulUi로 코드 조립)**: 타이틀 = 원작 배경·"소울 베슬" 로고·배경 움직임 그대로, 성소·그릇·구역·결과·각인·도감·설정 = 원작 흑연색 둥근 판 + 원작 아이콘. 한글이 □로 나오거나 글자가 칸을 넘치면 그 화면 이름만 알려 줘.
+2. **레벨업 카드 (가장 중요)**: 원작 레벨업 카드 모양. 가운데 설명 상자 = **무슨 스킬인지 + 이번 단계에서 바뀌는 것**, 그 아래 **[원작 스탯 아이콘] 이름  지금 → 다음(초록)** 줄, 맨 아래 작은 "지금 → 다음" 그림. 읽히나, 줄이 "그 밖에 n가지 더"로 잘리나.
+3. **영혼 창**: 영혼 아이콘 + 계통 리본 + 설명 + [아이콘] 담으면 바뀌는 것(몸 크기·스탯) + 내 몸 전 → 후. **합성 창**: 재료 A + B → 결과 아이콘.
+4. **HUD**: 위 [레벨]·[처치]·[혼불] 칩, 왼쪽 아래 스킬 칸(단계 점·재사용 그늘·완성 반짝), 오른쪽 아래 [구르기]·필살기, 보스 막대. 겹치거나 화면 밖으로 나간 것.
+5. **조작**: 메뉴는 방향키·스틱으로 가장 가까운 칸, 마우스 올리면 금빛 테두리·클릭. 카드는 마우스 올리면 들림·클릭 = 고름. 안 눌리는 버튼이 있으면 화면 이름 + 버튼 이름.
+6. **멈칫**: 첫 레벨업 카드가 뜰 때 멈칫하면 F3 켜고 "tick max".
 
 ## M7a에서 바뀐 것 — 확인할 것 (먼저 **`Tools/Vessel/카탈로그 갱신`** 한 번: 콘솔 끝에 "화살 그림 있음")
 1. **스킬 그림 = 원작 이펙트**: F6 궁수 화살이 원작 화살 이미지, F7 화염탄이 원작 불덩이(Missile)·폭발(Blast), 메테오가 왼쪽 위에서 떨어짐, 불 장판·덫·금도 원작 그림. 이상하게 크거나 돌아가 있으면 스킬 이름만 알려 줘.
@@ -11,7 +19,7 @@
 
 ## 처음 열 때 할 일 (이 순서대로, 10분)
 1. 유니티 6000.0.71로 열고 콘솔에 **컴파일 오류**가 있으면 원문 그대로 알려 줘.
-2. 메뉴 **`Tools/Vessel/장면 만들기`** → 콘솔 마지막 줄 `[Vessel] 카탈로그: 아이콘 약 108 · 효과음 약 33 · 배경음 5 · 몬스터 프레임 약 36 · 캐릭터 있음 · 화살 그림 있음` 확인. 장면이 이미 있으면 **`Tools/Vessel/카탈로그 갱신`**만.
+2. 메뉴 **`Tools/Vessel/장면 만들기`** → 콘솔 `[Vessel] 카탈로그: 아이콘 약 146 · 효과음 약 33 · 배경음 5 · 몬스터 프레임 약 36 · 캐릭터 있음 · 화살 그림 있음` + `[Vessel] UI 글꼴: LiberationSans SDF + 한글 TDS_RPG_2` 확인. 장면이 이미 있으면 **`Tools/Vessel/카탈로그 갱신`**만.
 3. `Assets/_vessel/Scenes/Vessel.unity` 열고 ▶ → 로고 → 타이틀 → "시작" = 첫 판(검사·튜토리얼).
 4. 보스를 바로 보려면 판 안에서 **F10**(11:55로 건너뜀) — 5초 뒤 결정 골렘. 직업 바꿔 새 판: F5 검사 / F6 궁수 / F7 화염마법사, F9 같은 직업 다시.
 5. 새로 생긴 `.meta`·장면·카탈로그는 하늘이 커밋. 저장: `Application.persistentDataPath/vessel_save.json`(+ `.bak`).
@@ -40,7 +48,7 @@
 - **합성이 판당 0.5~1.0회**(목표 1~2): 불씨는 3·6·9분 정예에서만 나오고, 6분엔 Lv.5 재료가 드묾. 기획서대로 "합성이 없으면 강화 1 + HP 30%"라 불씨가 사라짐 → **불씨를 간직했다가 조건이 되면 합성**으로 바꿀지?
 - **동시 적 150**: 봇 판 최대 평균 60~100, 12:00엔 35~60. 스폰을 더 올리면 레벨·초반 사망이 같이 튀어서 멈춤. 화면 밀도를 더 원하면 "체력 낮은 무리 적 추가"가 안전.
 - **결정 골렘**: 원작 7기술 중 붉은 장판으로 피하는 5개만(갑각 밀치기·결정 재결합·암석 후리기 뺌). 등장 6분 뒤엔 **시간 초과 = 패배**(기획서엔 없음, 봇·무한 판 막기). 검사는 근접이라 보스가 오래 걸림(봇 1:30~2:40, 궁수·화염 약 0:40).
-- (M1~M5에서 넘어온 것) 외부 에셋·소리 라이선스(기획서 11.2 A) · 필살기 패드 RT 대신 RB · UI는 IMGUI(원작 SoulUi 안 씀) · 첫 판 검사 고정 · 전생의 기억 켜 둠. 자세한 건 아래 각 단계 "정한 것".
+- (M1~M5에서 넘어온 것) 외부 에셋·소리 라이선스(기획서 11.2 A) · 필살기 패드 RT 대신 RB · ~~UI는 IMGUI~~ → M7b에서 원작 방식 uGUI · 첫 판 검사 고정 · 전생의 기억 켜 둠. 자세한 건 아래 각 단계 "정한 것".
 
 ## 조작 (키보드 / 패드)
 - 판: WASD·방향키 / 왼쪽 스틱 이동 · Space / A 구르기 · Q / RB 필살기 · Esc / Start 일시정지 · E 회피 버튼 장착(Lv.5 이동형).
@@ -56,11 +64,41 @@
 - 유니티 없이 컴파일 검사: `powershell -ExecutionPolicy Bypass -File C:\Users\wltn9\vessel-verify-tools\check-dotnet.ps1`.
 
 ## 알려진 문제 · 안 된 것
-- 화면·소리·그림 코드 전부 유니티에서 안 돌려 봄(컴파일만 dotnet으로 확인).
+- 화면·소리·그림 코드 전부 유니티에서 안 돌려 봄(컴파일만 dotnet으로 확인). M7b UI의 글자 크기·넘침·겹침은 1920×1080 기준으로 계산만 함.
 - M7a 원작 이펙트 그림의 크기·방향은 원작 픽셀 크기에서 계산만 함(유니티에서 안 봄) — 어긋나면 `View/ProjectileViews.Make`·`FieldViews`의 배율 한 줄.
 - 보스 그림은 원작 시트의 걷기 8장만 — 패턴별 동작(망치·창·필살기 프레임, Motion/Offense/Ultimate 시트)·이펙트는 안 붙임(붉은 장판 + 소리만). 원작 SoulBossView·SoulCrystalGolemFx는 원작 전투 사건에 묶여 안 씀.
-- 분신은 반투명 원, 공터 오브젝트는 도형, 카드 "지금 → 다음"은 값으로 그린 도식(아트 아님), 문구는 한국어만.
+- 분신은 반투명 원, 공터 오브젝트는 도형, 카드 "지금 → 다음"은 값으로 그린 도식(아트 아님, M7b부터 카드 맨 아래 보조), 문구는 한국어만. 엔딩 화면(S18)은 없음(첫 플레이어블 밖).
 - 합성 판당 1회 미만, 동시 적 150 미달(위 D).
+
+## 원작 UI 분석 (M7b, 원작 `SoulMercenaries/View` 읽고)
+- **방식**: 장면·프리팹 UI가 없음. 원작 팝업 프리팹(`2.Prefabs/UI/*.prefab`)은 빈 껍데기(PopupBase 한 개), 화면은 전부 **런타임에 코드로 조립한 uGUI + TMP**(`SoulUi.cs` "Runtime uGUI builder"). 조각은 `SoulUiPool`에서 재사용, 바뀌면 `SoulUi.Clear` 후 다시 짓기. 캔버스 `SoulUi.OverlayCanvas` = Overlay · 1920×1080 · Expand.
+- **프레임·버튼**: 그림 파일이 아니라 코드로 칠한 둥근 사각형 하나(`SoulUi.RoundedSprite`, 반경 10, 9-slice)를 색만 바꿔 씀. `Framed` = 테두리 색 판 + 안쪽 채움. (`Resources/SoulIconSet.asset`의 Panel·Button = PixelFantasy `Round24.png`는 지금 원작 화면에선 안 씀.)
+- **글꼴**: TMP 기본 `TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF` + 폴백 `PixelFantasy/Common/Fonts/TDS_RPG_2 SDF`(한글 11,172자, 픽셀풍) — 원작 글자가 전부 이것. `6.Fonts/Source/NotoSansCJK`는 언어 선택 글꼴 굽기 재료(M5 IMGUI가 쓰던 것).
+- **색**: 판 PanelBg · 테두리 PanelBorder · 줄 SlotBg · 우물 Inset (흑연색 몇 단계) / 뜻에만 색: 파랑 TabActive = 누를 것·고른 것, 금 Accent = 레벨·눈여겨볼 것, 초록 Good/Confirm, 빨강 Bad, 보라 Soul.
+- **레벨업 팝업**(`SoulLevelUpPopup`): 어두운 막 + 금색 "레벨업"(양옆 선) + 카드 520×700 3장, 종류 색 스탯 파랑 · 재능 보라 · 스킬 주황. 카드 = 위 148px 종류 색 띠 안 아이콘 판(112, 아이콘 88) → 띠 가장자리 종류 리본 → 이름(굵게) → "Lv.n → n+1" → 구분선 → **설명 상자(About, 낱말 단위 줄바꿈)** → **[아이콘] 줄**(스탯 카드는 "[오르는 전투 스탯 아이콘] 이름 +n" 초록) → 재능 아이콘들. 한 장씩 떠오르고 마우스를 올리면 들림. 아래 다시 뽑기(파랑, 금화 아이콘) · 나중에 선택.
+- **스탯 아이콘**: `3.Textures/Icons/SoulMercenaries/stat_*.png` 95장(`SoulIconSet.Stat` = "stat_" + 이름), `ui_*.png` 62장. 우리 카드 줄 → 원작 아이콘(전체는 `Core/Growth/CardDiff.StatIcon`·`Entries`):
+
+| 줄 | 원작 아이콘 | 줄 | 원작 아이콘 |
+|---|---|---|---|
+| 피해 | stat_Attack | 최대 체력 | stat_MaxHp |
+| 재사용 | ui_cooldown | 이동 속도 | stat_MoveSpeed |
+| 개수 | stat_DoubleHit | 치명타 확률 / 피해 | stat_CritChance / stat_CritDamage |
+| 범위·궤도 반경 | ui_range | 처치 회복 | stat_LifeSteal |
+| 크기 | ui_expand | 경험치 | guild_experience |
+| 사거리 | stat_Accuracy | 흡수 반경 | stat_LootFind |
+| 관통 | ui_pierce | 몸무게 / 키 | stat_BodyWeight / ui_height |
+| 튕김 | skill_recoil_shot | 다시 뽑기 | guild_free_reroll |
+| 지속·잔류 | stat_BuffDuration | 베기 각 / 방향 | pattern_Slash / pattern_Whirl |
+
+## M7b에서 정한 것 (뒤집어도 됨, 하늘 피드백 2026-12-13 05:45 "UI 너무 투박, 원작 유형처럼 · 카드 설명이 더 중요 · 스탯은 아이콘으로")
+1. **UI = 원작 `SoulUi`·`SoulUiPool`을 그대로 부름**(`View/Ui/VUi`가 얇게 감쌈, 싱글턴 없이 됨). 원작 `PopupManager`·`SoulKit` 버튼·팝업 프리팹은 안 씀(PopupManager·AudioManager·SpriteManager 싱글턴이 장면에 있어야 하고 프리팹은 빈 껍데기). 버튼은 `SoulUi.Button` 대신 `View/Ui/UiNav`(우리 소리 · 패드·키 포커스 · 금빛 테두리). M5의 IMGUI(GuiKit·MenuNav)는 지움.
+2. **타이틀 = 원작 그대로**: `Resources/SoulTitleBackground` + 원작 로고 `Resources/Title/soul_vessel_ko`(원작 로고 글자가 "소울 베슬") + 원작 `SoulTitleAmbience`(포털·화로·혼). 원작 `SoulTitleLogo` 컴포넌트는 LocalizationManager를 불러서 그림만 직접 넣음. 메뉴 화면 배경도 같은 그림을 어둡게.
+3. **설명 문장** `Core/Content/About.cs`(스킬 16 · 재능 28 · 패시브 8 · 영혼 6 · 각인 13, 합성 결과는 합성 문구) — 기획서 4.4·4.6·4.7·4.8·5.5 근거로 새로 씀(정함). 카드 = "무슨 스킬인지" + 단계 한 줄(기존 StageText) 두 칸.
+4. **카드 줄** `CardDiff.DiffLine`(아이콘 키 · 이름 · 지금 · 다음): 스킬은 값 비교(M7a 베기 줄 포함, 재사용 줄 더함), 재능·패시브는 단계 수정치(Modifier)에서, 영혼은 Lv당 값 × Lv. 새 스킬·필살기는 비교할 게 없어 Lv.1 주요 값(피해·재사용·개수·범위·사거리·관통). 줄이 넘치면 "그 밖에 n가지 더". 테스트(M7bTests)가 줄 362개의 아이콘이 다 원작 파일인지 검사.
+5. **카드 크기**: 3장 480 / 4장 430 × 760(원작 520×700은 4장이 안 들어가서). 우리 것 얹음: 단계 점, 갈래 A 파랑 / B 주황 테두리 + 갈래 이름 리본, 합성 짝 칩, 카드 맨 아래 "지금 → 다음" 그림(M5 CardSketch를 uGUI로, 보조).
+6. **메뉴 이동**: 방향키·스틱이 **화면 위치로 가장 가까운 칸**(M5는 목록 순서), 그쪽에 칸이 없으면 목록 순서로 한 칸.
+7. **성능**: HUD는 판을 열 때 한 번 짓고 값이 바뀔 때만 글자를 새로 만듦(프레임마다 문자열 없음). 카드·영혼·합성·일시정지 창은 열 때 지음(원작 풀 재사용). 판 밖에서 원작 풀을 미리 채움(`UiRoot.WarmStep`, 글 84 · 그림 162 · 빈 칸 60). M7a의 `FxArt.PrewarmStep`·`PrewarmAll`은 그대로.
+8. 원작 아이콘 더 씀: 구르기 ui_leap, 튜토리얼 손 ui_tut_hand, 처치 ui_kills, 혼불 ui_soul, 환생 ui_soul_stone, 돌파 ui_trophy, 출정 ui_map, 설정 ui_gear, 종료 ui_exit, 다시 뽑기 guild_free_reroll, 봉인 skill_soul_seal, 보류 ui_preserve — 카탈로그 아이콘 키 146개 → 원작 파일 116장.
 
 ## M7a에서 정한 것 (뒤집어도 됨, 하늘 피드백 2026-12-13 05:45)
 1. **원작 이미지**: 원작 이펙트는 거의 전부 `SoulFxArt`가 코드로 칠한 픽셀 그림이고 이미지 파일은 화살·마법탄 두 장(`3.Textures/FX`)뿐. 스킬마다 원작이 비슷한 스킬에 쓰는 그림을 `SoulSkillFx.cs` Style 표에서 골라 **`Bridge/AssetTable.SkillArt` 한 곳**에 둠(날아가는 것 · 바닥 · 터짐, 근거 줄 주석). 테스트가 그 함수·팔레트·파일이 원작에 실제로 있는지 검사.
@@ -125,7 +163,7 @@
 | 보스 처치 시간 | — | 궁수·화염 0:32~0:50, 검사 1:28~2:41 |
 
 ## M5에서 정한 것 (뒤집어도 됨)
-1. **UI는 IMGUI(OnGUI)로 통일** — M2부터 카드·HUD가 쓰던 방식 그대로. 원작 SoulUi·SoulKit·PopupManager(uGUI·TMP·원작 팝업 프리팹)는 안 씀(장면에 원작 싱글턴을 둬야 해서). 글꼴은 카탈로그의 Noto Sans CJK.
+1. ~~**UI는 IMGUI(OnGUI)로 통일**~~ (M7b에서 원작 방식 uGUI로 바꿈) — M2부터 카드·HUD가 쓰던 방식 그대로. 원작 SoulUi·SoulKit·PopupManager(uGUI·TMP·원작 팝업 프리팹)는 안 씀(장면에 원작 싱글턴을 둬야 해서). 글꼴은 카탈로그의 Noto Sans CJK.
 2. 화면 흐름은 코어 `Core/Meta/Flow.cs`(상태 기계) + `FlowRules` — 첫 실행 직행, 잠긴 직업·구역 선택 불가, 바로 다시 조건, 저장 시점, 설정 왕복을 dotnet 테스트(`FlowTests`)로 검사. 화면 코드는 그리기·버튼 전달만.
 3. **원작 AudioManager 대신 자체 AudioBridge**(원작 효과음·배경음 파일은 그대로): AudioManager는 클립을 인스펙터 배열로 들고 음량을 원작 설정에서 읽어 우리 설정이 안 먹음. 흔들림도 원작 CameraShaker 대신 VesselCamera 안에(같은 트라우마 방식) — 원작 설정을 읽어서.
 4. "새로 필요" 소리 9종 임시 연결(`Bridge/AssetTable.cs` 한 곳): 구슬 UI_Click(작게) · 레벨업 SKILL_BattleCry · 카드 UI_Popup_Close · 영혼 SKILL_HealAura · 합성 SKILL_GravityCollapse · 피격 ATK_Shield · 사망 SKILL_DeathSentence · 혼불 합산 UI_Click · 각인 구매 SKILL_IronShield. 그 밖: 심장 박동 SKILL_Bind, 적 죽음 ATK_Shield, 정예 처치 SKILL_Shockwave, 정예 등장 SKILL_BossCharge, 불꽃 두르기(원작에 SKILL_Flame 없음) SKILL_PoisonZone.
@@ -136,7 +174,7 @@
 9. 첫 실행 판정 = 환생 0회. 판 도중 끄고 다시 켜도 환생 0회면 "시작"이 다시 첫 판(튜토리얼)으로 감.
 10. 언어 설정은 저장만 — 문구는 한국어만(VesselText 사전·원작 LocalizationManager 연결은 안 함).
 11. 분신은 아직 M2의 반투명 원(캐릭터 복제 안 함), 공터 오브젝트(샘·제단)도 M3 도형 그대로.
-12. 성소의 "내 그릇"은 캐릭터 대신 직업 아이콘(IMGUI 화면이라).
+12. 성소의 "내 그릇"은 캐릭터 대신 직업 아이콘(M7b에서도 그대로 — 캐릭터 미리보기는 나중).
 
 ## 앞 단계에서 정한 것 (M3 · M4)
 **M3에서 정한 것 (뒤집어도 됨)**

@@ -83,8 +83,21 @@ namespace Vessel.Bridge
             { "job:hexer", "job_hex_mage" },
         };
 
-        /// <summary>화면에서 쓰는 UI 아이콘 키(기본 규칙 그대로 ui_*.png).</summary>
-        public static readonly string[] UiIcons = { "ui:lock", "ui:soul", "ui:kills", "ui:trophy", "ui:level", "ui:skill", "ui:passive", "ui:soul_stone", "ui:gear", "ui:map", "ui:info" };
+        /// <summary>
+        /// 화면에서 쓰는 UI 아이콘 키(기본 규칙 그대로 ui_*.png 등). M7b: uGUI 화면이 쓰는 것 더함(구르기 ui:leap, 키 ui:height, 종료 ui:exit,
+        /// 튜토리얼 손 ui:tut_hand, 다시 뽑기 guild:free_reroll, 봉인 skill:soul_seal, 불 성질 stat:FireAttack …).
+        /// 카드·영혼 "지금 → 다음" 줄의 스탯 아이콘은 Core.Growth.CardDiff.AllIconKeys(메뉴가 같이 넣음).
+        /// </summary>
+        public static readonly string[] UiIcons =
+        {
+            "ui:lock", "ui:soul", "ui:kills", "ui:trophy", "ui:level", "ui:skill", "ui:passive", "ui:soul_stone", "ui:gear", "ui:map", "ui:info",
+            "ui:cooldown", "ui:exit", "ui:height", "ui:leap", "ui:tut_hand", "ui:range", "ui:pierce", "ui:preserve",
+            "guild:free_reroll", "skill:soul_seal", "skill:phantom_dance", "stat:Accuracy", "stat:Attack", "stat:DoubleHit", "stat:FireAttack", "stat:MaxHp",
+        };
+
+        /// <summary>M7b: 원작 UI 글꼴 = TMP 기본 글꼴(원작 TMP Settings의 m_defaultFontAsset). 한글은 그 폴백표의 TDS_RPG_2 SDF(한글 11,172자).</summary>
+        public const string UiFontAsset = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+        public const string UiFontHangul = "Assets/PixelFantasy/Common/Fonts/TDS_RPG_2 SDF.asset";
 
         /// <summary>아이콘 키 → 파일 경로(IconFolder 기준 이름 + .png).</summary>
         public static string IconFile(string key)

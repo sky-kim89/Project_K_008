@@ -1,12 +1,12 @@
 namespace Vessel.View
 {
+    using TMPro;
     using UnityEngine;
     using Vessel.Core.Sim;
 
     /// <summary>
-    /// 개발용 표시 (기획서 12.9). 판이 끝나면 다시 시작 안내(항상), 체력·시간 등은 HudMini(M2).
-    /// F3: 틱 시간(최근 1초 평균·최대), 적·발사체·구슬 수, 사건 수.
-    /// 글자는 영문(기본 글꼴에 한글이 없을 수 있어서).
+    /// 개발용 표시 (기획서 12.9). F3: 틱 시간(최근 1초 평균·최대), 적·발사체·구슬 수, 사건 수.
+    /// M7b: IMGUI → TMP 글자 하나(맨 앞 층). 1초에 한 번만 글자를 새로 만듦.
     /// </summary>
     public sealed class DebugOverlay
     {
@@ -15,9 +15,17 @@ namespace Vessel.View
         double sumMs, maxMs, shownAvg, shownMax;
         int samples, eventsThisSecond, shownEvents, shownTicks;
         float windowStart;
-        GUIStyle style;
+        bool fresh;
+        TextMeshProUGUI text;
 
-        public void Toggle() { Visible = !Visible; }
+        public void Toggle() { Visible = !Visible; fresh = true; }
+
+        public void Attach(RectTransform layer)
+        {
+            text = VUi.Text(layer, "", 18f, Color.white, TextAlignmentOptions.TopLeft, "Debug");
+            VUi.Edge(text.rectTransform, new Vector2(0f, 1f), new Vector2(12f, 210f), new Vector2(1200f, 90f));
+            text.gameObject.SetActive(false);
+        }
 
         public void RecordTick(double ms, int events)
         {
@@ -34,26 +42,21 @@ namespace Vessel.View
                 sumMs = maxMs = 0;
                 samples = eventsThisSecond = 0;
                 windowStart = Time.unscaledTime;
+                fresh = true;
             }
         }
 
-        public void Draw(RunState s, int seed)
+        public void Update(RunState s, int seed)
         {
-            if (s == null) return;
-            if (style == null)
-            {
-                style = new GUIStyle(GUI.skin.label) { fontSize = 18 };
-                style.normal.textColor = Color.white;
-            }
-            if (s.Phase == RunPhase.Ended)
-                GUI.Label(new Rect(12, 90, 900, 28), (s.EndReason == RunEndReason.Died ? "DEAD" : "TIME UP") + "  -  press R to restart", style);
-
-            if (!Visible) return;
-            string dbg = "[F3] tick avg " + shownAvg.ToString("0.000") + "ms  max " + shownMax.ToString("0.000") + "ms  (" + shownTicks + " ticks/s)"
+            if (text == null) return;
+            bool on = Visible && s != null;
+            if (text.gameObject.activeSelf != on) text.gameObject.SetActive(on);
+            if (!on || !fresh) return;
+            fresh = false;
+            text.text = "[F3] tick avg " + shownAvg.ToString("0.000") + "ms  max " + shownMax.ToString("0.000") + "ms  (" + shownTicks + " ticks/s)"
                 + "\nenemies " + s.Enemies.Count + "  projectiles " + s.Projectiles.Count + "  orbs " + s.Pickups.Count
                 + "  fields " + s.Fields.Count + "  clones " + s.Clones.Count
                 + "\nevents/s " + shownEvents + "  spawned " + s.TotalSpawned + "  seed " + seed + "  tick " + s.Tick + "  job " + s.Job.Id;
-            GUI.Label(new Rect(12, 120, 1100, 90), dbg, style);
         }
     }
 }

@@ -7,11 +7,12 @@ namespace Vessel.View
 
     /// <summary>
     /// 진입점(장면에 하나). 화면 전환은 코어 Flow(순수 C# 상태 기계, 테스트됨)가 정하고, 여기는
-    /// 지금 화면을 그리고(IMGUI), 버튼·키를 Flow 메서드로 넘기고, Flow가 요청한 저장·새 판을 실행만 함 (계획 M5 "VesselFlow").
+    /// 지금 화면을 그리고(M7b: 원작 방식 uGUI — 원작 SoulUi·SoulUiPool로 코드 조립, UiRoot 캔버스 하나), 버튼·키를 Flow 메서드로 넘기고,
+    /// Flow가 요청한 저장·새 판을 실행만 함 (계획 M5 "VesselFlow"). 메뉴 화면은 들어올 때 짓고(MenuScreen), 누름은 UiNav.Run 한 곳에서.
     /// 화면은 전부 한 장면 안의 패널(기획서 12.2): 부팅 → 타이틀 → (첫 실행: 판) / 성소 → 그릇 → 구역 → 판 → 결과 → 성소 …
     /// 공통 키: Esc·패드 B 뒤로(판 안에서는 일시정지), 패드 Start 일시정지. 개발 키: F3 틱 표시, F5/F6/F7 그 직업으로 새 판, F9 같은 판 다시,
     /// F10 보스 직전(11:55)으로 건너뛰기(M6).
-    /// 어떤 화면 코드가 예외를 내도 게임이 멈추지 않게 화면 단위로 잡아 경고 한 줄만 남김.
+    /// 어떤 화면 코드가 예외를 내도 게임이 멈추지 않게 잡아 처음 한 번만 남김.
     /// </summary>
     public sealed class VesselGame : MonoBehaviour
     {
@@ -31,13 +32,15 @@ namespace Vessel.View
         public MetaState Meta { get; private set; }
         public readonly Flow Flow = new Flow();
         public GameSettings Settings { get; private set; }
-        public readonly MenuNav Nav = new MenuNav();
+        public readonly UiNav Nav = new UiNav();
+        public UiRoot Ui { get; private set; }
         public IconBridge Icons { get; private set; }
         public AudioBridge Audio { get; private set; }
         public NumbersBridge Numbers { get; private set; }
         public VesselCamera Follow { get; private set; }
         public readonly DebugOverlay Overlay = new DebugOverlay();
 
+        readonly TitleScreen boot = new TitleScreen { Boot = true };
         readonly TitleScreen title = new TitleScreen();
         readonly SanctumScreen sanctum = new SanctumScreen();
         readonly VesselSelectScreen vesselSelect = new VesselSelectScreen();
@@ -50,8 +53,9 @@ namespace Vessel.View
         RunSession run;
         SaveLoadOutcome loadOutcome;
         float bootLeft = BootSeconds;
-        VesselScreen shown = VesselScreen.Boot;
-        bool loggedGuiError, loggedUpdateError;
+        VesselScreen shown = (VesselScreen)(-1);
+        MenuScreen current;
+        bool loggedUpdateError;
 
         void Start()
         {
@@ -60,7 +64,11 @@ namespace Vessel.View
             Icons = new IconBridge(Catalog);
             Audio = new AudioBridge(transform, Catalog);
             Numbers = new NumbersBridge(transform);
-            GuiKit.Init(Catalog != null ? Catalog.UiFont : null);
+            // M7b: UI = 원작 방식 uGUI. 글꼴은 카탈로그의 원작 TMP 글꼴(LiberationSans SDF + 한글 폴백 TDS_RPG_2 SDF), 없으면 TMP 기본
+            VUi.Font = Catalog != null ? Catalog.UiFontAsset : null;
+            Ui = new UiRoot(transform);
+            Numbers.Attach(Ui.Top);
+            Overlay.Attach(Ui.Top);
             FxArt.Init(Catalog);          // M7a: 원작 이펙트 그림(타이틀·성소에 있는 동안 한 프레임에 하나씩 미리 칠함)
             ViewKit.PrewarmShapes();      // M7a: 코드 도형 텍스처도 지금
 
@@ -97,7 +105,7 @@ namespace Vessel.View
 
         public void OpenSettings()
         {
-            if (Flow.OpenSettings()) { Audio.Play("UI_Popup_Open"); settings.Enter(this); Nav.Reset(0); }
+            if (Flow.OpenSettings()) Audio.Play("UI_Popup_Open"); // 화면은 다음 프레임 EnterScreen이 지음
         }
 
         /// <summary>설정 값을 화면·소리·판에 반영. changed면 저장 시점(기획서 12.8 "설정 변경").</summary>
@@ -167,7 +175,11 @@ namespace Vessel.View
         {
             Nav.Poll();
             Audio.Update();
-            if (Flow.Current != VesselScreen.Run) FxArt.PrewarmStep(); // M7a 버벅임: 판 밖에서 원작 이펙트를 한 프레임에 한 장씩 미리
+            if (Flow.Current != VesselScreen.Run)
+            {
+                FxArt.PrewarmStep(); // M7a 버벅임: 판 밖에서 원작 이펙트를 한 프레임에 한 장씩 미리
+                Ui.WarmStep();       // M7b: 원작 UI 풀을 판 밖에서 미리 채움(첫 카드 창이 멈칫하지 않게)
+            }
 
             if (Flow.Current == VesselScreen.Boot)
             {
@@ -215,18 +227,13 @@ namespace Vessel.View
             // 지금 화면 진입 처리(포커스·음악)
             if (Flow.Current != shown) EnterScreen(Flow.Current);
 
-            switch (Flow.Current)
+            if (Flow.Current == VesselScreen.Run && run != null)
             {
-                case VesselScreen.Run:
-                    if (run != null)
-                    {
-                        run.Update();
-                        if (run.ReadyForResult) FinishRun();
-                    }
-                    break;
-                case VesselScreen.Imprints: imprints.Update(this); break;
-                case VesselScreen.Result: result.Update(this); break;
+                run.Update();
+                if (run.ReadyForResult) FinishRun();
             }
+            if (current != null) current.Tick();
+            Nav.Run(); // 이번 프레임 누름(키·패드·마우스)을 한 곳에서 — 화면 전환은 다음 프레임 EnterScreen
 
             if (Flow.ConsumeSave()) SaveFile.Save(Meta);
         }
@@ -249,8 +256,12 @@ namespace Vessel.View
 
         void EnterScreen(VesselScreen screen)
         {
+            VesselScreen before = shown;
             shown = screen;
             Nav.Reset(0);
+            Nav.Clear();
+            if (current != null) current.Hide();
+            current = null;
             if (screen != VesselScreen.Run && screen != VesselScreen.Settings && run != null)
             {
                 // 판을 떠나면 판 그림을 치움(결과 화면 뒤는 어두운 배경)
@@ -259,14 +270,23 @@ namespace Vessel.View
             }
             switch (screen)
             {
-                case VesselScreen.Title: Audio.PlayBgm("Title"); title.Enter(this); break;
-                case VesselScreen.Sanctum: Audio.PlayBgm("Lobby"); sanctum.Enter(this); break;
-                case VesselScreen.VesselSelect: vesselSelect.Enter(this); break;
-                case VesselScreen.ZoneSelect: zoneSelect.Enter(this); break;
-                case VesselScreen.Result: Audio.PlayBgm("Lobby"); result.Enter(this); break;
-                case VesselScreen.Imprints: imprints.Enter(this); break;
-                case VesselScreen.Codex: codex.Enter(this); break;
-                case VesselScreen.Settings: settings.Enter(this); break;
+                case VesselScreen.Boot: current = boot; break;
+                case VesselScreen.Title: Audio.PlayBgm("Title"); current = title; break;
+                case VesselScreen.Sanctum: Audio.PlayBgm("Lobby"); current = sanctum; break;
+                case VesselScreen.VesselSelect: current = vesselSelect; break;
+                case VesselScreen.ZoneSelect: current = zoneSelect; break;
+                case VesselScreen.Result: Audio.PlayBgm("Lobby"); current = result; break;
+                case VesselScreen.Imprints: current = imprints; break;
+                case VesselScreen.Codex: current = codex; break;
+                case VesselScreen.Settings: current = settings; break;
+                case VesselScreen.Run:
+                    if (before == VesselScreen.Settings && run != null) run.ScreenEntered(); // 설정에서 판으로: 일시정지 창 다시
+                    break;
+            }
+            if (current != null)
+            {
+                bool overRun = screen == VesselScreen.Settings && Flow.SettingsReturn == VesselScreen.Run && run != null;
+                current.Show(this, overRun ? Ui.Over : Ui.Screens); // 판 위 설정은 판(HUD·일시정지) 위 층에
             }
         }
 
@@ -274,41 +294,6 @@ namespace Vessel.View
         {
             // 창이 포커스를 잃으면 자동 일시정지 (기획서 12.3 S11) — 선택 창 중이면 이미 멈춰 있음
             if (!focus && run != null && run.CanPause) Flow.FocusLost();
-        }
-
-        void OnGUI()
-        {
-            try { DrawGui(); }
-            catch (ExitGUIException) { throw; }
-            catch (Exception e)
-            {
-                if (!loggedGuiError) { loggedGuiError = true; Debug.LogException(e); }
-            }
-        }
-
-        void DrawGui()
-        {
-            GuiKit.CheckResize();
-            Nav.Begin();
-            if (Meta == null) return;
-            if (Flow.Current != VesselScreen.Run && Flow.Current != VesselScreen.Settings) GuiKit.Rect(new Rect(0, 0, Screen.width, Screen.height), new Color(0.035f, 0.04f, 0.07f, 1f));
-            switch (Flow.Current)
-            {
-                case VesselScreen.Boot: title.DrawBoot(this); break;
-                case VesselScreen.Title: title.Draw(this); break;
-                case VesselScreen.Sanctum: sanctum.Draw(this); break;
-                case VesselScreen.VesselSelect: vesselSelect.Draw(this); break;
-                case VesselScreen.ZoneSelect: zoneSelect.Draw(this); break;
-                case VesselScreen.Run: if (run != null) run.OnGui(); break;
-                case VesselScreen.Result: result.Draw(this); break;
-                case VesselScreen.Imprints: imprints.Draw(this); break;
-                case VesselScreen.Codex: codex.Draw(this); break;
-                case VesselScreen.Settings:
-                    if (Flow.SettingsReturn == VesselScreen.Run && run != null) GuiKit.Dim(0.8f); // 판 위에 겹쳐 뜸(판은 멈춤)
-                    else GuiKit.Rect(new Rect(0, 0, Screen.width, Screen.height), new Color(0.035f, 0.04f, 0.07f, 1f));
-                    settings.Draw(this);
-                    break;
-            }
         }
 
         void OnDestroy()

@@ -80,6 +80,7 @@ namespace Vessel.EditorTools
             foreach (var so in Vessel.Core.Content.Souls.All) AddIcon(so.IconKey, keys, sprites);
             foreach (var im in Vessel.Core.Content.ImprintTable.All) AddIcon(im.IconKey, keys, sprites);
             foreach (var u in AssetTable.UiIcons) AddIcon(u, keys, sprites);
+            foreach (var k in Vessel.Core.Growth.CardDiff.AllIconKeys()) AddIcon(k, keys, sprites); // M7b: 카드·영혼 "지금 → 다음" 줄의 원작 스탯 아이콘
             catalog.IconKeys = keys.ToArray();
             catalog.Icons = sprites.ToArray();
 
@@ -149,6 +150,14 @@ namespace Vessel.EditorTools
 
             catalog.UiFont = AssetDatabase.LoadAssetAtPath<Font>(VesselAssets.FontPath);
             if (catalog.UiFont == null) Debug.LogWarning("[Vessel] 한글 글꼴 없음: " + VesselAssets.FontPath + " (기본 글꼴로 그림)");
+            // M7b: 원작 UI 글꼴(TMP 기본 = LiberationSans SDF, 한글은 폴백표의 TDS_RPG_2 SDF)
+            catalog.UiFontAsset = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(AssetTable.UiFontAsset);
+            bool hangul = false;
+            if (catalog.UiFontAsset != null && catalog.UiFontAsset.fallbackFontAssetTable != null)
+                foreach (var fb in catalog.UiFontAsset.fallbackFontAssetTable) if (fb != null && AssetDatabase.GetAssetPath(fb) == AssetTable.UiFontHangul) hangul = true;
+            if (catalog.UiFontAsset == null) Debug.LogWarning("[Vessel] 원작 UI 글꼴 없음: " + AssetTable.UiFontAsset + " (TMP 기본 글꼴로 그림)");
+            else if (!hangul) Debug.LogWarning("[Vessel] 원작 UI 글꼴의 폴백에 한글(TDS_RPG_2 SDF)이 없음 — 한글이 □로 나오면 알려 줘");
+            Debug.Log("[Vessel] UI 글꼴: " + (catalog.UiFontAsset != null ? catalog.UiFontAsset.name : "없음") + (hangul ? " + 한글 TDS_RPG_2" : ""));
 
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();

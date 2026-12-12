@@ -7,6 +7,7 @@ namespace Vessel.Bridge
     /// Assets/_vessel/Data/VesselAssets.asset 으로 만들고 경로에서 찾아 채운다(손으로 안 채움).
     /// M1: 1층 바닥 타일. M2: 스킬·직업 아이콘, 한글 글꼴.
     /// M5: 재능·패시브·영혼·각인·UI 아이콘(AssetTable 별명), 효과음·배경음, 몬스터 시트 프레임, 캐릭터 프리팹, 성소 제단 그림.
+    /// M7b: 원작 UI 글꼴(TMP), 카드 스탯 줄 아이콘(CardDiff.AllIconKeys)·UI 아이콘 더.
     /// </summary>
     public sealed class VesselAssets : ScriptableObject
     {
@@ -38,6 +39,9 @@ namespace Vessel.Bridge
         public Sprite[] Icons = new Sprite[0];
 
         public Font UiFont;
+
+        /// <summary>M7b: 원작 UI 글꼴(TMP) — AssetTable.UiFontAsset(LiberationSans SDF, 폴백에 한글 TDS_RPG_2 SDF). 메뉴가 채움.</summary>
+        public TMPro.TMP_FontAsset UiFontAsset;
 
         // ---- M5 ----
         /// <summary>소리 이름(AssetTable.AllSfxCues + 스킬 SfxKey) ↔ 원작 효과음.</summary>

@@ -1,166 +1,201 @@
 namespace Vessel.View
 {
+    using SoulMercenaries;
+    using TMPro;
     using UnityEngine;
-    using Vessel.Bridge;
+    using UnityEngine.UI;
     using Vessel.Core.Content;
     using Vessel.Core.Growth;
     using Vessel.Core.Meta;
     using Vessel.Core.Skills;
 
     /// <summary>
-    /// S04 그릇 선택 (기획서 12.3). 왼쪽 직업 격자 18칸(6×3): 열린 것 = 아이콘 + 이름, **잠긴 것 = 어두운 실루엣 + 자물쇠 + 해금 조건 한 줄**,
-    /// 열렸지만 이 빌드에 없는 것 = 흐리게 "준비 중". 오른쪽: 포커스한 직업의 기본 스킬 1개(아이콘·Lv.1 설명·두 갈래 미리보기),
-    /// 직업 재능, 필살기, 숙달 막대(보스 n/3). 아래 계승 재능 칸 4개(첫 플레이어블은 잠김 표시만).
-    /// 입력: 방향키·스틱 격자 이동, Enter/A 고름(이미 고른 칸을 한 번 더 = 다음), 다음 / 뒤로. 마지막에 고른 직업이 기본 선택.
+    /// S04 그릇 선택 (기획서 12.3) — M7b uGUI. 왼쪽 원작 판 안 직업 격자 18칸(6×3): 열린 것 = 원작 직업 아이콘 + 이름,
+    /// **잠긴 것 = 어두운 실루엣 + 자물쇠 + 해금 조건 한 줄**, 열렸지만 이 빌드에 없는 것 = 흐리게 "준비 중".
+    /// 오른쪽 판: 포커스한 직업 — 아이콘·이름·숙달 막대, **시작 스킬**(아이콘·무슨 스킬인지·Lv.1·두 갈래 A/B 끝 모습), 직업 재능(아이콘 + 설명), 필살기.
+    /// 아래 계승 재능 칸 4개(첫 플레이어블은 잠김 표시만). 입력: 방향키·스틱 격자 이동, Enter/A 고름(이미 고른 칸을 한 번 더 = 다음), 다음 / 뒤로.
     /// 잠긴 직업은 고를 수 없음 — 판단은 코어 Flow.PickJob/FlowRules.
     /// </summary>
-    public sealed class VesselSelectScreen
+    public sealed class VesselSelectScreen : MenuScreen
     {
         const int Cols = 6;
+        const float Cell = 150f, CellH = 186f, CellGap = 12f, GridX = 70f, GridY = 130f;
+        RectTransform preview;
+        int shownFocus = -1;
 
-        public void Enter(VesselGame g)
+        protected override void OnEnter()
         {
             string[] jobs = Names.AllJobs;
             int idx = 0;
-            for (int i = 0; i < jobs.Length; i++) if (jobs[i] == g.Flow.Job) idx = i;
-            g.Nav.Reset(idx);
-            g.Nav.Columns = Cols;
+            for (int i = 0; i < jobs.Length; i++) if (jobs[i] == G.Flow.Job) idx = i;
+            G.Nav.Reset(idx);
+            shownFocus = -1;
         }
 
-        public void Draw(VesselGame g)
+        protected override void Build(RectTransform root)
         {
-            float sc = GuiKit.Scale;
-            MetaState m = g.Meta;
-            Flow f = g.Flow;
-            g.Nav.Columns = Cols;
-            GuiKit.Shadowed(new Rect(0, 24 * sc, Screen.width, 50 * sc), "그릇 선택", GuiKit.Big);
+            MetaState m = G.Meta;
+            Flow f = G.Flow;
+            Backdrop(root, 0.82f);
+            var stage = VUi.Stage(root);
+            Title(stage, "그릇 선택");
 
+            var gridPane = Pane(stage, GridX - 20f, GridY - 20f, Cols * (Cell + CellGap) - CellGap + 40f, 3 * (CellH + CellGap) - CellGap + 40f, "Jobs");
             string[] jobs = Names.AllJobs;
-            float cell = 150 * sc, gap = 12 * sc;
-            float gx = Screen.width * 0.5f - 900 * sc, gy = 100 * sc;
-            string preview = f.Job;
             for (int i = 0; i < jobs.Length; i++)
             {
                 string id = jobs[i];
-                var r = new Rect(gx + (i % Cols) * (cell + gap), gy + (i / Cols) * (cell + 40 * sc + gap), cell, cell + 40 * sc);
-                bool focused;
-                bool pressed = g.Nav.Slot(r, out focused);
-                if (focused) preview = id;
-                JobState st = FlowRules.StateOf(m, id);
+                JobState state = FlowRules.StateOf(m, id);
                 bool picked = id == f.Job;
-                GuiKit.Rect(r, picked ? new Color(0.28f, 0.22f, 0.42f, 0.97f) : GuiKit.Panel);
-                var icon = new Rect(r.x + 15 * sc, r.y + 8 * sc, cell - 30 * sc, cell - 30 * sc);
-                Sprite sp = g.Icons != null ? g.Icons.Icon("job:" + id) : null;
-                if (st == JobState.Locked)
+                Color fill = picked ? VUi.Selected : VUi.Slot;
+                var cell = VUi.Framed(gridPane, fill, picked ? VUi.Blue : VUi.Border, 2f, "Job");
+                VUi.Place(cell, 20f + (i % Cols) * (Cell + CellGap), 20f + (i / Cols) * (CellH + CellGap), Cell, CellH);
+                Sprite sp = Icon("job:" + id);
+                TextMeshProUGUI label;
+                if (state == JobState.Locked)
                 {
-                    IconBridge.Draw(icon, sp, new Color(0f, 0f, 0f, 0.85f)); // 어두운 실루엣
-                    IconBridge.Draw(new Rect(icon.center.x - 22 * sc, icon.center.y - 22 * sc, 44 * sc, 44 * sc), g.Icons != null ? g.Icons.Icon("ui:lock") : null, Color.white);
-                    GUI.Label(new Rect(r.x + 4 * sc, r.yMax - 52 * sc, r.width - 8 * sc, 50 * sc), "<color=#bbbbbb>" + FlowRules.LockText("job:" + id) + "</color>", TinyCenter());
+                    var icon = VUi.Icon(cell, sp, new Color(0f, 0f, 0f, 0.85f));
+                    VUi.Place(icon.rectTransform, 20f, 10f, Cell - 40f, Cell - 40f);
+                    var lockIcon = VUi.Icon(cell, Icon("ui:lock"));
+                    VUi.PlaceCentered(lockIcon.rectTransform, Cell * 0.5f, 10f + (Cell - 40f) * 0.5f, 46f, 46f);
+                    label = VUi.Text(cell, FlowRules.LockText("job:" + id), 14f, VUi.Sub, TextAlignmentOptions.Top);
+                    VUi.Place(label.rectTransform, 6f, Cell - 26f, Cell - 12f, CellH - Cell + 20f);
                 }
                 else
                 {
-                    IconBridge.Draw(icon, sp, st == JobState.Open ? Color.white : new Color(1f, 1f, 1f, 0.35f));
-                    GUI.Label(new Rect(r.x, r.yMax - 44 * sc, r.width, 28 * sc), Names.Job(id), SmallCenter());
-                    if (st == JobState.NotInBuild) GUI.Label(new Rect(r.x, r.yMax - 22 * sc, r.width, 22 * sc), "<color=#999999>준비 중</color>", TinyCenter());
+                    var icon = VUi.Icon(cell, sp, state == JobState.Open ? Color.white : new Color(1f, 1f, 1f, 0.35f));
+                    VUi.Place(icon.rectTransform, 20f, 10f, Cell - 40f, Cell - 40f);
+                    label = VUi.Line(cell, Names.Job(id), 21f, state == JobState.Open ? Color.white : VUi.Sub, TextAlignmentOptions.Center);
+                    VUi.Place(label.rectTransform, 4f, Cell - 26f, Cell - 8f, 30f);
+                    if (state == JobState.NotInBuild)
+                    {
+                        var soon = VUi.Line(cell, "준비 중", 15f, VUi.Section, TextAlignmentOptions.Center);
+                        VUi.Place(soon.rectTransform, 4f, Cell + 4f, Cell - 8f, 22f);
+                    }
                 }
-                if (focused) GuiKit.Frame(r, st == JobState.Open ? GuiKit.Gold : GuiKit.Faded, 3f * sc);
-                if (pressed)
+                string jobId = id;
+                G.Nav.RegisterFramed(cell, null, fill, picked ? VUi.Blue : VUi.Border, () =>
                 {
-                    if (picked && st == JobState.Open) { g.Click(); f.ConfirmJob(m); return; }
-                    if (f.PickJob(m, id)) g.Click(); else g.Audio.Play("UI_Click_Back");
-                }
+                    if (jobId == G.Flow.Job && FlowRules.StateOf(G.Meta, jobId) == JobState.Open) { G.Click(); G.Flow.ConfirmJob(G.Meta); return; }
+                    if (G.Flow.PickJob(G.Meta, jobId)) { G.Click(); MarkDirty(); }
+                    else G.Audio.Play("UI_Click_Back");
+                });
             }
-
-            DrawPreview(g, preview, new Rect(Screen.width * 0.5f + 120 * sc, 100 * sc, 780 * sc, 610 * sc));
 
             // ---- 아래: 계승 재능 칸 4개 (잠김 표시만, 기획서 12.1) ----
-            float iy = 740 * sc;
-            GUI.Label(new Rect(gx, iy - 34 * sc, 600 * sc, 30 * sc), "계승 재능", GuiKit.Label);
+            float iy = GridY + 3 * (CellH + CellGap) + 40f;
+            Section(stage, "계승 재능", GridX - 10f, iy);
             for (int k = 1; k <= 4; k++)
             {
-                var r = new Rect(gx + (k - 1) * (230 * sc), iy, 220 * sc, 90 * sc);
                 bool open = m.IsUnlocked("inherit:" + k);
-                GuiKit.Rect(r, new Color(0.08f, 0.08f, 0.1f, 0.9f));
-                IconBridge.Draw(new Rect(r.x + 8 * sc, r.y + 8 * sc, 40 * sc, 40 * sc), g.Icons != null ? g.Icons.Icon("ui:lock") : null, open ? new Color(1f, 1f, 1f, 0.2f) : Color.white);
-                GUI.Label(new Rect(r.x + 56 * sc, r.y + 6 * sc, r.width - 60 * sc, r.height - 8 * sc), open ? "<color=#bbbbbb>열림 (꽂기는 다음 빌드)</color>" : "<color=#bbbbbb>" + FlowRules.LockText("inherit:" + k) + "</color>", GuiKit.Tiny);
+                var slot = VUi.Framed(stage, VUi.Inset, VUi.Border, 2f, "Inherit");
+                VUi.Place(slot, GridX - 10f + (k - 1) * 236f, iy + 34f, 224f, 92f);
+                var li = VUi.Icon(slot, Icon("ui:lock"), open ? new Color(1f, 1f, 1f, 0.25f) : Color.white);
+                VUi.Place(li.rectTransform, 10f, 22f, 46f, 46f);
+                var lt = VUi.Text(slot, open ? "열림 (꽂기는 다음 빌드)" : FlowRules.LockText("inherit:" + k), 15f, VUi.Sub, TextAlignmentOptions.MidlineLeft);
+                VUi.Place(lt.rectTransform, 62f, 6f, 156f, 80f);
             }
+
+            // ---- 오른쪽: 미리보기 판 ----
+            var pane = Pane(stage, 1080f, 110f, 790f, 760f, "Preview");
+            preview = VUi.Rect(pane, "Body");
+            VUi.Stretch(preview);
+            shownFocus = -1;
 
             // ---- 버튼 ----
             bool can = FlowRules.JobSelectable(m, f.Job);
-            if (g.Nav.Item(new Rect(Screen.width * 0.5f + 120 * sc, 900 * sc, 380 * sc, 76 * sc), "다음 · " + Names.Job(f.Job), can, true)) { g.Click(); f.ConfirmJob(m); return; }
-            if (g.Nav.Item(new Rect(Screen.width * 0.5f + 520 * sc, 900 * sc, 380 * sc, 76 * sc), "뒤로")) { g.Click(true); f.Back(m); }
+            G.Nav.Button(stage, "다음  ·  " + Names.Job(f.Job), 1080f, 900f, 440f, 86f, VUi.Confirm, () => { G.Click(); G.Flow.ConfirmJob(G.Meta); }, can, null, 28f);
+            G.Nav.Button(stage, "뒤로", 1540f, 900f, 330f, 86f, VUi.Quiet, () => { G.Click(true); G.Flow.Back(G.Meta); }, true, null, 26f);
+            KeyHint(stage, "방향키·스틱 고르기 · Enter·A 정하기(한 번 더 = 다음) · Esc·B 뒤로");
         }
 
-        void DrawPreview(VesselGame g, string id, Rect box)
+        protected override void OnUpdate()
         {
-            float sc = GuiKit.Scale;
-            GuiKit.Rect(box, GuiKit.Panel);
-            float x = box.x + 24 * sc, y = box.y + 18 * sc, w = box.width - 48 * sc;
-            JobState st = FlowRules.StateOf(g.Meta, id);
-            IconBridge.Draw(new Rect(x, y, 110 * sc, 110 * sc), g.Icons != null ? g.Icons.Icon("job:" + id) : null, st == JobState.Locked ? new Color(0f, 0f, 0f, 0.85f) : Color.white);
-            GUI.Label(new Rect(x + 130 * sc, y, w, 44 * sc), "<b>" + Names.Job(id) + "</b>", LeftBig());
+            // 포커스한 직업이 바뀌면 오른쪽 판만 다시 (격자 칸 = Nav 0~17)
+            string[] jobs = Names.AllJobs;
+            int focus = G.Nav.Focus;
+            string id = focus >= 0 && focus < jobs.Length ? jobs[focus] : G.Flow.Job;
+            int key = System.Array.IndexOf(jobs, id);
+            if (key == shownFocus || preview == null) return;
+            shownFocus = key;
+            SoulUi.Clear(preview);
+            BuildPreview(preview, id);
+        }
+
+        void BuildPreview(RectTransform pane, string id)
+        {
+            const float x = 28f, w = 790f - 56f;
+            float y = 22f;
+            JobState st = FlowRules.StateOf(G.Meta, id);
+            VUi.Tile(pane, Icon("job:" + id), x, y, 116f, st == JobState.Locked ? VUi.Border : VUi.Gold, 8f).color = st == JobState.Locked ? new Color(0f, 0f, 0f, 0.85f) : Color.white;
+            var name = VUi.Line(pane, Names.Job(id), 40f, Color.white, TextAlignmentOptions.MidlineLeft);
+            name.fontStyle = FontStyles.Bold;
+            VUi.Place(name.rectTransform, x + 136f, y, w - 136f, 50f);
             JobDef job = null;
             for (int i = 0; i < Jobs.All.Length; i++) if (Jobs.All[i].Id == id) job = Jobs.All[i];
-            if (st == JobState.Locked) GUI.Label(new Rect(x + 130 * sc, y + 52 * sc, w - 130 * sc, 30 * sc), "<color=#ff9a66>잠김 · " + FlowRules.LockText("job:" + id) + "</color>", GuiKit.Label);
-            else if (job == null) GUI.Label(new Rect(x + 130 * sc, y + 52 * sc, w - 130 * sc, 30 * sc), "<color=#999999>이 빌드에는 아직 없음 (첫 플레이어블 3직업)</color>", GuiKit.Label);
-            int mastery = g.Meta.Mastery(id);
-            var mb = new Rect(x + 130 * sc, y + 92 * sc, 300 * sc, 12 * sc);
-            GuiKit.Bar(mb, mastery / (float)Balance.MasteryBossKills, new Color(0f, 0f, 0f, 0.5f), GuiKit.Gold);
-            GUI.Label(new Rect(mb.xMax + 10 * sc, mb.y - 8 * sc, 300 * sc, 26 * sc), "숙달 보스 " + mastery + "/" + Balance.MasteryBossKills, GuiKit.Small);
+            string state = st == JobState.Locked ? VUi.Colored("잠김 · " + FlowRules.LockText("job:" + id), new Color(1f, 0.6f, 0.4f))
+                : job == null ? VUi.Colored("이 빌드에는 아직 없음 (첫 플레이어블 3직업)", VUi.Sub) : VUi.Colored("고를 수 있음", VUi.Good);
+            var stt = VUi.Line(pane, state, 20f, Color.white, TextAlignmentOptions.MidlineLeft, 13f);
+            VUi.Place(stt.rectTransform, x + 136f, y + 52f, w - 136f, 28f);
+            int mastery = G.Meta.Mastery(id);
+            VUi.Bar(pane, x + 136f, y + 90f, 260f, 12f, VUi.Gold, mastery / (float)Balance.MasteryBossKills);
+            var mt = VUi.Line(pane, "숙달 · 보스 " + mastery + "/" + Balance.MasteryBossKills, 17f, VUi.Sub, TextAlignmentOptions.MidlineLeft);
+            VUi.Place(mt.rectTransform, x + 410f, y + 82f, 300f, 26f);
             if (job == null) return;
-            y += 130 * sc;
+            y += 140f;
 
-            // 기본 스킬 1개 + 두 갈래 미리보기
+            // 시작 스킬: 아이콘 · 무슨 스킬인지 · Lv.1 · 두 갈래 끝 모습
             SkillDef basic = SkillCatalog.Get(job.BasicSkill);
             if (basic != null)
             {
-                IconBridge.Draw(new Rect(x, y, 72 * sc, 72 * sc), g.Icons != null ? g.Icons.Icon(basic.IconKey) : null, Color.white);
-                GUI.Label(new Rect(x + 86 * sc, y, w - 86 * sc, 30 * sc), "시작 스킬 · <b>" + basic.Name + "</b> Lv.1", GuiKit.Label);
-                GUI.Label(new Rect(x + 86 * sc, y + 32 * sc, w - 86 * sc, 44 * sc), basic.TextFor(1, Branch.None), GuiKit.Small);
-                y += 84 * sc;
-                GUI.Label(new Rect(x, y, w, 26 * sc), "Lv.3에서 갈래를 골라 끝까지:", GuiKit.Small);
-                y += 28 * sc;
-                GUI.Label(new Rect(x + 12 * sc, y, w - 12 * sc, 26 * sc), "<color=#5a9cff>" + basic.TextFor(3, Branch.A) + "</color>  →  " + basic.TextFor(5, Branch.A), GuiKit.Small);
-                y += 26 * sc;
-                GUI.Label(new Rect(x + 12 * sc, y, w - 12 * sc, 26 * sc), "<color=#ff9a33>" + basic.TextFor(3, Branch.B) + "</color>  →  " + basic.TextFor(5, Branch.B), GuiKit.Small);
-                y += 40 * sc;
+                Section(pane, "시작 스킬", x, y);
+                y += 32f;
+                VUi.Tile(pane, Icon(basic.IconKey), x, y, 76f, VUi.Gold, 6f);
+                var bn = VUi.Line(pane, "<b>" + basic.Name + "</b>  " + VUi.Colored("Lv.1", VUi.Gold), 24f, Color.white);
+                VUi.Place(bn.rectTransform, x + 92f, y, w - 92f, 32f);
+                float h = VUi.Paragraph(pane, About.Skill(basic), x + 92f, y + 34f, w - 92f, 18f, VUi.Sub);
+                y += Mathf.Max(84f, 36f + h) + 6f;
+                y += BranchRow(pane, "A", basic.TextFor(3, Core.Skills.Branch.A), basic.TextFor(5, Core.Skills.Branch.A), VUi.BranchA, x, y, w);
+                y += BranchRow(pane, "B", basic.TextFor(3, Core.Skills.Branch.B), basic.TextFor(5, Core.Skills.Branch.B), VUi.BranchB, x, y, w) + 10f;
             }
             // 직업 재능
-            GUI.Label(new Rect(x, y, w, 28 * sc), "직업 재능", GuiKit.Label);
-            y += 30 * sc;
+            Section(pane, "직업 재능", x, y);
+            y += 32f;
             var all = Talents.All;
             for (int i = 0; i < all.Length; i++)
             {
                 TalentDef t = all[i];
                 if (t.Kind != TalentKind.Job || t.Job != id) continue;
-                IconBridge.Draw(new Rect(x, y, 32 * sc, 32 * sc), g.Icons != null ? g.Icons.Icon(t.IconKey) : null, Color.white);
-                GUI.Label(new Rect(x + 40 * sc, y + 2 * sc, w - 40 * sc, 30 * sc), t.Name + " — " + (t.StageText != null && t.StageText.Length > 0 ? t.StageText[0] : ""), GuiKit.Small);
-                y += 36 * sc;
+                VUi.Tile(pane, Icon(t.IconKey), x, y, 44f, VUi.TalentShade, 4f);
+                var tn = VUi.Line(pane, "<b>" + t.Name + "</b>  " + VUi.Colored(t.StageText != null && t.StageText.Length > 0 ? t.StageText[0] : "", VUi.Good), 19f, Color.white, TextAlignmentOptions.MidlineLeft, 13f);
+                VUi.Place(tn.rectTransform, x + 54f, y - 2f, w - 54f, 26f);
+                var ta = VUi.Line(pane, About.Talent(t.Id), 16f, VUi.Sub, TextAlignmentOptions.MidlineLeft, 12f);
+                VUi.Place(ta.rectTransform, x + 54f, y + 22f, w - 54f, 22f);
+                y += 52f;
             }
             // 필살기
             SkillDef ult = SkillCatalog.Get(job.Ultimate);
-            if (ult != null)
+            if (ult != null && y < 760f - 90f)
             {
-                y += 8 * sc;
-                GUI.Label(new Rect(x, y, w, 28 * sc), "필살기 (Lv.20 카드) · <b>" + ult.Name + "</b>", GuiKit.Label);
-                GUI.Label(new Rect(x, y + 30 * sc, w, 28 * sc), ult.TextFor(1, Branch.None), GuiKit.Small);
+                y += 6f;
+                Section(pane, "필살기 · Lv.20 카드", x, y);
+                y += 32f;
+                VUi.Tile(pane, Icon(ult.IconKey), x, y, 52f, VUi.Gold, 4f);
+                var un = VUi.Line(pane, "<b>" + ult.Name + "</b>  " + VUi.Colored(ult.TextFor(1, Core.Skills.Branch.None), VUi.Sub), 19f, Color.white, TextAlignmentOptions.MidlineLeft, 12f);
+                VUi.Place(un.rectTransform, x + 62f, y + 12f, w - 62f, 28f);
             }
         }
 
-        static GUIStyle smallCenter, tinyCenter, leftBig;
-        static int styleHeight;
-
-        static void Styles()
+        static float BranchRow(RectTransform pane, string tag, string at3, string at5, Color c, float x, float y, float w)
         {
-            if (smallCenter != null && styleHeight == Screen.height) return;
-            styleHeight = Screen.height;
-            smallCenter = new GUIStyle(GuiKit.Small) { alignment = TextAnchor.UpperCenter };
-            tinyCenter = new GUIStyle(GuiKit.Tiny) { alignment = TextAnchor.UpperCenter };
-            leftBig = new GUIStyle(GuiKit.Big) { alignment = TextAnchor.UpperLeft };
+            var pill = VUi.Panel(pane, c, true, "Branch");
+            VUi.Place(pill.rectTransform, x, y + 2f, 40f, 26f);
+            var pt = VUi.Line(pill.transform, tag, 17f, new Color(0.05f, 0.05f, 0.08f), TextAlignmentOptions.Center);
+            pt.fontStyle = FontStyles.Bold;
+            VUi.Stretch(pt.rectTransform);
+            var t = VUi.Line(pane, VUi.Colored(at3, c) + "  →  " + at5, 17f, Color.white, TextAlignmentOptions.MidlineLeft, 11f);
+            VUi.Place(t.rectTransform, x + 50f, y, w - 50f, 30f);
+            return 32f;
         }
-
-        static GUIStyle SmallCenter() { Styles(); return smallCenter; }
-        static GUIStyle TinyCenter() { Styles(); return tinyCenter; }
-        static GUIStyle LeftBig() { Styles(); return leftBig; }
     }
 }
