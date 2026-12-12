@@ -1,0 +1,5 @@
+# 루트 .gitignore가 *.csproj를 무시하므로 여기서 되살린다
+!*.csproj
+bin/
+obj/
+out/
