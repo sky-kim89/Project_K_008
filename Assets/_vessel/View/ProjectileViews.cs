@@ -33,7 +33,7 @@ namespace Vessel.View
                 float d = p.Radius * 2f;
                 float angle = Mathf.Atan2(p.Vel.Y, p.Vel.X) * Mathf.Rad2Deg;
                 string shape = SkillFxView.FxShape(p.Kind);
-                Color c = SkillFxView.ColorOf(p.Kind);
+                Color c = p.Hostile ? SkillFxView.Hostile : SkillFxView.ColorOf(p.Kind);
                 Vector3 scale;
                 if (shape == "sword_wave" || shape == "sword_storm")
                 {
@@ -71,7 +71,7 @@ namespace Vessel.View
                     SpriteRenderer halo = halos[nh++];
                     halo.transform.position = pos;
                     halo.transform.localScale = Vector3.one * (Mathf.Max(scale.x, scale.y) * 1.35f);
-                    Color hc = Color.white;
+                    Color hc = p.ColorTier >= 3 ? SkillFxView.FusionBand : Color.white; // 합성은 둘째 색 띠
                     hc.a = SkillFxView.Sparkle(Time.time + i);
                     halo.color = hc;
                 }

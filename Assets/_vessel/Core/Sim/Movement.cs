@@ -77,7 +77,8 @@ namespace Vessel.Core.Sim
                 float distSq = to.LengthSq;
                 float stop = (playerR + e.Radius) * 0.9f; // 몸이 닿으면 더 안 파고듦
                 if (e.SlowTime > 0f) e.SlowTime = Countdown(e.SlowTime);
-                if (distSq > stop * stop)
+                if (EnemyBehaviors.Act(s, e)) { } // 역할별 행동이 직접 옮김(M3)
+                else if (distSq > stop * stop)
                 {
                     float dist = MathX.Sqrt(distSq);
                     float step = e.Speed * Dt * (e.SlowTime > 0f ? 1f - e.SlowShare : 1f);

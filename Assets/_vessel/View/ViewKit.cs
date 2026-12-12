@@ -85,6 +85,25 @@ namespace Vessel.View
             }
         }
 
+        static Sprite sector90;
+
+        /// <summary>부채꼴 90°(반지름 0.5, 꼭짓점이 가운데, +x 쪽으로 열림) — 정예 부채꼴 예고(M3).</summary>
+        public static Sprite Sector90
+        {
+            get
+            {
+                if (sector90 != null) return sector90;
+                sector90 = Shape("VesselSector90", 128, (dx, dy) =>
+                {
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (d > 0.5f || dx <= 0f) return 0f;
+                    float ang = Mathf.Abs(Mathf.Atan2(dy, dx)) * Mathf.Rad2Deg;
+                    return ang <= 45f ? Mathf.Clamp01((0.5f - d) * 60f) : 0f;
+                });
+                return sector90;
+            }
+        }
+
         /// <summary>코드로 그린 흰 모양 하나. alpha(dx, dy): 가운데 0, 가장자리 ±0.5.</summary>
         static Sprite Shape(string name, int size, System.Func<float, float, float> alpha)
         {

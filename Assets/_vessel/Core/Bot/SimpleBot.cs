@@ -13,6 +13,7 @@ namespace Vessel.Core.Bot
     /// 자동 플레이 봇: 가장 가까운 적 5마리의 반대쪽으로, 가까운 구슬이 있고 적이 멀면 구슬 쪽으로.
     /// 가장자리·기둥은 피하고, 적이 아주 가까우면 구르기. 이동은 할당 없음.
     /// M2: 카드 고르기(정책), 갈래는 BranchPick(기본: 시드에 따라 A/B).
+    /// M3: 영혼·합성 창 처리, 재능·패시브 카드 점수(합성 짝 우대), 붉은 장판·적의 탄 피하기, 영혼·불씨 줍기.
     /// </summary>
     public sealed class SimpleBot
     {
@@ -32,12 +33,41 @@ namespace Vessel.Core.Bot
             rng = new Rng(seed).Fork(99);
         }
 
-        /// <summary>한 번 행동: 카드 고르는 중이면 카드를, 아니면 한 틱 진행.</summary>
+        /// <summary>한 번 행동: 선택 창(카드·영혼·합성)이 떠 있으면 고르고, 아니면 한 틱 진행.</summary>
         public void Play(RunSim sim)
         {
+            if (Resolve(sim)) return;
+            sim.Step(Decide(sim.State));
+        }
+
+        /// <summary>
+        /// 선택 창 하나를 처리(계획 M4 봇 정책: 영혼은 항상 담기 — 칸이 차면 가장 낮은 Lv와 교체, 합성은 항상 실행).
+        /// 처리했으면 true. Playing·Ended면 false.
+        /// </summary>
+        public bool Resolve(RunSim sim)
+        {
             RunState s = sim.State;
-            if (s.Phase == RunPhase.ChoosingCard) { sim.Choose(PickCard(s)); return; }
-            sim.Step(Decide(s));
+            switch (s.Phase)
+            {
+                case RunPhase.ChoosingCard:
+                    if (sim.Choose(PickCard(s))) return true;
+                    for (int i = 0; i < s.OfferCount; i++) if (sim.Choose(i)) return true;
+                    sim.Skip();
+                    return true;
+                case RunPhase.ChoosingSoul:
+                    if (!sim.ChooseSoul(SoulAction.Absorb))
+                    {
+                        int low = 0;
+                        for (int i = 1; i < s.SoulCount; i++) if (s.Souls[i].Level < s.Souls[low].Level) low = i;
+                        if (!sim.ChooseSoul(SoulAction.Replace, low)) sim.ChooseSoul(SoulAction.Burn);
+                    }
+                    return true;
+                case RunPhase.ChoosingFusion:
+                    if (s.FusionOfferCount > 0) sim.ChooseFusion(0);
+                    else sim.SkipFusion();
+                    return true;
+            }
+            return false;
         }
 
         public int PickCard(RunState s)
@@ -59,10 +89,12 @@ namespace Vessel.Core.Bot
             {
                 case CardKind.Ultimate: return 100f;
                 case CardKind.Stat: return 0f;
+                case CardKind.Talent: return (Policy == CardPolicy.Spread ? 40f : 35f) + (c.FusionPair ? 15f : 0f) - c.FromLevel;
+                case CardKind.Passive: return (Policy == CardPolicy.Spread ? 38f : 25f) + (c.FusionPair ? 15f : 0f) - c.FromLevel;
                 case CardKind.NewSkill: return Policy == CardPolicy.Spread ? 60f : (s.ActiveCount < 3 ? 45f : 20f);
                 case CardKind.SkillUpgrade:
                 {
-                    float score = (c.Slot == 0 && Policy == CardPolicy.FocusBasic ? 50f : 30f) + c.ToLevel;
+                    float score = (c.Slot == 0 && Policy == CardPolicy.FocusBasic ? 50f : 30f) + c.ToLevel + (c.FusionPair ? 10f : 0f);
                     if (c.IsBranch)
                     {
                         Branch want = BranchPick != Branch.None ? BranchPick : (((ulong)c.Skill.Index + s.Config.Seed) % 2UL == 0UL ? Branch.A : Branch.B);
@@ -117,8 +149,53 @@ namespace Vessel.Core.Bot
 
             Vec2 dir = flee + wall * 1.5f;
 
+            // 붉은 장판 피하기(계획 M4 봇: 예고 중인 적 장판 안이면 바깥으로, 곧 터지면 구르기)
+            bool inDanger = false;
+            float soonest = float.MaxValue;
+            for (int i = 0; i < s.Fields.Count; i++)
+            {
+                Field f = s.Fields[i];
+                if (f.Dead || !f.Hostile || f.Triggered || f.ImpactDamage <= 0f) continue;
+                if (!Telegraph.Contains(f, pl.Pos, pl.Radius + 0.6f)) continue;
+                inDanger = true;
+                if (f.Delay < soonest) soonest = f.Delay;
+                Vec2 away = pl.Pos - f.Pos;
+                if (f.HalfAngleDeg > 0f)
+                {
+                    // 부채꼴: 옆으로 빠짐
+                    Vec2 side = new Vec2(-f.Dir.Y, f.Dir.X);
+                    away = Vec2.Dot(away, side) >= 0f ? side : side * -1f;
+                }
+                dir = dir * 0.3f + away.Normalized * 4f;
+            }
+            // 적의 탄 피하기(가까운 것만)
+            for (int i = 0; i < s.Projectiles.Count; i++)
+            {
+                Projectile p = s.Projectiles[i];
+                if (!p.Hostile || p.Dead) continue;
+                Vec2 d = pl.Pos - p.Pos;
+                if (d.LengthSq > 4f || Vec2.Dot(d, p.Vel) <= 0f) continue;
+                Vec2 side = new Vec2(-p.Vel.Y, p.Vel.X).Normalized;
+                dir = dir + (Vec2.Dot(d, side) >= 0f ? side : side * -1f) * 1.5f;
+            }
+
+            // 영혼·불씨는 12칸 안이면 주우러 감(위험하지 않을 때)
+            if (!inDanger && s.SpecialPickups > 0)
+            {
+                int best = -1;
+                float bestSq = 144f;
+                for (int i = 0; i < s.Pickups.Count; i++)
+                {
+                    Pickup q = s.Pickups[i];
+                    if (q.Kind == PickupKind.Xp) continue;
+                    float d = Vec2.DistanceSq(q.Pos, pl.Pos);
+                    if (d < bestSq) { bestSq = d; best = i; }
+                }
+                if (best >= 0) dir = (s.Pickups[best].Pos - pl.Pos).Normalized * 1.5f + dir * 0.4f;
+            }
+
             // 가까운 구슬 (적이 3칸보다 멀 때만)
-            if (closest > 3f)
+            if (closest > 3f && !inDanger)
             {
                 int best = -1;
                 float bestSq = 25f;
@@ -133,7 +210,7 @@ namespace Vessel.Core.Bot
             if (found == 0 && dir.LengthSq < 1e-4f)
                 dir = new Vec2(Balance.MapSize * 0.5f, Balance.MapSize * 0.5f) - pl.Pos;
 
-            bool dodge = closest < 1.2f && pl.DodgeCooldown <= 0f;
+            bool dodge = pl.DodgeCooldown <= 0f && (closest < 1.2f || (inDanger && soonest < 0.35f));
             return new InputFrame(dir.LengthSq > 1e-4f ? dir.Normalized : Vec2.Zero, dodge);
         }
 

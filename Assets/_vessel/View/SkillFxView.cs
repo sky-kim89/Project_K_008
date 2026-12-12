@@ -15,6 +15,10 @@ namespace Vessel.View
         public static readonly Color Arrow = new Color(0.82f, 1f, 0.45f);
         public static readonly Color Soul = new Color(0.78f, 0.68f, 1f);
         public static readonly Color Neutral = new Color(0.95f, 0.9f, 0.6f);
+        /// <summary>적의 탄·붉은 장판 (적 전용 빨강).</summary>
+        public static readonly Color Hostile = new Color(0.95f, 0.15f, 0.25f);
+        /// <summary>합성 스킬 둘째 색 띠(기획서 4.5 "합성 스킬은 두 원소 색이 섞인 띠").</summary>
+        public static readonly Color FusionBand = new Color(1f, 0.45f, 0.75f);
 
         /// <summary>스킬 번호(SkillCatalog.All) → 원소 색.</summary>
         public static Color ColorOf(int skillIndex)
@@ -52,7 +56,7 @@ namespace Vessel.View
         {
             var all = SkillCatalog.All;
             if (skillIndex < 0 || skillIndex >= all.Length) return "";
-            return all[skillIndex].Id;
+            return all[skillIndex].ShapeId; // 합성 결과는 재료 A의 모양
         }
     }
 }

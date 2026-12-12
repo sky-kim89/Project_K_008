@@ -262,7 +262,7 @@ namespace Vessel.Core.Skills
             {
                 float seconds = p.Persistent ? p.Cooldown + 0.05f : (p.Duration > 0f ? p.Duration : p.Cooldown + 0.05f);
                 var f = Fields.SpawnArea(s, idx, slot, p.ColorTier, s.Player.Pos, p.Radius, seconds, p.Damage, p.SlowShare, true);
-                if (f != null) f.Persistent = p.Persistent;
+                if (f != null) { f.Persistent = p.Persistent; f.P = p; }
             }
             if (p.PulseRadius > 0f)
             {

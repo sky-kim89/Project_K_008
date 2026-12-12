@@ -21,7 +21,7 @@ namespace Vessel.Core.Tests
         /// <summary>카드가 떠 있으면 봇이 고른 뒤 한 틱 진행.</summary>
         static void Advance(RunSim sim, SimpleBot bot, InputFrame input)
         {
-            while (sim.State.Phase == RunPhase.ChoosingCard) sim.Choose(bot.PickCard(sim.State));
+            while (bot.Resolve(sim)) { }
             sim.Step(input);
         }
 
@@ -417,7 +417,7 @@ namespace Vessel.Core.Tests
             for (int i = 0; i < 1000; i++)
             {
                 TopUp(sim, rng, Enemy, Proj, Orbs);
-                while (sim.State.Phase == RunPhase.ChoosingCard) sim.Choose(bot.PickCard(sim.State)); // 카드 고르기는 틱 밖
+                while (bot.Resolve(sim)) { } // 카드 고르기는 틱 밖
                 var input = Input(tick++);
                 long before = GC.GetAllocatedBytesForCurrentThread();
                 sim.Step(input);
@@ -431,7 +431,7 @@ namespace Vessel.Core.Tests
             for (int i = 0; i < times.Length; i++)
             {
                 TopUp(sim, rng, Enemy, Proj, Orbs);
-                while (sim.State.Phase == RunPhase.ChoosingCard) sim.Choose(bot.PickCard(sim.State));
+                while (bot.Resolve(sim)) { }
                 minEnemies = Math.Min(minEnemies, sim.State.Enemies.Count);
                 minProj = Math.Min(minProj, sim.State.Projectiles.Count);
                 minOrbs = Math.Min(minOrbs, sim.State.Pickups.Count);

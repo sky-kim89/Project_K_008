@@ -54,6 +54,16 @@ namespace Vessel.Core.Sim
             e.KnockTime = 0f;
             e.ContactTimer = 0f;
             e.IsElite = false;
+            e.Role = def.Role;
+            e.State = 0;
+            e.StateTimer = 0f;
+            e.ActTimer = 0f;
+            e.Dir = Vec2.Zero;
+            e.EliteTier = 0;
+            e.PatternIndex = 0;
+            e.Small = false;
+            e.SlowShare = 0f;
+            e.SlowTime = 0f;
             s.TotalSpawned++;
             s.Events.Add(SimEventType.EnemySpawned, e.Id, pos, e.MaxHp, typeIndex);
             return e;

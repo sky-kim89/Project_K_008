@@ -19,19 +19,22 @@ namespace Vessel.View
             new Color(0.95f, 0.6f, 0.2f),   // 용암 트롤
             new Color(0.6f, 0.45f, 0.3f),   // 멧돼지
             new Color(0.35f, 0.6f, 0.95f),  // 파랑 슬라임
+            new Color(0.35f, 0.55f, 0.3f),  // 정예 고블린 광전사(윤곽선 색으로 구분)
         };
 
-        readonly RendererPool pool;
+        readonly RendererPool pool, outlines;
 
         public EnemyViews(Transform parent)
         {
             pool = new RendererPool(parent, "Enemies", ViewKit.Circle, ViewKit.OrderEnemies);
+            outlines = new RendererPool(parent, "EliteOutlines", ViewKit.Ring, ViewKit.OrderEnemies + 1);
         }
 
         public void Render(RunState s, float alpha)
         {
             var enemies = s.Enemies;
             pool.SetCount(enemies.Count);
+            int no = 0;
             for (int i = 0; i < enemies.Count; i++)
             {
                 Enemy e = enemies[i];
@@ -40,9 +43,19 @@ namespace Vessel.View
                 sr.transform.localScale = Vector3.one * (e.Radius * 2f);
                 Color c = e.TypeIndex >= 0 && e.TypeIndex < TypeColors.Length ? TypeColors[e.TypeIndex] : Color.gray;
                 sr.color = e.HitFlash > 0f ? Color.white : c;
+                if (e.IsElite)
+                {
+                    // 정예는 윤곽선 색 (기획서 4.5 "정예는 윤곽선 색, 보스는 크기")
+                    outlines.SetCount(no + 1);
+                    SpriteRenderer o = outlines[no++];
+                    o.transform.position = sr.transform.position;
+                    o.transform.localScale = Vector3.one * (e.Radius * 2.4f);
+                    o.color = new Color(1f, 0.85f, 0.25f, 0.9f);
+                }
             }
+            outlines.SetCount(no);
         }
 
-        public void Destroy() { pool.Destroy(); }
+        public void Destroy() { pool.Destroy(); outlines.Destroy(); }
     }
 }

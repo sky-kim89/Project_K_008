@@ -607,6 +607,9 @@ namespace Vessel.Core.Tests
             for (int i = 0; i < s.OfferCount; i++) Check.True(s.Offer[i].Kind != CardKind.Stat, "낼 게 있으면 스탯 없음");
             string[] five = { "sword_wave", "whirl", "issen", "throwing_knife", "powder_trap" };
             for (int i = 0; i < 5; i++) s.Learn(i, SkillCatalog.Get(five[i]), 5, Branch.A);
+            // M3: 재능·패시브도 낼 게 없게(칸을 채우고 전부 최고 단계)
+            foreach (var t in Talents.All) if (Talents.InPool(s, t)) while (Talents.LevelOf(s, t) < t.MaxLevel && Talents.Raise(s, t)) { }
+            foreach (var p in Passives.All) while (PassiveRules.LevelOf(s, p) < p.MaxLevel && PassiveRules.Raise(s, p)) { }
             Offer(s, 8);
             Check.Equal(1, s.OfferCount, "다 완성이면 스탯 1장만");
             Check.Equal(CardKind.Stat, s.Offer[0].Kind, "스탯 카드");
@@ -615,18 +618,21 @@ namespace Vessel.Core.Tests
         [Test]
         public static void Cards_TypeWeightsFirstCard()
         {
-            // 첫 장의 종류 비율 = 40 : 25 (둘 다 후보가 있을 때). 재능·패시브 풀은 M3라 후보 0
+            // 첫 장의 종류 비율 = 40 : 25 : 20 : 15 (넷 다 후보가 있을 때, 기획서 4.2)
             var s = CardState("swordsman", 77);
             s.Learn(1, SkillCatalog.Get("whirl"), 3, Branch.A);   // 분기 카드가 안 끼게 Lv.3 이상
             s.Learn(0, SkillCatalog.Get("sword_wave"), 3, Branch.B);
-            int upgrade = 0;
+            var count = new int[6];
             const int N = 10000;
             for (int i = 0; i < N; i++)
             {
                 Offer(s, 10);
-                if (s.Offer[0].Kind == CardKind.SkillUpgrade) upgrade++;
+                count[(int)s.Offer[0].Kind]++;
             }
-            Check.Near(40.0 / 65.0, upgrade / (double)N, 0.03, "첫 장이 강화일 비율");
+            Check.Near(0.40, count[(int)CardKind.SkillUpgrade] / (double)N, 0.03, "첫 장이 강화일 비율");
+            Check.Near(0.25, count[(int)CardKind.NewSkill] / (double)N, 0.03, "첫 장이 새 스킬일 비율");
+            Check.Near(0.20, count[(int)CardKind.Talent] / (double)N, 0.03, "첫 장이 재능일 비율");
+            Check.Near(0.15, count[(int)CardKind.Passive] / (double)N, 0.03, "첫 장이 패시브일 비율");
         }
 
         [Test]
@@ -708,7 +714,7 @@ namespace Vessel.Core.Tests
                     e.Hp = e.MaxHp = 1e9f;
                 }
                 while (s.Pickups.Count < 400) Pickups.Drop(s, new Vec2(rng.Range(1f, 63f), rng.Range(1f, 63f)), 1f);
-                while (s.Phase == RunPhase.ChoosingCard) sim.Choose(bot.PickCard(s));
+                while (bot.Resolve(sim)) { }
             }
             int tick = 0;
             for (int i = 0; i < 300; i++) { TopUp(); sim.Step(new InputFrame(Vec2.FromAngle(tick++ * 2f))); }

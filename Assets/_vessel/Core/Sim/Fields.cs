@@ -43,6 +43,9 @@ namespace Vessel.Core.Sim
             f.Depth = 0;
             f.LastOfSeries = false;
             f.Dead = false;
+            f.Hostile = false;
+            f.HalfAngleDeg = 0f;
+            f.OwnerId = 0;
             s.Events.Add(SimEventType.FieldPlaced, f.Id, pos, 0f, skillIndex);
             return f;
         }
@@ -128,6 +131,7 @@ namespace Vessel.Core.Sim
             {
                 Field f = fields[i];
                 if (f.Dead) continue;
+                if (f.Hostile) { Telegraph.Update(s, f); continue; } // 적의 붉은 장판(M3)
                 if (f.Persistent && f.Slot >= 0)
                 {
                     SkillRuntime rt = s.SlotAt(f.Slot);
@@ -150,6 +154,7 @@ namespace Vessel.Core.Sim
         static void UpdateArea(RunState s, Field f)
         {
             f.TimeLeft -= Dt;
+            if (f.P != null && f.P.Breathe > 0f) f.Radius = f.BaseRadius * (1f + f.P.Breathe * MathX.Sin(f.Age * MathX.Pi * 1.25f)); // 잿불 심장: 숨 쉬듯
             if (f.Pull > 0f) PullEnemies(s, f.Pos, f.Radius, f.Pull);
             f.TickTimer -= Dt;
             if (f.TickTimer <= 0f)
@@ -196,6 +201,7 @@ namespace Vessel.Core.Sim
             SkillParams p = f.P;
             Combat.Explode(s, f.Pos, f.Radius, f.ImpactDamage, f.Knockback, f.Slot, f.SkillIndex, f.ColorTier);
             s.Events.Add(SimEventType.TelegraphHit, f.Id, f.Pos, f.Radius, f.SkillIndex);
+            Aftershocks(s, f);
             if (p == null) return;
             if (p.LingerSeconds > 0f && p.LingerDps > 0f)
             {
@@ -234,11 +240,29 @@ namespace Vessel.Core.Sim
             Detonate(s, f);
         }
 
+        /// <summary>
+        /// 여진(그릇 재능): 범위 스킬 착탄점 옆에 작은 2차 폭발 n개. 개수는 그 칸의 지금 값(Current.Aftershocks)을 봄
+        /// — 도약 착지처럼 P 없이 깔린 충격도 포함. 2차 폭발은 다시 여진을 안 낳음(Depth 1).
+        /// </summary>
+        static void Aftershocks(RunState s, Field f)
+        {
+            if (f.Slot < 0 || f.Depth > 0) return;
+            SkillRuntime rt = s.SlotAt(f.Slot);
+            int n = rt != null && rt.Current != null ? rt.Current.Aftershocks : 0;
+            for (int k = 0; k < n; k++)
+            {
+                Vec2 at = Movement.ClampToMap(f.Pos + Vec2.FromAngle(30f + 360f * k / n) * (f.Radius * 0.9f), 0.5f);
+                Field a = SpawnImpact(s, f.SkillIndex, f.Slot, f.ColorTier, at, f.Radius * Balance.AftershockRadiusShare, Balance.AftershockDelay, f.ImpactDamage * Balance.AftershockDamageShare, 0.3f, null);
+                if (a != null) a.Depth = 1;
+            }
+        }
+
         static void Detonate(RunState s, Field f)
         {
             SkillParams p = f.P;
             f.Dead = true;
             Combat.Explode(s, f.Pos, f.Radius, f.ImpactDamage, f.Knockback, f.Slot, f.SkillIndex, f.ColorTier);
+            Aftershocks(s, f);
             if (p == null) return;
             if (p.LingerSeconds > 0f && p.LingerDps > 0f)
                 SpawnArea(s, f.SkillIndex, f.Slot, f.ColorTier, f.Pos, p.LingerRadius > 0f ? p.LingerRadius : f.Radius, p.LingerSeconds, p.LingerDps, 0f, false);

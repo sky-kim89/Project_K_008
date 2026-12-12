@@ -34,7 +34,7 @@ namespace Vessel.View
             for (int i = 0; i < list.Count; i++)
             {
                 Field f = list[i];
-                if (f.Dead) continue;
+                if (f.Dead || f.Hostile) continue; // 적의 붉은 장판은 TelegraphViews
                 Color c = SkillFxView.ColorOf(f.SkillIndex);
                 Vector3 pos = ViewKit.ToWorld(f.Pos);
                 switch (f.Kind)

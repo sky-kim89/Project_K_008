@@ -16,6 +16,7 @@ namespace Vessel.Core.Skills
         public int VolleyIndex;
         public float VolleyTimer;
         public float AimX, AimY;     // 연사 동안 유지할 조준 방향
+        public float EchoTimer;      // 메아리: 남은 시간(0이면 없음)
 
         public bool IsEmpty { get { return Def == null; } }
 
@@ -23,7 +24,7 @@ namespace Vessel.Core.Skills
         {
             Def = null; Level = 0; Branch = Branch.None; Current = null;
             CooldownLeft = 0f; DamageDealt = 0f; Version++;
-            VolleysLeft = 0; VolleyIndex = 0; VolleyTimer = 0f; AimX = 0f; AimY = 0f;
+            VolleysLeft = 0; VolleyIndex = 0; VolleyTimer = 0f; AimX = 0f; AimY = 0f; EchoTimer = 0f;
         }
     }
 }

@@ -60,6 +60,7 @@ namespace Vessel.Core.Sim
                     s.Player.Carried = true;
                 }
                 if (c.Kind == CloneKind.Dash) Sweep(s, c, before, c.Pos);
+                else if (c.P != null && c.P.ChargeSweep) SweepAside(s, c, before, c.Pos); // 엄니 질주: 직선 돌진
                 if (c.T >= 1f) Arrive(s, c);
             }
         }
@@ -75,6 +76,24 @@ namespace Vessel.Core.Sim
                 if (!e.Alive || c.AlreadyHit(e.Id)) continue;
                 c.RememberHit(e.Id);
                 Combat.DamageEnemy(s, e, c.Damage, dir, c.P != null ? c.P.Knockback : 0f, c.Slot);
+            }
+        }
+
+        /// <summary>엄니 질주: 도약 분신이 땅을 밀고 직선으로 달리며 길 위 적을 양옆으로 튕겨 냄(착지 충격은 그대로).</summary>
+        static void SweepAside(RunState s, Clone c, Vec2 a, Vec2 b)
+        {
+            int[] hits = s.CloneScratch;
+            int n = s.Grid.QueryCapsule(a, b, MathX.Max(0.9f, c.Width), hits);
+            Vec2 dir = (c.To - c.From).Normalized;
+            Vec2 side = new Vec2(-dir.Y, dir.X);
+            float knock = c.P.Knockback > 0f ? c.P.Knockback : 1f;
+            for (int k = 0; k < n; k++)
+            {
+                Enemy e = s.Enemies[hits[k]];
+                if (!e.Alive || c.AlreadyHit(e.Id)) continue;
+                c.RememberHit(e.Id);
+                Vec2 aside = Vec2.Dot(e.Pos - c.Pos, side) >= 0f ? side : side * -1f;
+                Combat.DamageEnemy(s, e, c.Damage * 0.6f, aside, knock, c.Slot);
             }
         }
 

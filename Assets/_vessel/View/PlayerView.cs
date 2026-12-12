@@ -1,6 +1,7 @@
 namespace Vessel.View
 {
     using UnityEngine;
+    using Vessel.Bridge;
     using Vessel.Core.Sim;
     using Vessel.Core.Util;
 
@@ -27,7 +28,8 @@ namespace Vessel.View
             body.transform.localScale = Vector3.one * (p.Radius * 2f);
             eye.transform.localPosition = ViewKit.ToWorld(p.Facing * 0.3f);
 
-            Color c = p.HitFlash > 0f ? Color.white : Body;
+            Color tint = LookBridge.Body(s.LookKey, s.SoulCount); // 영혼을 담을수록 색이 바뀜(M3, 부품 교체는 M5)
+            Color c = p.HitFlash > 0f ? Color.white : tint;
             if (p.DodgeTime > 0f) c.a = 0.5f;
             else if (p.IFrames > 0f) c.a = (Mathf.FloorToInt(Time.time * 20f) % 2 == 0) ? 0.35f : 1f;
             if (p.Hp <= 0f) c = new Color(0.3f, 0.3f, 0.35f, 0.6f);

@@ -66,6 +66,15 @@ namespace Vessel.Core.Skills
         public float ScreenShake;        // 보이는 쪽 힌트(흔들림 세기)
         public bool ExplodeAtEnd;        // 수명이 끝날 때도 터짐(맞지 않아도)
 
+        // ---- M3: 재능·합성이 얹는 성질 ----
+        public int Aftershocks;          // 여진: 범위 착탄점 옆 작은 2차 폭발 수
+        public float EchoChance;         // 메아리: 이 확률로 0.4초 뒤 한 번 더
+        public float HealPerHit;         // 피안개 선풍: 맞힐 때마다 체력 회복(핏방울)
+        public float Breathe;            // 잿불 심장: 장판 반경이 숨 쉬듯 ±비율
+        public float DeathBurstRadius;   // 잿불 심장: 이 스킬로 죽은 적이 재가 되어 터짐(반경)
+        public bool ExplodeOnHit;        // 혼불 연사: 맞을 때마다 폭발(관통은 그대로)
+        public bool ChargeSweep;         // 엄니 질주: 도약 분신이 직선으로 돌진하며 길 위 적을 양옆으로 튕김
+
         public SkillParams Copy()
         {
             return (SkillParams)MemberwiseClone();

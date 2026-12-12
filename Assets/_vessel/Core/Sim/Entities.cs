@@ -38,6 +38,15 @@ namespace Vessel.Core.Sim
         public float SlowShare;        // 0~1
         public float SlowTime;
         public bool IsElite;
+        // ---- M3: 역할별 행동 ----
+        public EnemyRole Role;
+        public int State;              // 역할별 상태(돌격: 0 접근 1 준비 2 돌진, 정예: 0 접근 1 예고 중)
+        public float StateTimer;       // 지금 상태 남은 시간
+        public float ActTimer;         // 다음 행동(돌진·사격·패턴)까지
+        public Vec2 Dir;               // 돌진 방향·부채꼴 방향
+        public int EliteTier;          // 정예 몇 번째(1·2·3) — 패턴 종류
+        public int PatternIndex;
+        public bool Small;             // 분열로 생긴 작은 것(다시 안 갈라짐)
 
         public bool Alive { get { return Hp > 0f; } }
     }
@@ -63,6 +72,7 @@ namespace Vessel.Core.Sim
         public float SplitShare;
         public bool ExplodeAtEnd;
         public bool Homing;
+        public bool Hostile;           // 적의 탄(플레이어만 맞음)
         public ProjectilePhase Phase;
         public bool OrbitMode;         // 궤도 칼날·불구슬(수명 무한, 칸 버전이 바뀌면 사라짐)
         public int SlotVersion;
@@ -90,12 +100,13 @@ namespace Vessel.Core.Sim
         public void ForgetHits() { HitCount = 0; }
     }
 
-    public enum PickupKind { Xp }
+    public enum PickupKind { Xp, Soul, Ember }
 
     public sealed class Pickup
     {
         public int Id;
         public PickupKind Kind;
+        public int SoulIndex;          // Kind == Soul이면 Content.Souls 번호
         public Vec2 Pos, PrevPos;
         public float Value;
         public bool Attracted;         // 흡수 반경에 들어와 끌려오는 중
@@ -141,6 +152,11 @@ namespace Vessel.Core.Sim
         public int Depth;              // 덫이 낳은 덫·불똥(무한 증식 막기)
         public bool LastOfSeries;      // 연속 회전의 마지막(고리 퍼짐)
         public bool Dead;
+        // ---- M3: 적의 붉은 장판 (Telegraph) ----
+        public bool Hostile;           // 적이 깐 예고 장판: 플레이어만 맞음, 붉은색
+        public Vec2 Dir;               // 부채꼴 방향
+        public float HalfAngleDeg;     // 부채꼴 반각(0 = 원)
+        public int OwnerId;            // 깐 적 id
     }
 
     public enum CloneKind { Dash, Leap }
@@ -176,6 +192,17 @@ namespace Vessel.Core.Sim
         }
 
         public void RememberHit(int enemyId) { HitIds[HitCount % HitMemory] = enemyId; HitCount++; }
+    }
+
+    /// <summary>공터 오브젝트 종류 (기획서 4.10, 첫 플레이어블 2종).</summary>
+    public enum MapObjectKind { Fountain, Altar }
+
+    /// <summary>밟으면 즉시 발동하는 오브젝트.</summary>
+    public sealed class MapObject
+    {
+        public MapObjectKind Kind;
+        public Vec2 Pos;
+        public bool Used;
     }
 
     /// <summary>기둥·바위 묶음. 원으로 본다.</summary>

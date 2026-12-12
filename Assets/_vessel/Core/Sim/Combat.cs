@@ -39,6 +39,7 @@ namespace Vessel.Core.Sim
             p.SplitShare = 0f;
             p.ExplodeAtEnd = false;
             p.Homing = false;
+            p.Hostile = false;
             p.Phase = ProjectilePhase.Out;
             p.OrbitMode = false;
             p.SlotVersion = 0;
@@ -58,6 +59,7 @@ namespace Vessel.Core.Sim
             {
                 Projectile p = projectiles[i];
                 if (p.Dead) continue;
+                if (p.Hostile) { UpdateHostile(s, p); continue; }
                 if (p.OrbitMode) { UpdateOrbit(s, p); continue; }
                 Move(s, p);
                 if (p.Dead) continue;
@@ -192,6 +194,7 @@ namespace Vessel.Core.Sim
                 }
                 else DamageEnemy(s, e, p.Damage, dir, p.Knockback, p.Slot);
                 if (p.P != null && p.P.SlowShare > 0f) { e.SlowShare = p.P.SlowShare; e.SlowTime = 1f; }
+                if (p.P != null && p.P.ExplodeOnHit && p.ExplodeRadius > 0f) Explode(s, p.Pos, p.ExplodeRadius, p.Damage * 0.6f, 0.3f, p.Slot, p.Kind, p.ColorTier); // 혼불 연사
 
                 if (p.PierceLeft > 0) { p.PierceLeft--; continue; }
                 if (p.PierceLeft < 0) continue;
@@ -270,6 +273,7 @@ namespace Vessel.Core.Sim
         static void Die(RunState s, Projectile p, bool explode)
         {
             p.Dead = true;
+            if (p.P != null && p.P.ExplodeOnHit) explode = false; // 맞을 때마다 이미 터짐
             if (!explode || p.ExplodeRadius <= 0f) return;
             Explode(s, p.Pos, p.ExplodeRadius, p.Damage, 0.4f, p.Slot, p.Kind, p.ColorTier);
             if (p.SplitCount > 0) Splits(s, p.Pos, p.SplitCount, p.Damage * p.SplitShare, p.Kind, p.Slot, p.ColorTier, s.CombatRng.Range(0f, 360f));
@@ -326,12 +330,25 @@ namespace Vessel.Core.Sim
         public static void DamageEnemy(RunState s, Enemy e, float damage, Vec2 knockDir, float knockback, int slot)
         {
             if (!e.Alive) return;
+            // 패시브: 마무리 일격(체력 30% 아래), 치명타(확률이 있을 때만 난수를 씀 — 없으면 M2와 같은 흐름)
+            if (s.ExecuteBonus > 0f && e.Hp < e.MaxHp * Balance.ExecuteHpShare) damage *= 1f + s.ExecuteBonus;
+            if (s.CritChance > 0f && s.CombatRng.Chance(s.CritChance)) damage *= Balance.CritBaseMultiplier + s.CritDamage;
             float before = e.Hp;
             e.Hp -= damage;
             float dealt = damage < before ? damage : before;
             s.DamageDealt += dealt;
             SkillRuntime rt = slot >= 0 ? s.SlotAt(slot) : null;
             if (rt != null) rt.DamageDealt += dealt;
+            if (rt != null && rt.Current != null && rt.Current.HealPerHit > 0f)
+            {
+                // 피안개 선풍: 맞은 적에게서 핏방울이 날아와 회복
+                Player pl = s.Player;
+                if (pl.Hp > 0f && pl.Hp < pl.MaxHp)
+                {
+                    pl.Hp = MathX.Min(pl.MaxHp, pl.Hp + rt.Current.HealPerHit);
+                    s.Events.Add(SimEventType.LifeDrop, e.Id, e.Pos, rt.Current.HealPerHit, slot);
+                }
+            }
             e.HitFlash = Balance.EnemyHitFlash;
             if (knockback > 0f && knockDir.LengthSq > 0f)
             {
@@ -341,15 +358,100 @@ namespace Vessel.Core.Sim
                 e.KnockDuration = Balance.KnockbackSeconds;
             }
             s.Events.Add(SimEventType.EnemyHit, e.Id, e.Pos, damage, e.TypeIndex);
-            if (e.Hp <= 0f) Kill(s, e);
+            if (e.Hp <= 0f) Kill(s, e, rt, slot);
         }
 
-        static void Kill(RunState s, Enemy e)
+        static void Kill(RunState s, Enemy e, SkillRuntime rt, int slot)
         {
             s.Kills++;
             float value = Balance.OrbValue(s.Minutes) * e.XpMul * (e.IsElite ? Balance.EliteOrbMul : 1f);
             s.Events.Add(SimEventType.EnemyDied, e.Id, e.Pos, value, e.TypeIndex);
             Pickups.Drop(s, e.Pos, value);
+            if (e.IsElite) s.EliteKills++;
+            if (e.TypeIndex >= 0 && e.TypeIndex < s.KillsByType.Length) s.KillsByType[e.TypeIndex]++;
+            if (rt != null && rt.Def != null && rt.Def.IsMovement) s.CloneKills++;
+            if (s.KillHeal > 0f && s.Player.Hp > 0f) s.Player.Hp = MathX.Min(s.Player.MaxHp, s.Player.Hp + s.KillHeal);
+
+            // 영혼 (정예 100%, 일반 0.4% × 각인 영혼 끌림) + 영혼로 불씨 (정예 100%) — 기획서 4.8·4.9
+            EnemyDef def = Enemies.Get(e.TypeIndex);
+            if (def.SoulId != null)
+            {
+                float chance = e.IsElite ? 1f : Balance.SoulDropNormal * (1f + s.Config.MetaBonuses.SoulDropPct);
+                if (e.IsElite || s.DropRng.Chance(chance))
+                {
+                    int soul = Souls.IndexOf(def.SoulId);
+                    if (soul >= 0 && Pickups.DropSpecial(s, e.Pos + new Vec2(0.4f, 0f), PickupKind.Soul, soul) != null)
+                    {
+                        s.SoulsDropped++;
+                        s.Events.Add(SimEventType.SoulDropped, e.Id, e.Pos, soul, soul);
+                    }
+                }
+            }
+            if (e.IsElite && Pickups.DropSpecial(s, e.Pos - new Vec2(0.4f, 0f), PickupKind.Ember, -1) != null)
+            {
+                s.EmbersDropped++;
+                s.Events.Add(SimEventType.EmberDropped, e.Id, e.Pos, 0f);
+            }
+
+            // 잿불 심장: 이 스킬로 죽은 적이 재가 되어 터짐(대기열 → 틱 안에서 차례로)
+            if (rt != null && rt.Current != null && rt.Current.DeathBurstRadius > 0f && s.BurstCount < s.BurstPos.Length)
+            {
+                int k = s.BurstCount++;
+                s.BurstPos[k] = e.Pos;
+                s.BurstRadius[k] = rt.Current.DeathBurstRadius;
+                s.BurstDamage[k] = rt.Current.Damage * 0.8f;
+                s.BurstSlot[k] = slot;
+            }
+            EnemyBehaviors.OnDeath(s, e);
+        }
+
+        /// <summary>대기 중인 재 터짐을 차례로(터짐이 또 적을 죽이면 뒤에 붙음, 상한까지).</summary>
+        public static void FlushBursts(RunState s)
+        {
+            for (int k = 0; k < s.BurstCount; k++)
+            {
+                int slot = s.BurstSlot[k];
+                SkillRuntime rt = s.SlotAt(slot);
+                Explode(s, s.BurstPos[k], s.BurstRadius[k], s.BurstDamage[k], 0.3f, slot, rt != null && rt.Def != null ? rt.Def.Index : -1, Content.Fusions.ColorTierFusion);
+            }
+            s.BurstCount = 0;
+        }
+
+        /// <summary>
+        /// 플레이어가 맞음(접촉·적의 탄·붉은 장판 공통). 무적·구르기·개발 무적이면 false.
+        /// 체력이 0이 되면 질긴 혼(부활)이 남았으면 되살아남.
+        /// </summary>
+        public static bool HurtPlayer(RunState s, float dmg, int sourceId, int typeIndex)
+        {
+            Player pl = s.Player;
+            if (pl.Hp <= 0f || pl.Invulnerable || s.Config.GodMode) return false;
+            pl.Hp -= dmg;
+            if (pl.Hp < 0f) pl.Hp = 0f;
+            s.DamageTaken += dmg;
+            pl.IFrames = Balance.PlayerHitIFrames;
+            pl.HitFlash = 0.1f;
+            s.Events.Add(SimEventType.PlayerHit, sourceId, pl.Pos, dmg, typeIndex);
+            if (pl.Hp <= 0f && s.RevivesLeft > 0)
+            {
+                s.RevivesLeft--;
+                pl.Hp = pl.MaxHp * Balance.RevivalHpShare;
+                pl.IFrames = Balance.RevivalIFrames;
+                s.Events.Add(SimEventType.Revived, 0, pl.Pos, pl.Hp);
+            }
+            return true;
+        }
+
+        /// <summary>적의 느린 탄: 곧게 날아가 플레이어에 닿으면 피해 후 사라짐.</summary>
+        static void UpdateHostile(RunState s, Projectile p)
+        {
+            p.Pos = p.Pos + p.Vel * Dt;
+            p.Life -= Dt;
+            if (p.Life <= 0f || p.Pos.X < 0f || p.Pos.Y < 0f || p.Pos.X > Balance.MapSize || p.Pos.Y > Balance.MapSize) { p.Dead = true; return; }
+            for (int k = 0; k < s.Pillars.Length; k++)
+                if (Vec2.DistanceSq(p.Pos, s.Pillars[k].Pos) < s.Pillars[k].Radius * s.Pillars[k].Radius) { p.Dead = true; return; }
+            float r = p.Radius + s.Player.Radius;
+            if (Vec2.DistanceSq(p.Pos, s.Player.Pos) > r * r) return;
+            if (HurtPlayer(s, p.Damage, p.Id, Enemies.VoidEye)) p.Dead = true;
         }
 
         /// <summary>
@@ -366,14 +468,8 @@ namespace Vessel.Core.Sim
             {
                 Enemy e = s.Enemies[hits[k]];
                 if (!e.Alive || e.ContactTimer > 0f) continue;
-                float dmg = e.ContactDamage;
-                pl.Hp -= dmg;
-                if (pl.Hp < 0f) pl.Hp = 0f;
-                s.DamageTaken += dmg;
-                pl.IFrames = Balance.PlayerHitIFrames;
-                pl.HitFlash = 0.1f;
                 e.ContactTimer = Balance.ContactInterval;
-                s.Events.Add(SimEventType.PlayerHit, e.Id, pl.Pos, dmg, e.TypeIndex);
+                HurtPlayer(s, e.ContactDamage, e.Id, e.TypeIndex);
                 break;
             }
         }

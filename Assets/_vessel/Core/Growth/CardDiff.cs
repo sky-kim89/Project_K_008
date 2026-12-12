@@ -54,6 +54,26 @@ namespace Vessel.Core.Growth
             return lines;
         }
 
+        /// <summary>카드 종류에 맞는 "지금 → 다음" 줄(재능·패시브는 단계 문구, 스킬은 값 비교).</summary>
+        public static List<string> For(Card c)
+        {
+            switch (c.Kind)
+            {
+                case CardKind.Talent: return Stages(c.Talent.StageText, c.FromLevel, c.ToLevel, c.Talent.Kind == TalentKind.Job ? "직업 재능" : "그릇 재능");
+                case CardKind.Passive: return Stages(c.Passive.StageText, c.FromLevel, c.ToLevel, "패시브");
+                default: return Lines(c.Before, c.After);
+            }
+        }
+
+        static List<string> Stages(string[] text, int from, int to, string kind)
+        {
+            var lines = new List<string>();
+            lines.Add(kind + " " + from + "단계 → " + to + "단계");
+            lines.Add("지금: " + (from > 0 && text != null && from - 1 < text.Length ? text[from - 1] : "없음"));
+            lines.Add("다음: " + (text != null && to - 1 < text.Length ? text[to - 1] : ""));
+            return lines;
+        }
+
         static void Int(List<string> lines, string label, int a, int b)
         {
             if (a != b) lines.Add(label + " " + a + " → " + b);

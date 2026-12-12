@@ -3,6 +3,7 @@ namespace Vessel.View
     using UnityEngine;
     using Vessel.Bridge;
     using Vessel.Core.Content;
+    using Vessel.Core.Growth;
     using Vessel.Core.Sim;
     using Vessel.Core.Skills;
 
@@ -27,6 +28,20 @@ namespace Vessel.View
             int sec = (int)s.TimeSeconds;
             GUI.Label(new Rect(0, 16 * sc, W, 40 * sc), (sec / 60).ToString("00") + ":" + (sec % 60).ToString("00"), GuiKit.Big);
             GUI.Label(new Rect(W - 260 * sc, 16 * sc, 250 * sc, 30 * sc), "처치 " + s.Kills, GuiKit.Label);
+            if (s.XpBoostLeft > 0f) GUI.Label(new Rect(W - 260 * sc, 46 * sc, 250 * sc, 30 * sc), "제단 경험치 ×1.5 · " + Mathf.CeilToInt(s.XpBoostLeft) + "초", GuiKit.Small);
+
+            // 왼쪽 위: 영혼 칸 (기획서 12.3 S06)
+            float ly = 50 * sc;
+            for (int i = 0; i < s.SoulSlotLimit; i++)
+            {
+                var r = new Rect(8 * sc + i * 64 * sc, ly, 56 * sc, 56 * sc);
+                GuiKit.Rect(r, new Color(0f, 0f, 0f, 0.5f));
+                if (i >= s.SoulCount) continue;
+                OwnedSoul o = s.Souls[i];
+                GuiKit.Rect(new Rect(r.x + 4 * sc, r.y + 4 * sc, r.width - 8 * sc, r.height - 8 * sc), LookBridge.Tint(o.Def.LookKey));
+                IconBridge.Draw(r, icons != null ? icons.Icon(o.Def.IconKey) : null, Color.white);
+                GUI.Label(new Rect(r.x, r.yMax - 22 * sc, r.width, 22 * sc), "Lv." + o.Level, GuiKit.Small);
+            }
 
             // 캐릭터 아래 체력 막대
             if (cam != null)
@@ -48,6 +63,13 @@ namespace Vessel.View
             // 스킬 칸
             float size = 72 * sc, gap = 14 * sc;
             float y = Screen.height - size - 44 * sc;
+
+            // 그 위: 재능·패시브 (작은 이름 + 단계 숫자)
+            float ty = y - 74 * sc;
+            for (int i = 0; i < s.TalentCount; i++)
+                GUI.Label(new Rect(16 * sc + i * 150 * sc, ty, 150 * sc, 26 * sc), (s.Talents[i].Def.Kind == TalentKind.Job ? "◇" : "◆") + s.Talents[i].Def.Name + " " + s.Talents[i].Level, GuiKit.Small);
+            for (int i = 0; i < s.PassiveCount; i++)
+                GUI.Label(new Rect(16 * sc + i * 150 * sc, ty + 26 * sc, 150 * sc, 26 * sc), "○" + s.Passives[i].Def.Name + " " + s.Passives[i].Level, GuiKit.Small);
             for (int i = 0; i < s.ActiveSlotLimit; i++)
             {
                 var r = new Rect(16 * sc + i * (size + gap), y, size, size);
@@ -62,6 +84,8 @@ namespace Vessel.View
                 }
                 if (rt.Level >= Balance.MaxSkillLevel)
                     GuiKit.Rect(new Rect(r.x, r.y, r.width, 3 * sc), new Color(1f, 1f, 1f, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f)));
+                if (rt.Def.IsFusion)
+                    GuiKit.Rect(new Rect(r.x, r.yMax - 4 * sc, r.width, 4 * sc), SkillFxView.FusionBand); // 합성 스킬은 2색 테두리
                 CardPanel.DrawDots(new Rect(r.x, r.yMax + 6 * sc, size, 10 * sc), rt.Level, rt.Branch);
                 if (s.DodgeSkillSlot == i) GUI.Label(new Rect(r.x, r.y - 26 * sc, size * 2, 24 * sc), "회피 장착", GuiKit.Small);
             }

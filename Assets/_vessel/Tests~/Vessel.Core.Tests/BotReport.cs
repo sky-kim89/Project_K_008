@@ -15,12 +15,13 @@ namespace Vessel.Core.Tests
         public static int Run(int minutes, int seeds)
         {
             Console.WriteLine("봇 " + minutes + "분 × 직업 3 × 시드 " + seeds + " (정책 FocusBasic, 필살기 자동)");
-            Console.WriteLine("| 직업 | 생존 | 평균 도달 시간 | 평균 레벨 | 평균 처치 | 기본 Lv.3 평균 | 기본 Lv.5 평균(도달 판) | 액티브 수 | 틱 평균/최악 ms |");
-            Console.WriteLine("|---|---|---|---|---|---|---|---|---|");
+            Console.WriteLine("| 직업 | 생존 | 평균 도달 시간 | 평균 레벨 | 평균 처치 | 기본 Lv.3 평균 | 기본 Lv.5 평균(도달 판) | 액티브 수 | 영혼 담음 | 합성 | 그릇 재능 | 정예 처치 | 틱 평균/최악 ms |");
+            Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|");
             foreach (var job in Jobs.All)
             {
                 int alive = 0, l5Runs = 0, l3Runs = 0;
                 double sumTime = 0, sumLevel = 0, sumKills = 0, sumL3 = 0, sumL5 = 0, sumActive = 0, tickSum = 0, tickMax = 0;
+                double sumSouls = 0, sumFusions = 0, sumVessel = 0, sumElites = 0;
                 long ticks = 0;
                 for (int k = 1; k <= seeds; k++)
                 {
@@ -32,7 +33,7 @@ namespace Vessel.Core.Tests
                     var sw = new Stopwatch();
                     while (s.Phase != RunPhase.Ended)
                     {
-                        if (s.Phase == RunPhase.ChoosingCard) { sim.Choose(bot.PickCard(s)); }
+                        if (bot.Resolve(sim)) { }
                         else
                         {
                             var input = bot.Decide(s);
@@ -52,12 +53,17 @@ namespace Vessel.Core.Tests
                     sumLevel += s.Level;
                     sumKills += s.Kills;
                     sumActive += s.ActiveCount;
+                    sumSouls += s.SoulsTaken.Count;
+                    sumFusions += s.FusionsDone.Count;
+                    sumVessel += Vessel.Core.Growth.Talents.VesselCount(s);
+                    sumElites += s.EliteKills;
                     if (l3 >= 0) { sumL3 += l3; l3Runs++; }
                     if (l5 >= 0) { sumL5 += l5; l5Runs++; }
                 }
                 Console.WriteLine("| " + job.Name + " | " + alive + "/" + seeds + " | " + Clock(sumTime / seeds) + " | " + (sumLevel / seeds).ToString("0.0") + " | " + (sumKills / seeds).ToString("0") +
                     " | " + (l3Runs > 0 ? Clock(sumL3 / l3Runs) + " (" + l3Runs + "판)" : "-") + " | " + (l5Runs > 0 ? Clock(sumL5 / l5Runs) + " (" + l5Runs + "판)" : "-") +
-                    " | " + (sumActive / seeds).ToString("0.0") + " | " + (tickSum / Math.Max(1, ticks)).ToString("0.000") + " / " + tickMax.ToString("0.00") + " |");
+                    " | " + (sumActive / seeds).ToString("0.0") + " | " + (sumSouls / seeds).ToString("0.0") + " | " + (sumFusions / seeds).ToString("0.0") +
+                    " | " + (sumVessel / seeds).ToString("0.0") + " | " + (sumElites / seeds).ToString("0.0") + " | " + (tickSum / Math.Max(1, ticks)).ToString("0.000") + " / " + tickMax.ToString("0.00") + " |");
             }
             return 0;
         }

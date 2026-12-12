@@ -19,12 +19,24 @@ namespace Vessel.Core.Sim
             if (p == null) return null;
             p.Id = s.NextId();
             p.Kind = PickupKind.Xp;
+            p.SoulIndex = -1;
             p.Pos = pos;
             p.PrevPos = pos;
             p.Value = value;
             p.Attracted = false;
             p.PullSpeed = 0f;
             p.Taken = false;
+            return p;
+        }
+
+        /// <summary>영혼·불씨 구슬(주우면 정지). 합쳐지지 않음.</summary>
+        public static Pickup DropSpecial(RunState s, Vec2 pos, PickupKind kind, int soulIndex)
+        {
+            Pickup p = Drop(s, Movement.ClampToMap(pos, 0.5f), 0f);
+            if (p == null) return null;
+            p.Kind = kind;
+            p.SoulIndex = soulIndex;
+            s.SpecialPickups++;
             return p;
         }
 
@@ -53,6 +65,17 @@ namespace Vessel.Core.Sim
                     }
                 }
 
+            // 1-2) 영혼·불씨는 더 멀리서 끌려옴(있을 때만 훑음)
+            if (s.SpecialPickups > 0)
+            {
+                float sr = r * Balance.SoulPickupRadiusMul;
+                for (int i = 0; i < pickups.Count; i++)
+                {
+                    Pickup p = pickups[i];
+                    if (p.Kind != PickupKind.Xp && !p.Attracted && Vec2.DistanceSq(p.Pos, pl.Pos) <= sr * sr) p.Attracted = true;
+                }
+            }
+
             // 2) 끌려오는 구슬 이동·줍기
             float collectSq = Balance.PickupCollectRadius * Balance.PickupCollectRadius;
             for (int i = 0; i < pickups.Count; i++)
@@ -68,9 +91,26 @@ namespace Vessel.Core.Sim
                 if (Vec2.DistanceSq(p.Pos, pl.Pos) <= collectSq)
                 {
                     p.Taken = true;
-                    s.Xp += p.Value;
-                    s.TotalXp += p.Value;
-                    s.Events.Add(SimEventType.PickupTaken, p.Id, p.Pos, p.Value);
+                    switch (p.Kind)
+                    {
+                        case PickupKind.Xp:
+                            float v = p.Value * s.XpMul * (s.XpBoostLeft > 0f ? Balance.AltarXpMul : 1f);
+                            s.Xp += v;
+                            s.TotalXp += v;
+                            s.OrbsTaken++;
+                            s.Events.Add(SimEventType.PickupTaken, p.Id, p.Pos, v);
+                            break;
+                        case PickupKind.Soul:
+                            s.SpecialPickups--;
+                            Growth.SoulRules.Enqueue(s, p.SoulIndex);
+                            s.Events.Add(SimEventType.PickupTaken, p.Id, p.Pos, 0f, 1);
+                            break;
+                        case PickupKind.Ember:
+                            s.SpecialPickups--;
+                            s.PendingEmbers++;
+                            s.Events.Add(SimEventType.PickupTaken, p.Id, p.Pos, 0f, 2);
+                            break;
+                    }
                 }
             }
 
@@ -89,7 +129,7 @@ namespace Vessel.Core.Sim
                 for (int k = grid.Start[c], end = grid.Start[c + 1]; k < end; k++)
                 {
                     Pickup p = pickups[grid.Items[k]];
-                    if (p.Attracted || p.Taken) continue;
+                    if (p.Attracted || p.Taken || p.Kind != PickupKind.Xp) continue;
                     if (keep == null) { keep = p; continue; }
                     keep.Value += p.Value;
                     p.Taken = true;

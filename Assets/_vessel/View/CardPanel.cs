@@ -27,7 +27,7 @@ namespace Vessel.View
             selected = 0;
             openedAt = Time.unscaledTime;
             for (int i = 0; i < s.OfferCount && i < diffs.Length; i++)
-                diffs[i] = CardDiff.Lines(s.Offer[i].Before, s.Offer[i].After);
+                diffs[i] = CardDiff.For(s.Offer[i]);
         }
 
         bool Ready { get { return Time.unscaledTime - openedAt >= InputDelay; } }
@@ -50,6 +50,9 @@ namespace Vessel.View
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.JoystickButton0)) return Choose(sim, selected);
             if (Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.JoystickButton2)) { if (sim.Reroll()) { Open(s); return true; } }
             if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(KeyCode.JoystickButton3)) { sim.Skip(); AfterPick(s); return true; }
+            // 봉인 F · 보류 H/LB (재능 "봉인의 인장"·"붙드는 손"이 있을 때만, 기획서 12.4)
+            if (Input.GetKeyDown(KeyCode.F) && sim.Seal(selected)) { Open(s); return true; }
+            if ((Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.JoystickButton4)) && sim.Hold(selected)) { Open(s); return true; }
             return false;
         }
 
@@ -101,6 +104,10 @@ namespace Vessel.View
                 AfterPick(s);
                 return true;
             }
+            // 봉인·보류 버튼은 재능이 있을 때만 보임 (기획서 12.3 S07)
+            float by2 = by + 66 * sc;
+            if (s.SealsLeft > 0 && GUI.Button(new Rect(Screen.width * 0.5f - 330 * sc, by2, 300 * sc, 50 * sc), "봉인 (F) · 남은 " + s.SealsLeft) && Ready && sim.Seal(selected)) { Open(s); return true; }
+            if (s.HoldsLeft > 0 && GUI.Button(new Rect(Screen.width * 0.5f + 30 * sc, by2, 300 * sc, 50 * sc), "보류 (H) · 남은 " + s.HoldsLeft) && Ready && sim.Hold(selected)) { Open(s); return true; }
             return false;
         }
 
@@ -118,13 +125,23 @@ namespace Vessel.View
                 case CardKind.SkillUpgrade: band = c.IsBranch ? "분기 " + c.Branch : "스킬 강화"; bandColor = c.IsBranch ? (c.Branch == Branch.A ? new Color(0.3f, 0.55f, 1f) : new Color(1f, 0.6f, 0.2f)) : new Color(0.4f, 0.75f, 0.45f); break;
                 case CardKind.NewSkill: band = "새 스킬"; bandColor = new Color(0.55f, 0.45f, 0.9f); break;
                 case CardKind.Ultimate: band = "필살기"; bandColor = new Color(1f, 0.8f, 0.3f); break;
+                case CardKind.Talent: band = c.Talent.Kind == TalentKind.Job ? "직업 재능" : "그릇 재능"; bandColor = new Color(0.3f, 0.8f, 0.8f); break;
+                case CardKind.Passive: band = "패시브"; bandColor = new Color(0.55f, 0.6f, 0.75f); break;
                 default: band = "스탯"; bandColor = new Color(0.5f, 0.5f, 0.5f); break;
             }
+            if (c.FusionPair) band += "  ◎ 합성 짝";
             GuiKit.Rect(new Rect(r.x, r.y + 4 * sc, r.width, 36 * sc), bandColor);
             GUI.Label(new Rect(r.x + 12 * sc, r.y + 6 * sc, r.width, 34 * sc), "[" + (i + 1) + "] " + band, GuiKit.Label);
 
             float y = r.y + 52 * sc;
-            if (c.Skill != null)
+            if (c.Kind == CardKind.Talent || c.Kind == CardKind.Passive)
+            {
+                string icon = c.Talent != null ? c.Talent.IconKey : c.Passive.IconKey;
+                IconBridge.Draw(new Rect(r.x + 12 * sc, y, 96 * sc, 96 * sc), icons != null ? icons.Icon(icon) : null, Color.white);
+                GUI.Label(new Rect(r.x + 120 * sc, y, r.width - 130 * sc, 40 * sc), c.Name, GuiKit.Label);
+                GUI.Label(new Rect(r.x + 120 * sc, y + 36 * sc, r.width - 130 * sc, 30 * sc), c.FromLevel == 0 ? "새로 얻음" : c.FromLevel + "단계 → " + c.ToLevel + "단계", GuiKit.Small);
+            }
+            else if (c.Skill != null)
             {
                 IconBridge.Draw(new Rect(r.x + 12 * sc, y, 96 * sc, 96 * sc), icons != null ? icons.Icon(c.Skill.IconKey) : null, Color.white);
                 string lv = c.Kind == CardKind.SkillUpgrade ? "Lv." + c.FromLevel + " → " + c.ToLevel : (c.Kind == CardKind.NewSkill ? "Lv.1" : "");

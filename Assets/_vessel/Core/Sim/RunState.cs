@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Vessel.Core.Content;
 using Vessel.Core.Growth;
 using Vessel.Core.Skills;
@@ -7,7 +8,7 @@ namespace Vessel.Core.Sim
 {
     public enum RunPhase { Playing, ChoosingCard, ChoosingSoul, ChoosingFusion, BossIntro, Ended }
 
-    public enum RunEndReason { None, Died, TimeUp }
+    public enum RunEndReason { None, Died, TimeUp, GaveUp }
 
     /// <summary>판 하나의 상태 전부 (계획 1.2).</summary>
     public sealed class RunState
@@ -48,6 +49,52 @@ namespace Vessel.Core.Sim
         public int PendingLevelUps;
         public int RerollsLeft = Balance.RerollsPerRun;
 
+        // ---- M3: 재능·패시브·영혼·합성 ----
+        public readonly OwnedTalent[] Talents = new OwnedTalent[Balance.MaxTalents];
+        public int TalentCount;
+        public readonly OwnedPassive[] Passives = new OwnedPassive[Balance.MaxPassives];
+        public int PassiveCount;
+        public int PassiveSlotLimit = Balance.PassiveSlots;
+        public readonly OwnedSoul[] Souls = new OwnedSoul[Balance.MaxSouls];
+        public int SoulCount;
+        public int SoulSlotLimit = Balance.SoulSlots;
+        public int LegendaryTaken;
+        /// <summary>지금 걸린 수정치 전부(재능·패시브·영혼·각인). Build.Refresh가 채움 — 스킬 해석에 씀.</summary>
+        public readonly List<Modifier> Mods = new List<Modifier>(64);
+        public float CritChance, CritDamage, ExecuteBonus, KillHeal, XpMul = 1f;
+        public float BonusMaxHp;                        // 스탯 카드로 얻은 최대 체력(다시 계산해도 남게)
+        public float BodyScale = 1f;                    // 영혼으로 바뀐 키(보이는 쪽 크기)
+        public string LookKey = "";                     // 마지막에 담은 영혼 외형(보이는 쪽 색, M5에서 부품 교체)
+        public int SealsLeft, HoldsLeft, ExtraCards;
+        public readonly Card Held = new Card();         // 보류한 카드(다음 레벨업에 다시 나옴)
+        public bool HasHeld;
+        public readonly string[] Sealed = new string[32];
+        public int SealedCount;
+        public readonly int[] PendingSouls = new int[Balance.PendingQueue]; // 주운 영혼(Content.Souls 번호) 대기열
+        public int PendingSoulCount;
+        public int PendingEmbers;                       // 주운 영혼로 불씨
+        public readonly FusionOption[] FusionOffer = new FusionOption[Balance.FusionOfferMax];
+        public int FusionOfferCount;
+        public readonly List<FusionDef> FusionsDone = new List<FusionDef>();
+        public readonly List<string> SoulsTaken = new List<string>(); // 담은 영혼 id(같은 영혼 재흡수도 한 번씩)
+        public readonly bool[] ConsumedSkills;          // 합성 재료로 쓴 스킬(다시 새 스킬로 안 나옴), SkillDef.Index
+        public int EliteKills, EliteWave, OrbsTaken, CloneKills, SoulsDropped, EmbersDropped, WaveIndex;
+        public float XpBoostLeft;                       // 경험의 제단
+        public int SpecialPickups;                      // 땅에 있는 영혼·불씨 수
+        public readonly int[] KillsByType = new int[Content.Enemies.Count]; // 도감·결과용(M4)
+        public int RevivesLeft;
+        public readonly MapObject[] Objects = new MapObject[Balance.MaxMapObjects];
+        public int ObjectCount;
+        // 잿불 심장: 이 틱에 죽은 적의 재 터짐 대기열(중첩 폭발 대신 틱 안에서 차례로)
+        public readonly Vec2[] BurstPos = new Vec2[Balance.DeathBurstQueue];
+        public readonly float[] BurstRadius = new float[Balance.DeathBurstQueue];
+        public readonly float[] BurstDamage = new float[Balance.DeathBurstQueue];
+        public readonly int[] BurstSlot = new int[Balance.DeathBurstQueue];
+        public int BurstCount;
+        public readonly TalentDef[] TalentCandidates = new TalentDef[32];
+        public readonly float[] TalentWeights = new float[32];
+        public readonly PassiveDef[] PassiveCandidates = new PassiveDef[16];
+
         public readonly SimEvents Events = new SimEvents(Balance.EventCapacity);
         public readonly SpatialGrid Grid = new SpatialGrid();
         public readonly PickupGrid PickupGrid = new PickupGrid();
@@ -85,6 +132,17 @@ namespace Vessel.Core.Sim
             CombatRng = root.Fork(4);
             for (int i = 0; i < Slots.Length; i++) Slots[i] = new SkillRuntime();
             for (int i = 0; i < Offer.Length; i++) Offer[i] = new Card();
+            for (int i = 0; i < Talents.Length; i++) Talents[i] = new OwnedTalent();
+            for (int i = 0; i < Passives.Length; i++) Passives[i] = new OwnedPassive();
+            for (int i = 0; i < Souls.Length; i++) Souls[i] = new OwnedSoul();
+            for (int i = 0; i < FusionOffer.Length; i++) FusionOffer[i] = new FusionOption();
+            for (int i = 0; i < Objects.Length; i++) Objects[i] = new MapObject();
+            ConsumedSkills = new bool[SkillCatalog.All.Length];
+            MetaBonuses mb = config.MetaBonuses;
+            ActiveSlotLimit = MathX.Min(Balance.MaxSlots, Balance.ActiveSlots + mb.ExtraActiveSlots);
+            PassiveSlotLimit = MathX.Min(Balance.MaxPassives, Balance.PassiveSlots + mb.ExtraPassiveSlots);
+            RerollsLeft = Balance.RerollsPerRun + mb.ExtraRerolls;
+            RevivesLeft = mb.Revives;
         }
 
         public int NextId() { return nextId++; }
@@ -104,6 +162,18 @@ namespace Vessel.Core.Sim
         {
             for (int i = 0; i < Slots.Length; i++) if (Slots[i].Def == def) return i;
             return -1;
+        }
+
+        /// <summary>이미 가졌거나 합성 재료로 쓴 스킬(새 스킬 카드로 다시 안 나옴).</summary>
+        public bool SkillTaken(SkillDef def)
+        {
+            for (int i = 0; i < Slots.Length; i++)
+            {
+                SkillDef d = Slots[i].Def;
+                if (d == null) continue;
+                if (d == def || d.FusedFrom == def) return true;
+            }
+            return def.Index >= 0 && def.Index < ConsumedSkills.Length && ConsumedSkills[def.Index];
         }
 
         public int FreeSlot()
@@ -130,7 +200,7 @@ namespace Vessel.Core.Sim
             rt.Def = def;
             rt.Level = level;
             rt.Branch = branch;
-            rt.Current = SkillResolver.Resolve(def, level, branch);
+            rt.Current = SkillResolver.Resolve(def, level, branch, Mods);
         }
 
         /// <summary>카메라 가운데 = 플레이어 위치를 맵 안쪽으로 자른 것 (기획서 12.5 "가장자리에서 멈춤").</summary>

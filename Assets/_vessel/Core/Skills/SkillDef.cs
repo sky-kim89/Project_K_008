@@ -15,6 +15,13 @@ namespace Vessel.Core.Skills
         public string Name;                                     // 한국어 이름(임시: 문구 키 표는 M5)
         public string[] StageText;                              // 한국어 한 줄(임시)
 
+        // ---- M3 합성 ----
+        public SkillDef FusedFrom;                              // 합성 결과면 재료 A(갈래 모양을 이어받은 스킬). 아니면 null
+        public int FusionIndex = -1;                            // Content.Fusions.All 번호
+        public bool IsFusion { get { return FusedFrom != null; } }
+        /// <summary>보이는 쪽 모양 id: 합성 결과는 재료 A의 모양.</summary>
+        public string ShapeId { get { return FusedFrom != null ? FusedFrom.ShapeId : Id; } }
+
         /// <summary>level 1~5, Lv.3 이상은 갈래 필요(없으면 A).</summary>
         public SkillParams Stage(int level, Branch b)
         {

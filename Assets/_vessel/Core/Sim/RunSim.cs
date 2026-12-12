@@ -7,8 +7,9 @@ namespace Vessel.Core.Sim
 {
     /// <summary>
     /// 판 하나를 돌리는 진입점. Step 한 번 = 1/30초.
-    /// 순서: 입력 → 플레이어 이동 → 스폰 → 격자 → 적 이동 → 스킬 → 발사체 → 분신 → 장판 → 접촉 → 구슬
-    /// → 사망 정리 → 레벨업(카드가 뜨면 Phase = ChoosingCard, 고를 때까지 Step은 멈춤) → 종료 판정.
+    /// 순서: 입력 → 플레이어 이동 → 정예·포위 물결 → 스폰 → 격자 → 적 이동(역할별 행동) → 스킬 → 발사체 → 분신 → 장판(+붉은 장판)
+    /// → 재 터짐 → 접촉 → 구슬(영혼·불씨) → 오브젝트 → 사망 정리 → 종료 판정 → 레벨업 카드 → 영혼 → 합성
+    /// (선택 창이 뜨면 Phase가 바뀌고 고를 때까지 Step은 멈춤).
     /// </summary>
     public sealed class RunSim
     {
@@ -28,9 +29,33 @@ namespace Vessel.Core.Sim
             p.Radius = Balance.PlayerRadius;
             if (config.Pillars) State.Pillars = MakePillars(config.Seed);
             State.Grid.Rebuild(State.Enemies);
-            // 시작은 직업 기본 스킬 1개(Lv.1)뿐 (기획서 4.1)
+            // 시작은 직업 기본 스킬 1개(Lv.1)뿐 (기획서 4.1). 전생의 기억(M4 각인·환생)이면 Lv.2
+            MetaBonuses mb = config.MetaBonuses;
             SkillDef basic = SkillCatalog.Get(State.Job.BasicSkill);
-            if (basic != null) State.Learn(0, basic, 1, Branch.None);
+            if (basic != null) State.Learn(0, basic, mb.StartBasicLevel >= 2 ? 2 : 1, Branch.None);
+            MapObjects.Place(State);
+            Build.Refresh(State); // 각인·윤회 보너스(최대 체력·피해·속도·반경 …)
+            if (mb.StartLevels > 0)
+            {
+                // 첫 숨(각인): 시작 레벨 +n → 그만큼 카드를 먼저 고름
+                State.Level += mb.StartLevels;
+                State.PendingLevelUps += mb.StartLevels;
+                Pending.Resume(State);
+            }
+        }
+
+        // ---------- 영혼·합성·봉인·보류 (계획 M3) ----------
+        public bool ChooseSoul(SoulAction action, int replaceSlot = -1) { return SoulRules.Choose(State, action, replaceSlot); }
+        public bool ChooseFusion(int index) { return FusionRules.Choose(State, index); }
+        public bool SkipFusion() { return FusionRules.Skip(State); }
+        public bool Seal(int index) { return Leveling.Seal(State, index); }
+        public bool Hold(int index) { return Leveling.Hold(State, index); }
+
+        /// <summary>중도 포기(기획서 3.2: 얻은 혼불 100% 유지). 판이 끝남.</summary>
+        public void GiveUp()
+        {
+            if (State.Phase == RunPhase.Ended) return;
+            End(State, RunEndReason.GaveUp);
         }
 
         // ---------- 카드 (계획 M2: Choose/Reroll/Skip) ----------
@@ -70,6 +95,11 @@ namespace Vessel.Core.Sim
             SavePrevious(s);
 
             Movement.MovePlayer(s, input);
+            if (s.Config.AutoSpawn && s.Config.Events)
+            {
+                Elites.Update(s);              // 3:00 · 6:00 · 9:00 정예
+                EnemyBehaviors.UpdateWaves(s); // 4:30 · 7:30 포위 물결
+            }
             Spawner.Update(s);
             s.Grid.Rebuild(s.Enemies);
             Movement.MoveEnemies(s);
@@ -79,12 +109,15 @@ namespace Vessel.Core.Sim
             Combat.UpdateProjectiles(s);
             Clones.Update(s);
             Fields.Update(s);
+            Combat.FlushBursts(s);
             Combat.Contact(s);
             Pickups.Update(s);
+            MapObjects.Update(s);
             Combat.RemoveDead(s);
             s.Grid.Rebuild(s.Enemies);        // 다음 틱 전까지 바깥(봇·View)이 질의해도 맞게
             CheckEnd(s);
             if (s.Phase == RunPhase.Playing) Leveling.Check(s);
+            if (s.Phase == RunPhase.Playing) Pending.Resume(s); // 주운 영혼·불씨 → 선택 창
         }
 
         static void SavePrevious(RunState s)

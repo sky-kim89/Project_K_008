@@ -28,9 +28,19 @@ namespace Vessel.Core.Skills
         {
             if (rt.IsEmpty) return;
             if (rt.CooldownLeft > 0f) rt.CooldownLeft = Movement.Countdown(rt.CooldownLeft);
+            if (rt.EchoTimer > 0f)
+            {
+                // 메아리(그릇 재능): 0.4초 뒤 한 번 더 — 재사용은 안 건드림
+                rt.EchoTimer = Movement.Countdown(rt.EchoTimer);
+                if (rt.EchoTimer <= 0f && rt.VolleysLeft == 0) Emitters.Cast(s, slot, rt, true);
+            }
             if (rt.VolleysLeft > 0) { Volleys(s, slot, rt); return; }
             if (rt.CooldownLeft > 0f) return;
-            if (Emitters.Cast(s, slot, rt, false)) rt.CooldownLeft = rt.Current.Cooldown;
+            if (Emitters.Cast(s, slot, rt, false))
+            {
+                rt.CooldownLeft = rt.Current.Cooldown;
+                if (rt.Current.EchoChance > 0f && s.CombatRng.Chance(rt.Current.EchoChance)) rt.EchoTimer = Balance.EchoDelay;
+            }
         }
 
         static void Volleys(RunState s, int slot, SkillRuntime rt)

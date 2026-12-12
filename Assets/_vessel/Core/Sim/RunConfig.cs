@@ -2,9 +2,16 @@ using Vessel.Core.Content;
 
 namespace Vessel.Core.Sim
 {
-    /// <summary>판 밖 강화가 판 안에 주는 보너스. M4에서 채움.</summary>
+    /// <summary>
+    /// 판 밖 강화(각인·윤회·해금)가 판 안에 주는 보너스 (M4: Meta.Imprints.ToBonuses가 채움).
+    /// 전부 0이면 보너스 없음(구조체 기본값 = 중립). 비율은 0.12 = +12%.
+    /// </summary>
     public struct MetaBonuses
     {
+        public float MaxHpPct, DamagePct, MoveSpeedPct, PickupPct, XpPct, CooldownPct, SoulDropPct;
+        public float RebirthStatPct;      // 윤회 단계: 기본 스탯(최대 체력·피해) +%
+        public int ExtraRerolls, Revives, ExtraActiveSlots, ExtraPassiveSlots, ExtraSoulSlots, StartLevels;
+        public int StartBasicLevel;       // 0 또는 1 = Lv.1, 2 = 전생의 기억(기본 스킬 Lv.2로 시작)
     }
 
     /// <summary>판 하나를 시작하는 설정.</summary>
@@ -30,5 +37,14 @@ namespace Vessel.Core.Sim
 
         /// <summary>false면 기둥을 안 만듦(테스트용).</summary>
         public bool Pillars = true;
+
+        /// <summary>false면 공터 오브젝트(샘·제단)를 안 놓음(테스트용).</summary>
+        public bool MapObjects = true;
+
+        /// <summary>false면 정예·포위 물결 시간표를 안 돌림(테스트용). AutoSpawn이 false여도 안 돎.</summary>
+        public bool Events = true;
+
+        /// <summary>판 밖에서 연 그릇 재능 해금 id (TalentDef.UnlockId). M4 MetaState가 채움.</summary>
+        public string[] UnlockedTalents = new string[0];
     }
 }

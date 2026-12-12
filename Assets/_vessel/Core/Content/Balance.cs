@@ -107,11 +107,98 @@ namespace Vessel.Core.Content
         public const int CardChoices = 3;
         public const float CardWeightUpgrade = 40f;
         public const float CardWeightNewSkill = 25f;
-        public const float CardWeightTalent = 20f;        // 재능 풀은 M3 — 지금은 후보 0
-        public const float CardWeightPassive = 15f;       // 패시브 풀은 M3 — 지금은 후보 0
+        public const float CardWeightTalent = 20f;
+        public const float CardWeightPassive = 15f;
         public const int RerollsPerRun = 2;
         public const float SkipHealShare = 0.15f;
         public const float StatCardMaxHp = 10f;           // 스탯 카드(낼 카드가 없을 때만): 최대 체력 +10 (정함: 원작 "주 스탯 +3"을 이 규칙에 맞게)
+
+        // ---------- M3: 재능·패시브 (기획서 4.1·4.7) ----------
+        public const int VesselTalentSlots = 4;           // 그릇 재능 칸
+        public const int MaxTalents = 16;                 // 직업 + 그릇 + 계승 전부
+        public const int TalentMaxLevel = 3;
+        public const float TalentKindWeightJob = 1f;      // 재능 카드 안 종류 가중치 (기획서 4.7)
+        public const float TalentKindWeightVessel = 1f;
+        public const float TalentKindWeightInherited = 0.5f;
+        public const float TalentRarityCommon = 1f;       // (정함) 등급 가중치
+        public const float TalentRarityRare = 0.6f;
+        public const float TalentRarityLegendary = 0.25f;
+        public const int PassiveSlots = 4;                // 패시브 칸 (각인으로 5)
+        public const int MaxPassives = 6;
+        public const int PassiveMaxLevel = 3;
+        public const float MinCooldownShare = 0.2f;       // 재사용은 원래의 20% 아래로 안 내려감 (정함)
+        public const float CritBaseMultiplier = 1.5f;     // 치명타 ×1.5 (계획 1.4)
+        public const float ExecuteHpShare = 0.3f;         // 마무리 일격: 체력 30% 아래
+        public const float EchoDelay = 0.4f;              // 메아리 0.4초 뒤
+        public const float AftershockRadiusShare = 0.45f; // 여진: 본 폭발 반경의 45%, 피해 40%, 0.25초 뒤 (정함)
+        public const float AftershockDamageShare = 0.4f;
+        public const float AftershockDelay = 0.25f;
+
+        // ---------- M3: 영혼 (기획서 4.8) ----------
+        public const int SoulSlots = 3;
+        public const int MaxSouls = 5;
+        public const int SoulMaxLevel = 5;
+        public const float SoulDropNormal = 0.004f;       // 일반 0.4% (정예는 100%)
+        public const float SoulBurnXpShare = 0.5f;        // 태우면 지금 레벨 필요 경험치의 50% (정함)
+        public const float SoulPickupRadiusMul = 3f;      // 영혼·불씨는 흡수 반경 ×3에서 끌려옴 (정함: 놓치지 않게)
+        public const int PendingQueue = 16;
+
+        // ---------- M3: 합성 (기획서 4.9) ----------
+        public const float FusionFallbackHeal = 0.3f;     // 맞는 합성이 없으면 스킬 강화 1 + HP 30%
+        public const int FusionOfferMax = 3;
+        public const int DeathBurstQueue = 128;
+
+        // ---------- M3: 정예 (기획서 3.2·7.2, 계획 M3) ----------
+        public const float EliteHpMul = 30f;              // 체력 ×30
+        public const float EliteTelegraph = 1.2f;         // 붉은 장판 예고 1.2초
+        public const float ElitePatternGap = 3.5f;        // 패턴 사이 (정함)
+        public const float EliteFirstPattern = 2.5f;      // 등장 후 첫 패턴까지 (정함)
+        public const float EliteCircleRadius = 3.2f;      // 원형 (정함)
+        public const float EliteConeRadius = 6f;          // 부채꼴 반경·반각 (정함)
+        public const float EliteConeHalfDeg = 45f;
+        public const float EliteSlamDamage = 25f;         // 1구역 기준 (정함)
+        public const int EliteEscorts = 8;                // 정예 2 호위 무리 (정함)
+        public const float TelegraphLinger = 0.3f;        // 터진 뒤 보이는 시간
+
+        // ---------- M3: 역할별 행동 (기획서 7.2, 계획 M3) ----------
+        public const float ChargeTrigger = 7f;            // 멧돼지: 이 거리 안이면 돌진 준비
+        public const float ChargeWindup = 0.6f;           // 멈춤 + 예고선
+        public const float ChargeDash = 0.55f;            // 돌진 시간
+        public const float ChargeSpeedMul = 3.5f;
+        public const float ChargeRest = 3f;               // 다음 돌진까지
+        public const float RangedKeepMin = 5.5f;          // 공허의 눈: 이 거리 안이면 물러남
+        public const float RangedKeepMax = 8f;            // 이보다 멀면 다가옴
+        public const float RangedShotGap = 3f;
+        public const float RangedShotSpeed = 4f;          // 탄은 느림
+        public const float RangedShotRadius = 0.25f;
+        public const float RangedShotLife = 4f;
+        public const float ChaseFlank = 3f;               // 그림자 늑대: 4칸보다 멀면 옆으로 3칸 비껴 들어옴
+        public const int SplitChildren = 2;               // 분열형: 죽으면 작은 것 둘
+        public const float SplitChildHpShare = 0.4f;
+        public const int SiegeCount = 24;                 // 포위 물결: 원형으로 24마리 (정함)
+        public const float SiegeRadius = 11f;
+
+        // ---------- M3: 공터 오브젝트 (기획서 4.10) ----------
+        public const int MaxMapObjects = 8;
+        public const float ObjectTouchRadius = 1.2f;
+        public const float AltarSeconds = 60f;            // 경험의 제단 60초 ×1.5
+        public const float AltarXpMul = 1.5f;
+
+        // ---------- 부활(각인 질긴 혼, 첫 플레이어블 밖) ----------
+        public const float RevivalHpShare = 0.5f;
+        public const float RevivalIFrames = 2f;
+
+        // ---------- M4: 판 밖 (기획서 5장·8.5·8.6) ----------
+        public const float EmberPerKill = 1f / 20f;       // 혼불 = (처치 ÷ 20 + 분 × 5 + 보스 100) × 구역 × 승리
+        public const float EmberPerMinute = 5f;
+        public const float EmberBoss = 100f;
+        public const float EmberZoneStep = 0.25f;         // ×(1 + 0.25 × (구역 − 1))
+        public const float EmberWinMul = 1.5f;
+        public const int RebirthMaxStage = 60;
+        public const int PastLifeReincarnations = 5;      // 전생의 기억(기본 스킬 Lv.2 시작)
+        public const int MasteryBossKills = 3;            // 숙달 = 그 직업으로 구역 보스 3번
+        public const int PlayableZones = 1;               // 첫 플레이어블: 1구역만 (기획서 10.1)
+        public const int MaxZones = 10;
 
         // ---------- 기둥 (기획서 3.1: 6~10곳) ----------
         public const int PillarCountMin = 6;

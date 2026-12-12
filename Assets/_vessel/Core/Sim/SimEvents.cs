@@ -11,6 +11,16 @@ namespace Vessel.Core.Sim
         CloneLanded,     // Pos, Value = 충격 반경, Arg = 스킬 번호
         RingStart,       // Pos, Value = 끝 반경, Arg = 스킬 번호
         UltimateFired,   // Arg = 스킬 번호
+        // ---- M3 ----
+        TalentRaised,    // Id·Arg = 재능 번호(Growth.Talents.All), Value = 새 단계
+        PassiveRaised,   // Id·Arg = 패시브 번호, Value = 새 단계
+        SoulBurned,      // Id·Arg = 영혼 번호, Value = 얻은 경험치
+        EmberDropped,    // Pos = 불씨 위치
+        ObjectUsed,      // Id = 오브젝트 칸, Arg = MapObjectKind, Pos
+        LifeDrop,        // 핏방울: Pos = 맞은 적(여기서 나에게 날아옴), Value = 회복량
+        Revived,         // 질긴 혼으로 부활
+        WaveStarted,     // 포위 물결: Pos = 플레이어, Value = 반경, Arg = 마릿수
+        EnemyShot,       // 원거리 적이 쏨: Id = 탄 id, Pos
     }
 
     /// <summary>사건 하나: id·위치·값만.</summary>
