@@ -1,0 +1,120 @@
+모험 알림	Adventure reminders	冒険のお知らせ	冒险提醒	冒險提醒	Recordatorios de aventura	Lembretes de aventura	Abenteuer-Erinnerungen	Rappels d'aventure	Pengingat petualangan
+모험을 이어가거나 새로 시작할 때 알려드려요.	Reminds you to continue or start an adventure.	冒険の続きや新しい冒険をお知らせします。	提醒你继续或开始新的冒险。	提醒你繼續或開始新的冒險。	Te avisa para continuar o empezar una aventura.	Avisa para continuar ou começar uma aventura.	Erinnert dich daran, ein Abenteuer fortzusetzen oder zu beginnen.	Vous rappelle de poursuivre ou de commencer une aventure.	Mengingatkan untuk melanjutkan atau memulai petualangan.
+귀환 두루마리	Return Scroll	帰還の巻物	回城卷轴	回城卷軸	Pergamino de regreso	Pergaminho de retorno	Rückkehrschriftrolle	Parchemin de retour	Gulungan Kembali
+필살기	Ultimate	必殺技	必杀技	必殺技	Definitiva	Suprema	Ultimative	Ultime	Jurus Pamungkas
+하급	Basic	下級	初级	初級	Básica	Básica	Einfach	Basique	Dasar
+중급	Intermediate	中級	中级	中級	Intermedia	Intermediária	Mittel	Intermédiaire	Menengah
+고급	Advanced	上級	高级	高級	Avanzada	Avançada	Fortgeschritten	Avancée	Lanjutan
+측면 이동	Sidestep	側面移動	侧移	側移	Paso lateral	Passo lateral	Seitschritt	Pas de côté	Langkah samping
+ 보행 충격	 Stomp Tremor	 歩行衝撃	 踏步冲击	 踏步衝擊	 Temblor de pisada	 Tremor de passos	 Stampfbeben	 Secousse de pas	 Getaran Langkah
+공중 · 무적	Airborne · Invincible	空中 · 無敵	空中 · 无敌	空中 · 無敵	En el aire · Invencible	No ar · Invencível	In der Luft · Unverwundbar	En l'air · Invincible	Di udara · Kebal
+ 착지	 Landing	 着地	 落地	 落地	 Aterrizaje	 Aterrissagem	 Landung	 Atterrissage	 Mendarat
+배회	Prowl	徘徊	徘徊	徘徊	Merodear	Rondar	Umherstreifen	Rôder	Berkeliaran
+격	Strike	撃	击	擊	Golpe	Golpe	Schlag	Coup	Serangan
+최상	Extreme	エクストリーム	极难	極難	Extremo	Extremo	Extrem	Extrême	Ekstrem
+어려움	Hard	ハード	困难	困難	Difícil	Difícil	Schwer	Difficile	Sulit
+보통	Normal	ノーマル	普通	普通	Normal	Normal	Normal	Normal	Normal
+{0}: 훈련 완료	{0}: training complete	{0}：訓練完了	{0}：训练完成	{0}：訓練完成	{0}: entrenamiento completado	{0}: treino concluído	{0}: Training abgeschlossen	{0} : entraînement terminé	{0}: latihan selesai
+{0} 건설 완료	{0} built	{0} 建設完了	{0} 建造完成	{0} 建造完成	{0} construido	{0} construído	{0} gebaut	{0} construit	{0} selesai dibangun
+{0} Lv.{1}로 강화	{0} upgraded to Lv.{1}	{0}をLv.{1}に強化	{0} 升级至 Lv.{1}	{0} 升級至 Lv.{1}	{0} mejorado a Lv.{1}	{0} melhorado para Lv.{1}	{0} auf Lv.{1} verbessert	{0} amélioré au Lv.{1}	{0} ditingkatkan ke Lv.{1}
+새 고용 후보가 왔습니다 (-{0})	New recruits have arrived (-{0})	新しい雇用候補が来ました（-{0}）	新的招募人选来了（-{0}）	新的招募人選來了（-{0}）	Han llegado nuevos reclutas (-{0})	Novos recrutas chegaram (-{0})	Neue Rekruten sind eingetroffen (-{0})	De nouvelles recrues sont arrivées (-{0})	Calon rekrutan baru telah tiba (-{0})
+{0}({1}) 합류	{0} ({1}) joined	{0}（{1}）加入	{0}（{1}）加入	{0}（{1}）加入	{0} ({1}) se unió	{0} ({1}) entrou	{0} ({1}) ist beigetreten	{0} ({1}) a rejoint	{0} ({1}) bergabung
+{0}({1}) 고용	{0} ({1}) hired	{0}（{1}）を雇用	雇用了 {0}（{1}）	僱用了 {0}（{1}）	{0} ({1}) contratado	{0} ({1}) contratado	{0} ({1}) angeheuert	{0} ({1}) recruté	{0} ({1}) direkrut
+{0} 해고 — 장비도 함께 떠났습니다	{0} dismissed — their gear left with them	{0}を解雇 — 装備も一緒に去りました	解雇了 {0} — 装备也一并带走了	解僱了 {0} — 裝備也一併帶走了	{0} despedido — su equipo se fue con él	{0} dispensado — o equipamento foi junto	{0} entlassen — die Ausrüstung ging mit	{0} renvoyé — son équipement est parti avec lui	{0} dipecat — perlengkapannya ikut pergi
+화살통	Quiver	矢筒	箭袋	箭袋	Carcaj	Aljava	Köcher	Carquois	Tabung panah
+양손 무기({0})를 들고 있습니다	Holding a two-handed weapon ({0})	両手武器（{0}）を持っています	正手持双手武器（{0}）	正手持雙手武器（{0}）	Lleva un arma a dos manos ({0})	Segurando uma arma de duas mãos ({0})	Hält eine Zweihandwaffe ({0})	Tient une arme à deux mains ({0})	Memegang senjata dua tangan ({0})
+성직자	Cleric	聖職者	牧师	牧師	Clérigo	Clérigo	Kleriker	Clerc	Ulama
+소환사	Summoner	召喚士	召唤师	召喚師	Invocador	Invocador	Beschwörer	Invocateur	Pemanggil
+사령술사	Necromancer	ネクロマンサー	死灵法师	死靈法師	Nigromante	Necromante	Totenbeschwörer	Nécromancien	Nekromanser
+성기사	Paladin	聖騎士	圣骑士	聖騎士	Paladín	Paladino	Paladin	Paladin	Paladin
+마검사	Spellblade	魔剣士	魔剑士	魔劍士	Espadachín arcano	Espadachim arcano	Zauberklinge	Lame-sort	Pendekar Sihir
+영혼술사	Soulbinder	魂術師	灵魂术士	靈魂術士	Atalmas	Atador de Almas	Seelenbinder	Lieur d'âmes	Pengikat Jiwa
+길잡이	Pathfinder	道案内	向导	嚮導	Guía	Guia	Pfadfinder	Éclaireur	Penunjuk Jalan
+마도서	Grimoire	魔導書	魔导书	魔導書	Grimorio	Grimório	Grimoire	Grimoire	Grimoire
+성물	Relic	聖物	圣物	聖物	Reliquia	Relíquia	Reliquie	Relique	Relik
+방패	Shield	盾	盾牌	盾牌	Escudo	Escudo	Schild	Bouclier	Perisai
+버클러	Buckler	バックラー	圆盾	圓盾	Rodela	Broquel	Faustschild	Bocle	Perisai kecil
+{0}: {1} 장착	{0}: equipped {1}	{0}：{1}を装備	{0}：装备了 {1}	{0}：裝備了 {1}	{0}: equipó {1}	{0}: equipou {1}	{0}: {1} ausgerüstet	{0} : {1} équipé	{0}: memakai {1}
+ — {0} 무기고로	 — {0} to the Armory	 — {0}は武器庫へ	 — {0} 送回武器库	 — {0} 送回武器庫	 — {0} a la Armería	 — {0} para o Arsenal	 — {0} in die Waffenkammer	 — {0} à l'Armurerie	 — {0} ke Gudang Senjata
+장비 {0}개 판매 (+{1})	Sold {0} gear (+{1})	装備{0}個を売却（+{1}）	出售了 {0} 件装备（+{1}）	出售了 {0} 件裝備（+{1}）	{0} [0:equipo|equipos] [0:vendido|vendidos] (+{1})	{0} [0:equipamento|equipamentos] [0:vendido|vendidos] (+{1})	{0} [0:Ausrüstungsteil|Ausrüstungsteile] verkauft (+{1})	{0} [0:équipement|équipements] [0:vendu|vendus] (+{1})	Menjual {0} perlengkapan (+{1})
+{0} 판매 (+{1})	Sold {0} (+{1})	{0}を売却（+{1}）	出售了 {0}（+{1}）	出售了 {0}（+{1}）	{0} vendido (+{1})	{0} vendido (+{1})	{0} verkauft (+{1})	{0} vendu (+{1})	Menjual {0} (+{1})
+{0}: 회복 포션 — 부상 {1}	{0}: Healing Potion — injury {1}	{0}：回復ポーション — 負傷 {1}	{0}：恢复药水 — 负伤 {1}	{0}：恢復藥水 — 負傷 {1}	{0}: poción de curación — herida {1}	{0}: poção de cura — ferimento {1}	{0}: Heiltrank — Verletzung {1}	{0} : potion de soin — blessure {1}	{0}: ramuan pemulih — cedera {1}
+성당이 없습니다	There is no Church	聖堂がありません	没有圣堂	沒有聖堂	No hay Iglesia	Não há Igreja	Keine Kirche vorhanden	Il n'y a pas d'Église	Tidak ada Gereja
+부상 없음	No injuries	負傷なし	无负伤	無負傷	Sin heridas	Sem ferimentos	Keine Verletzungen	Aucune blessure	Tidak cedera
+치료 중	Being treated	治療中	治疗中	治療中	En tratamiento	Em tratamento	In Behandlung	En soins	Sedang dirawat
+금화 부족	Not enough gold	金貨不足	金币不足	金幣不足	Oro insuficiente	Ouro insuficiente	Nicht genug Gold	Or insuffisant	Emas tidak cukup
+성당에서 {0}명 치료 시작	{0} began treatment at the Church	聖堂で{0}人の治療を開始	{0} 人开始在圣堂接受治疗	{0} 人開始在聖堂接受治療	{0} comenzaron su tratamiento en la Iglesia	{0} começaram o tratamento na Igreja	{0} beginnen ihre Behandlung in der Kirche	{0} commencent leurs soins à l'Église	{0} orang mulai dirawat di Gereja
+{0}: 성당에서 치료 시작	{0}: began treatment at the Church	{0}：聖堂で治療開始	{0}：开始在圣堂接受治疗	{0}：開始在聖堂接受治療	{0}: comenzó su tratamiento en la Iglesia	{0}: começou o tratamento na Igreja	{0}: Behandlung in der Kirche begonnen	{0} : soins commencés à l'Église	{0}: mulai dirawat di Gereja
+{0}: 성당 치료를 마쳤습니다	{0}: treatment at the Church finished	{0}：聖堂での治療を終えました	{0}：圣堂治疗已完成	{0}：聖堂治療已完成	{0}: terminó su tratamiento en la Iglesia	{0}: terminou o tratamento na Igreja	{0}: Behandlung in der Kirche beendet	{0} : soins à l'Église terminés	{0}: perawatan di Gereja selesai
+{0}: 즉시 치료	{0}: instant treatment	{0}：即時治療	{0}：立即治疗	{0}：立即治療	{0}: curación inmediata	{0}: cura imediata	{0}: Sofortbehandlung	{0} : soin immédiat	{0}: perawatan instan
+컨디션 최상	Condition at its best	コンディション最高	状态极佳	狀態極佳	Condición óptima	Condição ótima	Beste Verfassung	Forme optimale	Kondisi prima
+{0}: 성당에서 컨디션 회복	{0}: condition restored at the Church	{0}：聖堂でコンディション回復	{0}：在圣堂恢复了状态	{0}：在聖堂恢復了狀態	{0}: condición restaurada en la Iglesia	{0}: condição restaurada na Igreja	{0}: Verfassung in der Kirche wiederhergestellt	{0} : forme restaurée à l'Église	{0}: kondisi dipulihkan di Gereja
+성당에서 {0}명 컨디션 회복	{0} had their condition restored at the Church	聖堂で{0}人のコンディションを回復	{0} 人在圣堂恢复了状态	{0} 人在聖堂恢復了狀態	{0} restauraron su condición en la Iglesia	{0} restauraram a condição na Igreja	Verfassung von {0} in der Kirche wiederhergestellt	{0} ont retrouvé la forme à l'Église	Kondisi {0} orang dipulihkan di Gereja
+생명의 가호	Blessing of Life	生命の加護	生命的庇护	生命的庇護	Bendición de vida	Bênção da vida	Segen des Lebens	Bénédiction de vie	Berkah Kehidupan
+오늘 출정하는 모든 파티: 최대 HP +20	All parties setting out today: Max HP +20	本日出撃する全パーティ：最大HP +20	今天出征的所有队伍：最大HP +20	今天出征的所有隊伍：最大HP +20	Todos los grupos que partan hoy: PV máx. +20	Todos os grupos que partirem hoje: PV máx. +20	Alle Trupps, die heute aufbrechen: Max. LP +20	Tous les groupes qui partent aujourd'hui : PV max. +20	Semua party yang berangkat hari ini: HP maks. +20
+숨결의 가호	Blessing of Breath	息吹の加護	气息的庇护	氣息的庇護	Bendición del aliento	Bênção do fôlego	Segen des Atems	Bénédiction du souffle	Berkah Napas
+오늘 출정하는 모든 파티: 최대 스태미나 +20, 스태미나 재생 +1	All parties setting out today: Max stamina +20 and stamina regen +1	本日出撃する全パーティ：最大スタミナ +20、スタミナ再生 +1	今天出征的所有队伍：最大耐力 +20，耐力恢复 +1	今天出征的所有隊伍：最大耐力 +20，耐力恢復 +1	Todos los grupos que partan hoy: aguante máx. +20 y regeneración de aguante +1	Todos os grupos que partirem hoje: vigor máx. +20 e regeneração de vigor +1	Alle Trupps, die heute aufbrechen: Max. Ausdauer +20, Ausdauerregeneration +1	Tous les groupes qui partent aujourd'hui : endurance max. +20, régénération d'endurance +1	Semua party yang berangkat hari ini: stamina maks. +20, regenerasi stamina +1
+용기의 가호	Blessing of Courage	勇気の加護	勇气的庇护	勇氣的庇護	Bendición del valor	Bênção da coragem	Segen des Mutes	Bénédiction du courage	Berkah Keberanian
+오늘 출정하는 모든 파티: 정신력 +5 (공포에 강해짐)	All parties setting out today: Spirit +5 (resists fear)	本日出撃する全パーティ：精神力 +5（恐怖に強くなる）	今天出征的所有队伍：精神 +5（更能抵抗恐惧）	今天出征的所有隊伍：精神 +5（更能抵抗恐懼）	Todos los grupos que partan hoy: Espíritu +5 (resiste el miedo)	Todos os grupos que partirem hoje: Espírito +5 (resiste ao medo)	Alle Trupps, die heute aufbrechen: Geist +5 (widersteht Furcht)	Tous les groupes qui partent aujourd'hui : Esprit +5 (résiste à la peur)	Semua party yang berangkat hari ini: Semangat +5 (tahan takut)
+{0}를 받았습니다 — 오늘 출정하는 모든 파티에 적용	Received {0} — applies to every party setting out today	{0}を受けました — 本日出撃する全パーティに適用	获得了{0} — 今天出征的所有队伍生效	獲得了{0} — 今天出征的所有隊伍生效	Recibiste {0}: se aplica a todos los grupos que partan hoy	Recebeu {0} — vale para todos os grupos que partirem hoje	{0} erhalten — gilt für alle Trupps, die heute aufbrechen	{0} reçue — s'applique à tous les groupes qui partent aujourd'hui	Menerima {0} — berlaku untuk semua party yang berangkat hari ini
+사망	Dead	死亡	死亡	死亡	Muerto	Morto	Tot	Mort	Tewas
+훈련 중	In training	訓練中	训练中	訓練中	Entrenando	Treinando	Im Training	En entraînement	Sedang berlatih
+훈련 MAX	Training MAX	訓練MAX	训练 MAX	訓練 MAX	Entrenamiento MÁX	Treino MÁX	Training MAX	Entraînement MAX	Latihan MAKS
+부상 중	Injured	負傷中	负伤中	負傷中	Herido	Ferido	Verletzt	Blessé	Cedera
+빈 슬롯 없음	No free slot	空き枠なし	没有空位	沒有空位	Sin espacio libre	Sem espaço livre	Kein freier Platz	Aucun emplacement libre	Tidak ada slot kosong
+훈련 중이 아닙니다	Not in training	訓練中ではありません	未在训练	未在訓練	No está entrenando	Não está treinando	Nicht im Training	Pas en entraînement	Tidak sedang berlatih
+원정 중	On expedition	遠征中	远征中	遠征中	De expedición	Em expedição	Auf Expedition	En expédition	Sedang ekspedisi
+{0} 사망 — 다시 돌아오지 않습니다	{0} died — they will not return	{0} 死亡 — もう戻りません	{0} 阵亡 — 再也不会回来了	{0} 陣亡 — 再也不會回來了	{0} murió — no volverá	{0} morreu — não voltará	{0} ist gefallen — kehrt nie zurück	{0} est mort — il ne reviendra pas	{0} tewas — tidak akan kembali
+{0} 쓰러짐 — 부상 {1}로 마을에 실려 갑니다	{0} fell — carried back to the village with injury {1}	{0} 戦闘不能 — 負傷{1}で村へ運ばれます	{0} 倒下 — 带着负伤 {1} 被抬回村庄	{0} 倒下 — 帶著負傷 {1} 被抬回村莊	{0} cayó — vuelve a la aldea con herida {1}	{0} caiu — levado à vila com ferimento {1}	{0} ist gefallen — mit Verletzung {1} ins Dorf getragen	{0} est tombé — ramené au village avec blessure {1}	{0} tumbang — dibawa ke desa dengan cedera {1}
+근력	Strength	筋力	力量	力量	Fuerza	Força	Stärke	Force	Kekuatan
+체력	Vitality	体力	体力	體力	Vitalidad	Vitalidade	Vitalität	Vitalité	Vitalitas
+민첩	Agility	敏捷	敏捷	敏捷	Agilidad	Agilidade	Geschick	Agilité	Kelincahan
+마력	Magic	魔力	魔力	魔力	Magia	Magia	Magie	Magie	Sihir
+정신력	Spirit	精神力	精神	精神	Espíritu	Espírito	Geist	Esprit	Semangat
+운	Luck	運	幸运	幸運	Suerte	Sorte	Glück	Chance	Keberuntungan
+불사	Undying	不死	不死	不死	Inmortal	Imortal	Unsterblich	Immortel	Abadi
+층마다 한 번 쓰러질 피해를 버티고, 8초간 행동 속도 +30% · 흡혈 15%	Once per floor, survives a fatal blow; then Action Speed +30% · Lifesteal 15% for 8 s	階層ごとに一度、倒れるダメージに耐え、8秒間 行動速度 +30% · 吸血 15%	每层一次，承受致命伤害不倒下，之后8秒行动速度 +30% · 吸血 15%	每層一次，承受致命傷害不倒下，之後8秒行動速度 +30% · 吸血 15%	Una vez por piso, resiste un golpe mortal; luego Velocidad de acción +30% · Robo de vida 15% durante 8 s	Uma vez por andar, resiste a um golpe fatal; depois Velocidade de ação +30% · Roubo de vida 15% por 8 s	Einmal pro Ebene übersteht er einen tödlichen Treffer; danach 8 s Aktionstempo +30% · Lebensraub 15%	Une fois par étage, survit à un coup fatal ; puis Vitesse d'action +30% · Vol de vie 15% pendant 8 s	Sekali per lantai, bertahan dari serangan mematikan; lalu Kecepatan Aksi +30% · Curi Nyawa 15% selama 8 dtk
+연격	Double Strike	連撃	连击	連擊	Golpe doble	Golpe duplo	Doppelschlag	Double frappe	Serangan Ganda
+물리 공격이 15% 확률로 두 번 들어감	Physical attacks have a 15% chance to hit twice	物理攻撃が15%の確率で2回ヒット	物理攻击有15%概率命中两次	物理攻擊有15%機率命中兩次	Los ataques físicos tienen un 15% de probabilidad de golpear dos veces	Ataques físicos têm 15% de chance de acertar duas vezes	Physische Angriffe treffen mit 15% Chance doppelt	Les attaques physiques ont 15% de chances de frapper deux fois	Serangan fisik berpeluang 15% mengenai dua kali
+무한 영창	Endless Chant	無限詠唱	无限咏唱	無限詠唱	Canto infinito	Canto infinito	Endloser Gesang	Incantation infinie	Mantra Tanpa Akhir
+스킬을 15% 확률로 소모 없이 사용	15% chance to use a skill at no cost	15%の確率でスキルを消費なしで使用	15%概率无消耗施放技能	15%機率無消耗施放技能	15% de probabilidad de usar una habilidad sin coste	15% de chance de usar uma habilidade sem custo	15% Chance, eine Fertigkeit ohne Kosten einzusetzen	15% de chances d'utiliser une compétence sans coût	Peluang 15% memakai skill tanpa biaya
+파쇄	Shatter	破砕	破碎	破碎	Quebrantar	Despedaçar	Zertrümmern	Fracas	Hancurkan
+대상의 방어를 20% 무시	Ignores 20% of the target's Defense	対象の防御を20%無視	无视目标20%防御	無視目標20%防禦	Ignora el 20% de la Defensa del objetivo	Ignora 20% da Defesa do alvo	Ignoriert 20% der Verteidigung des Ziels	Ignore 20% de la Défense de la cible	Mengabaikan 20% Pertahanan target
+마나의 방패	Mana Shield	マナの盾	法力护盾	法力護盾	Escudo de maná	Escudo de mana	Manaschild	Bouclier de mana	Perisai Mana
+받는 피해의 25%를 MP가 대신 막음	MP absorbs 25% of damage taken	受けるダメージの25%をMPが肩代わり	受到伤害的25%由MP承担	受到傷害的25%由MP承擔	Los PM absorben el 25% del daño recibido	Os PM absorvem 25% do dano recebido	MP fängt 25% des erlittenen Schadens ab	Les PM absorbent 25% des dégâts subis	MP menyerap 25% kerusakan yang diterima
+심연의 저주	Abyssal Curse	深淵の呪い	深渊诅咒	深淵詛咒	Maldición abisal	Maldição abissal	Abgrundfluch	Malédiction abyssale	Kutukan Jurang
+거는 상태이상이 한 단계 강해짐	Status effects you inflict become one level stronger	付与する状態異常が1段階強くなる	施加的异常状态提升一级	施加的異常狀態提升一級	Los estados alterados que aplicas suben un nivel	Os efeitos de status que você aplica ficam um nível mais fortes	Verursachte Statuseffekte werden eine Stufe stärker	Les altérations infligées gagnent un niveau	Efek status yang diberikan naik satu tingkat
+필살	Deadly	必殺	必杀	必殺	Letal	Letal	Tödlich	Mortel	Mematikan
+치명타 확률 +10% · 치명타 피해 +30%	Crit chance +10% · Crit damage +30%	クリティカル率 +10% · クリティカルダメージ +30%	暴击率 +10% · 暴击伤害 +30%	暴擊率 +10% · 暴擊傷害 +30%	Prob. de crítico +10% · Daño crítico +30%	Chance crítica +10% · Dano crítico +30%	Kritchance +10% · Kritschaden +30%	Chance de critique +10% · Dégâts critiques +30%	Peluang kritis +10% · Kerusakan kritis +30%
+풍요	Bounty	豊穣	丰饶	豐饒	Abundancia	Fartura	Überfluss	Abondance	Kelimpahan
+경험치 획득 +30% · 금화 획득 +30%	XP gained +30% · Gold gained +30%	経験値獲得 +30% · 金貨獲得 +30%	经验获取 +30% · 金币获取 +30%	經驗獲取 +30% · 金幣獲取 +30%	EXP obtenida +30% · Oro obtenido +30%	EXP obtida +30% · Ouro obtido +30%	Erhaltene EP +30% · Erhaltenes Gold +30%	EXP gagnée +30% · Or gagné +30%	EXP didapat +30% · Emas didapat +30%
+불사의 분노 {0}초	Undying Rage {0}s	不死の怒り {0}秒	不死之怒 {0}秒	不死之怒 {0}秒	Furia inmortal {0} s	Fúria imortal {0} s	Unsterblicher Zorn {0} s	Rage immortelle {0} s	Amarah Abadi {0} dtk
+어둠 시야 (어두운 층 치명타·명중 ↑)	Darksight (crit · accuracy ↑ on dark floors)	暗視（暗い階層でクリティカル・命中 ↑）	暗视（黑暗楼层暴击·命中 ↑）	暗視（黑暗樓層暴擊·命中 ↑）	Visión oscura (crítico · precisión ↑ en pisos oscuros)	Visão sombria (crítico · precisão ↑ em andares escuros)	Dunkelsicht (Krit · Treffsicherheit ↑ auf dunklen Ebenen)	Vision nocturne (critique · précision ↑ aux étages sombres)	Penglihatan Gelap (kritis · akurasi ↑ di lantai gelap)
+상태이상 강화 +{0}	Status effect power +{0}	状態異常強化 +{0}	异常状态强化 +{0}	異常狀態強化 +{0}	Potencia de estados +{0}	Potência de status +{0}	Statuseffektstärke +{0}	Puissance des altérations +{0}	Kekuatan efek status +{0}
+대성공	Great success	大成功	大成功	大成功	Gran éxito	Grande sucesso	Großer Erfolg	Grand succès	Sukses besar
+성공	Success	成功	成功	成功	Éxito	Sucesso	Erfolg	Succès	Sukses
+실패	Failure	失敗	失败	失敗	Fallo	Falha	Fehlschlag	Échec	Gagal
+길드 Lv.{0} 필요	Requires guild Lv.{0}	ギルドLv.{0}が必要	需要公会 Lv.{0}	需要公會 Lv.{0}	Requiere gremio Lv.{0}	Requer guilda Lv.{0}	Benötigt Gilde Lv.{0}	Nécessite guilde Lv.{0}	Butuh guild Lv.{0}
+연금술 공방을 지어야 합니다	You need to build the Alchemy Workshop	錬金工房を建てる必要があります	需要建造炼金工坊	需要建造煉金工坊	Debes construir el Taller de alquimia	É preciso construir a Oficina de alquimia	Die Alchemiewerkstatt muss gebaut werden	Vous devez construire l'Atelier d'alchimie	Bengkel Alkimia harus dibangun
+만들고 있는 영약이 있습니다	An elixir is already being brewed	作成中の霊薬があります	已有正在调制的灵药	已有正在調製的靈藥	Ya se está preparando un elixir	Já há um elixir sendo preparado	Es wird bereits ein Elixier gebraut	Un élixir est déjà en préparation	Ada eliksir yang sedang dibuat
+영약은 {0}개까지 둘 수 있습니다	You can keep up to {0} [0:elixir|elixirs]	霊薬は{0}個まで保管できます	最多可保存 {0} 瓶灵药	最多可保存 {0} 瓶靈藥	Puedes guardar hasta {0} [0:elixir|elixires]	Você pode guardar até {0} [0:elixir|elixires]	Du kannst bis zu {0} [0:Elixier|Elixiere] aufbewahren	Vous pouvez garder jusqu'à {0} [0:élixir|élixirs]	Bisa menyimpan hingga {0} eliksir
+완성된 영약입니다	This elixir is finished	完成した霊薬です	灵药已完成	靈藥已完成	Este elixir está terminado	Este elixir está pronto	Dieses Elixier ist fertig	Cet élixir est terminé	Eliksir ini sudah jadi
+시도 {0}회를 모두 썼습니다	All attempts used ({0})	{0}回の試行をすべて使いました	{0} 次尝试已全部用完	{0} 次嘗試已全部用完	Se usaron todos los intentos ({0})	Todas as tentativas foram usadas ({0})	Alle Versuche verbraucht ({0})	Tous les essais sont épuisés ({0})	Semua {0} percobaan sudah habis
+{0} 완성 — {1}	{0} finished — {1}	{0} 完成 — {1}	{0} 完成 — {1}	{0} 完成 — {1}	{0} terminado — {1}	{0} pronto — {1}	{0} fertig — {1}	{0} terminé — {1}	{0} selesai — {1}
+완성되지 않은 영약입니다	This elixir is not finished	未完成の霊薬です	灵药尚未完成	靈藥尚未完成	Este elixir no está terminado	Este elixir não está pronto	Dieses Elixier ist nicht fertig	Cet élixir n'est pas terminé	Eliksir ini belum jadi
+{0} {1}병 제조 (보유 {2})	Brewed {1} [1:bottle|bottles] of {0} (owned {2})	{0}を{1}本製造（所持 {2}）	调制了 {1} 瓶{0}（持有 {2}）	調製了 {1} 瓶{0}（持有 {2}）	Preparaste {1} [1:frasco|frascos] de {0} (tienes {2})	Preparou {1} [1:frasco|frascos] de {0} (possui {2})	{1} [1:Flasche|Flaschen] {0} gebraut (Bestand {2})	{1} [1:flacon|flacons] de {0} préparés (en stock {2})	Membuat {1} botol {0} (dimiliki {2})
+빈 영약 #{0}	Empty Elixir #{0}	空の霊薬 #{0}	空灵药 #{0}	空靈藥 #{0}	Elixir vacío #{0}	Elixir vazio #{0}	Leeres Elixier #{0}	Élixir vide #{0}	Eliksir Kosong #{0}
+{0} {1} 영약 #{2}	{0} {1} Elixir #{2}	{0}{1}の霊薬 #{2}	{0}{1}灵药 #{2}	{0}{1}靈藥 #{2}	Elixir de {1} {0} #{2}	Elixir de {1} {0} #{2}	{0} {1}-Elixier #{2}	Élixir de {1} {0} #{2}	Eliksir {1} {0} #{2}
+긴급 의뢰 '{0}' 기한이 지났습니다	The urgent quest '{0}' has expired	緊急依頼「{0}」の期限が過ぎました	紧急委托“{0}”已过期	緊急委託「{0}」已過期	El encargo urgente «{0}» ha vencido	A missão urgente "{0}" expirou	Der dringende Auftrag „{0}“ ist abgelaufen	Le contrat urgent « {0} » a expiré	Misi darurat '{0}' telah kedaluwarsa
+{0} {1}마리 토벌	Slay {1} {0}	{0}を{1}体討伐	讨伐 {1} 只{0}	討伐 {1} 隻{0}	Elimina {1} {0}	Elimine {1} {0}	Erlege {1}× {0}	Éliminez {1} {0}	Basmi {1} {0}
+{0} 처치	Defeat {0}	{0}を撃破	击败{0}	擊敗{0}	Derrota a {0}	Derrote {0}	Besiege {0}	Vainquez {0}	Kalahkan {0}
+{0} 토벌	Hunt down {0}	{0}討伐	讨伐{0}	討伐{0}	Caza a {0}	Cace {0}	Jage {0}	Traquez {0}	Buru {0}
+{0}층 돌파	Clear floor {0}	{0}階層を突破	突破第 {0} 层	突破第 {0} 層	Supera el piso {0}	Supere o andar {0}	Ebene {0} durchbrechen	Franchissez l'étage {0}	Tembus lantai {0}
+{0}의 영혼 확보	Secure the soul of {0}	{0}の魂を確保	获得{0}的灵魂	獲得{0}的靈魂	Consigue el alma de {0}	Obtenha a alma de {0}	Sichere die Seele von {0}	Obtenez l'âme de {0}	Dapatkan jiwa {0}
+보물 상자 {0}개 열기	Open {0} treasure chests	宝箱を{0}個開ける	打开 {0} 个宝箱	打開 {0} 個寶箱	Abre {0} [0:cofre|cofres] del tesoro	Abra {0} [0:baú|baús] do tesouro	Öffne {0} [0:Schatztruhe|Schatztruhen]	Ouvrez {0} [0:coffre|coffres] au trésor	Buka {0} peti harta
+숨겨진 방 {0}곳 찾기	Find {0} hidden rooms	隠し部屋を{0}か所見つける	找到 {0} 个隐藏房间	找到 {0} 個隱藏房間	Encuentra {0} [0:sala|salas] [0:oculta|ocultas]	Encontre {0} [0:sala|salas] [0:oculta|ocultas]	Finde {0} [0:verborgenen Raum|verborgene Räume]	Trouvez {0} [0:salle|salles] [0:cachée|cachées]	Temukan {0} ruang tersembunyi
+영혼석 ×{0}	Soulstone ×{0}	魂石 ×{0}	灵魂石 ×{0}	靈魂石 ×{0}	Piedra de alma ×{0}	Pedra da alma ×{0}	Seelenstein ×{0}	Pierre d'âme ×{0}	Batu jiwa ×{0}
+장비 1개	1 piece of gear	装備 1個	装备 1件	裝備 1件	1 equipo	1 equipamento	1 Ausrüstungsteil	1 équipement	1 perlengkapan
+스킬북 '{0}'	Skill book '{0}'	スキルブック「{0}」	技能书“{0}”	技能書「{0}」	Libro de habilidad «{0}»	Livro de habilidade "{0}"	Fertigkeitsbuch „{0}“	Livre de compétence « {0} »	Buku skill '{0}'
+스킬북	Skill book	スキルブック	技能书	技能書	Libro de habilidad	Livro de habilidade	Fertigkeitsbuch	Livre de compétence	Buku skill
+{0}의 영혼	Soul of {0}	{0}の魂	{0}的灵魂	{0}的靈魂	Alma de {0}	Alma de {0}	Seele von {0}	Âme de {0}	Jiwa {0}

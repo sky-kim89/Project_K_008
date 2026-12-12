@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -110,6 +110,23 @@ namespace SoulMercenaries
             tmp.textWrappingMode = TextWrappingModes.Normal;
             tmp.overflowMode = TextOverflowModes.Overflow;
             return tmp;
+        }
+
+        // A short label as it will be shown — its translation, so a pill sized for "추천" holds "Recommandé".
+        public static string Shown(string label) => LocalizationManager.Instance != null ? LocalizationManager.Instance.LocalizeText(label) : label;
+
+        // A pill's width for its label as shown (translated), measured in the label's own font and size, plus padding.
+        //   max: the room there is — past it the label shrinks (down to 12) instead of running out of the pill.
+        public static float PillWidth(TMP_Text label, string text, float padding, float min = 0, float max = 9999)
+        {
+            float need = Mathf.Ceil(label.GetPreferredValues(Shown(text)).x) + padding;
+            if (need > max)
+            {
+                label.fontSizeMax = label.fontSize;
+                label.fontSizeMin = Mathf.Min(12, label.fontSize);
+                label.enableAutoSizing = true;
+            }
+            return Mathf.Clamp(need, min, max);
         }
 
         // One line that shrinks (down to `min`) instead of wrapping.

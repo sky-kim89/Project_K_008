@@ -14,6 +14,12 @@ namespace SoulMercenaries
         public int Level = 1;        // the level it comes at (grade, guild, its own luck: SoulCampaign.HireLevel), every pick already made
         public SoulCampaign Campaign; // who makes those picks (the cards it draws)
         public int Seed;           // the company's: makes this one its own (SoulMercenary.Vary; 0: as the data says)
+        // 경력 용병 (SoulCareer, guild Lv.10 on): a career talent at a level, and passives known on top of its picks
+        // (which ones: drawn from its seed, so the preview is the hire). Both are in the price.
+        public SoulTalentData Career;
+        public int CareerTier, Extras;
+        // 숨은 재능 (전승, SoulCampaign.RollHidden): a talent its job never has, at Lv.1 — very rare, never in the price.
+        public SoulTalentData Hidden;
         SoulMercenary preview;
 
         public SoulStyleRarity Rarity => Recruit != null ? Recruit.Rarity : SoulStyleRarity.Normal;
@@ -31,6 +37,9 @@ namespace SoulMercenaries
             if (Level > 1) hero.RestoreProgress(Level, 0, Level - 1, 0, 0);
             SoulHireStyles.Apply(hero, Recruit, rules);
             if (Seed != 0) hero.Vary(Seed ^ SoulMercenary.Hash(Name), rules);
+            if (Career != null && CareerTier > 0) hero.GrantTalent(Career, CareerTier);
+            if (Hidden != null) { hero.GrantTalent(Hidden, 1); hero.Rebuild(rules); }
+            if (Extras > 0 && Campaign != null) Campaign.GrantExtraPassives(hero, Extras, new System.Random(Seed ^ SoulMercenary.Hash(Name) ^ 0x3c9e));
             // the levels it comes with, picked already: the same cards each time, so the one on the list is the one hired
             if (Campaign != null && hero.PendingLevels > 0) Campaign.AutoPick(hero, new System.Random(Seed ^ SoulMercenary.Hash(Name) ^ 0x7a1d));
             return hero;
@@ -83,6 +92,9 @@ namespace SoulMercenaries
         public int JobBundles = SoulLegacy.BundleCount;
         public bool JobOpen(string job) => SoulLegacy.BundleOf(job) <= JobBundles;
         public bool BookOpen(SoulActiveSkillData book) => SoulLegacy.BookOpen(book, JobBundles);
+        // 전승: the difficulties cleared before this company was founded (0–3, SoulLegacy.MaxLegacy) — one past the
+        // job bundles' first for a new game; nothing for a company made outside one (tests, studies keep the base game).
+        public int Legacy;
         // For views: does falling in the dungeon kill for good in the game being played (a sandbox run: yes)?
         public static bool DeathIsFinal => Current == null || Current.Permadeath;
         // The boss portal is a training hall (user 2026-12-05): nobody dies there, at 최상 too — the fallen come home hurt.
@@ -138,10 +150,12 @@ namespace SoulMercenaries
         public static SoulCampaign Empty(SoulVillageData data, ItemData wallet = null) => new SoulCampaign(data, wallet, System.Environment.TickCount & int.MaxValue);
 
         // founding: the starting mercenaries are drawn at the 창단 table (SoulCampaignFounding) instead of the founders.
-        public SoulCampaign(SoulVillageData data, int seed, ItemData wallet = null, bool founding = false, int jobBundles = 0)
+        // tutorial (said yes on 새 게임): a sound first table (TutorialTable) and the 던전 탐사 notice taken; without it the
+        // company starts with no notice taken.
+        public SoulCampaign(SoulVillageData data, int seed, ItemData wallet = null, bool founding = false, int jobBundles = 0, bool tutorial = false)
         {
             Data = data ?? throw new ArgumentNullException(nameof(data));
-            if (jobBundles > 0) JobBundles = Mathf.Clamp(jobBundles, 1, SoulLegacy.BundleCount);
+            if (jobBundles > 0) { JobBundles = Mathf.Clamp(jobBundles, 1, SoulLegacy.BundleCount); Legacy = Mathf.Clamp(JobBundles - 1, 0, SoulLegacy.MaxLegacy); }
             random = new System.Random(seed);
             WorldSeed = seed;
             Wallet = wallet ?? new ItemData();
@@ -151,10 +165,14 @@ namespace SoulMercenaries
             foreach (var supply in SoulSupplies.All) SetAmount(supply.Item, 0);
             Potions = data.StartingPotions;
             foreach (var start in StartingSupplies) SetAmount(SoulSupplies.Get(start.id).Item, start.count);
-            foreach (var building in data.Buildings) Levels[building.Kind] = building.StartLevel;
+            foreach (var building in data.Buildings) Levels[building.Kind] = building.Kind == SoulBuildingKind.FlagStand ? 0 : building.StartLevel; // 깃발대: after the first wave (OpenFlagStand)
             var (front, back) = SoulGuildNames.Roll(new System.Random(seed ^ 0x6d1f));
             GuildName = SoulGuildNames.Of(front, back);
-            if (founding) BeginFounding();
+            if (founding)
+            {
+                BeginFounding();
+                if (tutorial) TutorialTable();
+            }
             else
             {
                 // no founding table (tests, a village opened without a save): the first of the starting jobs
@@ -165,7 +183,7 @@ namespace SoulMercenaries
             RefreshOffers();
             RefreshBoard();
             RollShopGoods();
-            Active.Add(StarterQuest());
+            if (tutorial) Active.Add(StarterQuest());
             BeginDayResult();
         }
 
@@ -246,7 +264,15 @@ namespace SoulMercenaries
             var pool = new List<SoulRecruitData>();
             foreach (var entry in Data.Recruits)
                 if (entry != null && entry.Template != null && !taken.Contains(entry.DisplayName) && (church || !IsPriest(entry)) && HireOpen(entry) && JobOpen(entry.Job)) pool.Add(entry);
-            for (int i = pool.Count - 1; i > 0; i--) { int j = random.Next(i + 1); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+            if (Legacy > 0)
+            {
+                // 전승: 정예·전설 a little likelier to come first (each draws a time to arrive; a higher weight, sooner)
+                var arrives = new Dictionary<SoulRecruitData, double>();
+                foreach (var entry in pool) arrives[entry] = -Math.Log(1 - random.NextDouble()) / SoulLegacy.HireWeight(entry.Rarity, Legacy);
+                pool.Sort((a, b) => arrives[a].CompareTo(arrives[b]));
+            }
+            else
+                for (int i = pool.Count - 1; i > 0; i--) { int j = random.Next(i + 1); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
             int wanted = (2 + Level(SoulBuildingKind.Guild)) * OffersPer + ExtraOffers;
             int count = Mathf.Min(pool.Count, wanted);
             // a mix of jobs: one of each (in the shuffled order) comes first, then whoever else
@@ -299,6 +325,65 @@ namespace SoulMercenaries
                     GearGrade = Mathf.Clamp(Level(SoulBuildingKind.Guild), 1, 3),
                     Level = Mathf.Clamp(1 + Mathf.Max(0, Level(SoulBuildingKind.Guild) - 1) / 2 + luck, 1, SoulMercenary.MaxLevel),
                 });
+                RollCareer(Offers[Offers.Count - 1]);
+                RollHidden(Offers[Offers.Count - 1]);
+            }
+        }
+
+        // 숨은 재능 (전승, from the first clear): very rarely a person is born with a weapon, magic or body talent that
+        // neither its job nor its own kit has (검사 with 원소 마법) — the common skills of it open to it then. Always the
+        // same for that person in this company (its seed), so the save keeps nothing.
+        public void RollHidden(SoulHireOffer offer)
+        {
+            offer.Hidden = null;
+            float chance = SoulLegacy.HiddenTalentChance(Legacy);
+            if (chance <= 0 || Data.AllTalents == null || offer.Template == null) return;
+            var dice = new System.Random(WorldSeed ^ SoulMercenary.Hash(offer.Name) ^ 0x1d7f);
+            if (dice.NextDouble() >= chance) return;
+            var race = offer.Recruit != null && offer.Recruit.Race != null ? offer.Recruit.Race : offer.Template.Race;
+            bool Has(SoulTalentGrant[] grants, SoulTalentData talent) => grants != null && Array.Exists(grants, g => g.Talent == talent);
+            var open = new List<SoulTalentData>();
+            foreach (var talent in Data.AllTalents)
+            {
+                if (talent == null || talent.Innate || talent.MaxTier == 0 || talent.Kind > SoulTalentKind.Body
+                    || !string.IsNullOrEmpty(talent.JobOnly) || !string.IsNullOrEmpty(talent.RaceOnly)) continue;
+                if (Has(offer.Template.Talents, talent) || Array.IndexOf(offer.Template.FavoredTalents ?? Array.Empty<SoulTalentData>(), talent) >= 0
+                    || (offer.Recruit != null && Has(offer.Recruit.Talents, talent))) continue;
+                if (race != null && (Has(race.Talents, talent) || Array.IndexOf(race.ForbiddenTalents ?? Array.Empty<SoulTalentData>(), talent) >= 0)) continue;
+                open.Add(talent);
+            }
+            if (open.Count > 0) offer.Hidden = open[dice.Next(open.Count)];
+        }
+
+        // 경력 용병: from guild Lv.10 on (the company's level, SoulCareer.GuildLevelFrom), some candidates come with a career
+        // talent (Lv.1–3) and 0–3 passives on top, at a price for each. Always the same for that person in this company.
+        public void RollCareer(SoulHireOffer offer)
+        {
+            offer.Career = null; offer.CareerTier = 0; offer.Extras = 0;
+            if (GuildLevel < SoulCareer.GuildLevelFrom || Data.AllTalents == null) return;
+            var careers = new List<SoulTalentData>();
+            foreach (var talent in Data.AllTalents) if (talent != null && talent.Kind == SoulTalentKind.Career) careers.Add(talent);
+            if (careers.Count == 0) return;
+            var dice = new System.Random(WorldSeed ^ SoulMercenary.Hash(offer.Name) ^ 0x6ca1);
+            if (dice.NextDouble() >= SoulCareer.Chance) return;
+            offer.Career = careers[dice.Next(careers.Count)];
+            offer.CareerTier = Mathf.Min(offer.Career.MaxTier, 1 + SoulCareer.Pick(dice, SoulCareer.TierWeights));
+            offer.Extras = SoulCareer.Pick(dice, SoulCareer.ExtraWeights);
+            offer.Price += SoulCareer.Price(offer.CareerTier, offer.Extras);
+        }
+
+        // Passives a hire already knows besides its picks (경력 용병): of those its level-ups could offer (its job's and the
+        // common ones), drawn by `dice`; fewer when not that many are open to it.
+        public void GrantExtraPassives(SoulMercenary hero, int count, System.Random dice)
+        {
+            var open = new List<SoulPassiveSkillData>();
+            foreach (var passive in Data.TrainingPassives)
+                if (CanLearn(hero, passive) && LevelSkill(hero, passive)) open.Add(passive);
+            for (int i = 0; i < count && open.Count > 0; i++)
+            {
+                int at = dice.Next(open.Count);
+                hero.LearnPassive(open[at]);
+                open.RemoveAt(at);
             }
         }
 
@@ -325,6 +410,8 @@ namespace SoulMercenaries
             offer.Seed = WorldSeed;
             offer.Level = HireLevel(entry);
             offer.Campaign = this;
+            RollCareer(offer);
+            RollHidden(offer);
             return offer;
         }
 
@@ -849,11 +936,15 @@ namespace SoulMercenaries
 
         public static readonly SoulBlessing[] Blessings =
         {
-            new SoulBlessing { Id = "life", Name = "생명의 가호", Description = "다음 출정 동안 최대 HP +20", Cost = 80, ChurchLevel = 1,
+            // One blessing a day, on every party that leaves that day (user 2026-12-12: was the next party only), so it costs more (×2.5, then ×1.5 more the same day).
+            new SoulBlessing { Id = "life", Name = "생명의 가호", Description = "오늘 출정하는 모든 파티: 최대 HP +20", Cost = 300, ChurchLevel = 1,
                 Bonuses = new[] { new SoulStatBonus { Stat = StatType.MaxHp, Value = 20 } } },
-            new SoulBlessing { Id = "breath", Name = "숨결의 가호", Description = "다음 출정 동안 최대 스태미나 +20, 스태미나 재생 +1", Cost = 100, ChurchLevel = 2,
+            new SoulBlessing { Id = "breath", Name = "숨결의 가호", Description = "오늘 출정하는 모든 파티: 최대 스태미나 +20, 스태미나 재생 +1", Cost = 375, ChurchLevel = 2,
                 Bonuses = new[] { new SoulStatBonus { Stat = StatType.MaxStamina, Value = 20 }, new SoulStatBonus { Stat = StatType.StaminaRegen, Value = 1 } } },
-            new SoulBlessing { Id = "courage", Name = "용기의 가호", Description = "다음 출정 동안 정신력 +5 (공포에 강해짐)", Cost = 140, ChurchLevel = 3,
+            // 이동 속도 (user 2026-12-12): walking pace no longer grows with 민첩, so the church sells a little for one trip (≈ +9%).
+            new SoulBlessing { Id = "swift", Name = "신속의 가호", Description = "오늘 출정하는 모든 파티: 이동 속도 +0.3", Cost = 450, ChurchLevel = 2,
+                Bonuses = new[] { new SoulStatBonus { Stat = StatType.MoveSpeed, Value = .3f } } },
+            new SoulBlessing { Id = "courage", Name = "용기의 가호", Description = "오늘 출정하는 모든 파티: 정신력 +5 (공포에 강해짐)", Cost = 525, ChurchLevel = 3,
                 Bonuses = new[] { new SoulStatBonus { Stat = StatType.Will, Value = 5 } } },
         };
 
@@ -867,13 +958,13 @@ namespace SoulMercenaries
 
         // "최대 HP +25 · …" at this church's level.
         public string BlessingText(SoulBlessing blessing)
-            => string.Join(" · ", System.Array.ConvertAll(BlessingBonuses(blessing), b => $"{SoulStatRules.CombatName(b.Stat)} {SoulDescribe.FineSigned(b.Stat, b.Value)}"));
+            => string.Join(" · ", System.Array.ConvertAll(BlessingBonuses(blessing), b => $"{SoulDescribe.StatName(Rules, b.Stat)} {SoulDescribe.FineSigned(b.Stat, b.Value)}"));
 
         public bool Bless(SoulBlessing blessing)
         {
             if (Level(SoulBuildingKind.Church) < blessing.ChurchLevel || Blessing != null || !Spend(blessing.Cost)) return false;
             Blessing = blessing;
-            Changed($"{blessing.Name}를 받았습니다 — 다음 출정에 적용");
+            Changed($"{blessing.Name}를 받았습니다 — 오늘 출정하는 모든 파티에 적용");
             return true;
         }
 

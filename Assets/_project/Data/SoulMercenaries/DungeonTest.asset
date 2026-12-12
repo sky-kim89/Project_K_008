@@ -85,6 +85,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0b527e16bd647d24dafe963188f8772e, type: 2}
   - {fileID: 11400000, guid: b0c91aaedd804e541890be2668b545b6, type: 2}
   - {fileID: 11400000, guid: cebfa9997228f814daeb8c8d3c662cb1, type: 2}
+  - {fileID: 11400000, guid: 051c06d236158ed48843fb6f01ec0064, type: 2}
+  - {fileID: 11400000, guid: 17c09f41f3131164082a501b3db02f01, type: 2}
+  - {fileID: 11400000, guid: ad988601eafe2e34f80818413a5f6fc3, type: 2}
+  - {fileID: 11400000, guid: 08fa7be58a987c04795e530aeaa2a0cb, type: 2}
+  - {fileID: 11400000, guid: 605e14810a6b02c4dad91a803d0b09e0, type: 2}
+  - {fileID: 11400000, guid: 1d97586b46fa41147abbaf372a255070, type: 2}
+  - {fileID: 11400000, guid: 1f393dfa7079e22499d5cc6839585efa, type: 2}
+  - {fileID: 11400000, guid: 17698c68c8b893542975388e929bd0fb, type: 2}
   BossGatesExit: 1
   LootTable: []
   BossLoot: []

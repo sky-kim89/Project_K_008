@@ -24,7 +24,9 @@ namespace SoulMercenaries
         Dash,
         // found gear falling to the floor (Point; Critical: the guild's 장비 자동 습득 took it at once) · picked up (Actor: who
         // put it on, none: into the bag; Point: where it lay)
-        GearDrop, GearPick }
+        GearDrop, GearPick,
+        // a buff scroll read from the pouch (Actor: the reader; Label: the scroll's id) — the party lights up in its colour
+        ScrollRead }
     // A skill's picture (SkillFx): where it lands, each one it touches, and a link from one to the next (a chain).
     public enum SoulFxPhase { Land, Victim, Link, Approach }
 
@@ -297,12 +299,20 @@ namespace SoulMercenaries
         // past the reference party (Lv45, training 5, souls: ×1.66 to Lv50, training 20, refined souls, every guild
         // ability) — floor 8 all of it, floor 7 half, floor 6 a quarter.
         public const float DeepGrowth = .66f;
-        public static float MonsterPower(int floor)
+        // Guardians (bosses) keep this hand-tuned curve.
+        public static float GuardianPower(int floor)
         {
             int f = Mathf.Clamp(floor, 1, MaxFloors);
             float share = f >= BaseFloors ? 1f : f == BaseFloors - 1 ? .5f : f == BaseFloors - 2 ? .25f : 0f;
             return FloorPower(f) * (1 + DeepGrowth * share);
         }
+        // Every other monster (user 2026-12-12: floor-1 blows read 1 against any armour): floor 1 starts FirstFloorLift above
+        // the guardians' curve — about 60% of a Lv1 mercenary's HP and attack — and the lift shrinks floor by floor to none
+        // on floor 8, which keeps its old strength (floors 9–10 too).
+        public const float FirstFloorLift = 1.4f;
+        public static float EarlyLift(int floor)
+            => Mathf.Pow(FirstFloorLift, (float)(BaseFloors - Mathf.Clamp(floor, 1, BaseFloors)) / (BaseFloors - 1));
+        public static float MonsterPower(int floor) => GuardianPower(floor) * EarlyLift(floor);
         // A kill's experience by floor. User 2026-11-15 (levels came too fast, late on above all): 75% of the old ×1.9
         // a floor on floor 1, ×1.67 a floor after it — about half by floor 4, 30% on floor 8.
         public const float FloorExperienceStart = .75f, FloorExperienceGrowth = 1.67f;
@@ -457,7 +467,7 @@ namespace SoulMercenaries
         // A floor with an existing party (recruited, or carried down from the floor above): everyone starts rested.
         // challenge: a floor of the boss portal (its own hall, never the day's dungeon: `day` is the parties that went in together).
         public SoulDungeonSession(SoulDungeonData dungeon, SoulStatRules rules, IEnumerable<SoulMercenary> party, int seed, int floor, int preservationItems = 1, SoulDungeonDay day = null,
-            bool challenge = false, SoulWavePlan wave = null)
+            bool challenge = false, SoulWavePlan wave = null, SoulLayout layout = null)
         {
             Challenge = challenge;
             WavePlan = wave;
@@ -475,7 +485,7 @@ namespace SoulMercenaries
             Day = day;
             Shared = day != null ? day.FloorAt(Floor) : new SharedFloor(); // (the boss portal: the hall of the parties that went in together)
             bool fresh = Shared.Layout == null;
-            Layout = !fresh ? Shared.Layout : challenge ? SoulDungeonGenerator.Arena(dungeon, Floor) : wave != null ? SoulDungeonGenerator.Siege(dungeon, Floor, wave, seed)
+            Layout = !fresh ? Shared.Layout : layout != null ? layout : challenge ? SoulDungeonGenerator.Arena(dungeon, Floor) : wave != null ? SoulDungeonGenerator.Siege(dungeon, Floor, wave, seed)
                 : dungeon.Procedural ? SoulDungeonGenerator.Generate(dungeon, seed, Floor) : SoulDungeonGenerator.FromData(dungeon);
             Map = fresh ? new SoulMap(Layout.Rows) : Shared.Map;
             if (!fresh)
@@ -518,7 +528,7 @@ namespace SoulMercenaries
                 var spawn = Layout.Spawns[i];
                 if (spawn.Monster == null) continue;
                 var monster = new SoulMonster(spawn.Monster, Map.Center(spawn.Cell), rules, spawn.Monster.Id + ":" + i,
-                    MonsterPower(Floor) * (spawn.Monster.Guardian ? challenge ? ChallengePower : wave != null ? WaveBossPower(wave.Number) : 1 : 1) * (wave != null ? wave.Power : 1));
+                    (spawn.Monster.Guardian ? GuardianPower(Floor) * (challenge ? ChallengePower : wave != null ? WaveBossPower(wave.Number) : 1) : MonsterPower(Floor)) * (wave != null ? wave.Power : 1));
                 monster.Position = monster.Home = Map.Center(SpawnCell(spawn.Cell, monster.Stats.Radius, taken));
                 monster.Group = spawn.Group;
                 if (spawn.Monster.Guardian) monster.Grant(dungeon.GuardianPassive(Floor)); // control holds a deep boss only briefly
@@ -622,7 +632,7 @@ namespace SoulMercenaries
 
         public bool Command(SoulMercenary hero, Vector2 requested, out Vector2 actual)
         {
-            if (hero != null) forced.Remove(hero);
+            if (hero != null) { forced.Remove(hero); marching.Remove(hero); }
             if (!SetDestination(hero, requested, out actual)) return false;
             if (AutoControl && ordered.Contains(hero))
             {
@@ -634,6 +644,112 @@ namespace SoulMercenaries
         }
 
         public bool Forced(SoulMercenary hero) => forced.Contains(hero);
+
+        // The whole party sent to one point: each to its own spot around it, and they march together — at the slowest
+        // one's pace, whoever gets ahead easing off and waiting (MarchPace) — instead of each running at its own speed.
+        static readonly Vector2[] MarchSpots = { Vector2.zero, new Vector2(-.8f, 0), new Vector2(.8f, 0), new Vector2(0, -.8f), new Vector2(0, .8f), new Vector2(-.8f, .8f), new Vector2(.8f, .8f) };
+        readonly HashSet<SoulMercenary> marching = new HashSet<SoulMercenary>();
+
+        public bool CommandParty(Vector2 point)
+        {
+            marching.Clear(); covers.Clear();
+            int slot = 0;
+            foreach (var member in Mercenaries)
+                if (member.Alive && Command(member, point + MarchSpots[slot++ % MarchSpots.Length], out Vector2 _)) marching.Add(member);
+            return marching.Count > 0;
+        }
+
+        public const float PartyGap = 2.5f, CoverRadius = 7f, ThreatRadius = 4f;
+
+        public bool Marching(SoulMercenary hero) => marching.Contains(hero);
+
+        // Who still marches: alive, still under the order, and untouched — one caught by any status (stun, chill,
+        // poison …) or knocked down is left behind for good: the rest run on without it.
+        void PruneMarch()
+        {
+            marching.RemoveWhere(m => !m.Alive || !HasMoveOrder(m) || m.Disabled || m.Statuses.Count > 0);
+            foreach (var hero in new List<SoulMercenary>(covers.Keys)) if (!marching.Contains(hero)) covers.Remove(hero);
+        }
+
+        // The ones walking in the march: those not turned to cover someone.
+        bool Walking(SoulMercenary member) => marching.Contains(member) && !covers.ContainsKey(member);
+
+        // How far ahead of the last walker this one is, by the way left along each one's route (0: it is the last).
+        float MarchLead(SoulMercenary hero)
+        {
+            float rear = 0, mine = RouteLeft(hero);
+            foreach (var member in marching) if (member == hero || Walking(member)) rear = Mathf.Max(rear, RouteLeft(member));
+            return rear - mine;
+        }
+
+        // The share of its own speed a marching mercenary walks at: the slowest walker's pace, easing off from
+        // PartyGap/2 ahead of the last and stopping at PartyGap (0: it waits). One covering walks at its own.
+        float MarchPace(SoulMercenary hero)
+        {
+            PruneMarch();
+            if (!Walking(hero)) return 1f;
+            float slowest = float.MaxValue;
+            int walkers = 0;
+            foreach (var member in marching) if (Walking(member)) { walkers++; slowest = Mathf.Min(slowest, WalkSpeed(member)); }
+            if (walkers < 2) return 1f;
+            float ease = Mathf.Clamp01((PartyGap - MarchLead(hero)) / (PartyGap * .5f));
+            return Mathf.Clamp01(slowest / Mathf.Max(.1f, WalkSpeed(hero))) * ease;
+        }
+
+        // Covering: one that got ahead (or sees a monster on a walker behind it) turns on the monster threatening the
+        // ones behind — in sight within CoverRadius, within ThreatRadius of a walker behind it, one already on them
+        // first — and fights it with its usual skills and blows until it is dead, gone or no longer near a walker; then
+        // it walks its order again. The walkers do not wait for it.
+        readonly Dictionary<SoulMercenary, SoulMonster> covers = new Dictionary<SoulMercenary, SoulMonster>();
+
+        bool Threat(SoulMonster monster, SoulMercenary hero, float mine, bool behindOnly)
+        {
+            foreach (var member in marching)
+                if (member != hero && Walking(member) && (!behindOnly || RouteLeft(member) > mine)
+                    && (monster.Position - member.Position).sqrMagnitude <= ThreatRadius * ThreatRadius) return true;
+            return false;
+        }
+
+        SoulMonster MarchCover(SoulMercenary hero)
+        {
+            PruneMarch();
+            if (!marching.Contains(hero)) return null;
+            if (covers.TryGetValue(hero, out var kept))
+            {
+                if (kept.Alive && !kept.Invulnerable && (kept.Position - hero.Position).sqrMagnitude <= (CoverRadius + 2) * (CoverRadius + 2)
+                    && Threat(kept, hero, 0, false)) return kept;
+                covers.Remove(hero);
+            }
+            float mine = RouteLeft(hero);
+            bool ahead = MarchLead(hero) >= PartyGap * .5f;
+            SoulMonster best = null;
+            float bestScore = float.MaxValue;
+            foreach (var monster in Monsters)
+            {
+                if (!monster.Alive || monster.Invulnerable || (monster.Position - hero.Position).sqrMagnitude > CoverRadius * CoverRadius) continue;
+                if (!Threat(monster, hero, mine, true)) continue;
+                bool onThem = monster.CurrentTarget is SoulMercenary prey && prey != hero && Walking(prey) && RouteLeft(prey) > mine;
+                if (!ahead && !onThem) continue;
+                float score = Vector2.Distance(monster.Position, hero.Position) - (onThem ? 100 : 0);
+                if (score < bestScore && Map.Sight(hero.Position, monster.Position)) { bestScore = score; best = monster; }
+            }
+            if (best != null) covers[hero] = best;
+            return best;
+        }
+
+        // How far it still has to walk along its planned route (straight to its destination while none is planned).
+        float RouteLeft(SoulMercenary hero)
+        {
+            var goal = destinations[hero];
+            if (!routes.TryGetValue(hero, out var route) || !route.Valid || route.Step >= route.Path.Points.Count) return Vector2.Distance(hero.Position, goal);
+            var points = route.Path.Points;
+            float left = Vector2.Distance(hero.Position, points[route.Step]);
+            for (int i = route.Step + 1; i < points.Count; i++) left += Vector2.Distance(points[i - 1], points[i]);
+            return left + Vector2.Distance(points[points.Count - 1], goal);
+        }
+
+        // Only reaching its own destination ends an order: a step out of an area or a chase while covering does not.
+        bool OwnGoal(SoulMercenary hero, Vector2 goal) => !destinations.TryGetValue(hero, out var own) || (own - goal).sqrMagnitude < .01f;
 
         public const float ArriveDistance = .3f;
         bool Arrived(SoulMercenary hero) => Vector2.Distance(hero.Position, destinations[hero]) <= ArriveDistance;
@@ -852,9 +968,12 @@ namespace SoulMercenaries
 
         public IReadOnlyList<Vector2> Route(SoulMercenary hero) => routes[hero].Path.Points;
 
+        int careerStanding = -1; // the living at the last tick (선봉장 마스터)
+
         public void Tick(float deltaTime)
         {
             if (Finished || Defeated || Recalled) return;
+            if (WipeHeld) { if (!AskOnWipe) AnswerWipe(false); return; } // waiting for the player's answer (watched only)
             float dt = Mathf.Clamp(deltaTime, 0, .05f);
             if (!Duel && !Wave)
                 foreach (var hero in Mercenaries) if (hero.Alive) SoulCondition.Explore(hero, dt, Perks.ConditionSpend);
@@ -866,7 +985,12 @@ namespace SoulMercenaries
             if (host) { Shared.RefreshHeroes(); clock += dt; }
             beat += dt;
             GatherNearby(host);
+            bool wasFighting = partyFighting;
             partyFighting = PartyInCombat();
+            int standing = 0;
+            foreach (var hero in Mercenaries) if (hero.Alive) standing++;
+            SoulCareer.Watch(Mercenaries, partyFighting, wasFighting, careerStanding < 0 ? standing : careerStanding, standing); // 경력 재능: a new fight, a comrade down
+            careerStanding = standing;
             WatchStalledFight(dt);
             // Stamina: rest > out of combat > fight. Camping restores on top of this (Rest).
             float staminaScale = partyFighting ? CombatStaminaRegen : Resting || Camping > 0 ? RestStaminaRegen : 1f;
@@ -970,11 +1094,11 @@ namespace SoulMercenaries
                     }
             TickRetreat(dt);
             TickAvoidance(dt);
-            if (Mercenaries.TrueForAll(hero => !hero.Alive)) { Defeated = true; Log("용병단이 전멸했습니다."); }
+            if (Mercenaries.TrueForAll(hero => !hero.Alive)) { if (HoldWipe()) WipeHeld = true; else Wipe(); }
             else if (!Duel && !Challenge && ExitOpen && Mercenaries.Exists(Leaving)) Finish();
             SettleActions(dt);
             SettlePoses();
-            for (int i = feed; i < CombatEvents.Count; i++) { SoulTripTally.Count(CombatEvents[i], TallyOf, Floor); if (Duel) CountDuel(CombatEvents[i]); }
+            for (int i = feed; i < CombatEvents.Count; i++) { SoulTripTally.Count(CombatEvents[i], TallyOf, Floor); CreditSupport(CombatEvents[i]); if (Duel) CountDuel(CombatEvents[i]); }
             SoulMeter.Feed = null;
         }
 
@@ -1571,18 +1695,16 @@ namespace SoulMercenaries
         // Per floor below the first: a named pattern's area grows 4% and its wind-up shrinks 3% (floor 8: +28%, −21%).
         public const float TelegraphReachPerFloor = .04f, TelegraphHastePerFloor = .03f;
 
-        // Patterns go strictly in order (a boss is readable): the next one starts once its target is in range
-        // and the rest after the previous hit is over; in between the caster fights normally.
-        // A list whose patterns carry a Worth is weighed instead (기여도, SoulBossChoice.cs).
+        // The next pattern is weighed when the rest after the previous hit is over (SoulBossChoice.cs: what it would
+        // catch, where the party stands, who has done the most to it); in between the caster fights normally.
         bool StartTelegraph(SoulMonster caster, SoulCombatant target)
         {
             var list = caster.Rotation;
             if (list == null || list.Length == 0 || caster.Cooldown > 0) return false;
             if (telegraphRest.TryGetValue(caster, out float rest) && rest > 0) return false;
             telegraphTurn.TryGetValue(caster, out int turn);
-            bool chosen = Chooses(list);
-            var data = chosen ? ChoosePattern(caster, list, turn, ref target) : list[turn % list.Length];
-            if (data == null) { if (!chosen) telegraphTurn[caster] = turn + 1; return false; }
+            var data = ChoosePattern(caster, list, turn, ref target);
+            if (data == null) return false;
             if (data.Action != null)
             {
                 if (Vector2.Distance(caster.Position, target.Position) > data.TriggerRange + target.Stats.Radius) return false;
@@ -1690,12 +1812,20 @@ namespace SoulMercenaries
             });
         }
 
+        readonly List<SoulCombatant> restKeys = new List<SoulCombatant>(); // (TickTelegraphs: the keys, without a new list a tick)
+
         void TickTelegraphs(float dt)
         {
             if (telegraphRest.Count > 0)
-                foreach (var unit in new List<SoulCombatant>(telegraphRest.Keys)) telegraphRest[unit] = Mathf.Max(0, telegraphRest[unit] - dt * SoulCombat.Tempo(unit));
+            {
+                restKeys.Clear(); restKeys.AddRange(telegraphRest.Keys);
+                foreach (var unit in restKeys) telegraphRest[unit] = Mathf.Max(0, telegraphRest[unit] - dt * SoulCombat.Tempo(unit));
+            }
             if (evadeRest.Count > 0)
-                foreach (var unit in new List<SoulCombatant>(evadeRest.Keys)) evadeRest[unit] = Mathf.Max(0, evadeRest[unit] - dt);
+            {
+                restKeys.Clear(); restKeys.AddRange(evadeRest.Keys);
+                foreach (var unit in restKeys) evadeRest[unit] = Mathf.Max(0, evadeRest[unit] - dt);
+            }
             for (int i = Telegraphs.Count - 1; i >= 0; i--)
             {
                 var t = Telegraphs[i];
@@ -1882,7 +2012,7 @@ namespace SoulMercenaries
         static float Blow(SoulCombatant unit, SoulTelegraph t)
         {
             float raw = t.Hit.Raw * (t.Hits > 1 ? .6f * t.Hits : 1);
-            return Mathf.Max(1, raw - (t.Hit.School == SoulDamageSchool.Physical ? unit.Stats.Total(StatType.Armor) : 0));
+            return DamageMath.AfterArmor(raw, unit.Stats.Total(StatType.Armor));
         }
 
         // Staying in the area on purpose. A monster: only a light blow. A mercenary: as its 방어 style and how well it
@@ -2241,6 +2371,8 @@ namespace SoulMercenaries
                 int useful = SoulItemRules.UsefulGrade(Floor);
                 bool plain = source == SoulDropSource.Monster || source == SoulDropSource.Elite;
                 int min = PityCount >= PityAt ? Mathf.Min(SoulItemRules.MaxGrade, useful + 1) : plain ? 1 : useful;
+                // 보물 사냥꾼 마스터: now and then a grade above what the floor gives
+                if (SoulCareer.RareFind(Mercenaries) && random.NextDouble() < SoulCareer.RareFindChance) min = Mathf.Max(min, Mathf.Min(SoulItemRules.MaxGrade, useful + 1));
                 var item = SoulItemRules.Roll(pool, Floor, source, PartyBest(StatType.Luck), random, min, WantedWeight, plain);
                 if (item == null) continue;
                 contents.Add(item);
@@ -2520,12 +2652,20 @@ namespace SoulMercenaries
                 actor.Action = actor.DownTime > 0 || control == null ? "다운" : SoulCombat.StatusName(control.Kind);
                 return;
             }
-            // The player's order under automatic control: straight there, nothing on the way (Command)
+            // The player's order under automatic control: straight there, nothing on the way (Command) — except one
+            // ahead in a party march, which covers the ones behind while it eases off (MarchCover)
+            bool covering = false;
             if (actor is SoulMercenary obeying && forced.Contains(obeying))
             {
-                actor.CurrentTarget = null;
-                Navigate(actor, destinations[obeying], dt, 1f, "이동 명령", free: true);
-                return;
+                if (TryEvade(actor, dt)) return; // an area coming down: out of it first (walk, roll, dodge), then on
+                var cover = MarchCover(obeying);
+                if (cover == null)
+                {
+                    actor.CurrentTarget = null;
+                    Navigate(actor, destinations[obeying], dt, 1f, "이동 명령", free: true);
+                    return;
+                }
+                target = cover; seen = true; covering = true;
             }
             // Telegraphed patterns: a caster winding one up stands still; a mercenary inside a red area gets out
             // first (ahead of orders and attacks); a monster with patterns starts its next one when in range.
@@ -2550,7 +2690,7 @@ namespace SoulMercenaries
             // Walking home in a retreat: no blows on the way (a blow costs stamina and time — the one who turned to
             // shoot fell behind and died); only a hero caught (Stand) or holding the fight (no order) fights. One that
             // stands waiting for the last (Pace) loses no ground by it: it hits what is in reach from where it stands.
-            bool waiting = mover != null && ordered.Contains(mover) && Retreating && !standing && Pace(mover) <= 0;
+            bool waiting = covering || mover != null && ordered.Contains(mover) && Retreating && !standing && Pace(mover) <= 0;
             if (mover != null && ordered.Contains(mover) && Retreating && !standing && !waiting)
             {
                 actor.CurrentTarget = null;
@@ -2561,7 +2701,7 @@ namespace SoulMercenaries
             }
             actor.CurrentTarget = target;
             if (target != null && (target.Position - actor.Position).sqrMagnitude > 1e-4f) actor.Facing = (target.Position - actor.Position).normalized;
-            bool marching = mover != null && ordered.Contains(mover);
+            bool marching = mover != null && ordered.Contains(mover) && !covering; // covering: it fights like any other (chases, kites)
             // A ranged/support leader fights first and moves after (its safety comes first); the order waits.
             if (marching && !waiting && mover == Leader && (mover.Role == SoulRole.Ranged || mover.Role == SoulRole.Support) && target != null) marching = false;
             // The leader waits for whoever fell behind (a slow walker, one still finishing a fight) before it walks on:
@@ -3275,8 +3415,10 @@ namespace SoulMercenaries
         void TickPauses(float dt)
         {
             if (pauses.Count == 0) return;
-            foreach (var key in new List<(SoulCombatant, SoulStyleAxis)>(pauses.Keys)) pauses[key] -= dt;
+            pauseKeys.Clear(); pauseKeys.AddRange(pauses.Keys);
+            foreach (var key in pauseKeys) pauses[key] -= dt;
         }
+        readonly List<(SoulCombatant, SoulStyleAxis)> pauseKeys = new List<(SoulCombatant, SoulStyleAxis)>();
 
         // A mercenary's way in comes from its position; its movement patterns only add their touch (a rush stays a
         // rush, 치고 빠지기 still steps back after a shot).
@@ -4155,16 +4297,31 @@ namespace SoulMercenaries
         }
 
         // Soft body collision: overlapping units drift apart each tick, the lighter one moves more.
+        // Sweep along x (bodies sorted by it): a pair further apart in x than their two radii cannot touch, so each
+        // body only looks at the few next to it instead of everyone. Two monsters are pushed apart by the floor's host
+        // alone (it is the one moving them): every party on a wave's field used to push the whole horde once more.
+        readonly List<SoulCombatant> bodies = new List<SoulCombatant>();
+        readonly List<float> bodyX = new List<float>();
+        static readonly Comparison<SoulCombatant> ByX = (a, b) => a.Position.x.CompareTo(b.Position.x);
+
         void Separate()
         {
-            var bodies = new List<SoulCombatant>();
+            bodies.Clear();
             foreach (var hero in Mercenaries) if (hero.Alive) bodies.Add(hero);
             foreach (var monster in opponents) if (monster.Alive && !monster.Invulnerable) bodies.Add(monster);
+            if (bodies.Count < 2) return;
+            bodies.Sort(ByX);
+            bodyX.Clear();
+            float widest = 0;
+            foreach (var body in bodies) { bodyX.Add(body.Position.x); widest = Mathf.Max(widest, body.Stats.Radius); }
+            bool host = Hosting;
             for (int i = 0; i < bodies.Count; i++)
                 for (int j = i + 1; j < bodies.Count; j++)
                 {
                     var a = bodies[i];
+                    if (bodyX[j] - bodyX[i] >= a.Stats.Radius + widest + .05f) break;
                     var b = bodies[j];
+                    if (!host && a is SoulMonster && b is SoulMonster) continue;
                     Vector2 delta = b.Position - a.Position;
                     float distance = delta.magnitude, minimum = a.Stats.Radius + b.Stats.Radius;
                     if (distance >= minimum) continue;
@@ -4596,6 +4753,19 @@ namespace SoulMercenaries
             if (routes.TryGetValue(unit, out var route)) route.Valid = false;
         }
 
+        // FoesOf(actor).Exists(alive and within radius + its body) without making the list.
+        bool AnyFoeWithin(SoulCombatant actor, Vector2 point, float radius)
+        {
+            if (HeroSide(actor))
+            {
+                foreach (var foe in opponents) if (foe.Alive && Vector2.Distance(foe.Position, point) <= radius + foe.Stats.Radius) return true;
+                return false;
+            }
+            foreach (var foe in Shared.Heroes) if (foe.Alive && Vector2.Distance(foe.Position, point) <= radius + foe.Stats.Radius) return true;
+            foreach (var raised in Minions) if (raised.Alive && Vector2.Distance(raised.Position, point) <= radius + raised.Stats.Radius) return true;
+            return false;
+        }
+
         List<SoulCombatant> FoesOf(SoulCombatant actor)
         {
             var foes = new List<SoulCombatant>();
@@ -4779,7 +4949,8 @@ namespace SoulMercenaries
                 if (kind == SoulFieldKind.Spirit) { TickSpirit(field, dt); continue; }
                 if (kind == SoulFieldKind.Trap)
                 {
-                    // springs on the first foe that steps in: everyone within it is caught
+                    // springs on the first foe that steps in: everyone within it is caught (looked for without a list a tick)
+                    if (!AnyFoeWithin(field.Owner, field.Position, field.Radius)) continue;
                     var caught = FoesOf(field.Owner).FindAll(foe => foe.Alive && Vector2.Distance(foe.Position, field.Position) <= field.Radius + foe.Stats.Radius);
                     if (caught.Count == 0) continue;
                     float raw = SkillRaw(field.Owner, field.Skill);
@@ -4929,11 +5100,12 @@ namespace SoulMercenaries
             Vector2 direction = line / length;
             SoulCombatant best = null;
             float bestAlong = float.MaxValue, bestChance = 0;
-            var allies = new List<SoulCombatant>();
-            if (Duel && Rival != null && target is SoulMercenary other && Rival.Mercenaries.Contains(other)) allies.AddRange(Rival.Mercenaries);
-            else if (target is SoulMercenary) allies.AddRange(Mercenaries); else allies.AddRange(nearby);
-            foreach (var ally in allies)
+            // (read in place: a new list of the whole horde for every blow was most of a wave's garbage)
+            IReadOnlyList<SoulCombatant> allies = Duel && Rival != null && target is SoulMercenary other && Rival.Mercenaries.Contains(other) ? Rival.Mercenaries
+                : target is SoulMercenary ? (IReadOnlyList<SoulCombatant>)Mercenaries : nearby;
+            for (int n = 0; n < allies.Count; n++)
             {
+                var ally = allies[n];
                 if (ally == target || !ally.Alive || ally.Disabled) continue;
                 Vector2 offset = ally.Position - from;
                 float along = Vector2.Dot(offset, direction);
@@ -4963,6 +5135,19 @@ namespace SoulMercenaries
         // damage dealt to a monster builds its hate for the dealer (fading HateFade a second), and the one it hates
         // most weighs up to 1 + HateWeight times. One on the ground is no safer: it cannot dodge or block.
         public const float HateWeight = 2f, HateFade = .06f;
+        // 기여도 beyond damage: a heal on a comrade or a blow kept off one (막기, 대신 맞기, 보호막) earns this much 위협도
+        // a point with every monster already fighting the party nearby (HateReach) — a healer or a guard draws eyes too.
+        public const float SupportHate = .5f, HateReach = 12f;
+
+        void CreditSupport(SoulCombatEvent evt)
+        {
+            if (evt.Kind != SoulEventKind.Heal && evt.Kind != SoulEventKind.Prevent || evt.Amount <= 0) return;
+            if (!(evt.Actor is SoulMercenary helper) || !(evt.Target is SoulMercenary)) return;
+            float earned = evt.Amount * SupportHate;
+            foreach (var monster in Monsters)
+                if (monster.Alive && monster.Hate.Count > 0 && (monster.Position - helper.Position).sqrMagnitude <= HateReach * HateReach)
+                    monster.Hate[helper] = (monster.Hate.TryGetValue(helper, out float held) ? held : 0) + earned;
+        }
         SoulMercenary Threatened(SoulCombatant actor, float perception)
         {
             SoulMercenary best = null;
@@ -4974,12 +5159,13 @@ namespace SoulMercenaries
             {
                 if (!hero.Alive) continue;
                 float distance = Vector2.Distance(actor.Position, hero.Position);
-                if (distance >= perception || !Map.Sight(actor.Position, hero.Position)) continue;
+                if (distance >= perception) continue;
                 float threat = Mathf.Max(.2f, hero.Stats.Total(StatType.Threat));
                 // a taunt (threat raised above 1) takes the hate by force: +2 threat is as good as the top dealer's
                 float hated = Mathf.Clamp01((top > 0 && hate.TryGetValue(hero, out float earned) ? earned / top : 0) + Mathf.Max(0, threat - 1) * .5f);
                 float score = distance / (threat * (1 + HateWeight * hated));
-                if (score < bestScore) { bestScore = score; best = hero; }
+                // the ray (the dear part) only for one that would win: the same pick, far fewer rays (a wave asks for every defender)
+                if (score < bestScore && Map.Sight(actor.Position, hero.Position)) { bestScore = score; best = hero; }
             }
             return best;
         }
@@ -5427,7 +5613,7 @@ namespace SoulMercenaries
             if ((goal - actor.Position).sqrMagnitude < .0004f)
             {
                 actor.Action = IdleLabel(actor);
-                if (actor is SoulMercenary there) { ordered.Remove(there); forced.Remove(there); }
+                if (actor is SoulMercenary there && OwnGoal(there, goal)) { ordered.Remove(there); forced.Remove(there); }
                 return;
             }
             var points = route.Path.Points;
@@ -5454,12 +5640,13 @@ namespace SoulMercenaries
             if (route.Step >= points.Count)
             {
                 actor.Action = points.Count == 0 ? "경로 없음" : IdleLabel(actor);
-                if (actor is SoulMercenary arrived) { ordered.Remove(arrived); forced.Remove(arrived); } // arrived (or unreachable): auto combat again
+                if (actor is SoulMercenary arrived && OwnGoal(arrived, goal)) { ordered.Remove(arrived); forced.Remove(arrived); } // arrived (or unreachable): auto combat again
                 return;
             }
             var movement = MovementPattern(actor);
             if (movement == null) { actor.Action = "이동 불가"; return; }
-            float pace = actor is SoulMercenary together ? Pace(together) : 1f; // retreating: the slowest one's pace
+            // retreating or marching: the slowest one's pace — but never while getting out of an area (it would stand in it)
+            float pace = actor is SoulMercenary together && !(evadeSpot.TryGetValue(actor, out var escape) && escape == goal) ? Pace(together) : 1f;
             if (pace <= 0) { actor.Action = "동료 기다림"; return; }
             if (actor.MoveTime <= 0)
             {
@@ -5486,8 +5673,9 @@ namespace SoulMercenaries
             float walkSpeed = actor is SoulMonster bossWalker && bossWalker.Data.BossVisual != null
                 ? bossWalker.Data.BossVisual.RepositionSpeed : SoulCombat.MoveSpeed(actor);
             var moved = Vector2.MoveTowards(actor.Position, next, walkSpeed * (slow ? tiredShare : 1f) * speedScale * pace * dt);
-            // A unit outside an incoming area waits at its edge instead of walking into the hit.
-            if (!free && Danger(actor, moved, radius + .1f, ReactionTime(actor)) && !Danger(actor, actor.Position, radius + .1f, ReactionTime(actor)))
+            // A unit outside an incoming area waits at its edge instead of walking into the hit (one under the player's
+            // order too: it walked back into the area it had just got out of).
+            if ((!free || actor is SoulMercenary careful && forced.Contains(careful)) && Danger(actor, moved, radius + .1f, ReactionTime(actor)) && !Danger(actor, actor.Position, radius + .1f, ReactionTime(actor)))
             {
                 actor.Action = "장판 대기";
                 return;
@@ -5617,7 +5805,7 @@ namespace SoulMercenaries
                 bool first = hero.RecordDefeat(monster.Data, hero == killer, Floor);
                 anyFirst |= first;
                 int levels = hero.AddExperience(Mathf.RoundToInt(experience * (first ? FirstKillMultiplier * Perks.FirstKillScale : 1) * (hero == killer ? LastHitBonus : 1f)
-                    * (1 + Mathf.Max(0, hero.Stats.Total(StatType.ExpGainBonus))) * SoulAptitude.GrowthScale(hero)), rules);
+                    * (1 + Mathf.Max(0, hero.Stats.Total(StatType.ExpGainBonus))) * SoulAptitude.GrowthScale(hero) * SoulCareer.ExpScale(hero)), rules);
                 for (int i = levels; i > 0; i--)
                 {
                     int reached = hero.ShownLevel - i + 1;

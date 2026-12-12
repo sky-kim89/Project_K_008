@@ -74,6 +74,7 @@ namespace SoulMercenaries
 
         int HealPotions => Count(Belt, SoulSupplies.HealPotion) + Count(Belt, "potion_greater");
         bool KitLeft => Count(Pouch, SoulSupplies.CampKit) > 0;
+        bool ReviveAtHand => !Challenge && !Duel && (Count(Belt, SoulSupplies.RevivePotion) > 0 || Count(Pouch, SoulSupplies.ReviveScroll) > 0);
 
         // Auto exploration, out of combat. True: the plan holds the party this step.
         // A fallen ally or wounds too deep to fight: mend what can be mended (a mending scroll, a camp — it heals a
@@ -93,7 +94,8 @@ namespace SoulMercenaries
             }
             // someone 탈진: a camp somewhere safe, or home
             if (Mercenaries.Exists(hero => hero.Alive && Exhausted(hero))) { Withdraw("탈진한 용병이 있습니다", recoverable: false); return true; }
-            bool fit = PartyCanFight(), lost = Mercenaries.Exists(hero => !hero.Alive);
+            // (a comrade down with a 부활 포션 or 두루마리 at hand is not lost: it stands up in a moment — TickRevive)
+            bool fit = PartyCanFight(), lost = Mercenaries.Exists(hero => !hero.Alive) && !ReviveAtHand;
             // one comrade wounded too deep to fight (and nothing mends it): the company turns back together,
             // while the way out is still walkable — sooner the fewer they are (RetreatWounds)
             bool hurt = Mercenaries.Exists(hero => hero.Alive && hero.Wounds >= RetreatWounds);
@@ -885,6 +887,7 @@ namespace SoulMercenaries
         // The share of its own speed a retreating mercenary walks at: the slowest one's pace; 0 while it waits for the last.
         float Pace(SoulMercenary hero)
         {
+            if (marching.Contains(hero)) return MarchPace(hero); // the player's party order: together
             if (!Retreating || !pacing.Contains(hero)) return 1f;
             if (WayLeft(hero) < rearDistance - GroupGap) return 0f;
             return Mathf.Clamp01(paceSpeed / Mathf.Max(.1f, WalkSpeed(hero)));
@@ -1127,7 +1130,7 @@ namespace SoulMercenaries
         {
             crisisOdds = false;
             if (!partyFighting || Mercenaries.TrueForAll(hero => !hero.Alive)) return null;
-            if (Mercenaries.FindAll(hero => !hero.Alive).Count > fallenAccepted) return "위기 — 동료가 쓰러졌습니다";
+            if (!ReviveAtHand && Mercenaries.FindAll(hero => !hero.Alive).Count > fallenAccepted) return "위기 — 동료가 쓰러졌습니다"; // (a revive at hand: it stands up in a moment)
             if (Mercenaries.Exists(hero => hero.Alive && (Health(hero) <= CrisisFor(hero) || hero.DownTime > 0 && Health(hero) <= CrisisFor(hero) + .1f)))
                 return "위기 — 더 싸우면 죽습니다";
             // a small party does not fight on with its wounds

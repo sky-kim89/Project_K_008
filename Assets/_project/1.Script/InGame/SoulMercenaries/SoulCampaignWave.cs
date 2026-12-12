@@ -40,6 +40,13 @@ namespace SoulMercenaries
         public string EndingNote = "";
         readonly List<SoulExpedition> waveTrips = new List<SoulExpedition>();
 
+        // 깃발대: not in the village (nor in 길드 관리) until the first wave is held — then it stands at Lv.1 by itself.
+        public bool FlagStandShown => WavesCleared > 0 || Level(SoulBuildingKind.FlagStand) > 0;
+        public void OpenFlagStand()
+        {
+            if (WavesCleared > 0 && Level(SoulBuildingKind.FlagStand) < 1) Levels[SoulBuildingKind.FlagStand] = 1;
+        }
+
         // Why the next wave cannot be called now (null: it can).
         public string WaveBlock()
         {
@@ -138,6 +145,7 @@ namespace SoulMercenaries
                 return;
             }
             WavesCleared = Mathf.Max(WavesCleared, trip.Wave);
+            OpenFlagStand();
             WaveBench.Clear(); // a new wave: everyone stands again unless kept back anew
             foreach (var hero in defenders) if (Roster.Contains(hero)) Chronicle(hero, $"{trip.Wave}차 웨이브 방어");
             SoulHall.WaveHeld(this);

@@ -18,9 +18,15 @@ namespace SoulMercenaries
         static Color Tint(SoulDifficulty difficulty)
             => difficulty == SoulDifficulty.Extreme ? SoulUi.Bad : difficulty == SoulDifficulty.Hard ? new Color(.98f, .62f, .25f) : SoulUi.Good;
 
+        // The picker on screen (the tutorial walks it: SoulDifficultyTour), and the moment it shows.
+        static Image current;
+        public static bool Visible => current != null && current.gameObject.activeInHierarchy;
+        public static event Action Opened;
+
         public static void Show(Transform root, SoulVillageData data, Action<SoulDifficulty> pick)
         {
             var shade = SoulUi.Panel("DifficultyPicker", root, new Color(0, 0, 0, .7f));
+            current = shade;
             SoulUi.Stretch(shade.rectTransform);
             shade.raycastTarget = false;
             void Close() { SoulTooltip.Hide(); UnityEngine.Object.Destroy(shade.gameObject); }
@@ -48,52 +54,73 @@ namespace SoulMercenaries
                 var card = SoulUi.Framed("Choice", window, SoulUi.Inset, open ? Color.Lerp(SoulUi.PanelBorder, Tint(difficulty), .55f) : SoulUi.PanelBorder, 2);
                 SoulUi.Place(card, new Vector2(from, 0), new Vector2(to, 1), new Vector2(i == 0 ? Edge : Gap, Edge), new Vector2(i == 2 ? -Edge : -Gap, -98 - 20));
                 Card(card, difficulty, open, data, () => { Close(); pick(difficulty); });
+                SoulTutorialTargets.Mark("difficulty.card." + i, card);
             }
+            Opened?.Invoke();
         }
 
         static void Card(RectTransform card, SoulDifficulty difficulty, bool open, SoulVillageData data, Action start)
         {
-            float width = (WindowWidth - 2 * Edge - 4 * Gap) / 3f - 2 * Pad;
             int floors = SoulCampaign.FloorsOf(difficulty);
             var roster = data != null && data.Dungeon != null ? data.Dungeon.Roster(floors) : null;
             Banner(card, difficulty, open, floors, roster);
 
-            // floors · waves · what falling costs
+            if (!open) return; // locked: the banner's one big padlock — no chips, no button
+
+            Chips(card, difficulty, floors);
+            var button = SoulUi.Button(card, "시작", difficulty == SoulDifficulty.Extreme ? SoulUi.Bad : SoulUi.TabActive, () => start(), 24);
+            SoulTutorialTargets.Mark("difficulty.start." + (int)difficulty, button);
+            SoulUi.Place((RectTransform)button.transform, Vector2.zero, Vector2.right, new Vector2(Pad, Pad), new Vector2(-Pad, Pad + 80));
+        }
+
+        // floors · waves · what falling costs · how fast bosses fight (two a row: four fill the grid)
+        static void Chips(RectTransform card, SoulDifficulty difficulty, int floors)
+        {
+            float width = (WindowWidth - 2 * Edge - 4 * Gap) / 3f - 2 * Pad;
             var chips = SoulUi.Rect("Chips", card);
             SoulUi.Place(chips, new Vector2(0, 1), Vector2.one, new Vector2(Pad, -BannerHeight - 144), new Vector2(-Pad, -BannerHeight - 22));
             var grid = SoulUi.Grid(chips.gameObject, new Vector2((width - 8) / 2f, 57), new Vector2(8, 8));
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 2;
-            Color value = open ? Color.white : SoulUi.SubText;
+            Color value = Color.white;
             var floorChip = SoulKit.IconValue(chips, SoulIconSet.Ui("map"), $"{floors}층", value, 57);
             SoulTooltip.Attach(floorChip, SoulIconSet.Ui("map"), $"던전 {floors}층", () => new List<SoulLine>());
             var waveChip = SoulKit.IconValue(chips, SoulIconSet.Ui("exit"), $"웨이브 {floors}", value, 57);
             SoulTooltip.Attach(waveChip, SoulIconSet.Ui("exit"), $"웨이브 {floors}회", () => WaveLines(difficulty));
             bool final = difficulty == SoulDifficulty.Extreme;
             var deathIcon = final ? SoulIconSet.Ui("kills") : SoulIconSet.Status(SoulStatus.Bleed);
-            var deathChip = SoulKit.IconValue(chips, deathIcon, final ? "영구 사망" : $"부상 {SoulCampaign.FallenWounds}", final && open ? SoulUi.Bad : value, 57);
+            var deathChip = SoulKit.IconValue(chips, deathIcon, final ? "영구 사망" : $"부상 {SoulCampaign.FallenWounds}", final ? SoulUi.Bad : value, 57);
             SoulTooltip.Attach(deathChip, deathIcon, final ? "영구 사망" : "쓰러지면 부상", () => new List<SoulLine>
             {
                 new SoulLine(null, final ? "던전에서 쓰러진 용병은 돌아오지 않습니다" : $"던전에서 쓰러진 용병은 부상 {SoulCampaign.FallenWounds}로 마을에 돌아옵니다"),
             });
-
-            foreach (var text in chips.GetComponentsInChildren<TextMeshProUGUI>()) text.fontSize = 28; // two chips a row: no wider than half the card
-
-
-            string label = open ? "시작" : ""; // locked: the padlock alone
-            var button = SoulUi.Button(card, label, !open ? SoulUi.TabInactive : difficulty == SoulDifficulty.Extreme ? SoulUi.Bad : SoulUi.TabActive,
-                () => start(), 24, open ? null : SoulIconSet.Ui("lock"));
-            button.interactable = open;
-            SoulUi.Place((RectTransform)button.transform, Vector2.zero, Vector2.right, new Vector2(Pad, Pad), new Vector2(-Pad, Pad + 80));
+            // 보스 템포 (SoulCombat.BossTempoFor): every boss, in the dungeon and in the waves — in words, not numbers
+            var bossIcon = SoulIconSet.Stat(StatType.ActionSpeed);
+            var bossChip = SoulKit.IconValue(chips, bossIcon, BossPace(difficulty), value, 57);
+            SoulTooltip.Attach(bossChip, bossIcon, "보스 속도", () => new List<SoulLine>
+            {
+                new SoulLine(null, difficulty == SoulDifficulty.Extreme ? "던전과 웨이브의 보스가 훨씬 더 빠르게 공격합니다"
+                    : difficulty == SoulDifficulty.Hard ? "던전과 웨이브의 보스가 조금 더 빠르게 공격합니다" : "던전과 웨이브의 보스가 평소 속도로 공격합니다"),
+            });
+            // two chips a row: no wider than half the card — the text takes what the icon leaves and shrinks to fit
+            // (French/German run long: "Boss : plus rapides", "Mort définitive")
+            foreach (var text in chips.GetComponentsInChildren<TextMeshProUGUI>())
+            {
+                text.fontSize = 28;
+                SoulUi.Layout(text.gameObject, 0, -1, 1);
+                SoulUi.FitLine(text, 18);
+            }
+            SoulTutorialTargets.Mark("difficulty.chips." + (int)difficulty, chips);
         }
 
-        // The deepest floor of this difficulty: its ground, its guardian, its name; skulls for how hard. Locked: dark, a padlock.
+        // The deepest floor of this difficulty: its ground, its guardian, its name; skulls for how hard. Locked: the whole card dark — the name, the skulls and one big padlock, nothing more.
         static void Banner(RectTransform card, SoulDifficulty difficulty, bool open, int floors, SoulFloorRoster roster)
         {
             var banner = SoulUi.Panel("Banner", card, SoulUi.Inset, true).rectTransform;
-            SoulUi.Place(banner, new Vector2(0, 1), Vector2.one, new Vector2(10, -10 - BannerHeight), new Vector2(-10, -10));
+            if (open) SoulUi.Place(banner, new Vector2(0, 1), Vector2.one, new Vector2(10, -10 - BannerHeight), new Vector2(-10, -10));
+            else SoulUi.Place(banner, Vector2.zero, Vector2.one, new Vector2(10, 10), new Vector2(-10, -10)); // locked: one dark panel, the whole card
             banner.gameObject.AddComponent<RectMask2D>();
-            var groundSprite = SoulSprites.FloorGround(floors);
+            var groundSprite = open ? SoulSprites.FloorGround(floors) : null; // locked: not even its ground
             if (groundSprite != null)
             {
                 var ground = SoulUi.Panel("Ground", banner, open ? new Color(.62f, .62f, .68f) : new Color(.22f, .22f, .26f));
@@ -110,20 +137,18 @@ namespace SoulMercenaries
             strip.raycastTarget = false;
             SoulUi.Place(strip.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(0, -6), Vector2.zero);
 
-            var boss = roster != null ? roster.Boss : null;
+            var boss = open && roster != null ? roster.Boss : null; // locked: nothing of what waits there
             if (boss != null)
             {
                 var figure = SoulUi.Rect("Boss", banner);
                 SoulUi.Place(figure, Vector2.zero, Vector2.one, new Vector2(20, 6), new Vector2(-20, -96));
                 SoulKit.MonsterFigure(figure, boss, 6, new Vector2((WindowWidth - 2 * Edge - 4 * Gap) / 3f - 60, BannerHeight - 110));
-                if (!open)
-                    foreach (var image in figure.GetComponentsInChildren<Image>()) image.color = new Color(0, 0, 0, .85f);
             }
 
             var name = SoulUi.Text(banner, SoulCampaign.DifficultyName(difficulty), 34, open ? Color.white : SoulUi.SubText);
             name.fontStyle = FontStyles.Bold;
             SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(18, -60), new Vector2(-150, -12));
-            if (roster != null && !string.IsNullOrEmpty(roster.Name))
+            if (open && roster != null && !string.IsNullOrEmpty(roster.Name))
             {
                 var place = SoulUi.Text(banner, roster.Name, 20, SoulUi.SubText);
                 SoulUi.FitLine(place, 20);
@@ -141,19 +166,24 @@ namespace SoulMercenaries
             }
             if (!open)
             {
-                var padlock = SoulUi.Icon(banner, SoulIconSet.Ui("lock"), 104);
+                var padlock = SoulUi.Icon(banner, SoulIconSet.Ui("lock"), 200);
                 var rect = padlock.rectTransform;
                 rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
-                rect.anchoredPosition = new Vector2(0, -40);
+                rect.anchoredPosition = new Vector2(0, -50); // centred under the name strip
             }
         }
 
+        static string BossPace(SoulDifficulty difficulty)
+            => difficulty == SoulDifficulty.Extreme ? "보스 더 빠름" : difficulty == SoulDifficulty.Hard ? "보스 빠름" : "보스 보통";
+
+        // The waves: what they are, and (어려움 조금 더 · 극한 훨씬 더) how much bigger and stronger the horde comes
+        // (SoulCampaign.WaveCountScale / WavePowerScale — the waves only, not the dungeon's own monsters).
         static List<SoulLine> WaveLines(SoulDifficulty difficulty)
         {
-            var lines = new List<SoulLine>();
-            int count = Mathf.RoundToInt((SoulCampaign.WaveCountScale(difficulty) - 1) * 100), power = Mathf.RoundToInt((SoulCampaign.WavePowerScale(difficulty) - 1) * 100);
-            if (count > 0) lines.Add(new SoulLine(SoulIconSet.Ui("dot_monster"), $"몬스터 수 +{count}%"));
-            if (power > 0) lines.Add(new SoulLine(SoulIconSet.Ui("kills"), $"몬스터 강도 +{power}%"));
+            var lines = new List<SoulLine> { new SoulLine(null, "층을 돌파할 때마다 그 층의 군단이 마을로 쳐들어옵니다") };
+            if (difficulty != SoulDifficulty.Normal)
+                lines.Add(new SoulLine(SoulIconSet.Ui("dot_monster"), difficulty == SoulDifficulty.Extreme
+                    ? "군단의 몬스터가 훨씬 더 많아지고 강해집니다" : "군단의 몬스터가 조금 더 많아지고 강해집니다"));
             return lines;
         }
     }

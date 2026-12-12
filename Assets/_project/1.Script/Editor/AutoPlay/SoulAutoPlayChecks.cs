@@ -19,16 +19,20 @@ namespace SoulAutoPlay
             {
                 village = AssetDatabase.LoadAssetAtPath<SoulVillageData>(SoulAutoPlayMenu.VillagePath);
                 AutoPlayGame.SeedGameDice(71);
-                CheckExperience();
-                CheckDepthAndLegacy();
-                CheckEconomy();
-                CheckTraining();
-                CheckHiring();
-                CheckFormationAndReturn();
-                CheckWavePreparation();
-                CheckProvisions();
-                CheckFinalFloorMode();
-                Debug.Log("AUTOPLAY CHECKS PASSED: experience, economy, training budget, hiring roles/value, home/away formation, fallen reports, wave preparation, mandatory provisions, final-floor exploration");
+                // every group runs (a failure does not hide the ones after it); all failures listed at the end
+                var failed = new System.Collections.Generic.List<string>();
+                foreach (var (name, check) in new (string, Action)[]
+                {
+                    ("experience", CheckExperience), ("depth/legacy", CheckDepthAndLegacy), ("economy", CheckEconomy), ("training", CheckTraining),
+                    ("hiring", CheckHiring), ("formation", CheckFormationAndReturn), ("wave preparation", CheckWavePreparation),
+                    ("provisions", CheckProvisions), ("final floor", CheckFinalFloorMode), ("late content", CheckLateContent),
+                })
+                {
+                    try { check(); Debug.Log("AUTOPLAY CHECK OK: " + name); }
+                    catch (Exception e) { var inner = e is TargetInvocationException t && t.InnerException != null ? t.InnerException : e; failed.Add($"{name}: {inner.Message}"); Debug.LogError($"AUTOPLAY CHECK FAILED {name}: {inner}"); }
+                }
+                if (failed.Count > 0) throw new Exception("AUTOPLAY CHECKS FAILED (" + failed.Count + "):\n" + string.Join("\n", failed));
+                Debug.Log("AUTOPLAY CHECKS PASSED: experience, economy, training budget, hiring roles/value, home/away formation, fallen reports, wave preparation, mandatory provisions, final-floor exploration, flags/forge/shop counter/quests/career");
             }
             catch (Exception e) { Debug.LogException(e); code = 1; }
             EditorApplication.Exit(code);
@@ -95,7 +99,8 @@ namespace SoulAutoPlay
             hard.FloorsCleared = 8; hard.WavesCleared = 8;
             Require(hard.WaveBlock() == "9층 보스 처치 필요", "the last wave waits for the deepest boss");
             Require(Mathf.Approximately(SoulDungeonSession.FloorPower(9), SoulDungeonSession.FloorPower(8) * SoulDungeonSession.DeepFloorPower), "floor 9 is stronger than floor 8");
-            Require(village.Dungeon.Roster(9).Boss == village.Dungeon.Roster(8).Boss && village.Dungeon.Roster(10).Boss != null, "floors 9-10 borrow floor 8's monsters");
+            // floors 9–10 have their own monsters and bosses since 2026-11-23 (DeepFloors)
+            Require(village.Dungeon.Roster(9).Boss != null && village.Dungeon.Roster(10).Boss != null && village.Dungeon.Roster(9).Boss != village.Dungeon.Roster(8).Boss, "floors 9-10 have bosses of their own");
 
             Require(!SoulLegacy.DifficultyOpen(SoulDifficulty.Hard, -1) && SoulLegacy.DifficultyOpen(SoulDifficulty.Hard, 0) && !SoulLegacy.DifficultyOpen(SoulDifficulty.Extreme, 0) && SoulLegacy.DifficultyOpen(SoulDifficulty.Extreme, 1), "a win opens the next difficulty");
             Require(SoulLegacy.BundlesFor(-1) == 1 && SoulLegacy.BundlesFor(0) == 2 && SoulLegacy.BundlesFor(1) == 3 && SoulLegacy.BundlesFor(2) == 4, "a win opens the next job bundle (최상: the ★5 jobs)");
@@ -111,6 +116,122 @@ namespace SoulAutoPlay
             first.RefreshOffers();
             Require(first.Candidates.All(o => SoulLegacy.BundleOf(o.Template.Job) == 1) && first.Offers.All(o => SoulLegacy.BundleOf(o.Template.Job) == 1), "a first company meets only the first bundle");
             Require(new SoulCampaign(village, 73, new ItemData()).JobBundles == SoulLegacy.BundleCount, "a company made outside a new game meets every job");
+
+            // 전승 (2026-12-10): 능력치 단련 ranks, better grades, 숨은 재능 — by the clears before the founding
+            var veteran = new SoulCampaign(village, 73, new ItemData(), founding: true, jobBundles: 3);
+            Require(first.Legacy == 0 && veteran.Legacy == 2 && new SoulCampaign(village, 73, new ItemData()).Legacy == 0, "the legacy is the clears before the founding");
+            var drill = SoulCampaign.PerkDef(SoulPerk.Strength);
+            Require(first.PerkMax(drill) == SoulCampaign.StatDrillRanks && veteran.PerkMax(drill) == SoulCampaign.StatDrillRanks + 2
+                && veteran.PerkMax(SoulCampaign.PerkDef(SoulPerk.Suture)) == SoulCampaign.PerkDef(SoulPerk.Suture).MaxLevel, "each clear opens one more 능력치 단련 rank, nothing else");
+            Require(SoulCampaign.FullRank(drill) == SoulCampaign.StatDrillRanks, "the node under a 능력치 단련 still wants its first ranks only");
+            Require(first.FoundingOdds.SequenceEqual(new[] { 45, 40, 15 }) && veteran.FoundingOdds.Sum() == 100 && veteran.FoundingOdds[2] > first.FoundingOdds[2], "clears make the founding table better");
+            Require(SoulLegacy.OpenedText(-1, 0).Contains("숨은 재능") && !SoulLegacy.OpenedText(0, 1).Contains("숨은 재능"), "the ending names the legacy once");
+            int hidden = 0, wrong = 0;
+            var template = village.HireTemplates[0];
+            for (int i = 0; i < 4000; i++)
+            {
+                var offer = new SoulHireOffer { Template = template, Name = "hidden" + i, Seed = veteran.WorldSeed };
+                first.RollHidden(offer);
+                if (offer.Hidden != null) wrong++;
+                veteran.RollHidden(offer);
+                if (offer.Hidden == null) continue;
+                hidden++;
+                if (offer.Hidden.Innate || template.Talents.Any(g => g.Talent == offer.Hidden) || !string.IsNullOrEmpty(offer.Hidden.JobOnly)) wrong++;
+                else if (i < 400 && offer.Make(village.StatRules, "hidden").OwnTalentTier(offer.Hidden) != 1) wrong++;
+            }
+            Require(wrong == 0 && hidden > 10 && hidden < 100, $"숨은 재능: rare ({hidden}/4000), never the job's own, never before a clear");
+        }
+
+        // 2026-12-12: the late content — 깃발대, 무기고 강화, 상점 오늘의 물건, 의뢰 긴급·포기, 경력 용병.
+        static void CheckLateContent()
+        {
+            // flags: owned ones go up on free stands, best first; a full stand swaps its weakest for a better one only
+            var c = Campaign();
+            var bot = Bot(c, out var rec);
+            c.Levels[SoulBuildingKind.FlagStand] = 1;
+            c.FlagsOwned.Add("crystal"); c.FlagsOwned.Add("bone");
+            Call(bot, "Flags");
+            Require(c.FlagsRaised[0] == "bone", "the better flag takes the only stand");
+            c.Levels[SoulBuildingKind.FlagStand] = 2;
+            Call(bot, "Flags");
+            Require(c.IsRaised("bone") && c.IsRaised("crystal"), "a second stand gets the other flag");
+            c.FlagsOwned.Add("swamp"); // 동 like crystal, three effects to its one
+            Call(bot, "Flags");
+            Require(c.IsRaised("swamp") && c.IsRaised("bone") && !c.IsRaised("crystal"), "a better flag replaces the weakest standing one");
+            c.FlagsOwned.Add("ruins"); // 은 over 동
+            Call(bot, "Flags");
+            Require(c.IsRaised("ruins") && c.IsRaised("bone") && !c.IsRaised("swamp"), "a higher grade beats more effects");
+            var standing = c.FlagsRaised.ToArray();
+            Call(bot, "Flags");
+            Require(standing.SequenceEqual(c.FlagsRaised), "nothing better owned: the stands stay as they are");
+
+            // forge: nothing at armoury Lv.1; at Lv.2 spare gold raises the worn gear of party members, cheapest step first
+            var f = Campaign(1, 50000);
+            var tank = Add(f, AutoPlayBot.Role.Tank);
+            f.Assign(tank, f.Parties[0]);
+            Require(tank.Equipment.Count > 0, "a recruit comes with gear to raise");
+            var forger = Bot(f, out var frec);
+            f.Levels[SoulBuildingKind.Storage] = 1;
+            Call(forger, "Forge");
+            Require(frec.ForgeTries == 0, "armoury Lv.1 raises nothing");
+            f.Levels[SoulBuildingKind.Storage] = 2;
+            int gold = f.Gold;
+            Call(forger, "Forge");
+            Require(frec.ForgeTries > 0 && f.Gold < gold && tank.Equipment.Any(i => i.Plus > 0) && tank.Equipment.All(i => i.Plus <= SoulCampaign.PlusCapAt(2)), $"armoury Lv.2: spare gold into worn gear ({frec.ForgeUps}/{frec.ForgeTries})");
+            var poor = Campaign(1, 1000);
+            var poorTank = Add(poor, AutoPlayBot.Role.Tank);
+            poor.Assign(poorTank, poor.Parties[0]);
+            poor.Levels[SoulBuildingKind.Storage] = 2;
+            var careful = Bot(poor, out var prec);
+            Call(careful, "Forge");
+            Require(prec.ForgeTries == 0 && poor.Gold == 1000, "never under the forge reserve");
+
+            // shop counter: provisions running short are bought from 오늘의 물건
+            var s = Campaign();
+            s.Levels[SoulBuildingKind.Shop] = 1;
+            s.ShopCounter.Clear();
+            s.SetAmount(SoulSupplies.Get("potion_stamina").Item, 0);
+            var good = new SoulMerchantOffer { Supply = "potion_stamina", Price = 30 };
+            s.ShopCounter.Add(good);
+            Call(Bot(s, out _), "ShopGoods");
+            Require(good.Sold && s.Supply("potion_stamina") == 1, "a short provision is bought off the counter");
+
+            // quests: 긴급 first where it can be finished; a notice stuck for days is given up for one the company can reach
+            var q = Campaign();
+            q.Levels[SoulBuildingKind.Board] = 1;
+            q.Board.Clear(); q.Active.Clear();
+            var plain = new SoulQuest { Kind = SoulQuestKind.Hunt, Title = "plain", Goal = 10, Grade = 3, Floor = 1, Reward = 100 };
+            var urgent = new SoulQuest { Kind = SoulQuestKind.Hunt, Title = "urgent", Goal = 10, Grade = 1, Floor = 1, Reward = 100, Urgent = true, Deadline = q.DayNumber + 1 };
+            var deep = new SoulQuest { Kind = SoulQuestKind.Hunt, Title = "deep urgent", Goal = 10, Grade = 4, Floor = 5, Reward = 100, Urgent = true, Deadline = q.DayNumber + 1 };
+            q.Board.Add(plain); q.Board.Add(deep); q.Board.Add(urgent);
+            var quester = Bot(q, out var qrec);
+            Call(quester, "Quests");
+            Require(q.Active.Count > 0 && q.Active[0] == urgent && !q.Active.Contains(deep), "a reachable 긴급 notice first, an urgent one out of reach never");
+            var stuck = q.Active.FirstOrDefault(x => !x.Urgent) ?? plain;
+            if (!q.Active.Contains(stuck)) { q.Board.Remove(stuck); q.Active.Add(stuck); }
+            Call(quester, "WatchQuests");
+            int day = qrec.Day;
+            for (int guard = 0; qrec.Day < day + 3 && guard < 200; guard++)
+            {
+                if (q.DayResultPending != null) q.ConfirmDayResult();
+                q.Advance(60f, 1e9f);
+            }
+            Require(qrec.Day >= day + 3, "three days pass");
+            if (!q.Board.Any(x => !x.Urgent && x.Floor <= 1)) q.Board.Add(new SoulQuest { Kind = SoulQuestKind.Hunt, Title = "fresh", Goal = 5, Grade = 1, Floor = 1, Reward = 50 });
+            Call(quester, "WatchQuests");
+            Require(!q.Active.Contains(stuck), "a notice stuck for three days is given up (포기)");
+            Require(!q.Active.Contains(urgent) && qrec.UrgentExpired == 1, "an urgent notice run out is counted");
+
+            // career: a career talent new to the company is worth a share more; one the company has is not
+            var k = Campaign();
+            var career = village.AllTalents.First(t => t != null && t.Kind == SoulTalentKind.Career);
+            var offer = Offer(k, AutoPlayBot.Role.Damage, 200);
+            offer.Career = career; offer.CareerTier = 2;
+            var kbot = Bot(k, out _);
+            var worth = typeof(AutoPlayBot).GetMethod("CareerWorth", BindingFlags.Instance | BindingFlags.NonPublic);
+            Require(Mathf.Approximately((float)worth.Invoke(kbot, new object[] { offer }), 1.2f), "a new career Lv.2 is worth +20%");
+            Add(k, AutoPlayBot.Role.Damage).GrantTalent(career, 1);
+            Require(Mathf.Approximately((float)worth.Invoke(kbot, new object[] { offer }), 1f), "a career the company has adds nothing");
         }
 
         static void CheckExperience()
@@ -149,7 +270,7 @@ namespace SoulAutoPlay
                 (SoulBuildingKind.Training, new[] { 250, 400, 800 }),
                 (SoulBuildingKind.Storage, new[] { 0, 250, 550 }),
                 (SoulBuildingKind.Library, new[] { 250, 600, 1200 }),
-                (SoulBuildingKind.SoulAltar, new[] { 300, 600, 1000 }),
+                (SoulBuildingKind.SoulAltar, new[] { 300, 400, 1000 }), // Lv.2 400 since 2026-12-07
                 (SoulBuildingKind.Board, new[] { 0, 300, 700 }),
             };
             foreach (var (kind, costs) in buildings)
@@ -290,14 +411,14 @@ namespace SoulAutoPlay
             var bot = Bot(c, out _);
             Call(bot, "Essentials");
             Require(c.Supply(SoulSupplies.CampKit) == 6, "buy enough camp kits for both parties");
-            foreach (var party in c.Parties) Call(bot, "PackSupplies", party);
+            foreach (var party in c.Parties) Call(bot, "PackSupplies", party, 1);
             Require(c.Parties.All(pt => pt.Carry.Count == 2 && c.Carried(pt, SoulSupplies.HealPotion) == 3 && c.Carried(pt, SoulSupplies.CampKit) == 3),
                 "two slots always hold healing and camping, replacing old potion-only lists");
             int gold = c.Gold;
             Call(bot, "Essentials"); Call(bot, "Supplies");
             Require(c.Gold == gold && c.Supply(SoulSupplies.CampKit) == 0, "packed stock is counted; two-slot parties buy no optional potions");
             c.Perks[SoulPerk.CarryKinds] = 2;
-            foreach (var party in c.Parties) Call(bot, "PackSupplies", party);
+            foreach (var party in c.Parties) Call(bot, "PackSupplies", party, 1);
             Require(c.Parties.All(pt => pt.Carry.Count == 4 && c.Carried(pt, "potion_stamina") == 3 && c.Carried(pt, "potion_mana") == 3),
                 "extra slots carry stamina and mana without losing the essentials");
             Call(bot, "Depart");
@@ -309,7 +430,7 @@ namespace SoulAutoPlay
             poor.Levels[SoulBuildingKind.Shop] = 1;
             poor.Assign(Add(poor, AutoPlayBot.Role.Tank), poor.Parties[0]);
             var cautious = Bot(poor, out _);
-            Call(cautious, "Essentials"); Call(cautious, "PackSupplies", poor.Parties[0]);
+            Call(cautious, "Essentials"); Call(cautious, "PackSupplies", poor.Parties[0], 1);
             Require(poor.Gold >= 150 && poor.Carried(poor.Parties[0], SoulSupplies.HealPotion) >= 1
                 && poor.Carried(poor.Parties[0], SoulSupplies.CampKit) >= 1, "limited gold buys both essentials before full stacks, preserving the reserve");
 
@@ -335,7 +456,7 @@ namespace SoulAutoPlay
                 var c = Campaign(); var hero = Add(c, AutoPlayBot.Role.Tank);
                 hero.HighestFloorCleared = depth;
                 c.Assign(hero, c.Parties[0]);
-                var bot = new AutoPlayBot(c, new AutoPlayProfile { FarmTripsPerFloor = 0 }, new AutoPlayRecorder(c, "mode"), 71);
+                var bot = new AutoPlayBot(c, new AutoPlayProfile { FarmTripsPerFloor = 0, Command = false } /* a party of one: 지휘 판단 would keep it on floor 1 */, new AutoPlayRecorder(c, "mode"), 71);
                 Call(bot, "Essentials"); Call(bot, "Depart");
                 var trip = c.Away.Single();
                 if (depth == 5) Require(trip.Session.TargetFloor == 7 && trip.Session.TargetMode == SoulExploreMode.Hunt, "lower floors keep the profile's hunting mode");

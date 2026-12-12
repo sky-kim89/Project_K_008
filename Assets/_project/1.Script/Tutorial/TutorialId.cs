@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 //  TutorialId.cs
 //  튜토리얼 시나리오 식별자.
 //
@@ -27,6 +27,30 @@ public enum TutorialId
     //  1~6 · 100~109 는 Project_K_001 의 튜토리얼(전투·로비·유물·도움말)이 쓰던 번호다.
     //  그 콘텐츠는 걷혔지만 번호는 비워 둔다.
     SoulFirstTrip   = 10,  // 마을 — 첫 출정 (포탈 · 파티 출정 · 보내기)
+    SoulDungeonTour = 11,  // 던전 — 직접 이동 · 첫 전투 · 자동 · 화면 아이콘 · 두루마리 · 탈출
+    SoulQuestTour   = 12,  // 마을 — 첫 귀환: 던전 탐사 보상 · 1층 의뢰 수락
+    SoulGuildTour   = 13,  // 길드 회관 — 길드 관리 · 파티 정원 · 용병 고용
+    SoulDifficulty  = 15,  // 타이틀 — 난이도 선택 (새 게임에서 '예' 를 고른 뒤, 창단보다 먼저)
+    SoulFounding    = 14,  // 창단 — 용병 세 명 · 교체 · 결정 · 길드 이름 · 창단 (새 게임에서 '예' 를 고른 용병단)
+    SoulReturnTour  = 16,  // 마을 — 첫 귀환 결과 (도달 · 금화 · 처치 · 획득 · 용병 · 전투 통계 · 확인)
+    SoulVillageTour = 17,  // 마을 — 길드 안내 뒤, 지어진 건물 한 줄씩 · 보스 훈련소 · 마무리 인사
+    SoulWaveTour    = 18,  // 마을 — 처음 층을 돌파하고 돌아왔을 때: 웨이브 포탈 · 웨이브 창 (보스 · 출전 · 도전)
+    SoulFlagTour    = 19,  // 마을 — 1차 웨이브를 처음 막아 깃발대가 섰을 때: 깃발대 · 깃발 · 들어가기
+
+    // ── 건물 안내 (처음 열 때 한 번 저절로, 그 뒤로는 i 버튼) ──
+    //  번호 = 20 + SoulBuildingKind. 대장간(24)은 건물이 없어졌지만 짝을 맞추려 비워 둔다.
+    SoulHelpGuild     = 20,
+    SoulHelpShop      = 21,
+    SoulHelpChurch    = 22,
+    SoulHelpTraining  = 23,
+    SoulHelpStorage   = 25,
+    SoulHelpLibrary   = 26,
+    SoulHelpMemorial  = 27,
+    SoulHelpAltar     = 28,
+    SoulHelpMerchant  = 29,
+    SoulHelpBoard     = 30,
+    SoulHelpAlchemy   = 31,
+    SoulHelpFlagStand = 32,
 }
 
 public static class TutorialIdExtensions

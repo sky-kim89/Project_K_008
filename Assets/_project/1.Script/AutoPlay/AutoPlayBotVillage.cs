@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || SOUL_AUTOPLAY // test tool only: the editor and the auto-play build, never the game
+﻿#if UNITY_EDITOR || SOUL_AUTOPLAY // test tool only: the editor and the auto-play build, never the game
 using System.Collections.Generic;
 using System.Linq;
 using SoulMercenaries;
@@ -56,6 +56,7 @@ namespace SoulAutoPlay
         // ── skill books: a new skill for whoever can learn it (the strongest first), else a level; books nobody can use are sold ──
         void Library()
         {
+            Lessons();
             if (c.Books.Count == 0) return;
             foreach (var book in c.Books.ToList())
             {
@@ -76,6 +77,21 @@ namespace SoulAutoPlay
             }
         }
 
+        // ── the library's basics (no book, for gold, Lv.1): common and its own job's, the strongest first, while the reserve holds ──
+        void Lessons()
+        {
+            if (c.LibraryLevel < SoulCampaign.CommonLessonLevel) return;
+            foreach (var hero in c.Roster.OrderByDescending(SoulParty.PowerOf).ToList())
+                foreach (var skill in c.Lessons(hero))
+                {
+                    if (!c.CommonSkill(skill) && skill != c.JobLesson(hero.Job)) continue; // (the bot keeps to the common ones and its own job's)
+                    if (c.LessonBlock(hero, skill) != null) continue;
+                    if (c.Gold - SoulCampaign.LessonPrice(skill) < p.GoldReserve * 3) { rec.Blocked("기초 스킬", "예비금 유지"); return; }
+                    var taker = hero; var taught = skill;
+                    rec.Do("서고", "기초 스킬", $"{taker.Name}: {taught.SkillName}", () => c.TakeLesson(taker, taught, out _));
+                }
+        }
+
         // ── souls kept in stones: into the strongest one with a free slot that can take it ──
         void Altar()
         {
@@ -94,12 +110,7 @@ namespace SoulAutoPlay
             if (!c.MerchantHere) return;
             foreach (var offer in c.MerchantStock.Where(o => !o.Sold).ToList())
             {
-                bool wanted = offer.Item != null ? SoulCampaign.BestTaker(c.Roster, offer.Item, out _) != null
-                    : offer.Book != null ? c.LibraryLevel > 0 && c.Roster.Any(h => c.BookBlock(h, offer.Book, out _) == null)
-                    : offer.Soul != null ? c.Roster.Any(h => c.AltarLevel > 0 && h.HasFreeSoulSlot)
-                    : offer.Flag != null ? !c.HasFlag(offer.Flag.Id)
-                    : c.Supply(offer.Supply) < 3;
-                if (!wanted) continue;
+                if (!Wanted(offer)) continue;
                 int price = c.MerchantPrice(offer);
                 if (c.Gold - price < p.GoldReserve * 2) { rec.Blocked("상인 구매", "예비금 유지"); continue; }
                 rec.Do("떠돌이 상인", "상인 구매", $"{offer.Name} {price}", () => c.BuyFromMerchant(offer));
@@ -110,11 +121,16 @@ namespace SoulAutoPlay
         void Quests()
         {
             foreach (var quest in c.Active.Where(q => q.Done).ToList())
-                rec.Do("의뢰 보상", "의뢰 보상 받기", $"[{quest.GradeName}] {quest.Title}", () => c.Claim(quest));
+                if (rec.Do("의뢰 보상", "의뢰 보상 받기", $"{(quest.Urgent ? "[긴급]" : "")}[{quest.GradeName}] {quest.Title}", () => c.Claim(quest)) && quest.Urgent)
+                {
+                    questsClaimed.Add(quest);
+                    rec.UrgentDone++;
+                }
             if (c.Level(SoulBuildingKind.Board) <= 0) return;
             while (c.Active.Count < c.QuestSlots)
             {
-                var pick = c.Board.Where(q => q.Floor <= c.FloorsCleared + 1).OrderByDescending(q => q.Grade).ThenBy(q => q.Floor).FirstOrDefault();
+                // 긴급 first (half again the pay, but only where the company can finish it by tomorrow), then the grade
+                var pick = c.Board.Where(Reachable).OrderByDescending(q => q.Urgent).ThenByDescending(q => q.Grade).ThenBy(q => q.Floor).FirstOrDefault();
                 if (pick == null)
                 {
                     if (boardRerollDay != rec.Day && c.Gold - c.BoardRerollPrice >= p.GoldReserve * 2)
@@ -125,7 +141,7 @@ namespace SoulAutoPlay
                     rec.Blocked("의뢰 수락", "맞는 의뢰 없음");
                     return;
                 }
-                if (!rec.Do(null, "의뢰 수락", $"[{pick.GradeName}] {pick.Title} ({pick.Floor}층)", () => c.Accept(pick))) return;
+                if (!rec.Do(null, "의뢰 수락", $"{(pick.Urgent ? "[긴급]" : "")}[{pick.GradeName}] {pick.Title} ({pick.Floor}층)", () => c.Accept(pick))) return;
             }
         }
 

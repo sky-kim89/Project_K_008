@@ -124,6 +124,7 @@ namespace SoulMercenaries
                 int most = 1;
                 foreach (var party in home) most = Mathf.Max(most, party.Members.Count);
                 var cards = SoulKit.FitGrid(body, Mathf.Max(28 + most * Face + (most - 1) * FaceGap, 420), Face + 60, 12);
+                SoulTutorialTargets.Mark("wave.parties", cards);
                 foreach (var party in home) Party(cards, party, defenders);
             }
 
@@ -138,6 +139,7 @@ namespace SoulMercenaries
                 start?.Invoke();
             }, 28, SoulIconSet.Ui(block == null ? "follow" : "lock"));
             SoulUi.Layout(go.gameObject, 440, 84);
+            SoulTutorialTargets.Mark("wave.go", go);
             if (block != null)
             {
                 // locked: still reads as a button (its own dark fill, not the faded disabled tint), the reason in red
@@ -166,6 +168,7 @@ namespace SoulMercenaries
         {
             var card = SoulUi.Framed("Boss", body, new Color(.12f, .06f, .06f, 1f), new Color(SoulUi.Bad.r, SoulUi.Bad.g, SoulUi.Bad.b, .8f), 2);
             SoulUi.Layout(card.gameObject, -1, BossCard);
+            SoulTutorialTargets.Mark("wave.boss", card);
             var box = SoulUi.Panel("Picture", card, new Color(.05f, .03f, .04f, 1f), true).rectTransform;
             SoulUi.Place(box, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(12, -BossBox / 2), new Vector2(12 + BossBox, BossBox / 2));
             var frames = boss.BossVisual != null ? boss.BossVisual.Idle : null;
@@ -187,7 +190,7 @@ namespace SoulMercenaries
             SoulUi.Place(name.rectTransform, new Vector2(0, .5f), new Vector2(1, .5f), new Vector2(x, -6), new Vector2(right, 60));
             var stats = SoulUi.Row(card, 56, 12);
             SoulUi.Place(stats, new Vector2(0, 0), new Vector2(1, .5f), new Vector2(x, 20), new Vector2(right, -14));
-            float power = SoulDungeonSession.MonsterPower(wave) * SoulDungeonSession.WaveBossPower(wave) * plan.Power;
+            float power = SoulDungeonSession.GuardianPower(wave) * SoulDungeonSession.WaveBossPower(wave) * plan.Power;
             SoulUi.Layout(SoulKit.IconValue(stats, SoulIconSet.Stat(StatType.Attack), $"강도 ×{power:0.#}", SoulUi.Bad, 44).gameObject, -1, 44);
             if (boss.CanEnrage) SoulUi.Layout(SoulKit.IconValue(stats, SoulIconSet.Stat(StatType.Strength), "광폭화", new Color(1f, .5f, .3f), 44).gameObject, -1, 44);
 

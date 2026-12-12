@@ -94,15 +94,19 @@ namespace SoulAutoPlay
             Train();
             LevelUps(); // an instant training's pick is applied before the party leaves
             Gear();
+            Flags();
             Supplies();
             Elixirs();
             Library();
             Altar();
             Merchant();
+            ShopGoods();
+            WatchQuests();
             Quests();
             TokenShop();
             Formation(); // token hires must be placed before a wave or departure too
             Essentials();
+            Forge(); // last of the spending: what is left over after everything a party needs
             ApplyOrders();
             if (TryWave()) return;
             Tournament();
@@ -186,8 +190,11 @@ namespace SoulAutoPlay
         }
 
         // ── the village plan: the first step not done; saves for it when it is only gold that is missing ──
+        int savingFor; // the gold the village plan is putting aside (the forge and the shop counter leave it alone)
+
         void Invest()
         {
+            savingFor = 0;
             foreach (var step in p.Invest)
             {
                 int now = step.IsPerk ? c.PerkLevel(step.PerkId) : c.Level(step.Building);
@@ -199,7 +206,7 @@ namespace SoulAutoPlay
                 if (block == SoulCampaign.GoldShort) block = null;
                 string action = step.IsPerk ? "길드 특성" : "건물 강화";
                 if (block != null) { rec.Blocked(action, block); continue; } // gated (waves, guild level): the next step
-                if (c.Gold - cost < p.GoldReserve) { rec.Blocked(action, "금화 모으는 중"); return; } // save for it
+                if (c.Gold - cost < p.GoldReserve) { savingFor = cost; rec.Blocked(action, "금화 모으는 중"); return; } // save for it
                 bool ok = step.IsPerk
                     ? rec.Do("길드 특성", action, step.Label, () => c.BuyPerk(step.PerkId))
                     : rec.Do("건물", action, step.Label, () => c.Upgrade(step.Building));
@@ -268,8 +275,13 @@ namespace SoulAutoPlay
 
         int HireNeed(SoulHireOffer offer) => RoleNeed(RoleOf(offer.Template.Job));
 
+        // 전투력 for the price; a rich company minds the price less (경력 용병 cost thousands more), and a career talent
+        // new to the company is worth a share more (CareerWorth).
         float HireValue(SoulHireOffer offer)
-            => SoulParty.PowerOf(offer.Preview(c.Rules)) / (1 + Mathf.Max(0, offer.Price) / 300f);
+            => SoulParty.PowerOf(offer.Preview(c.Rules)) * CareerWorth(offer) / (1 + Mathf.Max(0, offer.Price) / Mathf.Max(300f, c.Gold / 20f));
+
+        static string CareerText(SoulHireOffer offer)
+            => offer.Career == null || offer.CareerTier <= 0 ? "" : $" · 경력 {offer.Career.Name} Lv.{offer.CareerTier}" + (offer.Extras > 0 ? $" +패시브 {offer.Extras}" : "");
 
         // ── 파티 설정: the profile's 탐색 전략 on every party ──
         void ApplyOrders()
@@ -318,7 +330,8 @@ namespace SoulAutoPlay
                 var best = affordable.OrderByDescending(HireNeed).ThenByDescending(HireValue)
                     .ThenByDescending(o => GradeValue(o.Rarity)).ThenBy(o => o.Name, System.StringComparer.Ordinal).First();
                 var ids = new HashSet<string>(c.Roster.Select(h => h.Id));
-                if (!rec.Do("고용", "용병 고용", $"{best.Name}({best.Template.Job}/{AutoPlayRecorder.GradeName(best.Rarity)}/Lv{best.Level}) {best.Price} · 부족 역할 {RoleOf(best.Template.Job)} · 가치 {HireValue(best):0.0}", () => c.Hire(best))) return;
+                if (!rec.Do("고용", "용병 고용", $"{best.Name}({best.Template.Job}/{AutoPlayRecorder.GradeName(best.Rarity)}/Lv{best.Level}) {best.Price} · 부족 역할 {RoleOf(best.Template.Job)} · 가치 {HireValue(best):0.0}{CareerText(best)}", () => c.Hire(best))) return;
+                if (best.Career != null) rec.CareerHires++;
                 foreach (var hero in c.Roster.Where(h => !ids.Contains(h.Id)))
                 {
                     rec.Grades[hero.Id] = AutoPlayRecorder.GradeName(best.Rarity);
@@ -345,7 +358,8 @@ namespace SoulAutoPlay
             if (!rec.Do(null, "용병 해고", $"{weakest.Name}({weakest.Job}/Lv{weakest.Level}) → {best.Name}", () => c.Dismiss(weakest))) return;
             formationDirty = true;
             var ids = new HashSet<string>(c.Roster.Select(h => h.Id));
-            if (!rec.Do("고용", "용병 고용", $"{best.Name}({best.Template.Job}/{AutoPlayRecorder.GradeName(best.Rarity)}/Lv{best.Level}) {best.Price} · 교체", () => c.Hire(best))) return;
+            if (!rec.Do("고용", "용병 고용", $"{best.Name}({best.Template.Job}/{AutoPlayRecorder.GradeName(best.Rarity)}/Lv{best.Level}) {best.Price} · 교체{CareerText(best)}", () => c.Hire(best))) return;
+            if (best.Career != null) rec.CareerHires++;
             foreach (var hero in c.Roster.Where(h => !ids.Contains(h.Id)))
             {
                 rec.Grades[hero.Id] = AutoPlayRecorder.GradeName(best.Rarity);
@@ -405,15 +419,20 @@ namespace SoulAutoPlay
         {
             var home = c.Parties.Where(pt => pt.Members.Count > 0 && !c.IsAway(pt) && !pt.Members.Any(c.InTournament)).ToList();
             // 부활의 두루마리 first: what every party bound for ReviveScrollFloor or deeper (or the wave there) must carry
+            // (then one 부활 포션 a party bound there: it goes first, the scroll is kept for a wipe)
             if (ReviveSold)
             {
-                var scroll = SoulSupplies.Get(SoulSupplies.ReviveScroll);
                 int wave = WantsWave() ? c.NextWave : 0;
-                int target = home.Sum(pt => Mathf.Max(0, RevivesFor(Mathf.Max(wave, Target(pt))) - c.Carried(pt, scroll.Id)));
-                while (c.Supply(scroll.Id) < target)
+                foreach (var (id, wanted) in new (string, System.Func<int, int>)[] { (SoulSupplies.ReviveScroll, RevivesFor), (SoulSupplies.RevivePotion, PotionRevivesFor) })
                 {
-                    if (c.Gold - c.SupplyPrice(scroll) < p.GoldReserve) { rec.Blocked("필수 보급 구매", "예비금 유지"); break; }
-                    if (!rec.Do("상점 구매", "필수 보급 구매", scroll.Name, () => c.BuySupply(scroll))) break;
+                    var supply = SoulSupplies.Get(id);
+                    if (!c.Buyable(id)) continue;
+                    int target = home.Sum(pt => Mathf.Max(0, wanted(Mathf.Max(wave, Target(pt))) - c.Carried(pt, id)));
+                    while (c.Supply(id) < target)
+                    {
+                        if (c.Gold - c.SupplyPrice(supply) < p.GoldReserve) { rec.Blocked("필수 보급 구매", "예비금 유지"); break; }
+                        if (!rec.Do("상점 구매", "필수 보급 구매", supply.Name, () => c.BuySupply(supply))) break;
+                    }
                 }
             }
             for (int count = 1; count <= SoulCampaign.CarryPerKind; count++)
@@ -435,12 +454,13 @@ namespace SoulAutoPlay
         void PackSupplies(SoulParty party, int depth)
         {
             var carry = new List<SoulCarry>();
-            foreach (var id in new[] { SoulSupplies.HealPotion, SoulSupplies.ReviveScroll, SoulSupplies.CampKit, "potion_stamina", "potion_mana" })
+            foreach (var id in new[] { SoulSupplies.HealPotion, SoulSupplies.ReviveScroll, SoulSupplies.CampKit, SoulSupplies.RevivePotion, "potion_stamina", "potion_mana" })
             {
                 if (carry.Count >= c.CarryKinds) break;
                 int count = c.CarryMax(party, id);
                 if (id == SoulSupplies.HealPotion) count = Mathf.Min(count, Mathf.Max(1, p.PotionStockPerParty));
                 if (id == SoulSupplies.ReviveScroll) count = Mathf.Min(count, RevivesFor(depth));
+                if (id == SoulSupplies.RevivePotion) count = Mathf.Min(count, PotionRevivesFor(depth));
                 if (count > 0) carry.Add(new SoulCarry { Id = id, Count = count });
             }
             if (party.Carry.Select(x => x.Id + ":" + x.Count).SequenceEqual(carry.Select(x => x.Id + ":" + x.Count))) return;
@@ -450,6 +470,7 @@ namespace SoulAutoPlay
         // 부활의 두루마리: on sale (최상, shop Lv.2) — then a must at ReviveScrollFloor and deeper.
         bool ReviveSold => c.Buyable(SoulSupplies.ReviveScroll);
         int RevivesFor(int depth) => !ReviveSold || depth < p.ReviveScrollFloor ? 0 : depth >= p.ReviveScrollFloor + 2 ? 2 : 1;
+        int PotionRevivesFor(int depth) => c.Buyable(SoulSupplies.RevivePotion) && depth >= p.ReviveScrollFloor ? 1 : 0;
 
         // ── waves (지휘 판단): called once the parties have had their trips since it opened and the defence's 전투력 is
         // what the wave needs; everyone home, healed and rested first ──
@@ -640,7 +661,7 @@ namespace SoulAutoPlay
                 bool healer = living.Any(h => RoleOf(h.Job) == Role.Healer);
                 string why = null;
                 if (fallen == 0) reviveWait.Remove(trip);
-                if (fallen > 0 && c.Kills(false) && WaitForRevive(trip, living, SoulDungeonSession.Count(s.Pouch, SoulSupplies.ReviveScroll) > 0)) continue;
+                if (fallen > 0 && c.Kills(false) && WaitForRevive(trip, living, SoulDungeonSession.Count(s.Pouch, SoulSupplies.ReviveScroll) + SoulDungeonSession.Count(s.Belt, SoulSupplies.RevivePotion) > 0)) continue;
                 if (fallen > 0 && c.Kills(false)) why = $"동료 사망 {fallen}명";
                 else if (fallen > 0 && living.Count < p.MinPartySize) why = $"생존 {living.Count}명";
                 else if (s.InCombat && avg < p.EscapeHealth - (potions > 0 ? .1f : 0)) why = $"전투 중 평균 HP {avg * 100:0}% · 포션 {potions}";

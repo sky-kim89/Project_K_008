@@ -29,6 +29,7 @@ public enum TutorialAnchor
     Above  = 1,
     Below  = 2,
     Center = 3,   // 타겟과 무관하게 화면 중앙
+    Top    = 4,   // 화면 위쪽 가운데 (상단 바 바로 아래) — 플레이어가 화면을 직접 만지는 동안
 }
 
 /// <summary>이 스텝이 언제 끝나는가.</summary>
@@ -63,6 +64,19 @@ public class TutorialStep
 
     /// <summary>Advance == Timed 일 때의 대기 시간(초). 실시간 기준이다.</summary>
     public float Duration = 1.5f;
+
+    /// <summary>
+    /// 함께 가리킬 대상들. 구멍은 Target 과 이들을 모두 감싸는 한 사각형이 된다
+    /// (나란히 붙은 버튼 몇 개를 한 번에 설명할 때 — 금화·영혼석·영혼 칩).
+    /// </summary>
+    public Func<RectTransform>[] Also;
+
+    /// <summary>
+    /// 입력을 막지 않는다 — 말풍선만 띄우고 화면은 플레이어가 그대로 만진다.
+    /// 던전 바닥을 눌러 직접 걸어 보게 하는 구간처럼 '해 보라' 고 하는 스텝.
+    /// 어둡게 덮지도 않는다.
+    /// </summary>
+    public bool PassInput;
 
     /// <summary>하이라이트 구멍을 타겟보다 이만큼 넓게 판다.</summary>
     public float Padding = 12f;
@@ -120,7 +134,22 @@ public class TutorialStep
         => new() { Message = message, Duration = seconds,
                    Advance = TutorialAdvance.Timed, PauseGame = false };
 
+    /// <summary>
+    /// 말풍선을 띄운 채 플레이어가 직접 해 보게 한다 — 입력도 시간도 막지 않는다.
+    /// 조건이 차면 넘어간다 (timeout 초가 지나면 그냥 넘어간다).
+    /// </summary>
+    public static TutorialStep Free(string message, Func<bool> until, float timeout = 60f)
+        => new() { Message = message, WaitUntil = until, Duration = timeout, Anchor = TutorialAnchor.Top,
+                   Advance = TutorialAdvance.Condition, PauseGame = false, PassInput = true };
+
     // ── 체이닝 ───────────────────────────────────────────────
+
+    /// <summary>나란히 있는 대상을 함께 가리킨다 (구멍 하나로 감싼다).</summary>
+    public TutorialStep With(params Func<RectTransform>[] also)
+    {
+        Also = also;
+        return this;
+    }
 
     /// <summary>타겟을 직접 누르게 만든다 (타겟만 입력 통과).</summary>
     public TutorialStep ClickTarget()

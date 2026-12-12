@@ -42,7 +42,7 @@ namespace SoulMercenaries
         // level 1 the low floors (1–3), level 2 the middle ones too (to 6), level 3 every floor.
         static readonly int[] BoardFloors = { 3, 6, SoulDungeonSession.BaseFloors };
         public int BoardTopFloor => BoardFloors[Mathf.Clamp(BoardLevel - 1, 0, BoardFloors.Length - 1)];
-        static readonly int[] GradeGold = { 0, 900, 1800, 3000, 4800, 7800 }; // ×3 on 2026-12-05 (quests take a bigger share of income)
+        static readonly int[] GradeGold = { 0, 1200, 2400, 4000, 6400, 10400 }; // ×3 on 2026-12-05, ×4/3 on 2026-12-12 (paid gold rounds to 100s in QuestReward)
 
         // ── 의뢰 평판: claimed notices raise it; every level pays 5% more on every notice ──
         public int BoardFame;
@@ -271,6 +271,9 @@ namespace SoulMercenaries
             int fameBefore = FameLevel;
             BoardFame += QuestFame(quest);
             SoulHall.QuestDone(this, reward);
+            // the first notice paid: an easy one of the first floor at the head of the board, the second one to take
+            // (the tutorial points at it: SoulQuestTour)
+            if (quest.Kind == SoulQuestKind.Explore && FirstHunt() is SoulQuest hunt) Board.Insert(0, hunt);
             string fame = FameLevel > fameBefore ? $" · 평판 Lv.{FameLevel}" : "";
             Changed($"의뢰 완료: [{quest.GradeName}] {quest.Title} (+{reward} 금화" + (bonus != null ? $" · {bonus}" : "") + ")" + fame);
             return true;
@@ -307,9 +310,27 @@ namespace SoulMercenaries
         }
 
         // The first notice of a new company (던전 탐사): go down once and come back — 300 gold, taken from the start.
-        public const int StarterReward = 300;
+        public const int StarterReward = 400;
         public static SoulQuest StarterQuest()
             => new SoulQuest { Kind = SoulQuestKind.Explore, Title = "던전 탐사", Goal = 1, Reward = StarterReward, Grade = 1, Floor = 1 };
+
+        // The second notice of a new company: 5 of the first floor's most common kind (its first plain monster), grade D,
+        // paid as any such notice and with healing potions on top. Null when the floor lists no plain monster.
+        public const int FirstHuntGoal = 5;
+        SoulQuest FirstHunt()
+        {
+            if (Data.Dungeon == null) return null;
+            var monster = Data.Dungeon.Roster(1).All().Find(m => !m.Guardian && !m.Elite);
+            if (monster == null) return null;
+            var quest = new SoulQuest
+            {
+                Kind = SoulQuestKind.Hunt, TargetId = monster.Id, Goal = FirstHuntGoal, Grade = 1, Floor = 1,
+                Title = $"{monster.Name} {FirstHuntGoal}마리 토벌",
+                Bonus = SoulQuestBonus.Supply, BonusId = SoulSupplies.HealPotion, BonusCount = 3,
+            };
+            quest.Reward = Mathf.RoundToInt(GradeGold[1] * (.4f + FirstHuntGoal / 12f) / 10f) * 10; // (as RollQuest pays a hunt)
+            return quest;
+        }
 
         // Where a quest would stand if this session came back now (the dungeon HUD shows it); 던전 탐사 counts on the return.
         public static int ProgressWith(SoulQuest quest, SoulDungeonSession session)

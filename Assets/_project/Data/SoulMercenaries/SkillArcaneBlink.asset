@@ -15,7 +15,7 @@ MonoBehaviour:
   SkillName: "\uBE44\uC804 \uC12C\uAD11"
   Description: "\uC8FC\uBCC0\uC744 \uC12C\uAD11\uC73C\uB85C \uD130\uB728\uB824 \uC801\uC744
     \uBC00\uCCD0 \uB0B4\uACE0, \uADF8 \uD2C8\uC5D0 \uB4A4\uB85C \uC21C\uAC04 \uC774\uB3D9\uD569\uB2C8\uB2E4."
-  Cooldown: 14
+  Cooldown: 12
   SoulId: arcane_blink
   Trigger: 3
   Grade: 2
@@ -39,10 +39,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 8
   Damage:
-    Flat: 6
+    Flat: 5.5
     Terms:
     - Stat: 19
-      Factor: 0.8
+      Factor: 0.73
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:

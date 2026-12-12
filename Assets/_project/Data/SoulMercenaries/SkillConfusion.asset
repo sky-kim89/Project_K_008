@@ -15,10 +15,11 @@ MonoBehaviour:
   SkillName: "\uD63C\uB780\uC758 \uC8FC\uBB38"
   Description: "\uC801\uC758 \uC815\uC2E0\uC744 \uD750\uB824 \uB204\uAC00 \uC801\uC778\uC9C0
     \uBAA8\uB974\uAC8C \uD569\uB2C8\uB2E4."
-  Cooldown: 5.6
+  Cooldown: 12
   SoulId: confusion
   Trigger: 9
   Grade: 2
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
   TalentTier: 1
   Weapons: []
@@ -54,6 +55,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   SpiritLook: 
+  Minions: []
   SpiritInterval: 1.2
   WoundChance:
     Flat: 0
@@ -87,7 +89,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 2
-  UpgradeTo: {fileID: 0}
+  MasterLevel: 0
   Chance:
     Flat: 0
     Terms: []
@@ -104,7 +106,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
   Range: 5
+  Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 1.4
@@ -133,6 +138,29 @@ MonoBehaviour:
       Maximum: 1e+9
   Icon: {fileID: 21300000, guid: fad9e363f9360474abd3ec3f0f45aa1b, type: 3}
   SelfBuffs: []
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
   Technique: 0
   ExecuteBelow: 0
   DrainMana: 0
@@ -181,3 +209,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

@@ -40,11 +40,12 @@ namespace SoulMercenaries
             {
                 // the buttons float on their own layer beside this line (a child of the text, out of the column's layout),
                 // so their touch size never spreads the three lines apart
-                about.textWrappingMode = TextWrappingModes.NoWrap;
+                SoulUi.FitLine(about, 18); // one line; shrinks (with SoulBesideText's margin) when a translation runs long
                 var line = SoulUi.Rect("Actions", about.transform);
                 SoulUi.Place(line, new Vector2(0, .5f), new Vector2(1, .5f), new Vector2(about.preferredWidth + 24, -40), new Vector2(0, 40));
                 SoulUi.Horizontal(line.gameObject, 14).childAlignment = TextAnchor.MiddleLeft;
                 actions(line);
+                line.gameObject.AddComponent<SoulBesideText>().Text = about;
             }
             string state = ConditionText(hero) + "  ·  " + LoadText(hero);
             if (hero.ExperienceToNext > 0) state += $"  ·  경험치 {hero.Experience}/{hero.ExperienceToNext}";
@@ -191,8 +192,13 @@ namespace SoulMercenaries
             SoulUi.Layout(box.gameObject, -1, height);
             var image = SoulUi.Icon(box, icon, 44);
             SoulUi.Place(image.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(10, -22), new Vector2(54, 22));
-            var text = SoulUi.Text(box, $"<b>{SoulUi.Colored(title, shade)}</b>\n<size=24>{body}</size>", 18, Color.white, TextAlignmentOptions.MidlineLeft);
-            SoulUi.Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(64, 4), new Vector2(-8, -4));
+            var text = SoulUi.Text(box, $"<b>{SoulUi.Colored(title, shade)}</b>\n<size=85%>{body}</size>", 18, Color.white, TextAlignmentOptions.MidlineLeft);
+            // title and body shrink together until they fit the box (a translation runs longer than the Korean)
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = 13;
+            text.enableAutoSizing = true;
+            SoulUi.Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(64, 6), new Vector2(-8, -6));
             return box;
         }
 
@@ -280,7 +286,7 @@ namespace SoulMercenaries
             if (SoulTemper.Preferred(hero.Nature, axis) == value) marks.Add(SoulUi.Colored("선호", SoulKit.NatureColor));
             else if (practice >= 1) marks.Add(SoulUi.Colored("능숙", SoulUi.Good));
             else marks.Add($"{practice * 100:0}%");
-            var chip = KitChip(grid, SoulDescribe.StyleIcon(axis, value), $"<b>{SoulTemper.OptionName(axis, value)}</b>\n<size=24>{string.Join(" · ", marks)}</size>",
+            var chip = KitChip(grid, SoulDescribe.StyleIcon(axis, value), $"<b>{SoulTemper.OptionName(axis, value)}</b>\n<size=80%>{string.Join(" · ", marks)}</size>",
                 chosen ? SoulUi.TabActive : SoulUi.PanelBorder, !allowed, 0, chosen ? StyleChosenFill : (Color?)null);
             SoulTooltip.Attach(chip, SoulDescribe.StyleIcon(axis, value), $"{SoulTemper.AxisName(axis)} · {SoulTemper.OptionName(axis, value)}", () => SoulDescribe.StyleLines(hero, axis, value));
             if (owned && allowed && !chosen)
@@ -402,7 +408,14 @@ namespace SoulMercenaries
                 image.color = new Color(1, 1, 1, dim ? .35f : 1f);
             }
             var label = SoulUi.Text(chip, name, 16, dim ? SoulUi.SubText : Color.white, TextAlignmentOptions.MidlineLeft);
-            SoulUi.FitLine(label, 18);
+            // a long translated name ("Axé compétences" / "Recommandé · Préféré") folds within the chip, up to three
+            //   lines and a little smaller, instead of ending in "…"; Korean stays on its own lines at full size
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.maxVisibleLines = 3;
+            label.lineSpacing = -12;
+            label.fontSizeMax = label.fontSize;
+            label.fontSizeMin = 15;
+            label.enableAutoSizing = true;
             label.overflowMode = TextOverflowModes.Ellipsis;
             SoulUi.Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(art + 8, 0), new Vector2(-6 - room, 0));
             return chip;
@@ -425,8 +438,13 @@ namespace SoulMercenaries
             var label = SoulUi.Text(tile, name, 16, dim ? SoulUi.SubText : Color.white, TextAlignmentOptions.Center);
             label.fontSize = 26;
             SoulUi.FitLine(label, 18);
+            // a long translated name ("Concentration martiale") folds onto a second, smaller line rather than ending in "…"
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.maxVisibleLines = 2;
+            label.lineSpacing = -22;
+            label.fontSizeMin = 14;
             label.overflowMode = TextOverflowModes.Ellipsis;
-            SoulUi.Place(label.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(2, 0), new Vector2(-2, 32));
+            SoulUi.Place(label.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(2, 0), new Vector2(-2, 34));
             if (level > 0)
             {
                 var pill = SoulUi.Panel("Level", tile, new Color(0, 0, 0, .78f), true);
@@ -537,11 +555,18 @@ namespace SoulMercenaries
             {
                 var pill = SoulUi.Panel("Tag", card, tagColor ?? SoulUi.Good, true);
                 pill.raycastTarget = false;
-                SoulUi.Place(pill.rectTransform, Vector2.one, Vector2.one, new Vector2(-8 - tagWidth, -46), new Vector2(-8, -8));
                 var text = SoulUi.Text(pill.transform, tag, 14, Color.black, TextAlignmentOptions.Center);
                 text.fontStyle = FontStyles.Bold;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
                 SoulUi.Stretch(text.rectTransform);
+                // a translation is often longer than the Korean the width was guessed from: the pill grows, the name gives way
+                float shown = text.GetPreferredValues(SoulUi.Shown(tag)).x + 18;
+                if (shown > tagWidth)
+                {
+                    tagWidth = shown;
+                    SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(left, -46), new Vector2(-14 - tagWidth, -8));
+                }
+                SoulUi.Place(pill.rectTransform, Vector2.one, Vector2.one, new Vector2(-8 - tagWidth, -46), new Vector2(-8, -8));
             }
             if (veiled)
             {
@@ -595,5 +620,25 @@ namespace SoulMercenaries
         }
 
         protected abstract void BuildHero(RectTransform body, SoulMercenary hero);
+    }
+
+    // Buttons right after a one-line text, measured as it is shown: a translation is often longer than the Korean
+    // the line was built with, so the text gives up the buttons' width (shrinking into the rest) and they follow its end.
+    sealed class SoulBesideText : MonoBehaviour
+    {
+        public TMP_Text Text;
+        const float Gap = 24;
+
+        void LateUpdate()
+        {
+            if (Text == null) return;
+            var line = (RectTransform)transform;
+            float reserve = LayoutUtility.GetPreferredWidth(line) + Gap;
+            if (!Mathf.Approximately(Text.margin.z, reserve)) Text.margin = new Vector4(0, 0, reserve, 0);
+            var box = Text.rectTransform.rect;
+            float end = string.IsNullOrEmpty(Text.text) ? 0 : Text.textBounds.max.x - box.xMin;
+            float x = Mathf.Clamp(end, 0, Mathf.Max(0, box.width - reserve)) + Gap;
+            if (!Mathf.Approximately(line.offsetMin.x, x)) line.offsetMin = new Vector2(x, line.offsetMin.y);
+        }
     }
 }

@@ -90,6 +90,22 @@ public class SoulCheatWindow : EditorWindow
             if (GUILayout.Button("+6시간")) Skip(360);
             if (GUILayout.Button("다음 날 00:00")) Skip(SoulClock.DayMinutes - SoulClock.TimeOfDay(c.Clock));
         }
+        // 마을 조명만 그 시각으로 (시계·원정은 그대로, 저장 안 됨)
+        EditorGUILayout.LabelField("마을 조명 미리보기 (시계는 그대로)", EditorStyles.boldLabel);
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            bool previewing = SoulVillageLights.Preview >= 0;
+            bool on = EditorGUILayout.Toggle(previewing, GUILayout.Width(18));
+            if (on != previewing) SoulVillageLights.Preview = on ? SoulClock.TimeOfDay(c.Clock) : -1;
+            GUI.enabled = on;
+            float hour = EditorGUILayout.Slider((on ? SoulVillageLights.Preview : SoulClock.TimeOfDay(c.Clock)) / 60f, 8, 22);
+            if (on) SoulVillageLights.Preview = hour * 60;
+            GUI.enabled = true;
+        }
+        using (new EditorGUILayout.HorizontalScope())
+            foreach (int hour in new[] { 8, 12, 17, 18, 19, 21 })
+                if (GUILayout.Button($"{hour}:00")) SoulVillageLights.Preview = hour * 60;
+
         if (!c.Victory && !c.WaveActive && GUILayout.Button($"{c.NextWave}차 웨이브 도전 열기")) { c.FloorsCleared = Mathf.Max(c.FloorsCleared, c.NextWave); c.Touch($"[치트] {c.NextWave}차 웨이브 도전 가능"); }
 
         // 엔딩 미리보기: 저장·진행은 그대로, 두 버튼 모두 닫기만 한다 (마을 화면에서만)
@@ -249,6 +265,9 @@ public class SoulCheatWindow : EditorWindow
 
     void DungeonTab()
     {
+        // 보스 템포: 출시 값은 SoulCombat.BossTempo 코드 숫자. 여기서는 이번 플레이 동안만 바꿔 본다 (저장 안 됨).
+        SoulCombat.BossTempo = EditorGUILayout.Slider(new GUIContent("보스 템포 (테스트)", "출시 값은 SoulCombat.BossTempo 코드에서 정합니다. 여기 값은 저장되지 않습니다."),
+            SoulCombat.BossTempo, SoulCombat.MinBossTempo, SoulCombat.MaxBossTempo);
         var controller = FindFirstObjectByType<SoulGameplayController>();
         var session = controller != null ? controller.Session : null;
         if (session == null) { EditorGUILayout.HelpBox("던전 화면이 열려 있지 않습니다.", MessageType.Info); return; }

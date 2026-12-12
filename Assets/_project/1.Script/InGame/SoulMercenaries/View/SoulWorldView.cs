@@ -13,6 +13,7 @@ namespace SoulMercenaries
     public sealed class SoulWorldView : MonoBehaviour
     {
         const float DragThreshold = 12f, MinZoom = 2f, DefaultZoom = 6.5f, MaxZoom = 30f, ReturnDelay = 2f;
+        const float LootPickRadius = 1.5f, LootPickPixels = 28f;
 
         public SoulGameplayController Controller;
         public SoulHudView Hud;
@@ -56,6 +57,7 @@ namespace SoulMercenaries
         Transform effects;
         SoulFieldFx fieldFx;
         Texture2D fogTexture;
+        Sprite fogSprite;
         Color32[] fogPixels;
         int fogRevision = -1, fogLogged;
         float zoom = DefaultZoom, lastInput;
@@ -107,16 +109,19 @@ namespace SoulMercenaries
             if (!Controller.MoveParty)
             {
                 if (!session.Command(hero, point, out Vector2 actual)) Hud?.Toast("도달할 수 없는 위치입니다.");
-                else if (Vector2.Distance(actual, point) > .5f) Hud?.Toast("가장 가까운 이동 가능 위치로 보정했습니다.");
+                else
+                {
+                    Orders++;
+                    if (Vector2.Distance(actual, point) > .5f) Hud?.Toast("가장 가까운 이동 가능 위치로 보정했습니다.");
+                }
                 return;
             }
-            var offsets = new[] { Vector2.zero, new Vector2(-.8f, 0), new Vector2(.8f, 0), new Vector2(0, -.8f), new Vector2(0, .8f), new Vector2(-.8f, .8f), new Vector2(.8f, .8f) };
-            int slot = 0;
-            bool any = false;
-            foreach (var member in session.Mercenaries)
-                if (member.Alive) any |= session.Command(member, point + offsets[slot++ % offsets.Length], out Vector2 _);
-            if (!any) Hud?.Toast("도달할 수 없는 위치입니다.");
+            if (!session.CommandParty(point)) Hud?.Toast("도달할 수 없는 위치입니다.");
+            else Orders++;
         }
+
+        // Move orders the player has given on screen (the tutorial counts them: SoulDungeonTour).
+        public static int Orders;
 
         void Start()
         {
@@ -356,15 +361,23 @@ namespace SoulMercenaries
             return tiles;
         }
 
+        const int SpawnsPerFrame = 6;
+        int spawnFrame = -1, spawnedThisFrame;
+
         void SpawnSeenMonsters(SoulDungeonSession session)
         {
             for (; knownMonsters < session.Monsters.Count; knownMonsters++)
                 if (!units.ContainsKey(session.Monsters[knownMonsters]) && !unseenMonsters.Contains(session.Monsters[knownMonsters])) unseenMonsters.Add(session.Monsters[knownMonsters]);
+            // A few bodies a frame (a wave's whole horde in one frame was a hitch at its start); a boss at once.
+            if (spawnFrame != Time.frameCount) { spawnFrame = Time.frameCount; spawnedThisFrame = 0; }
             for (int i = unseenMonsters.Count - 1; i >= 0; i--)
             {
                 var monster = unseenMonsters[i];
                 if (!monster.Alive) { unseenMonsters.RemoveAt(i); continue; } // died out of sight: never shown
                 if (!session.IsSeen(session.Map.Cell(monster.Position))) continue;
+                bool boss = monster.Data.Guardian || monster.Data.BossVisual != null;
+                if (!boss && spawnedThisFrame >= SpawnsPerFrame) continue;
+                if (!boss) spawnedThisFrame++;
                 units[monster] = SoulUnitView.Create(monster, CharacterPrefab, unitRoot);
                 unseenMonsters.RemoveAt(i);
             }
@@ -386,8 +399,8 @@ namespace SoulMercenaries
             fogTexture = new Texture2D(map.Width, map.Height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             fogPixels = new Color32[map.Width * map.Height];
             for (int i = 0; i < fogPixels.Length; i++) fogPixels[i] = FogDark;
-            var sprite = Sprite.Create(fogTexture, new Rect(0, 0, map.Width, map.Height), Vector2.zero, 1, 0, SpriteMeshType.FullRect);
-            var fog = SoulSprites.Renderer("Fog", transform, sprite, Color.white, 700);
+            fogSprite = Sprite.Create(fogTexture, new Rect(0, 0, map.Width, map.Height), Vector2.zero, 1, 0, SpriteMeshType.FullRect);
+            var fog = SoulSprites.Renderer("Fog", transform, fogSprite, Color.white, 700);
             fog.transform.position = new Vector3(0, -map.Height, 0);
         }
 
@@ -418,6 +431,7 @@ namespace SoulMercenaries
 
         void OnDestroy()
         {
+            if (fogSprite != null) Destroy(fogSprite); // (made here: not left for the next asset sweep)
             if (fogTexture != null) Destroy(fogTexture);
             if (floorFilter != null) Destroy(floorFilter.gameObject);
         }
@@ -572,7 +586,7 @@ namespace SoulMercenaries
             if (pressed && Input.GetMouseButtonUp(0))
             {
                 pressed = false;
-                if (!dragging) Click(session, Input.mousePosition);
+                if (!dragging && inside && !overUi) Click(session, Input.mousePosition);
             }
             lastMouse = Input.mousePosition;
         }
@@ -584,17 +598,26 @@ namespace SoulMercenaries
             focus -= screenDelta * unitsPerPixel;
         }
 
-        void Click(SoulDungeonSession session, Vector3 screen)
+        // Clicks and mouse-over share the same nearest visible find, including a minimum screen-space target
+        // so zooming out does not make a small light hard to pick up.
+        SoulGroundLoot LootAt(SoulDungeonSession session, Vector3 screen)
         {
             Vector2 point = ToMap(Camera.ScreenToWorldPoint(screen));
-            // a find on the floor: tapped, it is the party's at once
             SoulGroundLoot tapped = null;
-            float closest = 1.1f;
+            float closest = Mathf.Max(LootPickRadius, LootPickPixels * Camera.orthographicSize * 2 / Mathf.Max(1, Camera.pixelHeight));
             foreach (var loot in session.Ground)
             {
                 float d = Vector2.Distance(loot.Position, point);
                 if (d < closest && session.IsSeen(session.Map.Cell(loot.Position))) { closest = d; tapped = loot; }
             }
+            return tapped;
+        }
+
+        void Click(SoulDungeonSession session, Vector3 screen)
+        {
+            Vector2 point = ToMap(Camera.ScreenToWorldPoint(screen));
+            // a find on the floor: tapped, it is the party's at once
+            var tapped = LootAt(session, screen);
             if (tapped != null && session.PickUp(tapped)) return;
             SoulInteractable clicked = null;
             float nearest = 1.8f; // generous: at high speed the party walks past quickly
@@ -646,10 +669,15 @@ namespace SoulMercenaries
                 box.transform.localScale = Vector3.one * (chest.Opened ? 1f : 1f + .08f * pulse);
                 box.enabled = session.IsSeen(session.Map.Cell(chest.Position));
             }
+            bool canHover = !Application.isMobilePlatform && Application.isFocused && Input.mousePresent && Input.touchCount == 0
+                && !(pressed && dragging) && !Input.GetMouseButton(1) && Camera.pixelRect.Contains(Input.mousePosition)
+                && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject());
+            var hovered = canHover ? LootAt(session, Input.mousePosition) : null;
             foreach (var loot in session.Ground)
             {
                 if (!lootLights.TryGetValue(loot, out var light)) lootLights[loot] = light = SoulLootLight.Spawn(effects, ToWorld(loot.Position), loot.Item.Grade, loot.Item.Name);
                 light.Show(session.IsSeen(session.Map.Cell(loot.Position)));
+                light.SetHovered(loot == hovered);
             }
             lootGone.Clear();
             foreach (var entry in lootLights) if (!session.Ground.Contains(entry.Key)) lootGone.Add(entry.Key);
@@ -685,7 +713,9 @@ namespace SoulMercenaries
                 var sprite = t.Shape == SoulAreaShape.Ring ? SoulSprites.Annulus(t.Width / t.Size) : t.Shape == SoulAreaShape.Circle ? SoulSprites.Disc : t.Shape == SoulAreaShape.Cone ? SoulSprites.Cone(t.Width) : SoulSprites.Pixel;
                 if (!telegraphs.TryGetValue(t, out var pair))
                 {
-                    pair = (SoulSprites.Renderer("Telegraph", transform, sprite, Color.clear, -40), SoulSprites.Renderer("TelegraphFill", transform, sprite, Color.clear, -39));
+                    // (every swing on the field has one: kept for the next instead of made and destroyed each time)
+                    pair = spareTelegraphs.Count > 0 ? spareTelegraphs.Pop()
+                        : (SoulSprites.Renderer("Telegraph", transform, sprite, Color.clear, -40), SoulSprites.Renderer("TelegraphFill", transform, sprite, Color.clear, -39));
                     telegraphs[t] = pair;
                 }
                 pair.zone.sprite = pair.fill.sprite = sprite;
@@ -718,16 +748,25 @@ namespace SoulMercenaries
                     pair.fill.color = threat ? new Color(1f, 1f, .85f, .5f * fade) : new Color(1f, 1f, 1f, .35f * fade * weight);
                 }
             }
-            if (telegraphs.Count == floorTelegraphs.Count) return;
-            var gone = new List<SoulTelegraph>();
-            foreach (var entry in telegraphs) if (!floorTelegraphs.Contains(entry.Key)) gone.Add(entry.Key);
-            foreach (var t in gone)
+            liveTelegraphs.Clear();
+            foreach (var t in floorTelegraphs) liveTelegraphs.Add(t);
+            goneTelegraphs.Clear();
+            foreach (var entry in telegraphs) if (!liveTelegraphs.Contains(entry.Key)) goneTelegraphs.Add(entry.Key);
+            foreach (var t in goneTelegraphs)
             {
-                Destroy(telegraphs[t].zone.gameObject);
-                Destroy(telegraphs[t].fill.gameObject);
+                var pair = telegraphs[t];
                 telegraphs.Remove(t);
+                if (pair.zone == null || pair.fill == null) continue;
+                pair.zone.enabled = pair.fill.enabled = false;
+                if (spareTelegraphs.Count < MaxSpareTelegraphs) spareTelegraphs.Push(pair);
+                else { Destroy(pair.zone.gameObject); Destroy(pair.fill.gameObject); }
             }
         }
+
+        const int MaxSpareTelegraphs = 128;
+        readonly Stack<(SpriteRenderer zone, SpriteRenderer fill)> spareTelegraphs = new Stack<(SpriteRenderer, SpriteRenderer)>();
+        readonly HashSet<SoulTelegraph> liveTelegraphs = new HashSet<SoulTelegraph>();
+        readonly List<SoulTelegraph> goneTelegraphs = new List<SoulTelegraph>();
 
         // A skill being readied shows its name on a gauge over its caster, filling as its wind-up runs: a skill's or
         // a spell's warning, a named boss pattern, a spell bolt not yet loosed. Before PlayEvents, so the Skill event
@@ -899,7 +938,6 @@ namespace SoulMercenaries
         void ShowHeal(SoulCombatEvent evt, SoulUnitView target)
         {
             if (target == null || target.Dead || target.Hidden || evt.Target == null) return;
-            if (evt.Label != null && evt.Label == (evt.Target.BarrierSource ?? "신성한 방패")) return; // a barrier soaking a blow: no HP came back
             float max = Mathf.Max(1, evt.Target.Stats.Total(StatType.MaxHp));
             if (evt.Amount < max * HealShowShare)
             {
@@ -1062,6 +1100,24 @@ namespace SoulMercenaries
                         if (actor != null) SoulFloatingText.Spawn(effects, actor.HeadPosition + Vector3.up * .4f, evt.Label, SoulUi.Accent, 3.4f);
                         Hud?.Toast(evt.Label);
                         break;
+                    case SoulEventKind.ScrollRead:
+                    {
+                        // a scroll read: the whole party lights up in its colour (SoulScrollFx)
+                        var look = SoulScrollFx.LookOf(evt.Label);
+                        var party = new List<SoulUnitView>();
+                        foreach (var hero in session.Mercenaries)
+                            if (hero.Alive && units.TryGetValue(hero, out var view) && !view.Hidden) party.Add(view);
+                        SoulScrollFx.Play(effects, actor, party, look);
+                        Sound(look.Sound);
+                        Sound(SfxKey.SKILL_WarBanner, .7f);
+                        if (session == mine)
+                        {
+                            Hud?.ScreenFlash(look.Color);
+                            CameraShaker.Impulse(.35f, actor != null ? actor.transform.position : Camera.transform.position);
+                        }
+                        Hud?.Toast(look.Name);
+                        break;
+                    }
                     case SoulEventKind.Trap:
                         if (target != null) SoulFloatingText.Spawn(effects, target.HeadPosition + Vector3.up * .3f, "함정!", SoulUi.Bad, 3.6f);
                         break;

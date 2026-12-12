@@ -15,7 +15,6 @@ using UnityEngine;
 //  ShowDamageNumbers / ShowHealNumbers: 피해 · 회복 숫자 표시.
 //  ShowLootNames: 떨어진 장비 · 영혼 이름 표시.
 //  ScreenShake: 화면 흔들림.
-//  BossTempo  : 보스 템포 (난이도) — 보스의 공격·패턴 속도 배율. 0.9 = 모두 0.9배 (느긋), 1.1 = 1.1배 (빠름).
 //  SfxVolume  : 효과음 볼륨 (0~1).
 //  BgmVolume  : 배경음 볼륨 (0~1).
 //
@@ -76,12 +75,6 @@ public class BattleSettingsData : ISaveSection
     public static bool ScreenShake { get; private set; } = new RawData().ScreenShake;
     public static bool SkipForgeFx { get; private set; } = new RawData().SkipForgeFx; // 무기고 강화: 망치질 생략 (결과 연출은 그대로)
 
-    /// <summary>
-    /// 보스 템포 (난이도). 보스의 기본 공격·스킬 속도와 패턴(예고·공격·회복·패턴 사이 휴식)이 모두 이 배율로 진행된다.
-    /// 이동 속도와 상태이상 시간은 그대로다. 0.5~1.5.
-    /// </summary>
-    public static float BossTempo { get; private set; } = new RawData().BossTempo;
-    public const float MinBossTempo = .5f, MaxBossTempo = 1.5f;
 
     /// <summary>
     /// 설정 하나를 바꾸고 저장을 예약한다.
@@ -123,7 +116,6 @@ public class BattleSettingsData : ISaveSection
     public void SetShowLootNames(bool on)     { _raw.ShowLootNames = on;     ShowLootNames = on; }
     public void SetScreenShake(bool on)       { _raw.ScreenShake = on;       ScreenShake = on; }
     public void SetSkipForgeFx(bool on)       { _raw.SkipForgeFx = on;       SkipForgeFx = on; }
-    public void SetBossTempo(float tempo)    { _raw.BossTempo = Mathf.Clamp(tempo, MinBossTempo, MaxBossTempo); BossTempo = _raw.BossTempo; }
 
     // "다시 묻지 않기" — 확인 창(ConfirmPopup)을 건너뛸 행동 종류 (해고·고용·구매·판매)
     public bool SkipsConfirm(string kind) => _raw.SkipConfirm.Contains(kind);
@@ -183,7 +175,6 @@ public class BattleSettingsData : ISaveSection
         ShowLootNames    = _raw.ShowLootNames;
         ScreenShake      = _raw.ScreenShake;
         SkipForgeFx      = _raw.SkipForgeFx;
-        BossTempo        = Mathf.Clamp(_raw.BossTempo, MinBossTempo, MaxBossTempo);
         SfxVolume        = Mathf.Clamp01(_raw.SfxVolume);
         BgmVolume        = Mathf.Clamp01(_raw.BgmVolume);
         SfxEnabled       = _raw.SfxOn && SfxVolume > 0f;
@@ -224,7 +215,6 @@ public class BattleSettingsData : ISaveSection
         public bool ShowMonsterAreas = false; // 공격 장판 표시 — 기본은 보스만
         public bool ShowBossAreas    = true;
         public bool ShowAllyAreas    = false;
-        public float BossTempo       = 1f;    // 보스 템포 — 기본 1배 (옛 저장에 없으면 1배)
         public bool ShowDamageNumbers = true; // 피해 숫자
         public bool ShowHealNumbers   = true; // 회복 숫자
         public bool ShowLootNames     = true; // 떨어진 장비 · 영혼 이름

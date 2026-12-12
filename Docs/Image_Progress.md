@@ -14,11 +14,11 @@
 | 용병 스킬 | `02` | 49 | 180 | 0 | 0 |
 | 영혼 스킬 | `03` | 15 | 58 | 0 | 0 |
 | 패턴 | `04` | 13 | 51 | 0 | 0 |
-| 패시브 | `05` | 23 | 83 | 0 | 0 |
+| 패시브 | `05` | 25 | 91 | 0 | 0 |
 | 고유 패시브 | `06` | 53 | 197 | 0 | 0 |
 | 스탯 | `07` | 24 | 95 | 0 | 0 |
 | UI 기호 | `08` | 12 | 45 | 0 | 0 |
-| **합계** | | **199** | **745** | **0** | **0** |
+| **합계** | | **201** | **753** | **0** | **0** |
 
 ## 완료 이력
 
@@ -171,6 +171,8 @@
 | PS21 | ⬜ | `passive_job_bone_lord` · `passive_job_spirit_kin` | Icon_Ultimates_2026-12-04_KO |
 | PS22 | ⬜ | `passive_common_sharp_eye` · `passive_common_heavy_strike` · `passive_common_hunter_sense` · `passive_common_deep_breath` | Icon_Ultimates_2026-12-04_KO |
 | PS23 | ⬜ | `passive_common_blood_thirst` · `passive_common_steady_legs` · `passive_common_finisher` · `passive_common_tough_hide` | Icon_Ultimates_2026-12-04_KO |
+| PS24 | ⬜ | `talent_career_mentor` · `talent_career_veteran` · `talent_career_marcher` · `talent_career_medic` | Icon_Career_2026-12-12_KO |
+| PS25 | ⬜ | `talent_career_tactician` · `talent_career_vanguard` · `talent_career_lookout` · `talent_career_treasure` | Icon_Career_2026-12-12_KO |
 
 ### 고유 패시브 (`06`)
 

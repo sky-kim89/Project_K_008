@@ -124,6 +124,7 @@ namespace SoulMercenaries
                     if (pool.Count == 0) return Goods(SoulTournamentWare.Gear);
                     var recruit = pool[random.Next(pool.Count)];
                     var hire = OfferFor(recruit);
+                    hire.Career = null; hire.CareerTier = hire.Extras = 0; // 경력 용병 come from the guild only
                     int price = recruit.Rarity == SoulStyleRarity.Rare ? 8 : recruit.Rarity == SoulStyleRarity.Special ? 6 : 4;
                     return new SoulTournamentOffer { Kind = kind, Hire = hire, Price = price };
                 }

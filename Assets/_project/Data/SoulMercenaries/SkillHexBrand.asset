@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: SkillHexBrand
   m_EditorClassIdentifier: 
   SkillName: "\uC1E0\uC57D\uC758 \uB099\uC778"
-  Description: "\uC801\uC5D0\uAC8C \uC57D\uD55C \uB9C8\uB825 \uD53C\uD574\uB97C \uC8FC\uACE0 \uC1E0\uC57D\uC758 \uB099\uC778\uC744 \uCC0D\uC5B4 \uACF5\uACA9\uB825\uC744 \uB0AE\uCDA5\uB2C8\uB2E4."
-  Cooldown: 6
+  Description: "\uC801\uC5D0\uAC8C \uC57D\uD55C \uB9C8\uB825 \uD53C\uD574\uB97C \uC8FC\uACE0
+    \uC1E0\uC57D\uC758 \uB099\uC778\uC744 \uCC0D\uC5B4 \uACF5\uACA9\uB825\uC744 \uB0AE\uCDA5\uB2C8\uB2E4."
+  Cooldown: 2
   SoulId: hex_brand
   Trigger: 9
   Grade: 1
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
   TalentTier: 1
   Weapons: []
@@ -37,10 +39,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 8
   Damage:
-    Flat: 2
+    Flat: 1.2
     Terms:
     - Stat: 19
-      Factor: 0.3
+      Factor: 0.17
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -55,6 +57,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   SpiritLook: 
+  Minions: []
   SpiritInterval: 1.2
   WoundChance:
     Flat: 0
@@ -88,7 +91,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 1
-  UpgradeTo: {fileID: 0}
+  MasterLevel: 0
   Chance:
     Flat: 0
     Terms: []
@@ -105,19 +108,47 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
   Range: 6
+  Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 0.7
   Status:
     Kind: 11
     Chance:
-      Flat: 0.8
+      Flat: 1
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
     Duration:
       Flat: 5
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 2
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+  Icon: {fileID: 21300000, guid: 6bc74f5a283b4d6280ee7272f8ba1eec, type: 3}
+  SelfBuffs: []
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
@@ -132,8 +163,6 @@ MonoBehaviour:
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
-  Icon: {fileID: 21300000, guid: 6bc74f5a283b4d6280ee7272f8ba1eec, type: 3}
-  SelfBuffs: []
   Technique: 0
   ExecuteBelow: 0
   DrainMana: 0
@@ -182,3 +211,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

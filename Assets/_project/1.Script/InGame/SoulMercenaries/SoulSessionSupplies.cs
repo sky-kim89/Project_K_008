@@ -163,6 +163,9 @@ namespace SoulMercenaries
                 }
                 ScrollWait = SoulSupplies.ScrollCooldown;
                 text = $"{def.Name}: {def.Description}";
+                Log(text);
+                CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.ScrollRead, Actor = reader, Label = id }); // (its own big picture: SoulScrollFx)
+                return true;
             }
             Log(text);
             CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.Interact, Actor = reader, Label = def.Name });
@@ -206,19 +209,32 @@ namespace SoulMercenaries
                 if (!hero.Alive && fallen.Contains(hero) && (first == null || DownSince(hero) < DownSince(first))) first = hero;
             return first;
         }
+        public SoulMercenary NextRevive => FallenComrade(); // (the 부활의 두루마리 question names it)
         float DownSince(SoulMercenary hero) => downAt.TryGetValue(hero, out float at) ? at : clock;
 
-        // The scroll reads itself once a comrade has been down ReviveDelay seconds — not in the boss training hall (nobody
-        // dies there), not in a tournament duel, and only while someone is standing to read it.
+        // A comrade down ReviveDelay seconds: a 부활 포션 poured by someone standing, else the scroll reads itself — not in
+        // the boss training hall (nobody dies there), not in a tournament duel, and only while someone is standing.
         void TickRevive()
         {
             foreach (var hero in Mercenaries)
                 if (hero.Alive) downAt.Remove(hero);
                 else if (fallen.Contains(hero) && !downAt.ContainsKey(hero)) downAt[hero] = clock;
-            if (Challenge || Duel || Finished || Defeated || Recalled || Count(Pouch, SoulSupplies.ReviveScroll) <= 0) return;
+            if (Challenge || Duel || Finished || Defeated || Recalled || WipeHeld) return;
+            bool potion = Count(Belt, SoulSupplies.RevivePotion) > 0;
+            if (!potion && Count(Pouch, SoulSupplies.ReviveScroll) <= 0) return;
             var one = FallenComrade();
             if (one == null || clock - DownSince(one) < SoulSupplies.ReviveDelay || Leader == null) return;
-            ReadRevive(one, Leader);
+            if (potion) PourRevive(one, Leader);
+            else ReadRevive(one, Leader);
+        }
+
+        void PourRevive(SoulMercenary one, SoulMercenary giver)
+        {
+            var def = SoulSupplies.Get(SoulSupplies.RevivePotion);
+            Belt[SoulSupplies.RevivePotion]--;
+            ReviveHero(one, SoulSupplies.RevivePotionHealth, "부활");
+            CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.Skill, Actor = giver, Target = one, Label = def.Name, Support = true });
+            Log($"{giver.Name}: {def.Name} — {one.Name} 부활! (남은 {Count(Belt, SoulSupplies.RevivePotion)}개)");
         }
 
         void ReadRevive(SoulMercenary one, SoulMercenary reader)
@@ -227,9 +243,28 @@ namespace SoulMercenaries
             var def = SoulSupplies.Get(SoulSupplies.ReviveScroll);
             Pouch[SoulSupplies.ReviveScroll]--;
             ReviveHero(one, SoulSupplies.ReviveHealth, "부활");
-            CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.Interact, Actor = reader != null && reader.Alive ? reader : Leader, Label = def.Name });
+            CombatEvents.Add(new SoulCombatEvent { Kind = SoulEventKind.ScrollRead, Actor = reader != null && reader.Alive ? reader : Leader, Label = SoulSupplies.ReviveScroll });
             Log($"{def.Name}: {one.Name} 부활! (남은 {Count(Pouch, SoulSupplies.ReviveScroll)}장)");
         }
+
+        // The party on screen all down with a 부활의 두루마리 in the pouch: the floor waits for the player (SoulWipeAsk)
+        // instead of ending — the whole game stands still meanwhile (SoulExpeditionRunner). AskOnWipe: the trip is
+        // watched (set every frame by the runner); unwatched, a held wipe is a wipe.
+        public bool AskOnWipe;
+        public bool WipeHeld { get; private set; }
+
+        bool HoldWipe() => AskOnWipe && !Challenge && !Duel && Count(Pouch, SoulSupplies.ReviveScroll) > 0;
+
+        // The player's answer: read it (the comrade down the longest stands up), or the wipe goes ahead.
+        public void AnswerWipe(bool read)
+        {
+            if (!WipeHeld) return;
+            WipeHeld = false;
+            if (read && Count(Pouch, SoulSupplies.ReviveScroll) > 0 && FallenComrade() is SoulMercenary one) ReadRevive(one, null);
+            else Wipe();
+        }
+
+        void Wipe() { Defeated = true; Log("용병단이 전멸했습니다."); }
 
         // Back on its feet with `health` of its HP (skills and the scroll alike).
         void ReviveHero(SoulMercenary one, float health, string how)

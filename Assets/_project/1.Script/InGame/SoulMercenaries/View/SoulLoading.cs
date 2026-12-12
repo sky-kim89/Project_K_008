@@ -25,7 +25,7 @@ namespace SoulMercenaries
         static int besideLoads;
 
         // One of these under the bar, never the same twice running.
-        static readonly string[] Tips =
+        internal static readonly string[] Tips = // (also slid along the village's tip strip: SoulTipTicker)
         {
             "하루가 지나면 던전 지형이 바뀝니다.",
             "자정이 되면 던전에 있던 파티는 모두 밖으로 나옵니다.",
@@ -46,6 +46,7 @@ namespace SoulMercenaries
             "길드 레벨이 오르면 건물을 더 높은 레벨로 강화할 수 있습니다.",
             "깃발대에 세운 깃발의 효과는 원정 중인 파티까지 모든 용병에게 적용됩니다.",
             "웨이브에서 탈출하면 살아남은 용병 모두 부상을 하나 입습니다.",
+            "이동 속도가 느린 파티원이 있으면 던전 탐험이 느려질 수 있습니다.",
         };
 
         static string NextTip()
@@ -81,17 +82,42 @@ namespace SoulMercenaries
             running.StartCoroutine(quick ? running.Quick(scene, prepare, beside, keep) : running.Run(scene, prepare, beside, keep));
         }
 
-        void Build(RectTransform root, bool quick)
+        // Under every scene from the first frame on: a camera that only clears to black (untagged, so Camera.main never
+        // finds it; it draws nothing of the scenes), for the frames no other camera is on — the village parked before
+        // the dungeon's camera is up, a scene swapped, a camera off.
+        // ⚠ Only while no other camera is on (BackdropSwitch): beside the scene's own camera (URP 2D) the editor's Game
+        //   view stopped showing new frames — the title stayed the camera's plain colour, the dungeon froze on its first
+        //   frame, until something forced a repaint (selecting the Main Camera).
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Backdrop()
         {
-            group = gameObject.AddComponent<CanvasGroup>();
-            // between the village parked and the dungeon's camera up no scene camera is on: this one clears to black
-            // meanwhile (untagged, so Camera.main never finds it; it draws nothing of the scenes)
-            var blank = new GameObject("LoadingCamera").AddComponent<Camera>();
-            blank.transform.SetParent(transform, false);
+            var blank = new GameObject("BlackBackdrop").AddComponent<Camera>();
+            DontDestroyOnLoad(blank.gameObject);
             blank.clearFlags = CameraClearFlags.SolidColor;
             blank.backgroundColor = Color.black;
             blank.cullingMask = 0;
             blank.depth = -100;
+            blank.useOcclusionCulling = false;
+            blank.enabled = false;
+            blank.gameObject.AddComponent<BackdropSwitch>().Blank = blank;
+        }
+
+        // On only in the frames no other camera is on at all (checked late every frame, before anything is drawn) —
+        // never beside another one, the dungeon's either (what it leaves outside its map area sits under the HUD bars).
+        sealed class BackdropSwitch : MonoBehaviour
+        {
+            public Camera Blank;
+
+            void LateUpdate()
+            {
+                bool alone = Camera.allCamerasCount - (Blank.enabled ? 1 : 0) <= 0; // (allCameras: the enabled ones)
+                if (Blank.enabled != alone) Blank.enabled = alone;
+            }
+        }
+
+        void Build(RectTransform root, bool quick)
+        {
+            group = gameObject.AddComponent<CanvasGroup>();
             if (!quick)
             {
                 fill = BuildView(root.GetComponent<Canvas>(), NextTip(), out status, out progress);
@@ -201,6 +227,7 @@ namespace SoulMercenaries
             {
                 parked = default;
                 parkedRoots.Clear();
+                ReleaseLooks(); // (a full scene load sweeps unused assets by itself: let the old looks go with it)
                 var single = SceneManager.LoadSceneAsync(scene);
                 while (!single.isDone)
                 {
@@ -212,7 +239,11 @@ namespace SoulMercenaries
             }
             if (keep) Park(from);
             else yield return Unload(from); // the dungeon once more, the village still parked
-            if (++besideLoads % SweepEvery == 0) yield return Resources.UnloadUnusedAssets();
+            if (++besideLoads % SweepEvery == 0)
+            {
+                ReleaseLooks();
+                yield return Resources.UnloadUnusedAssets();
+            }
             // the new scene active before its Start runs (sceneLoaded comes between Awake and Start), so what its views
             // make at run time lands in it and leaves with it — not in the parked village
             UnityEngine.Events.UnityAction<Scene, LoadSceneMode> activate = (loaded, mode) => { if (loaded.name == scene) SceneManager.SetActiveScene(loaded); };
@@ -225,6 +256,16 @@ namespace SoulMercenaries
             }
             SceneManager.sceneLoaded -= activate;
             seen.Add(scene);
+        }
+
+        // The characters' merged sheets (CharacterBuilder's shared cache: up to 48 of 576×928, ~2 MB each) were held for
+        // good — looks long gone (gear changed, a floor's people left behind) kept ~100 MB once it filled. Let go here,
+        // right before a sweep: a sheet some unit still wears stays (that unit holds it), the rest is freed; the instance
+        // keys go with the cache (UnitAppearanceBridge: a stale key would skip a rebuild and point at a freed sheet).
+        static void ReleaseLooks()
+        {
+            global::Assets.PixelFantasy.PixelHeroes.Common.Scripts.CharacterScripts.CharacterBuilder.ClearSharedCache();
+            UnitAppearanceBridge.InvalidateAll();
         }
 
         static IEnumerator Unload(Scene scene)

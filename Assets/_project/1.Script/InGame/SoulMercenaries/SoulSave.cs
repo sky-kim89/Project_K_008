@@ -58,7 +58,7 @@ namespace SoulMercenaries
             public List<Pair> HitsTaken = new List<Pair>(); // monster → how hard that kind has hit it (숙련)
             public List<Pair> JobGrowth = new List<Pair>(); // 영구 성장 (SoulJobGrowth): growth kind → stacks
         }
-        [Serializable] public sealed class Offer { public string Template, Name, Recruit; public int Price, GearGrade, Level = 1; }
+        [Serializable] public sealed class Offer { public string Template, Name, Recruit, Career; public int Price, GearGrade, Level = 1, CareerTier, Extras; }
         [Serializable] public sealed class Quest { public int Kind; public string Title, TargetId; public int Goal, Progress, Reward, Grade, Floor, Bonus, BonusCount, Deadline; public string BonusId; public bool Urgent; }
         [Serializable] public sealed class Merchant { public Item Item; public string Supply, Book, Soul, Flag; public int Price; public bool Sold, Deal; }
         [Serializable] public sealed class Ware { public int Kind, Price, GearGrade, Level = 1; public bool Sold; public Item Item; public string Book, Recruit, Name, Flag; } // 토너먼트 상점
@@ -102,6 +102,7 @@ namespace SoulMercenaries
             public int Difficulty; // SoulDifficulty (0 보통 — saves from before had no choice)
             public string GuildName;
             public int JobBundles;  // SoulCampaign.JobBundles (0: every bundle)
+            public int Legacy;      // SoulCampaign.Legacy
             public bool EndingSeen; public string EndingNote;
             public bool Founding; public List<string> Candidates = new List<string>(); // 창단: still at the table
             public List<Item> Inventory = new List<Item>();
@@ -172,7 +173,7 @@ namespace SoulMercenaries
             var game = new Game
             {
                 Version = Version, Expeditions = campaign.Expeditions, Difficulty = (int)campaign.Difficulty,
-                GuildName = campaign.GuildName, JobBundles = campaign.JobBundles, EndingSeen = campaign.EndingSeen, EndingNote = campaign.EndingNote, Founding = campaign.Founding,
+                GuildName = campaign.GuildName, JobBundles = campaign.JobBundles, Legacy = campaign.Legacy, EndingSeen = campaign.EndingSeen, EndingNote = campaign.EndingNote, Founding = campaign.Founding,
                 Candidates = campaign.Candidates.ConvertAll(offer => offer.Recruit.Id),
                 Event = (int)campaign.Event, Hired = campaign.HiredCount, Disgraced = campaign.Disgraced, InExpedition = campaign.InExpedition, Clock = campaign.Clock, WorldSeed = campaign.WorldSeed,
                 Blessing = campaign.Blessing?.Id,
@@ -215,7 +216,8 @@ namespace SoulMercenaries
                     Last = party.LastCarry.ConvertAll(c => new SoulCarry { Id = c.Id, Count = c.Count }), CarryFixed = true,
                     Target = party.TargetFloor, Mode = (int)party.TargetMode, Orders = party.Orders, Elixir = party.Elixir,
                 });
-            foreach (var offer in campaign.Offers) game.Offers.Add(new Offer { Template = Key(offer.Template), Name = offer.Name, Recruit = offer.Recruit != null ? offer.Recruit.Id : null, Price = offer.Price, GearGrade = offer.GearGrade, Level = offer.Level });
+            foreach (var offer in campaign.Offers) game.Offers.Add(new Offer { Template = Key(offer.Template), Name = offer.Name, Recruit = offer.Recruit != null ? offer.Recruit.Id : null, Price = offer.Price, GearGrade = offer.GearGrade, Level = offer.Level,
+                Career = offer.Career != null ? offer.Career.name : null, CareerTier = offer.CareerTier, Extras = offer.Extras });
             game.BoardFame = campaign.BoardFame;
             foreach (var quest in campaign.Board) game.Board.Add(Write(quest));
             foreach (var quest in campaign.Active) game.Active.Add(Write(quest));
@@ -483,15 +485,17 @@ namespace SoulMercenaries
             foreach (var pair in game.Levels) if (Enum.TryParse(pair.Key, out SoulBuildingKind kind)) campaign.Levels[kind] = (int)pair.Value;
             // a building the village now starts with (the church) stands in an older save too
             foreach (var building in data.Buildings)
-                if (!campaign.Levels.TryGetValue(building.Kind, out int had) || had < building.StartLevel) campaign.Levels[building.Kind] = building.StartLevel;
+                if (building.Kind != SoulBuildingKind.FlagStand && (!campaign.Levels.TryGetValue(building.Kind, out int had) || had < building.StartLevel)) campaign.Levels[building.Kind] = building.StartLevel;
             campaign.GuildName = game.GuildName ?? "";
             campaign.EndingSeen = game.EndingSeen;
             campaign.EndingNote = game.EndingNote ?? "";
             campaign.JobBundles = game.JobBundles > 0 ? Mathf.Clamp(game.JobBundles, 1, SoulLegacy.BundleCount) : SoulLegacy.BundleCount;
+            campaign.Legacy = Mathf.Clamp(game.Legacy, 0, SoulLegacy.MaxLegacy);
             if (game.Founding) campaign.RestoreFounding(game.Candidates ?? new List<string>());
             campaign.ChallengedOn = game.ChallengedOn;
             campaign.WavesCleared = Mathf.Clamp(game.WavesCleared, 0, campaign.WaveCount);
             campaign.FloorsCleared = Mathf.Max(game.FloorsCleared, campaign.WavesCleared);
+            if (campaign.WavesCleared > 0) campaign.OpenFlagStand();
             campaign.GuildLevelBest = Mathf.Clamp(game.GuildLevel, 1, SoulCampaign.MaxGuildLevel);
             if (game.FlagsOwned != null) foreach (var id in game.FlagsOwned) if (SoulFlags.Get(id) != null && !campaign.FlagsOwned.Contains(id)) campaign.FlagsOwned.Add(id);
             if (game.FlagsRaised != null)
@@ -502,7 +506,7 @@ namespace SoulMercenaries
             if (game.LeaguesWon != null) campaign.LeaguesWon.UnionWith(game.LeaguesWon);
             if (game.ChallengeCleared != null) foreach (int floor in game.ChallengeCleared) campaign.ChallengeCleared.Add(floor);
             foreach (var pair in game.Perks)
-                if (Enum.TryParse(pair.Key, out SoulPerk perk) && SoulCampaign.PerkDef(perk) != null) campaign.Perks[perk] = Mathf.Clamp((int)pair.Value, 0, SoulCampaign.PerkDef(perk).MaxLevel);
+                if (Enum.TryParse(pair.Key, out SoulPerk perk) && SoulCampaign.PerkDef(perk) != null) campaign.Perks[perk] = Mathf.Clamp((int)pair.Value, 0, campaign.PerkMax(SoulCampaign.PerkDef(perk)));
             if (game.Treatments != null) foreach (var pair in game.Treatments) campaign.Treatments[pair.Key] = pair.Value;
             foreach (var pair in game.Drills)
             {
@@ -560,6 +564,10 @@ namespace SoulMercenaries
                     : new SoulHireOffer { Template = template, Name = dto.Name, Price = dto.Price, GearGrade = Mathf.Clamp(dto.GearGrade, 1, 3) };
                 offered.Seed = campaign.WorldSeed;
                 offered.Level = Mathf.Clamp(dto.Level, 1, SoulMercenary.MaxLevel);
+                offered.Career = string.IsNullOrEmpty(dto.Career) ? null : index.Get<SoulTalentData>(dto.Career);
+                offered.CareerTier = offered.Career != null ? dto.CareerTier : 0;
+                campaign.RollHidden(offered); // (from its seed: nothing saved)
+                offered.Extras = dto.Extras;
                 offered.Campaign = campaign;
                 campaign.Offers.Add(offered);
             }

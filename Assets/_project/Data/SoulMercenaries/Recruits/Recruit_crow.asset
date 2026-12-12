@@ -18,10 +18,13 @@ MonoBehaviour:
   Race: {fileID: 11400000, guid: 67c96e43c50d5ff40ad4498525063ff8, type: 2}
   PriceShift: 0
   Rarity: 2
-  Founder: 0
   Title: "\uADF8\uB9BC\uC790 \uCD94\uC801\uC790"
   Concept: "\uBCF4\uC774\uC9C0 \uC54A\uB294 \uACF3\uC5D0\uC11C \uBAA9\uC744 \uB178\uB9BD\uB2C8\uB2E4."
-  Synopsis: "\uc5b4\ub460 \uc18d\uc5d0\uc11c \ud45c\uc801\uc744 \ucad3\ub358 \uc804\uc9c1 \uc554\uc0b4\uc790. \uacfc\uac70\ub97c \uc9c0\uc6b0\ub824 \uc6a9\ubcd1\uc774 \ub418\uc5c8\uc9c0\ub9cc \uc2b5\uad00\uc740 \ub0a8\uc558\ub2e4. \ubcf4\uc774\uc9c0 \uc54a\ub294 \uacf3\uc5d0\uc11c \uc870\uc6a9\ud788 \uc801\uc758 \ubaa9\uc744 \ub178\ub9b0\ub2e4."
+  Synopsis: "\uC5B4\uB460 \uC18D\uC5D0\uC11C \uD45C\uC801\uC744 \uCAD3\uB358 \uC804\uC9C1
+    \uC554\uC0B4\uC790. \uACFC\uAC70\uB97C \uC9C0\uC6B0\uB824 \uC6A9\uBCD1\uC774
+    \uB418\uC5C8\uC9C0\uB9CC \uC2B5\uAD00\uC740 \uB0A8\uC558\uB2E4. \uBCF4\uC774\uC9C0
+    \uC54A\uB294 \uACF3\uC5D0\uC11C \uC870\uC6A9\uD788 \uC801\uC758 \uBAA9\uC744
+    \uB178\uB9B0\uB2E4."
   Up: 18
   Down: 17
   Stats:
@@ -41,7 +44,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f9e431770af5afc47a3055ea39b8b2a8, type: 2}
   - {fileID: 11400000, guid: f6582247119901043a430deea351dcae, type: 2}
   - {fileID: 11400000, guid: 24e3a3221ab80e74fa7ed09f51646403, type: 2}
-  - {fileID: 11400000, guid: 03eaeda8362959f4b9b3388c7ef14c1e, type: 2}
+  - {fileID: 11400000, guid: 08d0bab66e7587f45af9044226d38e57, type: 2}
   Passives:
   - {fileID: 11400000, guid: dd67cb39120b60142b31f61e1af72017, type: 2}
   Frontline: 0

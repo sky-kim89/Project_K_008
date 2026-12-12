@@ -118,6 +118,7 @@ namespace SoulMercenaries
     public sealed class SoulLootLight : MonoBehaviour
     {
         const float Hop = .4f, HopHeight = .9f, FadeTime = .25f;
+        const float HoverScale = 1.25f;
 
         static readonly float[] GlowSize = { .75f, .85f, 1.05f, 1.25f, 1.5f, 1.85f };
         static readonly float[] BeamHeight = { 0, .9f, 1.6f, 2.4f, 3.3f, 4.4f };
@@ -132,6 +133,8 @@ namespace SoulMercenaries
         Color color;
         int tier;
         float age, fading = -1, seed;
+        bool hovered;
+        float hoverScale = 1;
 
         public static SoulLootLight Spawn(Transform parent, Vector3 at, int grade, string name = null)
         {
@@ -182,12 +185,16 @@ namespace SoulMercenaries
         public void Show(bool shown)
         {
             if (gameObject.activeSelf != shown) gameObject.SetActive(shown);
+            if (!shown) { hovered = false; hoverScale = 1; }
         }
+
+        public void SetHovered(bool value) => hovered = value;
 
         // Picked up: it shrinks into nothing (the flight to the card takes it from here).
         public void Vanish()
         {
             if (fading >= 0) return;
+            hovered = false;
             fading = 0;
             gameObject.SetActive(true);
         }
@@ -195,6 +202,7 @@ namespace SoulMercenaries
         void Update()
         {
             age += Time.deltaTime;
+            hoverScale = Mathf.Lerp(hoverScale, hovered ? HoverScale : 1, 1 - Mathf.Exp(-18 * Time.unscaledDeltaTime));
             float scale = 1;
             if (fading >= 0)
             {
@@ -207,8 +215,8 @@ namespace SoulMercenaries
             float pulse = .5f + .5f * Mathf.Sin((age + seed) * (2.6f + .3f * tier));
             float settle = Mathf.Clamp01(age / Hop);
             core.transform.localPosition = new Vector3(0, .22f + hop + .05f * pulse, 0);
-            core.transform.localScale = Vector3.one * (.45f + .08f * tier) * (.9f + .2f * pulse) * scale;
-            glow.transform.localScale = new Vector3(2.2f, 1.1f, 1) * GlowSize[tier] * (.85f + .25f * pulse) * settle * scale;
+            core.transform.localScale = Vector3.one * (.45f + .08f * tier) * (.9f + .2f * pulse) * scale * hoverScale;
+            glow.transform.localScale = new Vector3(2.2f, 1.1f, 1) * GlowSize[tier] * (.85f + .25f * pulse) * settle * scale * hoverScale;
             if (beam != null)
             {
                 beam.transform.localScale = new Vector3(BeamWidth[tier] * (.85f + .3f * pulse) * scale, BeamHeight[tier] * settle * scale, 1);
@@ -218,7 +226,7 @@ namespace SoulMercenaries
             {
                 rays.transform.localPosition = core.transform.localPosition;
                 rays.transform.localRotation = Quaternion.Euler(0, 0, (age + seed) * 25f);
-                rays.transform.localScale = Vector3.one * (1.2f + .4f * (tier - 4)) * (.85f + .25f * pulse) * settle * scale;
+                rays.transform.localScale = Vector3.one * (1.2f + .4f * (tier - 4)) * (.85f + .25f * pulse) * settle * scale * hoverScale;
             }
             if (label != null)
             {

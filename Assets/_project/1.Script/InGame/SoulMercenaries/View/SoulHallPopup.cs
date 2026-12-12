@@ -102,12 +102,21 @@ namespace SoulMercenaries
             if (!done) icon.color = new Color(1, 1, 1, .28f);
             var name = Label(card, $"<b>{achievement.Name}</b>", 28, done ? Color.white : SoulUi.SubText, TextAlignmentOptions.TopLeft);
             name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.fontSizeMax = name.fontSize;
+            name.fontSizeMin = 13; // a long translated title shrinks to fit the card rather than ending in "…"
+            name.enableAutoSizing = true;
             name.overflowMode = TextOverflowModes.Ellipsis;
             SoulUi.Place(name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(130, -50), new Vector2(-12, -12));
             var about = Label(card, achievement.About, 22, SoulUi.SubText, TextAlignmentOptions.TopLeft);
-            about.textWrappingMode = TextWrappingModes.NoWrap;
+            // a long translated line folds onto a second, smaller one rather than ending in "…"
+            about.textWrappingMode = TextWrappingModes.Normal;
+            about.maxVisibleLines = 2;
+            about.lineSpacing = -24;
+            about.fontSizeMax = about.fontSize;
+            about.fontSizeMin = 14;
+            about.enableAutoSizing = true;
             about.overflowMode = TextOverflowModes.Ellipsis;
-            SoulUi.Place(about.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(130, -84), new Vector2(-12, -50));
+            SoulUi.Place(about.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(130, -86), new Vector2(-12, -48));
             if (done)
             {
                 string where = string.IsNullOrEmpty(unlock.Guild) ? $"{unlock.Day}일차" : $"{unlock.Guild} · {unlock.Day}일차";

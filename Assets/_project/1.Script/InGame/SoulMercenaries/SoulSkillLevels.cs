@@ -27,6 +27,8 @@ namespace SoulMercenaries
             if (skill.SelfBuffs != null && skill.SelfBuffs.Length > 0) kinds++;
             if (Has(skill.Status) || Has(skill.Extra) || Has(skill.Imbue)) kinds++;
             if (Has(skill.Barrier)) kinds++;
+            if (skill.Minions != null && skill.Minions.Length > 0) kinds++; // raised skeletons grow with its power (해골 소환)
+            if (skill.Untouchable > 0) kinds++;                              // 신의 가호: its seconds grow too
             var motion = skill.Motion; // an action skill: what its action does
             if (motion != null)
             {

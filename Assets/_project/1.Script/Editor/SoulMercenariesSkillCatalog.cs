@@ -95,7 +95,8 @@ public static partial class SoulMercenariesContentCreator
         Skills("소환사", 3, "SkillSummonLight");
         // 공통 스킬: no job, offered on any level-up (SoulCampaign.CommonSkill)
         Skills("", 1, "SkillWarCry", "SkillBattleFocus", "ActionEncourage", "ActionFirstAid", "ActionSecondWind", "ActionCatchBreath", "ActionSprint", "ActionApplyPoison",
-            "ActionDoubleThrust", "ActionAmbush");
+            "ActionDoubleThrust");
+        Skills(AssassinJob, 2, "ActionAmbush"); // 암습: the 암살자's own (user 2026-12-13; was common)
         // A simple trap is transferable; 탐색술 itself is a job-only talent.
         S("SkillTrap").RequiredTalent = null;
         Passives("검사", "PassiveActionComboFinish", "PassiveActionRollSlash");
@@ -131,6 +132,7 @@ public static partial class SoulMercenariesContentCreator
         RemoveStyleSkills();
         ApplyDescriptions();
         ApplyCastTweens();
+        ApplyBalance1213();
         AssetDatabase.SaveAssets();
         Debug.Log($"Job skill catalog applied: {actives.Count} active skills, {passives.Count} passive skills.");
     }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
 using TMPro;
@@ -114,11 +114,12 @@ namespace SoulMercenaries
 
             var ribbon = SoulUi.Panel("Kind", card, shade, true);
             ribbon.raycastTarget = false;
-            float ribbonWidth = 48 + kind.Length * 28;
-            SoulUi.Place(ribbon.rectTransform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-ribbonWidth / 2, -BandHeight - 24), new Vector2(ribbonWidth / 2, -BandHeight + 24));
             var label = SoulUi.Text(ribbon.transform, kind, 17, new Color(.05f, .05f, .08f), TextAlignmentOptions.Center);
             label.fontStyle = FontStyles.Bold;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Stretch(label.rectTransform);
+            float ribbonWidth = SoulUi.PillWidth(label, kind, 48, 48 + kind.Length * 28, card.rect.width > 10 ? card.rect.width - 24 : 9999);
+            SoulUi.Place(ribbon.rectTransform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-ribbonWidth / 2, -BandHeight - 24), new Vector2(ribbonWidth / 2, -BandHeight + 24));
 
             var name = SoulUi.Text(card, title, 27, Color.white, TextAlignmentOptions.Center);
             name.fontStyle = FontStyles.Bold;

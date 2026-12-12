@@ -19,6 +19,7 @@ MonoBehaviour:
   SoulId: drg_scale_thrust
   Trigger: 3
   Grade: 1
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 86056421356961f44a7e5da35e211660, type: 2}
   TalentTier: 1
   Weapons:
@@ -39,10 +40,10 @@ MonoBehaviour:
   DamageSchool: 0
   DamageKind: 2
   Damage:
-    Flat: 6
+    Flat: 7.2
     Terms:
     - Stat: 16
-      Factor: 0.9
+      Factor: 1.08
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:

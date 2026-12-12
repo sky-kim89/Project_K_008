@@ -23,10 +23,11 @@ namespace SoulMercenaries
 
     public static class SoulSupplies
     {
-        public const string HealPotion = "potion_heal", ReturnScroll = "scroll_return", CampKit = "camp_kit", SoulStone = "soul_stone", MendScroll = "scroll_mend", ReviveScroll = "scroll_revive";
+        public const string HealPotion = "potion_heal", ReturnScroll = "scroll_return", CampKit = "camp_kit", SoulStone = "soul_stone", MendScroll = "scroll_mend", ReviveScroll = "scroll_revive", RevivePotion = "potion_revive";
         // 부활의 두루마리: the fallen comrade comes back with this share of its HP, read by itself once one has been down
         // ReviveDelay seconds (a priest's 소생 gets the first chance).
-        public const float ReviveHealth = .4f, ReviveDelay = 3f;
+        // 부활 포션: the same, poured by a comrade still standing, a weaker one — it goes first, the scroll is kept for worse.
+        public const float ReviveHealth = .4f, RevivePotionHealth = .25f, ReviveDelay = 3f;
 
         public static readonly SoulSupply[] All =
         {
@@ -43,6 +44,8 @@ namespace SoulMercenaries
                 Description = "중독·출혈·화상이 2등급 이상이면 자동: 셋 모두 해제, 10초 면역" },
             new SoulSupply { Id = "panacea", Item = eItem.Panacea, Name = "만능약", Icon = "antidote", Kind = SoulSupplyKind.Potion, Price = 120, ShopLevel = 3, MaxStack = 3, Priority = 5,
                 Description = "상태이상 2개 이상 또는 행동 불가(스턴·빙결·공포·석화)일 때 자동: 모두 해제, 6초 면역" },
+            new SoulSupply { Id = RevivePotion, Item = eItem.PotionRevive, Name = "부활 포션", Icon = "potion", Kind = SoulSupplyKind.Potion, Price = 400, ShopLevel = 2, MaxStack = 2, ExtremeOnly = true, Priority = 6,
+                Description = "동료가 쓰러지면 3초 뒤 서 있는 동료가 자동으로 먹입니다: 쓰러진 동료 1명이 최대 HP 25%로 되살아납니다 (부활의 두루마리보다 먼저 씁니다)" },
             // scrolls (the player reads them) — one idea each: heal, strike, guard, speed, breath, cleanse
             new SoulSupply { Id = "scroll_heal", Item = eItem.ScrollHeal, Name = "치유의 두루마리", Icon = "scroll_heal", Kind = SoulSupplyKind.Scroll, Price = 90, ShopLevel = 1, MaxStack = 3, Priority = 10,
                 Description = "회복 — 파티 전원 HP 25% 즉시 회복, 10초 동안 초당 최대 HP의 3% 재생" },

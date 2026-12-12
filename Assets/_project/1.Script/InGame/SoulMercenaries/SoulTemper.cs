@@ -448,10 +448,11 @@ namespace SoulMercenaries
 
         // Against a kind it knows nothing of (no monster: what it brings by itself).
         public static float ReactChance(SoulMercenary hero, SoulMonsterData monster = null)
-            => Mathf.Min(ReactCap, ReactLevel(hero) + ReactTraining(hero) + ReactStyle(hero) + ReactMastery(hero, monster) + hero.GuildReact);
+            => Mathf.Min(ReactCap, ReactLevel(hero) + ReactTraining(hero) + ReactStyle(hero) + ReactMastery(hero, monster) + hero.GuildReact + SoulCareer.React(hero));
 
+        // (정찰병 마스터: the first attack of a fight is always met)
         public static bool Reacts(SoulCombatant unit, SoulCombatant attacker, System.Random random)
-            => !(unit is SoulMercenary hero) || Steady || random.NextDouble() < ReactChance(hero, (attacker as SoulMonster)?.Data);
+            => !(unit is SoulMercenary hero) || Steady || SoulCareer.FirstReact(hero) || random.NextDouble() < ReactChance(hero, (attacker as SoulMonster)?.Data);
 
         // ── 숙련 against a monster: one number a kind ────────────
         // What it knows of a kind of monster = how many it has fought down (the codex) + how hard that kind has hit it
@@ -467,7 +468,7 @@ namespace SoulMercenaries
             if (monster == null) return 0;
             hero.Codex.TryGetValue(monster.Id, out var entry);
             hero.HitsTaken.TryGetValue(monster, out int hits);
-            return Mathf.RoundToInt(((entry != null ? entry.Defeated : 0) + hits) * SoulAptitude.GrowthScale(hero) * (1 + hero.GuildMastery));
+            return Mathf.RoundToInt(((entry != null ? entry.Defeated : 0) + hits) * SoulAptitude.GrowthScale(hero) * (1 + hero.GuildMastery + SoulCareer.Exp(hero)));
         }
 
         public static int Mastery(SoulMercenary hero, SoulMonsterData monster)

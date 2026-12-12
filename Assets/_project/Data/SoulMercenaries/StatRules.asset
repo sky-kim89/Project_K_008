@@ -105,10 +105,8 @@ MonoBehaviour:
       Maximum: 1e+9
   - Output: 5
     Formula:
-      Flat: 1.9
-      Terms:
-      - Stat: 18
-        Factor: 0.1
+      Flat: 3.3
+      Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
   - Output: 37

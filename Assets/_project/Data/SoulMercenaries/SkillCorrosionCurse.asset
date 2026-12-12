@@ -15,10 +15,11 @@ MonoBehaviour:
   SkillName: "\uBD80\uC2DD\uC758 \uC800\uC8FC"
   Description: "\uBAB8\uC744 \uC369\uAC8C \uD558\uB294 \uC800\uC8FC\uB97C \uAC81\uB2C8\uB2E4.
     \uAC78\uB9B0 \uC801\uC740 \uD55C\uB3D9\uC548 \uB3C5 \uD53C\uD574\uB97C \uC785\uC2B5\uB2C8\uB2E4."
-  Cooldown: 8
+  Cooldown: 2
   SoulId: corrosion_curse
   Trigger: 9
   Grade: 1
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
   TalentTier: 1
   Weapons: []
@@ -210,3 +211,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

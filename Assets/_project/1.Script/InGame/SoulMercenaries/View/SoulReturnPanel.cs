@@ -15,6 +15,7 @@ namespace SoulMercenaries
     {
         const float Width = 1440, Height = 980, BandHeight = 178, FooterHeight = 128;
         const float StatHeight = 112, CardHeight = 286, Face = 128, TileSize = 104;
+        const float RibbonMax = 210; // a member card is a fifth of the width (about 260)
         static readonly Color Body = new Color(.045f, .05f, .09f, 1f), CardFill = new Color(.08f, .09f, .15f, 1f);
         static readonly Color Gold = new Color(1f, .82f, .36f), Kill = new Color(1f, .5f, .42f), Found = new Color(.55f, .78f, 1f);
         static readonly Color Confirm = new Color(.72f, .52f, .16f);
@@ -24,6 +25,9 @@ namespace SoulMercenaries
         readonly Image band, bandGlow;
         readonly TextMeshProUGUI title, subtitle;
         readonly List<Image> rules = new List<Image>();
+        // each side's rule and gems, moved out to clear the title as it is shown (a translation runs longer than "무사 귀환")
+        readonly List<(int side, RectTransform rule, RectTransform outer, RectTransform inner)> rails = new List<(int, RectTransform, RectTransform, RectTransform)>();
+        const float TitleHalf = Width / 2 - 30 - 274 - 28; // the widest the title may be, the rules still inside the window
         readonly List<(CanvasGroup group, float delay)> reveal = new List<(CanvasGroup, float)>();
         TextMeshProUGUI goldText;
         float openedAt;
@@ -32,6 +36,10 @@ namespace SoulMercenaries
 
         SoulCampaign Campaign => SoulCampaign.Current;
         public bool Visible => shade.gameObject.activeSelf;
+        // A summary came up (the first one gets a short tutorial); the report it shows.
+        public static event Action<SoulTripReport> Opened;
+        // Seconds since it opened (the tutorial waits for everything to come in first).
+        public float ShownFor => Visible ? Time.unscaledTime - openedAt : 0;
 
         public SoulReturnPanel(Transform root)
         {
@@ -60,8 +68,8 @@ namespace SoulMercenaries
 
             title = SoulUi.Text(window, "", 68, SoulUi.Good, TextAlignmentOptions.Center);
             title.fontStyle = FontStyles.Bold;
-            title.textWrappingMode = TextWrappingModes.NoWrap;
-            SoulUi.Place(title.rectTransform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-300, -118), new Vector2(300, -26));
+            SoulUi.FitLine(title, 44); // a long translation shrinks rather than run past the rules
+            SoulUi.Place(title.rectTransform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-TitleHalf, -118), new Vector2(TitleHalf, -26));
             foreach (int side in new[] { -1, 1 })
             {
                 var rule = SoulUi.Panel("Rule", window, Color.white);
@@ -71,8 +79,11 @@ namespace SoulMercenaries
                 rect.sizeDelta = new Vector2(250, 3);
                 rect.anchoredPosition = new Vector2(side * 330, -72);
                 rules.Add(rule);
-                rules.Add(Gem(window, new Vector2(.5f, 1), new Vector2(side * 470, -72), 14));
-                rules.Add(Gem(window, new Vector2(.5f, 1), new Vector2(side * 196, -72), 10));
+                var outer = Gem(window, new Vector2(.5f, 1), new Vector2(side * 470, -72), 14);
+                var inner = Gem(window, new Vector2(.5f, 1), new Vector2(side * 196, -72), 10);
+                rules.Add(outer);
+                rules.Add(inner);
+                rails.Add((side, rect, outer.rectTransform, inner.rectTransform));
             }
             subtitle = SoulUi.Text(window, "", 26, SoulUi.SubText, TextAlignmentOptions.Center);
             subtitle.textWrappingMode = TextWrappingModes.NoWrap;
@@ -93,6 +104,8 @@ namespace SoulMercenaries
             SoulUi.Layout(more.gameObject, 360, 84);
             var ok = SoulUi.Button(footer, "확인", Confirm, Close, 30);
             SoulUi.Layout(ok.gameObject, 400, 84);
+            SoulTutorialTargets.Mark("return.more", (RectTransform)more.transform);
+            SoulTutorialTargets.Mark("return.ok", (RectTransform)ok.transform);
             shade.gameObject.SetActive(false);
         }
 
@@ -109,6 +122,7 @@ namespace SoulMercenaries
             openedAt = Time.unscaledTime;
             Build();
             Tick();
+            Opened?.Invoke(report);
         }
 
         // A portrait finished drawing: built again, shown at once (no second entrance).
@@ -157,6 +171,14 @@ namespace SoulMercenaries
             var tone = wiped ? SoulUi.Bad : fallen > 0 || head == "탈출" ? SoulUi.Accent : SoulUi.Good;
             title.text = head;
             title.color = tone;
+            float half = Mathf.Clamp(title.GetPreferredValues(SoulUi.Shown(head)).x / 2, 0, TitleHalf) + 28;
+            half = Mathf.Max(196, half);
+            foreach (var (side, rule, outer, inner) in rails)
+            {
+                inner.anchoredPosition = new Vector2(side * half, -72);
+                rule.anchoredPosition = new Vector2(side * (half + 134), -72);
+                outer.anchoredPosition = new Vector2(side * (half + 274), -72);
+            }
             band.color = new Color(tone.r * .16f + .03f, tone.g * .16f + .035f, tone.b * .16f + .06f, 1f);
             bandGlow.color = new Color(tone.r, tone.g, tone.b, .7f);
             foreach (var rule in rules) rule.color = new Color(tone.r, tone.g, tone.b, .8f);
@@ -171,6 +193,7 @@ namespace SoulMercenaries
             int kills = 0;
             foreach (var hero in report.Heroes) kills += hero.Kills;
             var sums = SoulKit.FitGrid(body, 300, StatHeight, 14, 4);
+            SoulTutorialTargets.Mark("return.sums", (RectTransform)sums.transform);
             Reveal(Stat(sums, SoulIconSet.Ui("map"), wave ? "웨이브" : "도달", wave ? $"{report.Wave}차" : $"{report.Floor}층", Color.white), .12f);
             Reveal(Stat(sums, SoulIconSet.Ui("gold"), "금화", $"+{report.Gold:N0}", Gold, true), .18f);
             Reveal(Stat(sums, SoulIconSet.Ui("kills"), "처치", $"{kills:N0}", Kill), .24f);
@@ -178,7 +201,10 @@ namespace SoulMercenaries
 
             int grew = report.Heroes.FindAll(h => h.Alive && h.LevelTo > h.LevelFrom).Count;
             Heading("용병", grew > 0 ? $"레벨업 {grew}명" : null, SoulUi.Good);
-            var members = SoulKit.FitGrid(body, 220, CardHeight, 14, Mathf.Max(report.Heroes.Count, 1));
+            // always five to a row (a full party), a smaller party centred: the cards never grow to fill the width
+            var members = SoulKit.FitGrid(body, 220, CardHeight, 14, 5);
+            members.GetComponent<SoulFitGrid>().childAlignment = TextAnchor.UpperCenter;
+            SoulTutorialTargets.Mark("return.members", (RectTransform)members.transform);
             for (int i = 0; i < report.Heroes.Count; i++) Reveal(Member(members, report.Heroes[i]), .38f + i * .08f);
 
             float delay = .5f + report.Heroes.Count * .08f;
@@ -252,19 +278,19 @@ namespace SoulMercenaries
             var label = SoulUi.Text(row, text, 26, SoulUi.SectionLbl, TextAlignmentOptions.MidlineLeft);
             label.fontStyle = FontStyles.Bold;
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            float x = 6 + label.GetPreferredValues(text).x;
+            float x = 6 + label.GetPreferredValues(SoulUi.Shown(text)).x; // as shown: "Mercenaire" is wider than 용병
             SoulUi.Place(label.rectTransform, Vector2.zero, new Vector2(0, 1), new Vector2(6, 0), new Vector2(x + 4, 0));
             x += 16;
             if (pill != null)
             {
-                float width = 28 + pill.Length * 22;
                 var chip = SoulUi.Panel("Pill", row, new Color(pillColor.r * .3f, pillColor.g * .3f, pillColor.b * .3f, 1f), true);
                 chip.raycastTarget = false;
-                SoulUi.Place(chip.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(x, -18), new Vector2(x + width, 18));
                 var words = SoulUi.Text(chip.transform, pill, 22, pillColor, TextAlignmentOptions.Center);
                 words.fontStyle = FontStyles.Bold;
                 words.textWrappingMode = TextWrappingModes.NoWrap;
                 SoulUi.Stretch(words.rectTransform);
+                float width = SoulUi.PillWidth(words, pill, 28, 28 + pill.Length * 22);
+                SoulUi.Place(chip.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(x, -18), new Vector2(x + width, 18));
                 x += width + 16;
             }
             var line = SoulUi.Panel("Rule", row, new Color(SoulUi.PanelBorder.r, SoulUi.PanelBorder.g, SoulUi.PanelBorder.b, .7f));
@@ -305,14 +331,14 @@ namespace SoulMercenaries
             {
                 string up = hero.LevelTo - hero.LevelFrom > 1 ? $"레벨업 +{hero.LevelTo - hero.LevelFrom}" : "레벨업";
                 string tag = !hero.Alive ? Campaign.FallTag(hero.Id) : revived ? (grew ? $"{hero.Revived} · {up}" : hero.Revived) : up;
-                float width = 36 + tag.Length * 22;
                 var ribbon = SoulUi.Panel("Ribbon", card, tone, true);
                 ribbon.raycastTarget = false;
-                SoulUi.Place(ribbon.rectTransform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-width / 2, -16 - Face - 16), new Vector2(width / 2, -16 - Face + 18));
                 var words = SoulUi.Text(ribbon.transform, tag, 22, new Color(.05f, .06f, .08f), TextAlignmentOptions.Center);
                 words.fontStyle = FontStyles.Bold;
                 words.textWrappingMode = TextWrappingModes.NoWrap;
                 SoulUi.Stretch(words.rectTransform);
+                float width = SoulUi.PillWidth(words, tag, 36, 36 + tag.Length * 22, RibbonMax); // (the card's own width is not laid out yet here)
+                SoulUi.Place(ribbon.rectTransform, new Vector2(.5f, 1), new Vector2(.5f, 1), new Vector2(-width / 2, -16 - Face - 16), new Vector2(width / 2, -16 - Face + 18));
             }
             float top = 16 + Face + 22;
             var name = SoulUi.Name(card, $"<b>{hero.Name}</b>", hero.Alive ? Color.white : SoulUi.Bad);

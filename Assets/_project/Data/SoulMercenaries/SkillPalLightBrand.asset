@@ -20,6 +20,7 @@ MonoBehaviour:
   SoulId: pal_light_brand
   Trigger: 3
   Grade: 1
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 3ba6df930fe17b2449aa3e08bfb707c4, type: 2}
   TalentTier: 1
   Weapons: []
@@ -39,10 +40,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 8
   Damage:
-    Flat: 2
+    Flat: 3.2
     Terms:
     - Stat: 20
-      Factor: 0.3
+      Factor: 0.48
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:

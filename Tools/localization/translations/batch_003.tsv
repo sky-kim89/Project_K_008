@@ -1,0 +1,120 @@
+치료 중인 용병	Mercenary under treatment	治療中の傭兵	正在治疗的佣兵	正在治療的傭兵	Mercenario en tratamiento	Mercenário em tratamento	Söldner in Behandlung	Mercenaire en soins	Tentara bayaran sedang dirawat
+던전이 없습니다	There is no dungeon	ダンジョンがありません	没有地下城	沒有地下城	No hay mazmorra	Não há masmorra	Kein Dungeon vorhanden	Aucun donjon	Tidak ada dungeon
+보스 훈련소가 닫혀 있습니다	The Boss Training Ground is closed	ボス訓練所は閉まっています	首领训练场已关闭	首領訓練場已關閉	El Campo de entrenamiento de jefes está cerrado	O Campo de treino de chefes está fechado	Der Boss-Übungsplatz ist geschlossen	Le Terrain d'entraînement de boss est fermé	Tempat Latihan Bos sedang tutup
+1차 웨이브 격퇴 후 도전할 수 있습니다	Available after repelling wave 1	第1ウェーブ撃退後に挑戦できます	击退第1波后可挑战	擊退第1波後可挑戰	Disponible tras repeler la oleada 1	Disponível após repelir a onda 1	Nach Abwehr von Welle 1 verfügbar	Disponible après avoir repoussé la vague 1	Bisa ditantang setelah gelombang 1 dipukul mundur
+오늘은 이미 도전했습니다	Already challenged today	今日はすでに挑戦しました	今天已经挑战过了	今天已經挑戰過了	Ya lo intentaste hoy	Já desafiou hoje	Heute schon herausgefordert	Déjà tenté aujourd'hui	Sudah menantang hari ini
+{0} 보스 훈련소 도전! — {1} 귀환	{0} challenges the Boss Training Ground! — returns {1}	{0} ボス訓練所に挑戦！ — {1}帰還	{0} 挑战首领训练场！— {1}返回	{0} 挑戰首領訓練場！— {1}返回	¡{0} desafía el Campo de entrenamiento de jefes! — regresa {1}	{0} desafia o Campo de treino de chefes! — retorna {1}	{0} fordert den Boss-Übungsplatz heraus! — Rückkehr {1}	{0} défie le Terrain d'entraînement de boss ! — retour {1}	{0} menantang Tempat Latihan Bos! — kembali {1}
+{0} 출정! — 목표 {1}층 {2} · 던전 시간 {3}시간, {4} 귀환	{0} sets out! — target floor {1} {2} · {3} h in the dungeon, returns {4}	{0} 出撃！ — 目標{1}階層 {2} · ダンジョン時間{3}時間、{4}帰還	{0} 出征！— 目标第{1}层 {2} · 地下城时间{3}小时，{4}返回	{0} 出征！— 目標第{1}層 {2} · 地下城時間{3}小時，{4}返回	¡{0} parte! — objetivo piso {1} {2} · {3} h en la mazmorra, regresa {4}	{0} parte! — alvo andar {1} {2} · {3} h na masmorra, retorna {4}	{0} bricht auf! — Ziel Ebene {1} {2} · {3} Std. im Dungeon, Rückkehr {4}	{0} part ! — objectif étage {1} {2} · {3} h au donjon, retour {4}	{0} berangkat! — target lantai {1} {2} · {3} jam di dungeon, kembali {4}
+하루가 지났습니다	A day has passed	一日が過ぎました	一天过去了	一天過去了	Ha pasado un día	Um dia se passou	Ein Tag ist vergangen	Une journée s'est écoulée	Sehari telah berlalu
+던전의 시간이 다 되었습니다 — 던전 밖으로 튕겨 나갑니다	Dungeon time is up — you are thrown out of the dungeon	ダンジョンの時間切れです — ダンジョンの外へ弾き出されます	地下城时间已到 — 被弹出地下城	地下城時間已到 — 被彈出地下城	Se acabó el tiempo en la mazmorra: te expulsa al exterior	O tempo na masmorra acabou: vocês são expulsos	Die Dungeonzeit ist um — ihr werdet hinausgeschleudert	Le temps au donjon est écoulé : vous êtes éjectés	Waktu dungeon habis — terlempar keluar dungeon
+원정 시간이 끝났습니다	The expedition time is over	遠征時間が終わりました	远征时间结束了	遠征時間結束了	El tiempo de expedición terminó	O tempo de expedição acabou	Die Expeditionszeit ist vorbei	Le temps d'expédition est terminé	Waktu ekspedisi berakhir
+던전 밖으로 나왔습니다	Left the dungeon	ダンジョンの外に出ました	离开了地下城	離開了地下城	Saliste de la mazmorra	Saiu da masmorra	Dungeon verlassen	Sortie du donjon	Keluar dari dungeon
+22:00 — 오늘의 던전 탐험을 마쳤습니다	22:00 — today's dungeon exploration is over	22:00 — 今日のダンジョン探索を終えました	22:00 — 今天的地下城探索结束了	22:00 — 今天的地下城探索結束了	22:00: terminó la exploración de hoy	22:00: a exploração de hoje terminou	22:00 — die heutige Dungeonerkundung ist beendet	22:00 : l'exploration du jour est terminée	22:00 — eksplorasi dungeon hari ini selesai
+던전이 새로 바뀌어 밖으로 나왔습니다	The dungeon changed, so the party came out	ダンジョンが新しく変わったため外に出ました	地下城已刷新，小队已离开	地下城已刷新，小隊已離開	La mazmorra cambió y el grupo salió	A masmorra mudou e o grupo saiu	Der Dungeon hat sich verändert — die Gruppe kam heraus	Le donjon a changé : le groupe est sorti	Dungeon berubah, party keluar
+{0}차 웨이브	Wave {0}	第{0}ウェーブ	第{0}波	第{0}波	Oleada {0}	Onda {0}	Welle {0}	Vague {0}	Gelombang {0}
+보스 훈련소 {0}층	Boss Training Ground floor {0}	ボス訓練所 {0}階層	首领训练场 第{0}层	首領訓練場 第{0}層	Campo de jefes, piso {0}	Campo de chefes, andar {0}	Boss-Übungsplatz Ebene {0}	Entraînement de boss, étage {0}	Tempat Latihan Bos lantai {0}
+{0}층	Floor {0}	{0}階層	第{0}层	第{0}層	Piso {0}	Andar {0}	Ebene {0}	Étage {0}	Lantai {0}
+탈출: 전리품을 들고 마을로 돌아갑니다	Escape: returning to the village with the loot	脱出：戦利品を持って村へ戻ります	撤离：带着战利品返回村庄	撤離：帶著戰利品返回村莊	Escape: regresa a la aldea con el botín	Fuga: volta para a vila com o saque	Flucht: mit der Beute zurück ins Dorf	Fuite : retour au village avec le butin	Kabur: kembali ke desa membawa jarahan
+전멸	Wiped out	全滅	全灭	全滅	Aniquilados	Dizimados	Aufgerieben	Anéantis	Musnah
+탈출	Escape	脱出	撤离	撤離	Escapar	Fugir	Flucht	Fuite	Kabur
+귀환	Return	帰還	返回	返回	Regreso	Retorno	Rückkehr	Retour	Kembali
+{0} 격퇴	{0} repelled	{0} 撃退	击退{0}	擊退{0}	{0} repelida	{0} repelida	{0} zurückgeschlagen	{0} repoussée	{0} dipukul mundur
+{0} · 탈출 중	{0} · escaping	{0} · 脱出中	{0} · 撤离中	{0} · 撤離中	{0} · escapando	{0} · fugindo	{0} · auf der Flucht	{0} · en fuite	{0} · sedang kabur
+{0} · 후퇴 중	{0} · falling back	{0} · 後退中	{0} · 后撤中	{0} · 後撤中	{0} · en retirada	{0} · recuando	{0} · im Rückzug	{0} · en repli	{0} · sedang mundur
+{0} · 방어 중	{0} · defending	{0} · 防衛中	{0} · 防御中	{0} · 防禦中	{0} · defendiendo	{0} · defendendo	{0} · verteidigt	{0} · en défense	{0} · sedang bertahan
+보스 훈련소 {0}층 도전 완료	Boss Training Ground floor {0} challenge done	ボス訓練所{0}階層の挑戦完了	首领训练场第{0}层挑战完成	首領訓練場第{0}層挑戰完成	Desafío del Campo de jefes, piso {0}, completado	Desafio do Campo de chefes, andar {0}, concluído	Boss-Übungsplatz Ebene {0} abgeschlossen	Défi d'entraînement de boss, étage {0}, terminé	Tantangan Tempat Latihan Bos lantai {0} selesai
+최종층 돌파 — 귀환 대기	Final floor cleared — waiting to return	最終階層突破 — 帰還待ち	突破最终层 — 等待返回	突破最終層 — 等待返回	Piso final superado: esperando regreso	Andar final superado: aguardando retorno	Letzte Ebene durchbrochen — wartet auf Rückkehr	Dernier étage franchi : en attente du retour	Lantai terakhir ditembus — menunggu kembali
+{0} 돌파	{0} cleared	{0} 突破	突破{0}	突破{0}	{0} superado	{0} superado	{0} durchbrochen	{0} franchi	{0} ditembus
+금화 +{0} · 장비 {1}개 · 영혼 {2}개	Gold +{0} · {1} gear · {2} [2:soul|souls]	金貨 +{0} · 装備 {1}個 · 魂 {2}個	金币 +{0} · 装备 {1} 件 · 灵魂 {2} 个	金幣 +{0} · 裝備 {1} 件 · 靈魂 {2} 個	Oro +{0} · {1} [1:equipo|equipos] · {2} [2:alma|almas]	Ouro +{0} · {1} [1:equipamento|equipamentos] · {2} [2:alma|almas]	Gold +{0} · {1} Ausrüstung · {2} [2:Seele|Seelen]	Or +{0} · {1} [1:équipement|équipements] · {2} [2:âme|âmes]	Emas +{0} · {1} perlengkapan · {2} jiwa
+{0} · 탐색 불가	{0} · cannot explore	{0} · 探索不可	{0} · 无法探索	{0} · 無法探索	{0} · no puede explorar	{0} · não pode explorar	{0} · keine Erkundung möglich	{0} · exploration impossible	{0} · tidak bisa menjelajah
+{0} 쓰러짐 — 부상 {1}로 실려 왔습니다	{0} fell — carried back with injury {1}	{0} 戦闘不能 — 負傷{1}で運ばれてきました	{0} 倒下 — 带着负伤 {1} 被抬了回来	{0} 倒下 — 帶著負傷 {1} 被抬了回來	{0} cayó: lo trajeron con herida {1}	{0} caiu: foi trazido com ferimento {1}	{0} gefallen — mit Verletzung {1} zurückgetragen	{0} est tombé : ramené avec blessure {1}	{0} tumbang — dibawa pulang dengan cedera {1}
+{0}차 웨이브에서 쓰러짐	Fell in wave {0}	第{0}ウェーブで倒れた	在第{0}波中倒下	在第{0}波中倒下	Cayó en la oleada {0}	Caiu na onda {0}	In Welle {0} gefallen	Tombé à la vague {0}	Tumbang di gelombang {0}
+{0}층에서 쓰러짐	Fell on floor {0}	{0}階層で倒れた	在第{0}层倒下	在第{0}層倒下	Cayó en el piso {0}	Caiu no andar {0}	Auf Ebene {0} gefallen	Tombé à l'étage {0}	Tumbang di lantai {0}
+{0} · 휴식 중	{0} · resting	{0} · 休息中	{0} · 休息中	{0} · 休息中	{0} · descansando	{0} · descansando	{0} · ruht	{0} · au repos	{0} · sedang istirahat
+{0}차 웨이브에서 전사	Killed in wave {0}	第{0}ウェーブで戦死	在第{0}波中阵亡	在第{0}波中陣亡	Murió en la oleada {0}	Morreu na onda {0}	In Welle {0} gefallen (tot)	Mort à la vague {0}	Gugur di gelombang {0}
+{0}층에서 전사	Killed on floor {0}	{0}階層で戦死	在第{0}层阵亡	在第{0}層陣亡	Murió en el piso {0}	Morreu no andar {0}	Auf Ebene {0} gefallen (tot)	Mort à l'étage {0}	Gugur di lantai {0}
+{0} 사망 — 동료를 잃었습니다	{0} died — a companion is lost	{0} 死亡 — 仲間を失いました	{0} 阵亡 — 失去了同伴	{0} 陣亡 — 失去了同伴	{0} murió: perdiste a un compañero	{0} morreu: um companheiro se foi	{0} ist tot — ein Gefährte ist verloren	{0} est mort : un compagnon perdu	{0} tewas — kehilangan rekan
+{0} 웨이브에서 탈출 — 전원 부상 +{1}	{0} escaped the wave — everyone injury +{1}	{0} ウェーブから脱出 — 全員負傷 +{1}	{0} 从波次中撤离 — 全员负伤 +{1}	{0} 從波次中撤離 — 全員負傷 +{1}	{0} escapó de la oleada: todos herida +{1}	{0} fugiu da onda: todos ferimento +{1}	{0} ist der Welle entkommen — alle Verletzung +{1}	{0} a fui la vague : tous blessure +{1}	{0} kabur dari gelombang — semua cedera +{1}
+{0} · 전투 중	{0} · in combat	{0} · 戦闘中	{0} · 战斗中	{0} · 戰鬥中	{0} · en combate	{0} · em combate	{0} · im Kampf	{0} · au combat	{0} · sedang bertarung
+{0} · 탐험 중	{0} · exploring	{0} · 探索中	{0} · 探索中	{0} · 探索中	{0} · explorando	{0} · explorando	{0} · erkundet	{0} · en exploration	{0} · sedang menjelajah
+{0} 귀환 — 잃은 동료가 있습니다	{0} returned — companions were lost	{0} 帰還 — 失った仲間がいます	{0} 返回 — 有同伴阵亡	{0} 返回 — 有同伴陣亡	{0} regresó: hubo compañeros perdidos	{0} retornou: companheiros foram perdidos	{0} ist zurück — Gefährten gingen verloren	{0} est revenu : des compagnons ont péri	{0} kembali — ada rekan yang gugur
+{0} 귀환	{0} returned	{0} 帰還	{0} 返回	{0} 返回	{0} regresó	{0} retornou	{0} ist zurück	{0} est revenu	{0} kembali
+부상이 깊어 출정할 수 없습니다	Too badly injured to set out	負傷が重く出撃できません	伤势过重，无法出征	傷勢過重，無法出征	Demasiado herido para partir	Ferido demais para partir	Zu schwer verletzt für einen Aufbruch	Trop blessé pour partir	Cedera terlalu parah untuk berangkat
+상쾌	Fresh	爽快	精神饱满	精神飽滿	Descansado	Revigorado	Frisch	En forme	Segar
+피곤	Tired	疲れ	疲惫	疲憊	Cansado	Cansado	Müde	Fatigué	Lelah
+지침	Weary	ヘトヘト	乏力	乏力	Agotado	Esgotado	Erschöpft	Épuisé	Letih
+탈진	Exhausted	疲労困憊	虚脱	虛脫	Extenuado	Exausto	Ausgelaugt	À bout	Kehabisan tenaga
+스태미나 재생 −20% · 스태미나 소모 +10%	Stamina regen −20% · Stamina cost +10%	スタミナ再生 −20% · スタミナ消費 +10%	耐力恢复 −20% · 耐力消耗 +10%	耐力恢復 −20% · 耐力消耗 +10%	Regeneración de aguante −20% · Coste de aguante +10%	Regeneração de vigor −20% · Custo de vigor +10%	Ausdauerregeneration −20% · Ausdauerkosten +10%	Régénération d'endurance −20% · Coût d'endurance +10%	Regenerasi stamina −20% · Biaya stamina +10%
+스태미나 재생 −40% · 스태미나 소모 +25% · 명중 −5% · 이동 −10%	Stamina regen −40% · Stamina cost +25% · Accuracy −5% · Movement −10%	スタミナ再生 −40% · スタミナ消費 +25% · 命中 −5% · 移動 −10%	耐力恢复 −40% · 耐力消耗 +25% · 命中 −5% · 移动 −10%	耐力恢復 −40% · 耐力消耗 +25% · 命中 −5% · 移動 −10%	Regeneración de aguante −40% · Coste de aguante +25% · Precisión −5% · Movimiento −10%	Regeneração de vigor −40% · Custo de vigor +25% · Precisão −5% · Movimento −10%	Ausdauerregeneration −40% · Ausdauerkosten +25% · Treffsicherheit −5% · Bewegung −10%	Régénération d'endurance −40% · Coût d'endurance +25% · Précision −5% · Déplacement −10%	Regenerasi stamina −40% · Biaya stamina +25% · Akurasi −5% · Gerak −10%
+스태미나 재생 −60% · 스태미나 소모 +40% · 명중 −10% · 이동 −20% · 행동 속도 −10%	Stamina regen −60% · Stamina cost +40% · Accuracy −10% · Movement −20% · Action Speed −10%	スタミナ再生 −60% · スタミナ消費 +40% · 命中 −10% · 移動 −20% · 行動速度 −10%	耐力恢复 −60% · 耐力消耗 +40% · 命中 −10% · 移动 −20% · 行动速度 −10%	耐力恢復 −60% · 耐力消耗 +40% · 命中 −10% · 移動 −20% · 行動速度 −10%	Regeneración de aguante −60% · Coste de aguante +40% · Precisión −10% · Movimiento −20% · Velocidad de acción −10%	Regeneração de vigor −60% · Custo de vigor +40% · Precisão −10% · Movimento −20% · Velocidade de ação −10%	Ausdauerregeneration −60% · Ausdauerkosten +40% · Treffsicherheit −10% · Bewegung −20% · Aktionstempo −10%	Régénération d'endurance −60% · Coût d'endurance +40% · Précision −10% · Déplacement −20% · Vitesse d'action −10%	Regenerasi stamina −60% · Biaya stamina +40% · Akurasi −10% · Gerak −20% · Kecepatan Aksi −10%
+피로 없음	No fatigue	疲労なし	无疲劳	無疲勞	Sin fatiga	Sem fadiga	Keine Erschöpfung	Aucune fatigue	Tidak lelah
+광산	Mine	鉱山	矿山	礦山	Mina	Mina	Mine	Mine	Tambang
+푸른 결정 광맥이 영롱하게 빛나지만 갱도는 어둡다	Veins of blue crystal glitter, but the tunnels are dark	青い結晶の鉱脈がきらめくが、坑道は暗い	蓝色晶脉闪闪发光，坑道却一片昏暗	藍色晶脈閃閃發光，坑道卻一片昏暗	Las vetas de cristal azul brillan, pero los túneles están oscuros	Veios de cristal azul cintilam, mas os túneis são escuros	Blaue Kristalladern funkeln, doch die Stollen sind dunkel	Des filons de cristal bleu scintillent, mais les galeries sont sombres	Urat kristal biru berkilau, tapi terowongannya gelap
+이끼 동굴	Moss Cave	苔の洞窟	苔藓洞窟	苔蘚洞窟	Cueva musgosa	Caverna musgosa	Moosgrotte	Grotte moussue	Gua Lumut
+축축한 이끼와 포자, 발밑이 물러 습하다	Damp moss and spores; the ground is soft and wet	湿った苔と胞子、足元はぬかるんでいる	潮湿的苔藓与孢子，脚下松软湿滑	潮濕的苔蘚與孢子，腳下鬆軟濕滑	Musgo húmedo y esporas; el suelo es blando y húmedo	Musgo úmido e esporos; o chão é mole e encharcado	Feuchtes Moos und Sporen, der Boden ist weich und nass	Mousse humide et spores ; le sol est mou et détrempé	Lumut lembap dan spora; tanahnya lunak dan basah
+무너진 갱도	Collapsed Tunnels	崩れた坑道	坍塌坑道	坍塌坑道	Túneles derrumbados	Túneis desmoronados	Eingestürzte Stollen	Galeries effondrées	Terowongan Runtuh
+무너진 지주와 흙먼지가 시야를 흐린다	Broken pillars and dust cloud your view	崩れた支柱と土埃が視界を曇らせる	坍塌的支柱与尘土遮蔽视线	坍塌的支柱與塵土遮蔽視線	Pilares rotos y polvo nublan la vista	Pilares quebrados e poeira turvam a visão	Gebrochene Stützen und Staub trüben die Sicht	Étais brisés et poussière troublent la vue	Tiang runtuh dan debu mengaburkan pandangan
+지하 호수	Underground Lake	地底湖	地下湖	地下湖	Lago subterráneo	Lago subterrâneo	Unterirdischer See	Lac souterrain	Danau Bawah Tanah
+맑은 지하수가 빛을 반사해 멀리까지 보인다	Clear water reflects the light; you can see far	澄んだ地下水が光を反射し、遠くまで見える	清澈的地下水反射着光，能看得很远	清澈的地下水反射著光，能看得很遠	El agua clara refleja la luz; se ve a lo lejos	A água límpida reflete a luz; dá para ver longe	Klares Wasser spiegelt das Licht, die Sicht reicht weit	L'eau claire reflète la lumière ; on voit loin	Air jernih memantulkan cahaya; pandangan jauh
+용암 지대	Lava Fields	溶岩地帯	熔岩地带	熔岩地帶	Campos de lava	Campos de lava	Lavafelder	Champs de lave	Ladang Lava
+갈라진 바닥 사이로 용암이 흐르고 열기가 오른다	Lava flows through cracks in the floor and heat rises	割れた床の間を溶岩が流れ、熱気が立ち上る	熔岩从裂开的地面间流淌，热气升腾	熔岩從裂開的地面間流淌，熱氣升騰	La lava fluye entre las grietas y sube el calor	A lava corre pelas rachaduras e o calor sobe	Lava fließt durch Risse im Boden, Hitze steigt auf	La lave coule entre les fissures et la chaleur monte	Lava mengalir di celah lantai dan panas naik
+뼈 무덤	Bone Grave	骨の墓	白骨坟场	白骨墳場	Tumba de huesos	Túmulo de ossos	Knochengrab	Tombe d'os	Makam Tulang
+쌓인 뼈와 마른 공기, 소리가 울린다	Piled bones and dry air; every sound echoes	積もった骨と乾いた空気、音が響く	堆积的白骨与干燥的空气，声音回荡	堆積的白骨與乾燥的空氣，聲音迴盪	Huesos apilados y aire seco; todo resuena	Ossos empilhados e ar seco; tudo ecoa	Aufgetürmte Knochen und trockene Luft, jeder Laut hallt	Os entassés et air sec ; chaque son résonne	Tumpukan tulang dan udara kering; suara bergema
+영혼 성소	Soul Sanctum	魂の聖所	灵魂圣所	靈魂聖所	Santuario de almas	Santuário das almas	Seelenheiligtum	Sanctuaire des âmes	Tempat Suci Jiwa
+보랏빛 마력이 떠다니는 봉인된 성소	A sealed sanctum where violet magic drifts	紫の魔力が漂う封印された聖所	紫色魔力飘荡的封印圣所	紫色魔力飄盪的封印聖所	Un santuario sellado donde flota magia violeta	Um santuário selado onde flutua magia violeta	Ein versiegeltes Heiligtum voll violetter Magie	Un sanctuaire scellé où flotte une magie violette	Tempat suci tersegel tempat sihir ungu melayang
+심연의 왕좌	Throne of the Abyss	深淵の玉座	深渊王座	深淵王座	Trono del abismo	Trono do abismo	Thron des Abgrunds	Trône des abysses	Takhta Jurang
+검붉은 심연, 빛이 거의 닿지 않는다	A blood-dark abyss where light barely reaches	赤黒い深淵、光がほとんど届かない	暗红的深渊，光几乎照不进来	暗紅的深淵，光幾乎照不進來	Un abismo rojo oscuro donde apenas llega la luz	Um abismo rubro-escuro onde a luz mal chega	Ein schwarzroter Abgrund, kaum ein Licht dringt hinein	Un abîme rouge sombre où la lumière parvient à peine	Jurang merah gelap yang nyaris tak tersentuh cahaya
+망자의 강	River of the Dead	亡者の川	亡者之河	亡者之河	Río de los muertos	Rio dos mortos	Fluss der Toten	Fleuve des morts	Sungai Orang Mati
+잿빛 바위 사이로 연보라 영혼의 강이 흐른다	A pale violet river of souls flows between grey rocks	灰色の岩の間を薄紫の魂の川が流れる	淡紫色的灵魂之河在灰色岩石间流淌	淡紫色的靈魂之河在灰色岩石間流淌	Un río violeta pálido de almas corre entre rocas grises	Um rio violeta-claro de almas corre entre rochas cinzentas	Ein blassvioletter Seelenstrom fließt zwischen grauen Felsen	Un fleuve d'âmes violet pâle coule entre les roches grises	Sungai jiwa ungu pucat mengalir di antara batu kelabu
+어둠의 궁전	Palace of Darkness	闇の宮殿	黑暗宫殿	黑暗宮殿	Palacio de la oscuridad	Palácio das trevas	Palast der Finsternis	Palais des ténèbres	Istana Kegelapan
+검은 돌의 궁전, 기둥 사이에 보라 불꽃만 흔들린다	A palace of black stone; only violet flames flicker between the pillars	黒い石の宮殿、柱の間で紫の炎だけが揺れる	黑石宫殿，只有紫色火焰在柱间摇曳	黑石宮殿，只有紫色火焰在柱間搖曳	Un palacio de piedra negra; solo llamas violetas tiemblan entre las columnas	Um palácio de pedra negra; só chamas violeta tremulam entre as colunas	Ein Palast aus schwarzem Stein, nur violette Flammen flackern zwischen den Säulen	Un palais de pierre noire ; seules des flammes violettes vacillent entre les piliers	Istana batu hitam; hanya api ungu berkedip di antara pilar
+보유 없음	None owned	所持なし	未持有	未持有	No tienes	Nenhum	Keine vorhanden	Aucun en stock	Tidak dimiliki
+한손검	One-handed Sword	片手剣	单手剑	單手劍	Espada a una mano	Espada de uma mão	Einhandschwert	Épée à une main	Pedang Satu Tangan
+검	Sword	剣	剑	劍	Espada	Espada	Schwert	Épée	Pedang
+장검	Longsword	長剣	长剑	長劍	Espada larga	Espada longa	Langschwert	Épée longue	Pedang Panjang
+기사의 검	Knight's Sword	騎士の剣	骑士之剑	騎士之劍	Espada de caballero	Espada de cavaleiro	Ritterschwert	Épée de chevalier	Pedang Ksatria
+전투검	Battle Sword	戦闘剣	战斗剑	戰鬥劍	Espada de batalla	Espada de batalha	Kampfschwert	Épée de bataille	Pedang Tempur
+바스타드 소드	Bastard Sword	バスタードソード	杂种剑	雜種劍	Espada bastarda	Espada bastarda	Anderthalbhänder	Épée bâtarde	Pedang Bastard
+돌격검	Assault Sword	突撃剣	突击剑	突擊劍	Espada de asalto	Espada de assalto	Sturmschwert	Épée d'assaut	Pedang Serbu
+세이버	Saber	サーベル	军刀	軍刀	Sable	Sabre	Säbel	Sabre	Saber
+블레이드	Blade	ブレード	刀刃	刀刃	Hoja	Lâmina	Klinge	Lame	Bilah
+커틀라스	Cutlass	カトラス	弯刀	彎刀	Alfanje	Cutelo	Entermesser	Coutelas	Cutlass
+에페	Épée	エペ	重剑	重劍	Espada ropera	Espada ropeira	Degen	Épée d'estoc	Epee
+단검	Dagger	短剣	短剑	短劍	Daga	Adaga	Dolch	Dague	Belati
+숏소드	Shortsword	ショートソード	短剑	短劍	Espada corta	Espada curta	Kurzschwert	Épée courte	Pedang Pendek
+나이프	Knife	ナイフ	小刀	小刀	Cuchillo	Faca	Messer	Couteau	Pisau
+단도	Dirk	短刀	短刀	短刀	Puñal	Punhal	Kampfdolch	Poignard	Badik
+탄토	Tanto	短刀	短刀	短刀	Tanto	Tanto	Tantō	Tantō	Tanto
+광날 단검	Broad-bladed Dagger	幅広の短剣	宽刃匕首	寬刃匕首	Daga de hoja ancha	Adaga de lâmina larga	Breitklingendolch	Dague à lame large	Belati Berbilah Lebar
+갑	Armor	鎧	甲	甲	Armadura	Armadura	Rüstung	Armure	Zirah
+로브	Robe	ローブ	长袍	長袍	Túnica	Túnica	Robe	Robe	Jubah
+예복	Vestment	礼服	礼袍	禮袍	Vestidura	Paramento	Ornat	Habit	Busana Upacara
+투구	Helmet	兜	头盔	頭盔	Yelmo	Elmo	Helm	Heaume	Helm
+곡도	Curved Sword	曲刀	曲刀	曲刀	Espada curva	Espada curva	Krummschwert	Lame courbe	Pedang Lengkung
+카타나	Katana	刀	武士刀	武士刀	Katana	Katana	Katana	Katana	Katana
+장도	Long Blade	長刀	长刀	長刀	Hoja larga	Lâmina longa	Langklinge	Longue lame	Bilah Panjang
+적도	Crimson Blade	赤刀	赤刀	赤刀	Hoja carmesí	Lâmina carmesim	Karminklinge	Lame écarlate	Bilah Merah
+닌자도	Ninjato	忍者刀	忍者刀	忍者刀	Ninjato	Ninjato	Ninjatō	Ninjatō	Ninjato
+양손검	Two-handed Sword	両手剣	双手剑	雙手劍	Espada a dos manos	Espada de duas mãos	Zweihandschwert	Épée à deux mains	Pedang Dua Tangan
+대검	Greatsword	大剣	大剑	大劍	Mandoble	Montante	Großschwert	Espadon	Pedang Besar
+광검	Broadsword	幅広の大剣	阔刃大剑	闊刃大劍	Espada de hoja ancha	Espada de lâmina larga	Breitschwert	Épée à lame large	Pedang Berbilah Lebar
+거인의 검	Giant's Sword	巨人の剣	巨人之剑	巨人之劍	Espada de gigante	Espada de gigante	Riesenschwert	Épée de géant	Pedang Raksasa
+슬래셔	Slasher	スラッシャー	斩击者	斬擊者	Rajador	Retalhador	Schlitzer	Tailladeur	Penebas
+퍼니셔	Punisher	パニッシャー	惩戒者	懲戒者	Castigador	Punidor	Bestrafer	Châtieur	Penghukum
+처형검	Executioner's Sword	処刑剣	处刑剑	處刑劍	Espada de verdugo	Espada de carrasco	Richtschwert	Épée de bourreau	Pedang Algojo
+한손도끼	One-handed Axe	片手斧	单手斧	單手斧	Hacha a una mano	Machado de uma mão	Einhandaxt	Hache à une main	Kapak Satu Tangan
+나무꾼 도끼	Woodcutter's Axe	木こりの斧	樵夫斧	樵夫斧	Hacha de leñador	Machado de lenhador	Holzfälleraxt	Hache de bûcheron	Kapak Penebang
+손도끼	Hatchet	手斧	手斧	手斧	Hachuela	Machadinha	Beil	Hachette	Kapak Kecil
+작은 도끼	Small Axe	小さな斧	小斧	小斧	Hacha pequeña	Machado pequeno	Kleine Axt	Petite hache	Kapak Mungil
+클리버	Cleaver	クリーバー	劈刀	劈刀	Cuchilla	Cutelo pesado	Hackbeil	Couperet	Golok
+도살 도끼	Butcher's Axe	屠殺斧	屠宰斧	屠宰斧	Hacha de carnicero	Machado de açougueiro	Schlachteraxt	Hache de boucher	Kapak Jagal
+양손도끼	Two-handed Axe	両手斧	双手斧	雙手斧	Hacha a dos manos	Machado de duas mãos	Zweihandaxt	Hache à deux mains	Kapak Dua Tangan
+전투 도끼	Battle Axe	戦斧	战斧	戰斧	Hacha de batalla	Machado de batalha	Streitaxt	Hache de bataille	Kapak Tempur
+대도끼	Great Axe	大斧	巨斧	巨斧	Gran hacha	Grande machado	Großaxt	Grande hache	Kapak Besar
+명장의 대도끼	Master's Great Axe	名匠の大斧	名匠巨斧	名匠巨斧	Gran hacha de maestro	Grande machado de mestre	Meisterliche Großaxt	Grande hache de maître	Kapak Besar Empu
+둔기	Blunt Weapon	鈍器	钝器	鈍器	Arma contundente	Arma de impacto	Stumpfe Waffe	Arme contondante	Senjata Tumpul
+메이스	Mace	メイス	钉锤	釘錘	Maza	Maça	Streitkolben	Masse d'armes	Gada
+모닝스타	Morning Star	モーニングスター	晨星锤	晨星錘	Lucero del alba	Maça-estrela	Morgenstern	Étoile du matin	Bintang Fajar
+둥근 철퇴	Round Mace	丸い鉄槌	圆头铁锤	圓頭鐵錘	Maza redonda	Maça redonda	Runder Streitkolben	Masse ronde	Gada Bulat
+육각 철퇴	Hex Mace	六角鉄槌	六角铁锤	六角鐵錘	Maza hexagonal	Maça hexagonal	Sechskantkolben	Masse hexagonale	Gada Segi Enam
+가시 곤봉	Spiked Club	トゲ棍棒	尖刺棍棒	尖刺棍棒	Garrote con púas	Clava cravejada	Stachelkeule	Gourdin à pointes	Pentungan Berduri

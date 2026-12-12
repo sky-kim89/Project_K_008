@@ -32,7 +32,12 @@ namespace SoulAutoPlay
         // ── tables ──
         public readonly Table Days = new Table("day", "play_min", "gold", "stones", "heal_potions", "roster", "parties", "party_size", "lv_avg", "lv_min", "lv_max",
             "power_avg", "power_max", "gear_grade_avg", "skills_avg", "passives_avg", "souls_avg", "floors_cleared", "waves_cleared", "trips_total",
-            "wipes_total", "fallen_total", "guild", "church", "shop", "training", "board", "perk_ranks", "inventory", "sim_sec", "party_min", "ms_per_party_min");
+            "wipes_total", "fallen_total", "guild", "church", "shop", "training", "board", "perk_ranks", "inventory", "sim_sec", "party_min", "ms_per_party_min",
+            "guild_lv", "legacy", "flagstand", "flags_owned", "flags_raised", "storage", "plus_avg", "plus_max", "forge_tries", "forge_ups", "forge_greats",
+            "alchemy", "elixirs", "career_heroes", "career_hires", "urgent_done", "urgent_expired");
+
+        // counters of the late content (AutoPlayBotLate): 무기고 강화 tries, 경력 용병 hired, 긴급 의뢰 done / run out
+        public int ForgeTries, ForgeUps, ForgeGreats, CareerHires, UrgentDone, UrgentExpired;
         public readonly Table Trips = new Table("trip", "kind", "party", "day", "depart", "return", "minutes", "target", "mode", "floor", "outcome", "wiped",
             "fallen", "members", "lv_from", "lv_to", "gold", "items", "books", "souls", "new_floor_cleared", "why_home", "bosses_killed", "portal_wins");
         public readonly Table TripHeroes = new Table("trip", "kind", "floor", "hero", "job", "grade", "lv_from", "lv_to", "alive", "kills", "dealt", "healed",
@@ -191,7 +196,10 @@ namespace SoulAutoPlay
                 F(all.Sum(h => h.AllActiveSkills().Count(s => !s.Basic)) / (float)n), F(all.Sum(h => h.OwnedPassives().Count) / (float)n), F(all.Sum(h => h.Souls.Count) / (float)n),
                 c.FloorsCleared, c.WavesCleared, TripCount, WipeCount, FallenCount,
                 c.Level(SoulBuildingKind.Guild), c.Level(SoulBuildingKind.Church), c.Level(SoulBuildingKind.Shop), c.Level(SoulBuildingKind.Training), c.Level(SoulBuildingKind.Board),
-                perkRanks, c.Inventory.Count, F((float)(SimMs / 1000)), F(PartyMinutes), F(PartyMinutes > 0 ? (float)(SimMs / PartyMinutes) : 0));
+                perkRanks, c.Inventory.Count, F((float)(SimMs / 1000)), F(PartyMinutes), F(PartyMinutes > 0 ? (float)(SimMs / PartyMinutes) : 0),
+                c.GuildLevel, c.Legacy, c.Level(SoulBuildingKind.FlagStand), c.FlagsOwned.Count, c.FlagsRaised.Count(id => id != null), c.Level(SoulBuildingKind.Storage),
+                F(gear.Count > 0 ? (float)gear.Average(i => i.Plus) : 0), gear.Count > 0 ? gear.Max(i => i.Plus) : 0, ForgeTries, ForgeUps, ForgeGreats,
+                c.AlchemyLevel, c.FinishedRecipes.Count, all.Count(h => h.Talents.Any(t => t.Key != null && t.Key.Kind == SoulTalentKind.Career)), CareerHires, UrgentDone, UrgentExpired);
         }
 
         // ── writing ──
@@ -241,7 +249,7 @@ namespace SoulAutoPlay
             var table = new Table("hero", "job", "grade", "joined_day", "level", "trained", "wounds", "condition", "deepest", "power", "gear", "skills", "passives", "talents", "souls");
             foreach (var hero in Everyone())
                 table.Add(hero.Name, hero.Job, Grade(hero), JoinedDay.TryGetValue(hero.Id, out int d) ? d : 1, hero.Level, hero.Trained, hero.Wounds, F(hero.Condition),
-                    hero.HighestFloorCleared, SoulParty.PowerOf(hero), string.Join(" ", hero.Equipment.Select(i => i.Grade)),
+                    hero.HighestFloorCleared, SoulParty.PowerOf(hero), string.Join(" ", hero.Equipment.Select(i => i.Plus > 0 ? $"{i.Grade}+{i.Plus}" : i.Grade.ToString())),
                     string.Join(" ", hero.AllActiveSkills().Where(s => !s.Basic).Select(s => $"{s.SkillName}{hero.SkillLevel(s)}")),
                     string.Join(" ", hero.OwnedPassives().Select(p => p.SkillName)),
                     string.Join(" ", hero.Talents.Select(t => $"{t.Key.name}{t.Value}")),
@@ -257,6 +265,9 @@ namespace SoulAutoPlay
             s.AppendLine($"종료: {ending} · {When} · 플레이 시간(관전 없음) {PlayMinutes:0}분 ({PlayMinutes / 60f:0.0}시간) · 계산 {wallSeconds / 60:0.0}분");
             s.AppendLine($"웨이브 {c.WavesCleared}/{c.WaveCount} · 최고 돌파 {c.FloorsCleared}층 · 출정 {TripCount}회 · 전멸 {WipeCount} · 쓰러짐 {FallenCount}");
             if (all.Count > 0) s.AppendLine($"용병 {all.Count}명 · Lv 평균 {all.Average(h => h.Level):0.0} (최저 {all.Min(h => h.Level)}, 최고 {all.Max(h => h.Level)}) · 금화 {c.Gold}");
+            var worn = all.SelectMany(h => h.Equipment).Where(i => i != null).ToList();
+            s.AppendLine($"길드 Lv.{c.GuildLevel} · 전승 {c.Legacy} · 깃발 {c.FlagsRaised.Count(id => id != null)}/{c.FlagSlotsOpen}칸 세움 (보유 {c.FlagsOwned.Count}) · 강화 {ForgeUps}/{ForgeTries}회 성공 (대성공 {ForgeGreats}, 착용 최고 +{(worn.Count > 0 ? worn.Max(i => i.Plus) : 0)})"
+                + $" · 영약 {c.FinishedRecipes.Count}종 (공방 Lv.{c.AlchemyLevel}) · 경력 용병 고용 {CareerHires} · 긴급 의뢰 완료 {UrgentDone} / 기한 초과 {UrgentExpired}");
             s.AppendLine();
             s.AppendLine("[마일스톤]");
             foreach (var row in Milestones.Rows) s.AppendLine($"  {row[0]} — {row[1]}일차 {row[2]} · 플레이 {row[3]}분 · Lv 평균 {row[4]}/최고 {row[5]}");

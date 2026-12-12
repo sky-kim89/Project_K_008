@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System;
 using TMPro;
 using UnityEngine;
@@ -12,10 +12,11 @@ namespace SoulMercenaries
     // on mouse hover and on tap (mobile). Any later click or tap closes it.
     public sealed class SoulTooltip : MonoBehaviour
     {
-        const float Width = 820, Padding = 22, HeaderHeight = 96, Gap = 12, CornerIcon = 34, LineIcon = 44, LineText = 28; // (28 → 32 on screen, SoulUi.ReadableSize)
+        const float Width = 900, Padding = 22, HeaderHeight = 96, Gap = 12, CornerIcon = 34, LineIcon = 44, LineText = 28; // (28 → 32 on screen, SoulUi.ReadableSize)
 
         static SoulTooltip instance;
         RectTransform panel, rows, canvasRect, header;
+        float cornerTaken;
         readonly List<(RectTransform row, TextMeshProUGUI text, float left)> entries = new List<(RectTransform, TextMeshProUGUI, float)>();
         readonly List<(int index, TextMeshProUGUI note)> notes = new List<(int, TextMeshProUGUI)>();
         Image icon, cornerIcon;
@@ -139,7 +140,7 @@ namespace SoulMercenaries
             // right-end notes are measured once the panel is active (TMP has no material before that)
             foreach (var (index, note) in notes)
             {
-                float right = note.GetPreferredValues(note.text).x + 16;
+                float right = note.GetPreferredValues(SoulUi.Shown(note.text)).x + 16; // as shown: the translation, not the Korean
                 var entry = entries[index];
                 entry.text.rectTransform.offsetMax = new Vector2(-right, 0);
                 entries[index] = (entry.row, entry.text, entry.left + right);
@@ -155,12 +156,16 @@ namespace SoulMercenaries
         // The icon against the price, whatever its length; the title keeps what the corner leaves.
         void Corner()
         {
-            float cost = price.text.Length > 0 ? price.GetPreferredValues(price.text).x : 0;
-            float time = times.text.Length > 0 ? times.GetPreferredValues(times.text).x : 0;
+            // measured as shown (a translation runs longer than the Korean: "Animation 0.4 s · Recharge 18 s")
+            float cost = price.text.Length > 0 ? price.GetPreferredValues(SoulUi.Shown(price.text)).x : 0;
+            float time = times.text.Length > 0 ? times.GetPreferredValues(SoulUi.Shown(times.text)).x : 0;
             cornerIcon.enabled = cost > 0;
             SoulUi.Place(cornerIcon.rectTransform, Vector2.one, Vector2.one, new Vector2(-Padding - cost - 6 - CornerIcon, -Padding - CornerIcon), new Vector2(-Padding - cost - 6, -Padding));
+            foreach (var line in new[] { price, times })
+                line.rectTransform.offsetMin = new Vector2(-Padding - Mathf.Max(500, time + 8, cost + 8), line.rectTransform.offsetMin.y);
             float taken = Mathf.Max(cost > 0 ? cost + 6 + CornerIcon : 0, time);
-            header.offsetMax = new Vector2(-Padding - (taken > 0 ? taken + 12 : 0), header.offsetMax.y);
+            cornerTaken = taken > 0 ? taken + 12 : 0;
+            header.offsetMax = new Vector2(-Padding - cornerTaken, header.offsetMax.y);
         }
 
         // Grow to the contents; long explanations use columns instead of hiding lines in a scroll view.
@@ -169,15 +174,18 @@ namespace SoulMercenaries
             float scale = canvasRect.GetComponent<Canvas>().scaleFactor;
             var available = Screen.safeArea.size / scale - Vector2.one * 32;
             int maxColumns = Mathf.Max(1, Mathf.FloorToInt(available.x / 380));
+            // wide enough for the title beside the corner (cost · time) with room to spare
+            float headerNeed = Padding * 2 + (icon.enabled ? 56 + 12 : 0) + title.GetPreferredValues(SoulUi.Shown(title.text)).x + 24 + cornerTaken;
             for (int columns = 1; columns <= maxColumns; columns++)
             {
-                float width = Mathf.Min(Width * columns, available.x);
+                float width = Mathf.Min(Mathf.Max(Width * columns, headerNeed), available.x);
                 float columnWidth = (width - Padding * 2 - Gap * (columns - 1)) / columns;
                 float y = 0, height = 0;
                 int column = 0;
                 foreach (var entry in entries)
                 {
-                    float lineHeight = Mathf.Max(LineIcon, entry.text.GetPreferredValues(entry.text.text, columnWidth - entry.left, 0).y);
+                    // the translation decides the height (measured on the Korean, a longer French line was squeezed small)
+                    float lineHeight = Mathf.Max(LineIcon, entry.text.GetPreferredValues(SoulUi.Shown(entry.text.text), columnWidth - entry.left, 0).y);
                     if (y > 0 && y + lineHeight > available.y - HeaderHeight - Padding)
                     {
                         column++;

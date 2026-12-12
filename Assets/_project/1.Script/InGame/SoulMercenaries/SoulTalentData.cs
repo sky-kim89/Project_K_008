@@ -5,8 +5,9 @@ namespace SoulMercenaries
 {
     // Weapon: 검술, 궁술 … (the weapons it masters) · Magic: 원소 마법, 신성 마법 … · Body: 곡예, 방패술 … ·
     // Race / Job: what a race or a job is born with (적응력, 탐색술) — given, never offered as a new talent ·
-    // Special: carried by something (an item, a soul) for as long as it is worn or held, never learned.
-    public enum SoulTalentKind { Weapon, Magic, Body, Race, Job, Special }
+    // Special: carried by something (an item, a soul) for as long as it is worn or held, never learned ·
+    // Career: 경력 재능 — a hire may come with one (SoulCareer); never found otherwise, raised by level-ups like any other.
+    public enum SoulTalentKind { Weapon, Magic, Body, Race, Job, Special, Career }
 
     // What a modifier changes on a skill. Shares (.2 = +20%) except Range (cells, added).
     //  Damage — the damage it deals · CastSpeed — shorter action / cast time ·
@@ -104,7 +105,7 @@ namespace SoulMercenaries
         public bool Tiered => MaxTier > 1;
         public string Name => string.IsNullOrEmpty(TalentName) ? Id : TalentName;
         // Race, job and special talents are given, not found: a level-up only raises race and job ones.
-        public bool Innate => Kind == SoulTalentKind.Race || Kind == SoulTalentKind.Job || Kind == SoulTalentKind.Special;
+        public bool Innate => Kind == SoulTalentKind.Race || Kind == SoulTalentKind.Job || Kind == SoulTalentKind.Special || Kind == SoulTalentKind.Career;
 
         public bool Allows(string weaponTag)
         {

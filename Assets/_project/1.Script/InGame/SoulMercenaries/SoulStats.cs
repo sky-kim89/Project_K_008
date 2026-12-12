@@ -100,6 +100,16 @@ namespace SoulMercenaries
         // 치고 빠지기 강화: movement steps that cost nothing.
         public int FreeSteps;
 
+        // Off the floor (home from a trip, a match over): nothing it keeps may point back into it. A monster still
+        // remembered here (its target, its combo, who laid a status or a barrier) held that whole floor — map, nav grid,
+        // every party's session on it — in memory until the mercenary's next trip.
+        public void ForgetFloor()
+        {
+            CurrentTarget = ComboTarget = Guardian = BarrierBy = AirTarget = null;
+            foreach (var status in Statuses) status.By = null;
+            foreach (var buff in TimedBuffs) buff.By = null;
+        }
+
         // Timed buffs live on the combat layer "timed:<id>" and survive stat rebuilds (ReapplyTimedBuffs).
         // by / source: 전투 통계 credit for what the buff heals (HP 재생).
         public void AddTimedBuff(string id, SoulStatBonus[] bonuses, float duration, SoulCombatant by = null, string source = null)
@@ -265,7 +275,8 @@ namespace SoulMercenaries
 
         public bool LearnSkill(SoulActiveSkillData skill)
         {
-            if (skill == null || AllActiveSkills().Contains(skill)) return false;
+            // (one only lent — by gear, a soul or a talent — can still be made its own)
+            if (skill == null || StartingActives.Contains(skill) || LearnedActives.Contains(skill)) return false;
             LearnedActives.Add(skill);
             ForgetBoosts();
             return true;
@@ -598,6 +609,8 @@ namespace SoulMercenaries
         // What the guild's 특성 give that are not stats (SoulCampaign.ApplyGuildStats; not saved): 반응 확률 added,
         // share of the dungeon's 피로 taken off, share more 숙련 against monsters.
         public float GuildReact, GuildFatigue, GuildMastery;
+        // 경력 재능: what the party it went down with gives (SoulCareer.Apply at departure, cleared at return; not saved).
+        public SoulCareerParty CareerParty;
 
         // 자질 (SoulAptitude): a grade for each SoulAptitudeKind, and the % of its stats they came to.
         public readonly int[] Aptitude = { SoulAptitude.Middle, SoulAptitude.Middle, SoulAptitude.Middle };
@@ -995,6 +1008,9 @@ public static partial class HeroStatPipeline
             }
 
         Convert(build, rules, keys);
+        // Its own walking pace: job, race and a little from the 민첩 it was hired with (growth and gear 민첩 never speed it up).
+        hero.BaseStats.TryGetValue(StatType.Agility, out float hiredAgility);
+        build.Combat.Add(StatType.MoveSpeed, SoulStatRules.MercenaryPace(hero.Job, hero.Race != null ? hero.Race.Id : null, hiredAgility), "mercenary:base");
         // Mercenaries are hardier than the formula (+25%) and gain a little more with every level (+1.5% a level to Lv.20),
         // folded into the base line so no entry of its own shows (user 2026-12-05).
         float hpScale = HeroHpScale * (1 + HeroHpPerLevel * (Mathf.Min(hero.Level, SoulMercenary.MaxLevel) - 1));
@@ -1046,6 +1062,9 @@ public static partial class HeroStatPipeline
                 if (value != 0) build.Combat.Add(id, value, key);
             }
         Convert(build, rules, keys);
+        float agility = 0;
+        foreach (var stat in monster.Stats) if (stat.Stat == StatType.Agility) agility += stat.Value;
+        build.Combat.Add(StatType.MoveSpeed, SoulStatRules.MonsterMoveShift(agility), "conversion:monster-move");
         build.Height = monster.Height; build.Weight = monster.Weight;
         build.Radius = monster.BossVisual != null ? monster.BossVisual.CollisionRadius : BodyRadius(build.Height, build.Weight);
         build.Combat.Set(StatType.BodyWeight, build.Weight, "body");

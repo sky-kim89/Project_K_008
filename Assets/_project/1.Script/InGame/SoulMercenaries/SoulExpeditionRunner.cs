@@ -12,10 +12,16 @@ namespace SoulMercenaries
         static SoulExpeditionRunner instance;
         // Clock multiplier (the cheat window; 1 in play).
         public static float Speed = 1f;
-        // The player's game speed while watching a party in the dungeon (the HUD's button): 1, 2, 4 or 8. The village
-        // itself always runs at 1 (watching slows it to the dungeon's pace, so at x8 it runs at its usual pace).
-        public static readonly float[] GameSpeeds = { 1f, 2f, 4f, 8f };
+        // The player's game speed while watching a party in the dungeon (the HUD's button): 1, 1.5 or 2 in builds; the
+        // editor adds 4 and 8 for testing. The village itself always runs at 1 (watching slows it to the dungeon's pace).
+#if UNITY_EDITOR
+        public static readonly float[] GameSpeeds = { 1f, 1.5f, 2f, 4f, 8f };
+#else
+        public static readonly float[] GameSpeeds = { 1f, 1.5f, 2f };
+#endif
         public static float GameSpeed = 1f;
+        // A tutorial step being read (TutorialManager): the clock and every expedition stand still meanwhile.
+        public static bool Held;
         public static void NextGameSpeed()
         {
             int at = System.Array.IndexOf(GameSpeeds, GameSpeed);
@@ -42,7 +48,8 @@ namespace SoulMercenaries
         void Update()
         {
             var campaign = SoulCampaign.Current;
-            if (campaign == null || campaign.Founding) return; // 창단: nothing runs before the company exists
+            if (campaign == null || campaign.Founding || Held) return; // 창단: nothing runs before the company exists
+            if (campaign.Watching != null && campaign.Watching.Session.WipeHeld) return; // the 부활의 두루마리 question (SoulWipeAsk)
             float watching = campaign.Watching != null && !campaign.Watching.Settled ? GameSpeed : 1f;
             campaign.Advance(Mathf.Min(Time.unscaledDeltaTime, MaxFrame) * Speed * watching);
             if (campaign.DayResultPending != null && dayResult == null) dayResult = new SoulDayResultPanel(transform);

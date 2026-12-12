@@ -86,6 +86,10 @@ namespace SoulMercenaries
             // the PixelHeroes clips fire animation events (SitDown: SetBool "Crouched") at the animator's object
             if (animator != null && animator.GetComponent<SoulAnimationEvents>() == null) animator.gameObject.AddComponent<SoulAnimationEvents>();
             body = creature.Body;
+            // Off the screen a body's animators stand still (the prefab's two ran always: a wave's horde out of view
+            // cost as much as in it). A boss's own drawing keeps its default.
+            if (!HasBossVisual)
+                foreach (var each in visual.GetComponentsInChildren<Animator>(true)) each.cullingMode = AnimatorCullingMode.CullCompletely;
             appearance = visual.gameObject.AddComponent<UnitAppearanceBridge>();
             UnitSortingSetup.Apply(visual.gameObject);
             ApplyLook(true);
@@ -452,7 +456,9 @@ namespace SoulMercenaries
         void ApplyAir()
         {
             if (castRoot == null || shadow == null) return;
-            hud.gameObject.SetActive(!airborne);
+            // every frame: never bring the bar back over a body that is dead (HP 0 counts before its Death event) or in the fog
+            bool showHud = !airborne && !dead && !hidden && Unit != null && Unit.Alive;
+            if (hud.gameObject.activeSelf != showHud) hud.gameObject.SetActive(showHud);
             if (airborne)
             {
                 // the cast pose's own hop never adds to the leap (it may begin the frame after the leap did)
@@ -642,9 +648,8 @@ namespace SoulMercenaries
                 castBack = SoulSprites.Renderer("CastBack", castBar, SoulSprites.Pixel, new Color(0, 0, 0, .8f), 804);
                 castBack.transform.localScale = new Vector3(CastWidth + .06f, CastHeight + .05f, 1);
                 castFill = SoulSprites.Renderer("CastFill", castBar, SoulSprites.Pixel, CastColor, 805);
-                castText = SoulSprites.WorldText("CastName", castBar, "", 2.7f, Color.white, 806);
-                castText.fontStyle = FontStyles.Bold;
-                castText.outlineWidth = .32f;
+                // the damage numbers' look (SoulSprites.CalloutText): white shaded to a cool grey at the foot
+                castText = SoulSprites.CalloutText("CastName", castBar, "", 2.7f, new Color(.94f, .96f, 1f), 806);
                 castText.transform.localPosition = new Vector3(0, .2f, 0);
             }
             if (castName != name) castText.text = name;

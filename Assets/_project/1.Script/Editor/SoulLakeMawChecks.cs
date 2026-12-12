@@ -243,8 +243,11 @@ public static class SoulLakeMawPracticeChecks
                 {
                     var labels = UnityEngine.Object.FindObjectsByType<SoulFloatingText>(FindObjectsSortMode.None);
                     foreach (var label in labels) label.gameObject.SetActive(false);
+                    var numbers = UnityEngine.Object.FindObjectsByType<SoulDamageNumbers>(FindObjectsSortMode.None);
+                    foreach (var number in numbers) number.gameObject.SetActive(false);
                     SoulBossPracticeChecks.Capture(practice, pattern.Id + "_" + frame + "_clean.png", Output);
                     foreach (var label in labels) if (label != null) label.gameObject.SetActive(true);
+                    foreach (var number in numbers) if (number != null) number.gameObject.SetActive(true);
                 }
             }
             if (action.Kind == SoulLakeMawMove.Frost && !frozen) errors += "No real freeze appeared in the observation scene.\n";

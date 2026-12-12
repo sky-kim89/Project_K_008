@@ -16,10 +16,11 @@ MonoBehaviour:
   Description: "\uAE34 \uC8FC\uBB38 \uB05D\uC5D0 \uD558\uB298\uC5D0\uC11C \uBCBC\uB77D\uC774
     \uB0B4\uB9AC\uAF42\uD799\uB2C8\uB2E4. \uB9DE\uC740 \uC801\uC740 \uC7A0\uC2DC
     \uC6C0\uC9C1\uC774\uC9C0 \uBABB\uD569\uB2C8\uB2E4."
-  Cooldown: 7.2
+  Cooldown: 24
   SoulId: thunder_strike
   Trigger: 3
   Grade: 3
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
   TalentTier: 1
   Weapons: []
@@ -39,10 +40,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 6
   Damage:
-    Flat: 14
+    Flat: 25.7
     Terms:
     - Stat: 19
-      Factor: 1.8
+      Factor: 3.3
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -57,6 +58,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   SpiritLook: 
+  Minions: []
   SpiritInterval: 1.2
   WoundChance:
     Flat: 0
@@ -90,7 +92,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 3
-  UpgradeTo: {fileID: 0}
+  MasterLevel: 0
   Chance:
     Flat: 0
     Terms: []
@@ -107,7 +109,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
   Range: 7
+  Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 2.4
@@ -136,6 +141,29 @@ MonoBehaviour:
       Maximum: 1e+9
   Icon: {fileID: 21300000, guid: 8c0605fa63f624d41af67f12bc71b998, type: 3}
   SelfBuffs: []
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
   Technique: 0
   ExecuteBelow: 0
   DrainMana: 0
@@ -184,3 +212,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

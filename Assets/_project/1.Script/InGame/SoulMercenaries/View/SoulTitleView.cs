@@ -102,17 +102,45 @@ namespace SoulMercenaries
         void NewGame()
         {
             if (SoulSave.HasSave)
-                ConfirmPopup.Ask("new_game", "저장된 용병단이 삭제됩니다.\n새로 시작하시겠습니까?", () => SoulDifficultyPicker.Show(root, Data, difficulty => StartNew(Data, difficulty)));
-            else SoulDifficultyPicker.Show(root, Data, difficulty => StartNew(Data, difficulty));
+                ConfirmPopup.Ask("new_game", "저장된 용병단이 삭제됩니다.\n새로 시작하시겠습니까?", AskTutorial);
+            else AskTutorial();
         }
+
+        // While the tutorial has not been played (or turned down): yes = every tour from the start (창단 → the first
+        // dungeon → quests → guild), no = every tour marked seen and an ordinary game. Then the difficulty.
+        void AskTutorial()
+        {
+            var tutorial = UserDataManager.Instance?.Get<TutorialData>();
+            if (tutorial == null || !TutorialPending(tutorial)) { PickDifficulty(false); return; }
+            ConfirmPopup.AskChoice("튜토리얼을 진행하시겠습니까?\n처음 하신다면 진행을 권장합니다.", () =>
+            {
+                tutorial.ResetAll();
+                UserDataManager.Instance.RequestSave();
+                PickDifficulty(true);
+            }, () =>
+            {
+                tutorial.CompleteAllForced();
+                UserDataManager.Instance.RequestSave();
+                PickDifficulty(false);
+            });
+        }
+
+        static bool TutorialPending(TutorialData tutorial)
+        {
+            foreach (TutorialId id in System.Enum.GetValues(typeof(TutorialId)))
+                if (id.IsForced() && !tutorial.IsCompleted(id)) return true;
+            return false;
+        }
+
+        void PickDifficulty(bool tutorial) => SoulDifficultyPicker.Show(root, Data, difficulty => StartNew(Data, difficulty, tutorial));
 
         // A new company at `difficulty` (the old save wiped), into the village at its 창단 table (SoulFoundingPanel) — made
         // behind the loading cover.
-        public static void StartNew(SoulVillageData data, SoulDifficulty difficulty) => SoulLoading.Go(data.VillageScene, () =>
+        public static void StartNew(SoulVillageData data, SoulDifficulty difficulty, bool tutorial = false) => SoulLoading.Go(data.VillageScene, () =>
         {
             SoulSave.Delete();
             Preloaded = null;
-            SoulCampaign.Current = new SoulCampaign(data, System.Environment.TickCount & int.MaxValue, SoulSave.Wallet, founding: true, jobBundles: SoulLegacy.Bundles) { Difficulty = difficulty };
+            SoulCampaign.Current = new SoulCampaign(data, System.Environment.TickCount & int.MaxValue, SoulSave.Wallet, founding: true, jobBundles: SoulLegacy.Bundles, tutorial: tutorial) { Difficulty = difficulty };
             SoulSave.Save(SoulCampaign.Current, true);
         });
 

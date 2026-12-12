@@ -1,0 +1,120 @@
+관전	Watch	観戦	观战	觀戰	Ver	Assistir	Zuschauen	Regarder	Tonton
+승점 {0}/{1}	Points {0}/{1}	勝ち点 {0}/{1}	积分 {0}/{1}	積分 {0}/{1}	Puntos {0}/{1}	Pontos {0}/{1}	Punkte {0}/{1}	Points {0}/{1}	Poin {0}/{1}
+{0} · 승점 +{1} · 토큰 {2}개	{0} · Points +{1} · Tokens {2}	{0} · 勝ち点 +{1} · トークン {2}個	{0} · 积分 +{1} · 代币 {2}个	{0} · 積分 +{1} · 代幣 {2}個	{0} · Puntos +{1} · Fichas {2}	{0} · Pontos +{1} · Fichas {2}	{0} · Punkte +{1} · Marken {2}	{0} · Points +{1} · Jetons {2}	{0} · Poin +{1} · Token {2}
+등급 승급!	Promoted!	ランク昇格！	段位晋升！	段位晉升！	¡Ascenso!	Promovido!	Aufgestiegen!	Promotion !	Naik peringkat!
+우승 {0}	Titles {0}	優勝 {0}	冠军 {0}	冠軍 {0}	Títulos {0}	Títulos {0}	Titel {0}	Titres {0}	Juara {0}
+{0} 대기 중	{0} waiting	{0} 待機中	{0} 等待中	{0} 等待中	{0} en espera	{0} aguardando	{0} wartet	{0} en attente	{0} menunggu
+{0} 진행 중	{0} in progress	{0} 進行中	{0} 进行中	{0} 進行中	{0} en curso	{0} em andamento	{0} läuft	{0} en cours	{0} berlangsung
+ · 남은 시간 {0}	 · Time left {0}	 · 残り時間 {0}	 · 剩余时间 {0}	 · 剩餘時間 {0}	 · Tiempo restante {0}	 · Tempo restante {0}	 · Restzeit {0}	 · Temps restant {0}	 · Sisa waktu {0}
+출전 불가	Can't enter	出場不可	无法出战	無法出戰	No puede participar	Não pode participar	Teilnahme nicht möglich	Participation impossible	Tidak bisa ikut
+{0} 등급	{0} League	{0}ランク	{0}段位	{0}段位	Liga {0}	Liga {0}	{0}-Liga	Ligue {0}	Liga {0}
+최고 등급	Top League	最高ランク	最高段位	最高段位	Liga máxima	Liga máxima	Höchste Liga	Ligue suprême	Liga Tertinggi
+승급 승점 {0}	Promotion at {0} points	昇格勝ち点 {0}	晋升积分 {0}	晉升積分 {0}	Ascenso con {0} puntos	Promoção com {0} pontos	Aufstieg bei {0} Punkten	Promotion à {0} points	Naik di {0} poin
+  ·  현재 {0}	  ·  Now {0}	  ·  現在 {0}	  ·  当前 {0}	  ·  目前 {0}	  ·  Ahora {0}	  ·  Agora {0}	  ·  Aktuell {0}	  ·  Actuel {0}	  ·  Saat ini {0}
+참가자 정보를 불러오는 중  {0}/{1}	Loading entrants  {0}/{1}	参加者情報を読み込み中  {0}/{1}	正在加载参赛者信息  {0}/{1}	正在載入參賽者資訊  {0}/{1}	Cargando participantes  {0}/{1}	Carregando participantes  {0}/{1}	Teilnehmer werden geladen  {0}/{1}	Chargement des participants  {0}/{1}	Memuat peserta  {0}/{1}
+{0}경기	Match {0}	第{0}試合	第{0}场	第{0}場	Combate {0}	Luta {0}	Kampf {0}	Match {0}	Pertandingan {0}
+강호	Strong	強豪	强队	強隊	Fuerte	Forte	Stark	Redoutable	Kuat
+우리 팀	Our Team	自チーム	我方队伍	我方隊伍	Nuestro equipo	Nossa equipe	Unser Team	Notre équipe	Tim Kita
+{0} 상대	{0} opponent	{0}の相手	{0}对手	{0}對手	Rival de {0}	Adversário de {0}	Gegner in {0}	Adversaire {0}	Lawan {0}
+평균 Lv.{0}	Avg Lv.{0}	平均 Lv.{0}	平均 Lv.{0}	平均 Lv.{0}	Nv. medio {0}	Nv. médio {0}	Ø Stufe {0}	Nv moyen {0}	Rata-rata Lv.{0}
+우리보다 +{0}	+{0} vs us	こちらより +{0}	比我方 +{0}	比我方 +{0}	+{0} sobre nosotros	+{0} acima de nós	+{0} über uns	+{0} par rapport à nous	+{0} dari kita
+우리보다 {0}	{0} vs us	こちらより {0}	比我方 {0}	比我方 {0}	{0} respecto a nosotros	{0} em relação a nós	{0} gegenüber uns	{0} par rapport à nous	{0} dari kita
+우리와 같음	Same as us	こちらと同じ	与我方相同	與我方相同	Igual que nosotros	Igual a nós	Gleich wie wir	Égal à nous	Sama dengan kita
+만나는 라운드 {0}	Meet in round {0}	対戦ラウンド {0}	相遇轮次 {0}	相遇輪次 {0}	Se enfrentan en la ronda {0}	Encontro na rodada {0}	Treffen in Runde {0}	Rencontre au tour {0}	Bertemu di ronde {0}
+참가자 명단	Entrants	参加者名簿	参赛者名单	參賽者名單	Participantes	Participantes	Teilnehmer	Participants	Daftar Peserta
+{0}팀  ·  {1} 상대 {2}	{0} [0:team|teams]  ·  {1} opponent {2}	{0}チーム  ·  {1}の相手 {2}	{0}队  ·  {1}对手 {2}	{0}隊  ·  {1}對手 {2}	{0} [0:equipo|equipos]  ·  rival de {1}: {2}	{0} [0:equipe|equipes]  ·  adversário de {1}: {2}	{0} [0:Team|Teams]  ·  Gegner in {1}: {2}	{0} [0:équipe|équipes]  ·  adversaire {1} : {2}	{0} tim  ·  lawan {1}: {2}
+승리마다	Per win	勝利ごとに	每次胜利	每次勝利	Por victoria	Por vitória	Pro Sieg	Par victoire	Tiap menang
+{0} 토큰 +{1}   ·   {2} 승점 +{3}	{0} Tokens +{1}   ·   {2} Points +{3}	{0} トークン +{1}   ·   {2} 勝ち点 +{3}	{0} 代币 +{1}   ·   {2} 积分 +{3}	{0} 代幣 +{1}   ·   {2} 積分 +{3}	{0} Fichas +{1}   ·   {2} Puntos +{3}	{0} Fichas +{1}   ·   {2} Pontos +{3}	{0} Marken +{1}   ·   {2} Punkte +{3}	{0} Jetons +{1}   ·   {2} Points +{3}	{0} Token +{1}   ·   {2} Poin +{3}
+참가	Join	参加	参加	參加	Unirse	Participar	Teilnehmen	Participer	Ikut
+등급 확률	Grade Odds	等級確率	等级几率	等級機率	Probabilidad por grado	Chance por grau	Gradchancen	Probabilités par rang	Peluang Tingkat
+나오는 스킬북	Possible Skill Books	出るスキルブック	可能出现的技能书	可能出現的技能書	Libros posibles	Livros possíveis	Mögliche Fertigkeitsbücher	Livres possibles	Buku Skill yang Mungkin
+상세 정보	Details	詳細情報	详细信息	詳細資訊	Detalles	Detalhes	Details	Détails	Detail
+담길 수 있는 영혼	Possible Souls	込められる魂	可能包含的灵魂	可能包含的靈魂	Almas posibles	Almas possíveis	Mögliche Seelen	Âmes possibles	Jiwa yang Mungkin
+{0}을(를) 사시겠습니까?\n<size=24>토큰 {1}</size>	Buy {0}?\n<size=24>Tokens {1}</size>	{0}を買いますか？\n<size=24>トークン {1}</size>	要购买{0}吗？\n<size=24>代币 {1}</size>	要購買{0}嗎？\n<size=24>代幣 {1}</size>	¿Comprar {0}?\n<size=24>Fichas {1}</size>	Comprar {0}?\n<size=24>Fichas {1}</size>	{0} kaufen?\n<size=24>Marken {1}</size>	Acheter {0} ?\n<size=24>Jetons {1}</size>	Beli {0}?\n<size=24>Token {1}</size>
+{0}층 장비 1개	1 piece of floor {0} gear	{0}階装備 1個	第{0}层装备 1件	第{0}層裝備 1件	1 equipo del piso {0}	1 equipamento do andar {0}	1 Ausrüstung von Ebene {0}	1 équipement de l'étage {0}	1 perlengkapan lantai {0}
+주문 스킬북 1권	1 spell skill book	呪文スキルブック 1冊	咒语技能书 1本	咒語技能書 1本	1 libro de hechizo	1 livro de feitiço	1 Zauberbuch	1 livre de sort	1 buku mantra
+{0} 장비	{0} gear	{0}装備	{0}装备	{0}裝備	Equipo {0}	Equipamento {0}	{0}-Ausrüstung	Équipement {0}	Perlengkapan {0}
+스킬북 · {0}	Skill Book · {0}	スキルブック · {0}	技能书 · {0}	技能書 · {0}	Libro de habilidad · {0}	Livro de habilidade · {0}	Fertigkeitsbuch · {0}	Livre de compétence · {0}	Buku Skill · {0}
+{0}~{1}층 영혼 1개	1 soul from floors {0}–{1}	{0}~{1}階の魂 1個	第{0}~{1}层灵魂 1个	第{0}~{1}層靈魂 1個	1 alma de los pisos {0}–{1}	1 alma dos andares {0}–{1}	1 Seele von Ebene {0}–{1}	1 âme des étages {0}–{1}	1 jiwa dari lantai {0}–{1}
+{0}층 장비 · 최고 {1}	Floor {0} gear · up to {1}	{0}階装備 · 最高 {1}	第{0}层装备 · 最高 {1}	第{0}層裝備 · 最高 {1}	Equipo del piso {0} · hasta {1}	Equipamento do andar {0} · até {1}	Ausrüstung Ebene {0} · bis {1}	Équipement étage {0} · jusqu'à {1}	Perlengkapan lantai {0} · hingga {1}
+주문 스킬북 {0}종	Spell skill books: {0} [0:kind|kinds]	呪文スキルブック {0}種	咒语技能书 {0}种	咒語技能書 {0}種	Libros de hechizo: {0} [0:tipo|tipos]	Livros de feitiço: {0} [0:tipo|tipos]	Zauberbücher: {0} [0:Art|Arten]	Livres de sort : {0} [0:type|types]	Buku mantra: {0} jenis
+오늘의 상품	Today's Items	今日の商品	今日商品	今日商品	Artículos de hoy	Itens de hoje	Heutige Angebote	Articles du jour	Barang Hari Ini
+획득!	Obtained!	獲得！	获得！	獲得！	¡Obtenido!	Obtido!	Erhalten!	Obtenu !	Didapat!
+{0}의 영혼  <size=70%>{1}등급</size>	Soul of {0}  <size=70%>Grade {1}</size>	{0}の魂  <size=70%>{1}等級</size>	{0}之魂  <size=70%>{1}级</size>	{0}之魂  <size=70%>{1}級</size>	Alma de {0}  <size=70%>Grado {1}</size>	Alma de {0}  <size=70%>Grau {1}</size>	Seele: {0}  <size=70%>Grad {1}</size>	Âme de {0}  <size=70%>Rang {1}</size>	Jiwa {0}  <size=70%>Tingkat {1}</size>
+  ·  작전 	  ·  Plan 	  ·  作戦 	  ·  战术 	  ·  戰術 	  ·  Plan 	  ·  Plano 	  ·  Plan 	  ·  Plan 	  ·  Taktik 
+시간 종료 — 판정	Time up — decision	時間終了 — 判定	时间到 — 判定	時間到 — 判定	Tiempo — decisión	Tempo esgotado — decisão	Zeit um — Entscheidung	Temps écoulé — décision	Waktu habis — keputusan
+토너먼트  ·  {0}	Tournament  ·  {0}	トーナメント  ·  {0}	锦标赛  ·  {0}	錦標賽  ·  {0}	Torneo  ·  {0}	Torneio  ·  {0}	Turnier  ·  {0}	Tournoi  ·  {0}	Turnamen  ·  {0}
+승리!	Victory!	勝利！	胜利！	勝利！	¡Victoria!	Vitória!	Sieg!	Victoire !	Menang!
+패배	Defeat	敗北	失败	失敗	Derrota	Derrota	Niederlage	Défaite	Kalah
+판정승	Win by decision	判定勝ち	判定胜	判定勝	Victoria por decisión	Vitória por decisão	Punktsieg	Victoire aux points	Menang angka
+판정패	Loss by decision	判定負け	判定负	判定負	Derrota por decisión	Derrota por decisão	Punktniederlage	Défaite aux points	Kalah angka
+KO 승	KO win	KO勝ち	KO胜	KO勝	Victoria por KO	Vitória por KO	K.-o.-Sieg	Victoire par KO	Menang KO
+KO 패	KO loss	KO負け	KO负	KO負	Derrota por KO	Derrota por KO	K.-o.-Niederlage	Défaite par KO	Kalah KO
+다음 경기  {0}   vs   {1}  <size=80%>{2}</size>	Next match  {0}   vs   {1}  <size=80%>{2}</size>	次の試合  {0}   vs   {1}  <size=80%>{2}</size>	下一场  {0}   vs   {1}  <size=80%>{2}</size>	下一場  {0}   vs   {1}  <size=80%>{2}</size>	Siguiente combate  {0}   vs   {1}  <size=80%>{2}</size>	Próxima luta  {0}   vs   {1}  <size=80%>{2}</size>	Nächster Kampf  {0}   vs   {1}  <size=80%>{2}</size>	Match suivant  {0}   vs   {1}  <size=80%>{2}</size>	Pertandingan berikutnya  {0}   vs   {1}  <size=80%>{2}</size>
+우승!	Champion!	優勝！	夺冠！	奪冠！	¡Campeón!	Campeão!	Turniersieg!	Champion !	Juara!
+획득 토큰	Tokens Earned	獲得トークン	获得代币	獲得代幣	Fichas obtenidas	Fichas obtidas	Erhaltene Marken	Jetons gagnés	Token Didapat
+승점	Points	勝ち点	积分	積分	Puntos	Pontos	Punkte	Points	Poin
+승점 +{0}	Points +{0}	勝ち点 +{0}	积分 +{0}	積分 +{0}	Puntos +{0}	Pontos +{0}	Punkte +{0}	Points +{0}	Poin +{0}
+승점 {0} / 	Points {0} / 	勝ち点 {0} / 	积分 {0} / 	積分 {0} / 	Puntos {0} / 	Pontos {0} / 	Punkte {0} / 	Points {0} / 	Poin {0} / 
+<b>승급!</b>	<b>Promoted!</b>	<b>昇格！</b>	<b>晋升！</b>	<b>晉升！</b>	<b>¡Ascenso!</b>	<b>Promovido!</b>	<b>Aufgestiegen!</b>	<b>Promotion !</b>	<b>Naik!</b>
+{0}   승점 0 / {1}	{0}   Points 0 / {1}	{0}   勝ち点 0 / {1}	{0}   积分 0 / {1}	{0}   積分 0 / {1}	{0}   Puntos 0 / {1}	{0}   Pontos 0 / {1}	{0}   Punkte 0 / {1}	{0}   Points 0 / {1}	{0}   Poin 0 / {1}
+다음 경기 · {0}	Next match · {0}	次の試合 · {0}	下一场 · {0}	下一場 · {0}	Siguiente combate · {0}	Próxima luta · {0}	Nächster Kampf · {0}	Match suivant · {0}	Pertandingan berikutnya · {0}
+마을로	To Village	村へ	返回村庄	返回村莊	A la aldea	Para a vila	Ins Dorf	Au village	Ke Desa
+{0} 상대  {1}  <size=80%>{2}</size>	{0} opponent  {1}  <size=80%>{2}</size>	{0}の相手  {1}  <size=80%>{2}</size>	{0}对手  {1}  <size=80%>{2}</size>	{0}對手  {1}  <size=80%>{2}</size>	Rival de {0}  {1}  <size=80%>{2}</size>	Adversário de {0}  {1}  <size=80%>{2}</size>	Gegner in {0}  {1}  <size=80%>{2}</size>	Adversaire {0}  {1}  <size=80%>{2}</size>	Lawan {0}  {1}  <size=80%>{2}</size>
+토너먼트 시작!	Tournament begins!	トーナメント開始！	锦标赛开始！	錦標賽開始！	¡Empieza el torneo!	O torneio começou!	Das Turnier beginnt!	Le tournoi commence !	Turnamen dimulai!
+결승전!	The Final!	決勝戦！	决赛！	決賽！	¡La final!	A final!	Das Finale!	La finale !	Final!
+{0} 시작!	{0} begins!	{0} 開始！	{0} 开始！	{0} 開始！	¡Empieza {0}!	{0} começou!	{0} beginnt!	{0} commence !	{0} dimulai!
+당첨	Drawn	当選	抽中	抽中	Elegido	Sorteado	Gezogen	Tiré	Terpilih
+토너먼트 {0}	Tournament {0}	トーナメント {0}	锦标赛 {0}	錦標賽 {0}	Torneo {0}	Torneio {0}	Turnier {0}	Tournoi {0}	Turnamen {0}
+승리	Victory	勝利	胜利	勝利	Victoria	Vitória	Sieg	Victoire	Menang
+남은 아군	Allies left	残った味方	剩余队友	剩餘隊友	Aliados restantes	Aliados restantes	Verbleibende Verbündete	Alliés restants	Sekutu tersisa
+남은 체력 합계	Total HP left	残り体力合計	剩余体力合计	剩餘體力合計	PV restantes totales	PV restante total	Verbleibende LP gesamt	PV restants totaux	Total HP tersisa
+가한 피해량	Damage dealt	与えたダメージ量	造成伤害量	造成傷害量	Daño infligido	Dano causado	Verursachter Schaden	Dégâts infligés	Damage diberikan
+추첨	Draw	抽選	抽签	抽籤	Sorteo	Sorteio	Losung	Tirage	Undian
+스킵 · {0}	Skip · {0}	スキップ · {0}	跳过 · {0}	跳過 · {0}	Omitir · {0}	Pular · {0}	Überspringen · {0}	Passer · {0}	Lewati · {0}
+대련장	Sparring Ring	組手場	切磋场	切磋場	Sala de combate	Ringue de treino	Übungsplatz	Salle d'entraînement	Arena Latihan
+훈련소 Lv.{0}	Training Ground Lv.{0}	訓練所 Lv.{0}	训练所 Lv.{0}	訓練所 Lv.{0}	Campo de entrenamiento Nv.{0}	Campo de treino Nv.{0}	Trainingsplatz Stufe {0}	Terrain d'entraînement Nv {0}	Tempat Latihan Lv.{0}
+훈련소 Lv.3	Training Ground Lv.3	訓練所 Lv.3	训练所 Lv.3	訓練所 Lv.3	Campo de entrenamiento Nv.3	Campo de treino Nv.3	Trainingsplatz Stufe 3	Terrain d'entraînement Nv 3	Tempat Latihan Lv.3
+상대	Opponent	相手	对手	對手	Rival	Adversário	Gegner	Adversaire	Lawan
+결과	Result	結果	结果	結果	Resultado	Resultado	Ergebnis	Résultat	Hasil
+시간 초과	Time up	時間切れ	超时	超時	Tiempo agotado	Tempo esgotado	Zeit abgelaufen	Temps écoulé	Waktu habis
+{0} · {1}초	{0} · {1}s	{0} · {1}秒	{0} · {1}秒	{0} · {1}秒	{0} · {1} s	{0} · {1}s	{0} · {1} s	{0} · {1} s	{0} · {1} dtk
+훈련 슬롯	Training Slot	訓練スロット	训练栏位	訓練欄位	Plaza de entrenamiento	Vaga de treino	Trainingsplatz	Place d'entraînement	Slot Latihan
+대련	Spar	組手	切磋	切磋	Entrenar	Treinar	Üben	Combat d'entraînement	Latih Tanding
+받은 피해 {0}	Damage taken {0}	被ダメージ {0}	承受伤害 {0}	承受傷害 {0}	Daño recibido {0}	Dano recebido {0}	Erlittener Schaden {0}	Dégâts subis {0}	Damage diterima {0}
+회피 {0} · 막기 {1}	Dodges {0} · Blocks {1}	回避 {0} · 防御 {1}	闪避 {0} · 格挡 {1}	閃避 {0} · 格擋 {1}	Esquivas {0} · Bloqueos {1}	Desvios {0} · Bloqueios {1}	Ausweichen {0} · Blocks {1}	Esquives {0} · Blocages {1}	Menghindar {0} · Tangkis {1}
+{0}회 사용	Used {0} [0:time|times]	{0}回使用	使用{0}次	使用{0}次	Usada {0} [0:vez|veces]	Usada {0} [0:vez|vezes]	{0}-mal eingesetzt	Utilisée {0} fois	Dipakai {0} kali
+{0}분 {1}초	{0}m {1}s	{0}分{1}秒	{0}分{1}秒	{0}分{1}秒	{0} min {1} s	{0}min {1}s	{0} Min. {1} s	{0} min {1} s	{0} mnt {1} dtk
+훈련 {0}/{1} · {2}	Training {0}/{1} · {2}	訓練 {0}/{1} · {2}	训练 {0}/{1} · {2}	訓練 {0}/{1} · {2}	Entrenamiento {0}/{1} · {2}	Treino {0}/{1} · {2}	Training {0}/{1} · {2}	Entraînement {0}/{1} · {2}	Latihan {0}/{1} · {2}
+스킵	Skip	スキップ	跳过	跳過	Omitir	Pular	Überspringen	Passer	Lewati
+훈련을 바로 끝낼까요?\n<size=24><color=#{0}>{1}</color> · {2} 금화</size>	Finish training now?\n<size=24><color=#{0}>{1}</color> · {2} gold</size>	訓練をすぐに終えますか？\n<size=24><color=#{0}>{1}</color> · {2} 金貨</size>	要立即结束训练吗？\n<size=24><color=#{0}>{1}</color> · {2} 金币</size>	要立即結束訓練嗎？\n<size=24><color=#{0}>{1}</color> · {2} 金幣</size>	¿Terminar el entrenamiento ya?\n<size=24><color=#{0}>{1}</color> · {2} de oro</size>	Terminar o treino agora?\n<size=24><color=#{0}>{1}</color> · {2} de ouro</size>	Training sofort beenden?\n<size=24><color=#{0}>{1}</color> · {2} Gold</size>	Terminer l'entraînement maintenant ?\n<size=24><color=#{0}>{1}</color> · {2} or</size>	Selesaikan latihan sekarang?\n<size=24><color=#{0}>{1}</color> · {2} emas</size>
+처치 {0}{1}금화 +{2}	Kills {0}{1}Gold +{2}	撃破 {0}{1}金貨 +{2}	击杀 {0}{1}金币 +{2}	擊殺 {0}{1}金幣 +{2}	Bajas {0}{1}Oro +{2}	Abates {0}{1}Ouro +{2}	Siege {0}{1}Gold +{2}	Éliminations {0}{1}Or +{2}	Kill {0}{1}Emas +{2}
+남은 {0}시간 {1}분{2}처치 {3} · 금화 +{4}	{0}h {1}m left{2}Kills {3} · Gold +{4}	残り{0}時間{1}分{2}撃破 {3} · 金貨 +{4}	剩余{0}小时{1}分{2}击杀 {3} · 金币 +{4}	剩餘{0}小時{1}分{2}擊殺 {3} · 金幣 +{4}	Quedan {0} h {1} min{2}Bajas {3} · Oro +{4}	Faltam {0}h {1}min{2}Abates {3} · Ouro +{4}	Noch {0} Std. {1} Min.{2}Siege {3} · Gold +{4}	Reste {0} h {1} min{2}Éliminations {3} · Or +{4}	Sisa {0} jam {1} mnt{2}Kill {3} · Emas +{4}
+탈출 취소	Cancel Escape	脱出取消	取消撤离	取消撤離	Cancelar huida	Cancelar fuga	Flucht abbrechen	Annuler la fuite	Batal Kabur
+보스 훈련소 · {0}층	Boss Training Ground · Floor {0}	ボス訓練所 · {0}階	首领训练所 · 第{0}层	首領訓練所 · 第{0}層	Campo de jefes · Piso {0}	Treino de chefes · Andar {0}	Boss-Trainingsplatz · Ebene {0}	Entraînement des boss · Étage {0}	Tempat Latihan Bos · Lantai {0}
+모든 보스 격파!	All bosses defeated!	すべてのボスを撃破！	击败所有首领！	擊敗所有首領！	¡Todos los jefes derrotados!	Todos os chefes derrotados!	Alle Bosse besiegt!	Tous les boss vaincus !	Semua bos dikalahkan!
+도전 성공!	Challenge cleared!	挑戦成功！	挑战成功！	挑戰成功！	¡Desafío superado!	Desafio vencido!	Herausforderung geschafft!	Défi réussi !	Tantangan berhasil!
+원정대 전체 전투 결과를 확인합니다	View combat results for every expedition	遠征隊全体の戦闘結果を確認します	查看全体远征队的战斗结果	查看全體遠征隊的戰鬥結果	Ver los resultados de todas las expediciones	Ver os resultados de todas as expedições	Kampfergebnisse aller Expeditionen ansehen	Voir les résultats de toutes les expéditions	Lihat hasil tempur semua ekspedisi
+{0}일차 22:00	Day {0} 22:00	{0}日目 22:00	第{0}天 22:00	第{0}天 22:00	Día {0} 22:00	Dia {0} 22:00	Tag {0} 22:00	Jour {0} 22:00	Hari {0} 22:00
+오늘의 탐험 종료	Today's exploration is over	本日の探索終了	今日探索结束	今日探索結束	Fin de la exploración de hoy	Fim da exploração de hoje	Heutige Erkundung beendet	Fin de l'exploration du jour	Penjelajahan hari ini selesai
+마을에서 휴식 후 아침 정산을 확인합니다	Rest in the village, then check the morning summary	村で休んだ後、朝の精算を確認します	在村庄休息后查看早晨结算	在村莊休息後查看早晨結算	Descansa en la aldea y revisa el resumen de la mañana	Descanse na vila e veja o resumo da manhã	Im Dorf rasten, dann die Morgenbilanz ansehen	Repos au village, puis bilan du matin	Istirahat di desa, lalu lihat ringkasan pagi
+모든 용병이 쓰러졌습니다	All mercenaries have fallen	すべての傭兵が倒れました	所有佣兵都倒下了	所有傭兵都倒下了	Todos los mercenarios han caído	Todos os mercenários caíram	Alle Söldner sind gefallen	Tous les mercenaires sont tombés	Semua tentara bayaran tumbang
+아니오	No	いいえ	否	否	No	Não	Nein	Non	Tidak
+아군	Allies	味方	友军	友軍	Aliados	Aliados	Verbündete	Alliés	Sekutu
+던전 포탈	Dungeon Portal	ダンジョンポータル	地下城传送门	地下城傳送門	Portal de la mazmorra	Portal da masmorra	Dungeonportal	Portail du donjon	Portal Dungeon
+출정 준비	Sortie Prep	出撃準備	出征准备	出征準備	Preparar expedición	Preparar expedição	Aufbruch vorbereiten	Préparer l'expédition	Persiapan Berangkat
+무기고	Armory	武器庫	武器库	武器庫	Armería	Arsenal	Waffenkammer	Armurerie	Gudang Senjata
+장비 {0}/{1}	Gear {0}/{1}	装備 {0}/{1}	装备 {0}/{1}	裝備 {0}/{1}	Equipo {0}/{1}	Equipamento {0}/{1}	Ausrüstung {0}/{1}	Équipement {0}/{1}	Perlengkapan {0}/{1}
+길드 레벨	Guild Level	ギルドレベル	公会等级	公會等級	Nivel del gremio	Nível da guilda	Gildenstufe	Niveau de guilde	Level Guild
+ (최대)	 (max)	 （最大）	 （最大）	 （最大）	 (máx.)	 (máx.)	 (max.)	 (max)	 (maks)
+용병 레벨 합 {0}	Mercenary level total {0}	傭兵レベル合計 {0}	佣兵等级总和 {0}	傭兵等級總和 {0}	Suma de niveles {0}	Soma de níveis {0}	Söldnerstufen gesamt {0}	Total des niveaux {0}	Total level tentara bayaran {0}
+용병 레벨 합 {0} / {1}	Mercenary level total {0} / {1}	傭兵レベル合計 {0} / {1}	佣兵等级总和 {0} / {1}	傭兵等級總和 {0} / {1}	Suma de niveles {0} / {1}	Soma de níveis {0} / {1}	Söldnerstufen gesamt {0} / {1}	Total des niveaux {0} / {1}	Total level tentara bayaran {0} / {1}
+{0}파티 귀환	Party {0} returned	{0}パーティー帰還	{0}队返回	{0}隊返回	Grupo {0} de vuelta	Grupo {0} voltou	Gruppe {0} zurück	Groupe {0} de retour	Party {0} kembali
+의뢰 보상 {0}	Quest rewards {0}	依頼報酬 {0}	委托奖励 {0}	委託獎勵 {0}	Recompensas de encargos {0}	Recompensas de missões {0}	Auftragsbelohnungen {0}	Récompenses de contrats {0}	Hadiah misi {0}
+부상당한 용병 {0}	Injured mercenaries {0}	負傷した傭兵 {0}	负伤的佣兵 {0}	負傷的傭兵 {0}	Mercenarios heridos {0}	Mercenários feridos {0}	Verletzte Söldner {0}	Mercenaires blessés {0}	Tentara bayaran cedera {0}
+새 스킬북 {0}	New skill books {0}	新しいスキルブック {0}	新技能书 {0}	新技能書 {0}	Libros nuevos {0}	Livros novos {0}	Neue Fertigkeitsbücher {0}	Nouveaux livres {0}	Buku skill baru {0}
+보관 영혼 {0}	Stored souls {0}	保管中の魂 {0}	保管的灵魂 {0}	保管的靈魂 {0}	Almas guardadas {0}	Almas guardadas {0}	Gelagerte Seelen {0}	Âmes stockées {0}	Jiwa tersimpan {0}
+더 좋은 장비 {0}명	Better gear for {0}	より良い装備 {0}人	有更好装备 {0}人	有更好裝備 {0}人	Mejor equipo para {0}	Equipamento melhor para {0}	Bessere Ausrüstung für {0}	Meilleur équipement pour {0}	Perlengkapan lebih baik untuk {0}
+축제 할인	Festival Sale	祭りセール	节庆折扣	節慶折扣	Rebajas del festival	Promoção do festival	Festrabatt	Soldes de fête	Diskon Festival
+영약 제조 중	Brewing elixir	霊薬製造中	灵药制作中	靈藥製作中	Preparando elixir	Preparando elixir	Elixier wird gebraut	Élixir en préparation	Meracik eliksir
+영약 부족	Low on elixirs	霊薬不足	灵药不足	靈藥不足	Faltan elixires	Faltam elixires	Elixiere knapp	Élixirs insuffisants	Eliksir kurang

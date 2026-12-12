@@ -1,0 +1,18 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace "com.funfungames.soulvessel.appname"
+    compileSdk 36
+    // 유니티 SDK 에 깔린 빌드 도구와 맞출 것 — 안 적으면 AGP 기본값(35.0.0)을 찾다가 라이선스 오류로 빌드가 멈춘다
+    buildToolsVersion = "36.0.0"
+    defaultConfig {
+        minSdk 26
+    }
+    // 기본 위치는 src/main/ 이다 — 안 적으면 res/values-ko 가 조용히 빠진다 (빌드는 통과)
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            res.srcDirs = ['res']
+        }
+    }
+}

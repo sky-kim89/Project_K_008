@@ -41,6 +41,8 @@ namespace SoulMercenaries
                 case StatType.DuelFocus: case StatType.CrowdFury: case StatType.FearAura: case StatType.GuardAura: case StatType.BookDiscount: case StatType.FireFocus: case StatType.BattleCaster: case StatType.PotionPower: case StatType.HolyBane: case StatType.KillMana: case StatType.LowHpDamage: case StatType.BuffDuration: case StatType.ManaRegenRate: case StatType.StaffBound:
                 case StatType.AfflictedDamage: case StatType.CritFrenzy: case StatType.LeapDamage: case StatType.SummonMastery:
                 case StatType.ExpGainBonus: case StatType.SkillCooldownReduce:
+                case StatType.PartyExp: case StatType.PartyWound: case StatType.PartyFatigue: case StatType.PartyCooldown:
+                case StatType.PartyDamage: case StatType.PartyReact: case StatType.PartyLoot:
                     return true;
                 default:
                     return SoulItemRules.IsRatio(id);
@@ -240,7 +242,7 @@ namespace SoulMercenaries
             {
                 case StatType.Strength: return "물리 공격력과 밀치기 강도, 무거운 무기의 효율을 올립니다.";
                 case StatType.Vitality: return "최대 HP, 신체 상태이상 저항을 올리고 스태미나 재생을 조금 올립니다.";
-                case StatType.Agility: return "행동 속도, 이동 속도, 명중과 회피, 치명타 확률과 치명타 피해를 올립니다. 둔화에 버팁니다.";
+                case StatType.Agility: return "행동 속도, 명중과 회피, 치명타 확률과 치명타 피해를 올립니다. 둔화에 버팁니다.";
                 case StatType.Magic: return "마법 피해와 최대 MP, 마법 효과량을 올립니다.";
                 case StatType.Will: return "공포·혼란·스턴·석화에 버티고 그 등급을 낮춥니다. 지쳐 쓰러지는 다운에도 버팁니다. 높을수록 강한 적의 위압감에 겁먹지 않습니다. 동료의 죽음이나 많은 처치를 겪으면 전투 후 성장합니다.";
                 case StatType.Luck: return "치명타 확률을 조금 올립니다. 뭔가 좋은 게 나올지도...?";
@@ -265,7 +267,7 @@ namespace SoulMercenaries
                 case StatType.HpRegen: return "초당 HP 회복량입니다.";
                 case StatType.MaxMp: return "마법 시전과 일부 스킬이 소모합니다.";
                 case StatType.Attack: return "물리 공격의 기본 피해에 더해집니다.";
-                case StatType.Armor: return "물리 피해에서 빼집니다. 관통이 높은 공격에는 덜 막힙니다.";
+                case StatType.Armor: return "받는 데미지를 % 감소시킵니다.";
                 case StatType.ActionSpeed: return "공격·이동의 동작 시간을 줄입니다 (0.5~2배).";
                 case StatType.MoveSpeed: return "초당 이동 칸 수입니다.";
                 case StatType.Accuracy: return "공격을 상대가 늦게 알아챕니다. 기본 0.75를 넘는 만큼 상대의 반응이 늦어져 피하기 어렵습니다.";
@@ -346,6 +348,7 @@ namespace SoulMercenaries
             if (key == "mercenary:training") return "훈련";
             if (key == "mercenary:aptitude") return "자질";
             if (key == "buff:" + SoulCampaign.BlessingKey) return "성당의 축복";
+            if (key == "buff:" + SoulCareer.LayerKey) return "파티의 경력 재능";
             if (key.StartsWith("buff:" + SoulCampaign.ElixirKey))
                 return int.TryParse(key.Substring(5 + SoulCampaign.ElixirKey.Length), out int serial) && SoulCampaign.Current?.Recipe(serial) is SoulElixirRecipe recipe ? recipe.Name : "영약";
             if (key.StartsWith("race:")) return "종족";
@@ -534,6 +537,7 @@ namespace SoulMercenaries
             if (key.StartsWith("soul:")) return "영혼";
             if (key == "buff:" + SoulCampaign.GuildStatsKey) return "길드";
             if (key == "buff:" + SoulCampaign.FlagsKey) return "깃발";
+            if (key == "buff:" + SoulCareer.LayerKey) return "경력";
             if (key.StartsWith("passive:")) return "패시브";
             if (key.StartsWith("talent:")) return "재능";
             return "기타";
@@ -1122,6 +1126,7 @@ namespace SoulMercenaries
                 case SoulTalentKind.Body: return new Color(.45f, .85f, .6f);
                 case SoulTalentKind.Race: return new Color(.95f, .8f, .4f);
                 case SoulTalentKind.Job: return new Color(.4f, .6f, .95f);
+                case SoulTalentKind.Career: return new Color(.95f, .62f, .3f);
             }
             return SoulUi.Soul;
         }
@@ -1385,6 +1390,12 @@ namespace SoulMercenaries
         // An item's name in its grade colour (special options make it purple-tinted by their prefix).
         public static string ItemName(SoulItem item)
         {
+            if (SoulGear.NamesAfter)
+            {
+                SoulGear.NameAfter(item, out string core, out string specials);
+                return (item.Plus > 0 ? SoulUi.Colored(item.PlusPrefix, SoulUi.Accent) : "") + SoulUi.Colored(core, item.GradeColor)
+                    + (specials.Length > 0 ? SoulUi.Colored(specials, SoulItemRules.SpecialColor) : "");
+            }
             string name = item.Data.Unique ? item.Data.Name : item.GradeName + " " + item.BaseName;
             string prefix = "";
             foreach (string id in item.Specials) { var special = SoulItemRules.Special(id); if (special != null) prefix += special.Prefix + " "; }

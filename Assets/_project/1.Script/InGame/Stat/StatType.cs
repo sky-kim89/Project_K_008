@@ -106,6 +106,9 @@ public enum StatType
     // 직업 패시브 (2026-12-04): 상태이상에 걸린 적에게 주는 피해 (비율) · 치명타가 터지면 3초 동안 이만큼 치명타 확률 ·
     // 도약 스킬 피해 (비율) · 소환 숙련 (해골이 이만큼 오래 버티고 정령이 이만큼 빨리 움직임).
     AfflictedDamage = 106, CritFrenzy = 107, LeapDamage = 108, SummonMastery = 109,
+    // 경력 재능 (고용으로만, 2026-12-10): what its owner gives the whole party it goes down with (itself too) — the
+    // party's best of each counts (SoulCareer). 경험치·숙련 · 부상 저항 · 피로 감소 · HP 재생 · 재사용 대기 · 피해 · 반응 · 장비 드롭.
+    PartyExp = 110, PartyWound = 111, PartyFatigue = 112, PartyRegen = 113, PartyCooldown = 114, PartyDamage = 115, PartyReact = 116, PartyLoot = 117,
 
     // 새 스텟은 여기에 순서대로 추가 — 다른 코드 수정 불필요 (최대 127개)
 }

@@ -1,0 +1,120 @@
+세울 깃발 {0}	Flags to raise {0}	掲げる旗 {0}	可立旗帜 {0}	可立旗幟 {0}	Estandartes por izar {0}	Estandartes a hastear {0}	Zu hissende Banner {0}	Étendards à hisser {0}	Panji untuk dikibarkan {0}
+<b>용병단 전멸</b>\n\n모든 용병이 전사했습니다.\n메인으로 돌아가시겠습니까?	<b>Company Wiped Out</b>\n\nEvery mercenary has fallen.\nReturn to the main menu?	<b>傭兵団全滅</b>\n\nすべての傭兵が戦死しました。\nメインに戻りますか？	<b>佣兵团全灭</b>\n\n所有佣兵都已战死。\n要返回主菜单吗？	<b>傭兵團全滅</b>\n\n所有傭兵都已戰死。\n要返回主選單嗎？	<b>Compañía aniquilada</b>\n\nTodos los mercenarios han caído.\n¿Volver al menú principal?	<b>Companhia aniquilada</b>\n\nTodos os mercenários caíram.\nVoltar ao menu principal?	<b>Söldnertrupp aufgerieben</b>\n\nAlle Söldner sind gefallen.\nZurück zum Hauptmenü?	<b>Compagnie anéantie</b>\n\nTous les mercenaires sont tombés.\nRevenir au menu principal ?	<b>Kelompok Musnah</b>\n\nSemua tentara bayaran gugur.\nKembali ke menu utama?
+떠돌이 상인이 광장에 와 있습니다	The wandering merchant is in the square	行商人が広場に来ています	流浪商人来到了广场	流浪商人來到了廣場	El mercader ambulante está en la plaza	O mercador ambulante está na praça	Der fahrende Händler ist auf dem Platz	Le marchand ambulant est sur la place	Pedagang keliling ada di alun-alun
+서고의 스킬북 {0}권	Library skill books {0}	書庫のスキルブック {0}冊	书库的技能书 {0}本	書庫的技能書 {0}本	Libros de la biblioteca {0}	Livros da biblioteca {0}	Bücher in der Bibliothek {0}	Livres de la bibliothèque {0}	Buku skill perpustakaan {0}
+출정 준비 {0}파티	{0} [0:party|parties] ready to set out	出撃準備 {0}パーティー	出征准备 {0}队	出征準備 {0}隊	{0} [0:grupo|grupos] [0:listo|listos] para partir	{0} [0:grupo|grupos] [0:pronto|prontos] para partir	{0} [0:Gruppe|Gruppen] aufbruchbereit	{0} [0:groupe|groupes] [0:prêt|prêts] à partir	{0} party siap berangkat
+ · 부상 {0}명	 · {0} injured	 · 負傷 {0}人	 · 负伤 {0}人	 · 負傷 {0}人	 · {0} [0:herido|heridos]	 · {0} [0:ferido|feridos]	 · {0} verletzt	 · {0} [0:blessé|blessés]	 · {0} cedera
+{0}층 {1}의 군단  ·  몬스터 {2}마리 + 보스	Floor {0} {1} Legion  ·  {2} [2:monster|monsters] + boss	{0}階 {1}の軍団  ·  モンスター{2}体 + ボス	第{0}层 {1}军团  ·  怪物{2}只 + 首领	第{0}層 {1}軍團  ·  怪物{2}隻 + 首領	Legión de {1} del piso {0}  ·  {2} [2:monstruo|monstruos] + jefe	Legião de {1} do andar {0}  ·  {2} [2:monstro|monstros] + chefe	Legion {1} von Ebene {0}  ·  {2} Monster + Boss	Légion {1} de l'étage {0}  ·  {2} [2:monstre|monstres] + boss	Legiun {1} lantai {0}  ·  {2} monster + bos
+군단	Legion	軍団	军团	軍團	Legión	Legião	Legion	Légion	Legiun
+{0}종 · {1}마리	{0} [0:kind|kinds] · {1} [1:monster|monsters]	{0}種 · {1}体	{0}种 · {1}只	{0}種 · {1}隻	{0} [0:tipo|tipos] · {1} [1:monstruo|monstruos]	{0} [0:tipo|tipos] · {1} [1:monstro|monstros]	{0} [0:Art|Arten] · {1} Monster	{0} [0:type|types] · {1} [1:monstre|monstres]	{0} jenis · {1} ekor
+{0}파티 · {1}명	{0} [0:party|parties] · {1} [1:mercenary|mercenaries]	{0}パーティー · {1}人	{0}队 · {1}人	{0}隊 · {1}人	{0} [0:grupo|grupos] · {1} [1:mercenario|mercenarios]	{0} [0:grupo|grupos] · {1} [1:mercenário|mercenários]	{0} [0:Gruppe|Gruppen] · {1} Söldner	{0} [0:groupe|groupes] · {1} [1:mercenaire|mercenaires]	{0} party · {1} orang
+보스 영혼 확정	Boss soul guaranteed	ボスの魂確定	必得首领灵魂	必得首領靈魂	Alma del jefe asegurada	Alma do chefe garantida	Bossseele garantiert	Âme du boss garantie	Jiwa bos pasti
+강도 ×{0}	Strength ×{0}	強度 ×{0}	强度 ×{0}	強度 ×{0}	Fuerza ×{0}	Força ×{0}	Stärke ×{0}	Force ×{0}	Kekuatan ×{0}
+격퇴 보상	Defense Reward	撃退報酬	击退奖励	擊退獎勵	Recompensa	Recompensa	Abwehrbelohnung	Récompense	Hadiah Bertahan
+<b>{0}파티</b>  <size=22>{1}</size>	<b>Party {0}</b>  <size=22>{1}</size>	<b>{0}パーティー</b>  <size=22>{1}</size>	<b>{0}队</b>  <size=22>{1}</size>	<b>{0}隊</b>  <size=22>{1}</size>	<b>Grupo {0}</b>  <size=22>{1}</size>	<b>Grupo {0}</b>  <size=22>{1}</size>	<b>Gruppe {0}</b>  <size=22>{1}</size>	<b>Groupe {0}</b>  <size=22>{1}</size>	<b>Party {0}</b>  <size=22>{1}</size>
+보스 훈련소 완전 정복	Boss Training Ground fully conquered	ボス訓練所 完全制覇	首领训练所完全征服	首領訓練所完全征服	Campo de jefes conquistado por completo	Treino de chefes totalmente conquistado	Boss-Trainingsplatz vollständig bezwungen	Entraînement des boss entièrement conquis	Tempat Latihan Bos ditaklukkan sepenuhnya
+보스 훈련소 도전 종료	Boss Training Ground challenge over	ボス訓練所 挑戦終了	首领训练所挑战结束	首領訓練所挑戰結束	Fin del desafío del campo de jefes	Fim do desafio de treino de chefes	Boss-Trainingsplatz-Herausforderung beendet	Fin du défi d'entraînement des boss	Tantangan Tempat Latihan Bos selesai
+방어 실패	Defense Failed	防衛失敗	防守失败	防守失敗	Defensa fallida	Defesa falhou	Verteidigung gescheitert	Défense échouée	Gagal Bertahan
+{0}일차 보스 훈련소 · 1–{1}층 누적	Day {0} Boss Training Ground · floors 1–{1} total	{0}日目 ボス訓練所 · 1–{1}階累計	第{0}天 首领训练所 · 第1–{1}层累计	第{0}天 首領訓練所 · 第1–{1}層累計	Día {0} Campo de jefes · total pisos 1–{1}	Dia {0} Treino de chefes · total andares 1–{1}	Tag {0} Boss-Trainingsplatz · Ebenen 1–{1} gesamt	Jour {0} Entraînement des boss · étages 1–{1} cumulés	Hari {0} Tempat Latihan Bos · total lantai 1–{1}
+<b>{0}</b>  ·  {1}파티  ·  생존 {2}	<b>{0}</b>  ·  {1} [1:party|parties]  ·  Survivors {2}	<b>{0}</b>  ·  {1}パーティー  ·  生存 {2}	<b>{0}</b>  ·  {1}队  ·  存活 {2}	<b>{0}</b>  ·  {1}隊  ·  存活 {2}	<b>{0}</b>  ·  {1} [1:grupo|grupos]  ·  Supervivientes {2}	<b>{0}</b>  ·  {1} [1:grupo|grupos]  ·  Sobreviventes {2}	<b>{0}</b>  ·  {1} [1:Gruppe|Gruppen]  ·  Überlebende {2}	<b>{0}</b>  ·  {1} [1:groupe|groupes]  ·  Survivants {2}	<b>{0}</b>  ·  {1} party  ·  Selamat {2}
+  ·  처치 {0}  ·  금화 {1}	  ·  Kills {0}  ·  Gold {1}	  ·  撃破 {0}  ·  金貨 {1}	  ·  击杀 {0}  ·  金币 {1}	  ·  擊殺 {0}  ·  金幣 {1}	  ·  Bajas {0}  ·  Oro {1}	  ·  Abates {0}  ·  Ouro {1}	  ·  Siege {0}  ·  Gold {1}	  ·  Éliminations {0}  ·  Or {1}	  ·  Kill {0}  ·  Emas {1}
+<b>{0}파티</b>  <size=24>{1}</size>	<b>Party {0}</b>  <size=24>{1}</size>	<b>{0}パーティー</b>  <size=24>{1}</size>	<b>{0}队</b>  <size=24>{1}</size>	<b>{0}隊</b>  <size=24>{1}</size>	<b>Grupo {0}</b>  <size=24>{1}</size>	<b>Grupo {0}</b>  <size=24>{1}</size>	<b>Gruppe {0}</b>  <size=24>{1}</size>	<b>Groupe {0}</b>  <size=24>{1}</size>	<b>Party {0}</b>  <size=24>{1}</size>
+{0}층의 군단	Floor {0} Legion	{0}階の軍団	第{0}层军团	第{0}層軍團	Legión del piso {0}	Legião do andar {0}	Legion von Ebene {0}	Légion de l'étage {0}	Legiun lantai {0}
+{0}층 {1}의 군단  ·  {2}마리	Floor {0} {1} Legion  ·  {2} [2:monster|monsters]	{0}階 {1}の軍団  ·  {2}体	第{0}层 {1}军团  ·  {2}只	第{0}層 {1}軍團  ·  {2}隻	Legión de {1} del piso {0}  ·  {2} [2:monstruo|monstruos]	Legião de {1} do andar {0}  ·  {2} [2:monstro|monstros]	Legion {1} von Ebene {0}  ·  {2} Monster	Légion {1} de l'étage {0}  ·  {2} [2:monstre|monstres]	Legiun {1} lantai {0}  ·  {2} ekor
+방어 시작!	Defense begins!	防衛開始！	防守开始！	防守開始！	¡Comienza la defensa!	A defesa começou!	Verteidigung beginnt!	La défense commence !	Pertahanan dimulai!
+막기	Block	防御	格挡	格擋	Bloqueo	Bloqueio	Block	Blocage	Tangkis
+가림	Cover	かばう	掩护	掩護	Cubrir	Cobertura	Deckung	Couverture	Lindung
+ 공중 진입 · 무적	 Airborne · Invincible	 空中突入 · 無敵	 进入空中 · 无敌	 進入空中 · 無敵	 En el aire · Invencible	 No ar · Invencível	 In der Luft · Unverwundbar	 En l'air · Invincible	 Di udara · Kebal
+탐험하지 않은 지역입니다.	This area hasn't been explored.	未探索の地域です。	这是尚未探索的区域。	這是尚未探索的區域。	Esta zona no está explorada.	Esta área não foi explorada.	Dieses Gebiet ist unerforscht.	Cette zone n'a pas été explorée.	Area ini belum dijelajahi.
+함정!	Trap!	罠！	陷阱！	陷阱！	¡Trampa!	Armadilha!	Falle!	Piège !	Jebakan!
+함정 해제	Trap disarmed	罠解除	陷阱解除	陷阱解除	Trampa desactivada	Armadilha desarmada	Falle entschärft	Piège désamorcé	Jebakan dijinakkan
+보물 상자!	Treasure chest!	宝箱！	宝箱！	寶箱！	¡Cofre del tesoro!	Baú do tesouro!	Schatztruhe!	Coffre au trésor !	Peti harta!
+도달할 수 없는 위치입니다.	That spot can't be reached.	到達できない位置です。	无法到达该位置。	無法到達該位置。	No se puede llegar a ese punto.	Não é possível chegar a esse ponto.	Diese Stelle ist nicht erreichbar.	Cet endroit est inaccessible.	Lokasi itu tidak bisa dicapai.
+가장 가까운 이동 가능 위치로 보정했습니다.	Moved to the nearest reachable spot instead.	最も近い移動可能な位置に補正しました。	已修正为最近的可移动位置。	已修正為最近的可移動位置。	Se ajustó al punto accesible más cercano.	Ajustado para o ponto acessível mais próximo.	Auf die nächste erreichbare Stelle korrigiert.	Ajusté vers l'endroit accessible le plus proche.	Disesuaikan ke lokasi terdekat yang bisa dicapai.
+ 획득!	 obtained!	 獲得！	 获得！	 獲得！	 ¡obtenido!	 obtido!	 erhalten!	 obtenu !	 didapat!
+영혼 포식	Soul Devour	魂の捕食	灵魂吞噬	靈魂吞噬	Devorar alma	Devorar alma	Seelenfraß	Dévoreur d'âmes	Melahap Jiwa
+영혼 흡수	Soul Absorb	魂吸収	灵魂吸收	靈魂吸收	Absorción de alma	Absorção de alma	Seelenaufnahme	Absorption d'âme	Serap Jiwa
+모든 능력치 +1	All stats +1	全能力値 +1	全能力值 +1	全能力值 +1	Todos los atributos +1	Todos os atributos +1	Alle Werte +1	Toutes les stats +1	Semua stat +1
+{0} Lv.{1} — 영혼 슬롯 +1	{0} Lv.{1} — Soul slot +1	{0} Lv.{1} — 魂スロット +1	{0} Lv.{1} — 灵魂栏位 +1	{0} Lv.{1} — 靈魂欄位 +1	{0} Nv.{1} — Ranura de alma +1	{0} Nv.{1} — Espaço de alma +1	{0} Stufe {1} — Seelenplatz +1	{0} Nv {1} — Emplacement d'âme +1	{0} Lv.{1} — Slot jiwa +1
+포탈	Portal	ポータル	传送门	傳送門	Portal	Portal	Portal	Portail	Portal
+워프석을 사용할까요?\n<size=22>어디로 이동할지 알 수 없습니다. 초보 파티는 전멸할 수도 있습니다.</size>	Use the warp stone?\n<size=22>There's no telling where it leads. A green party could be wiped out.</size>	ワープ石を使いますか？\n<size=22>どこへ移動するか分かりません。初心者パーティーは全滅するかもしれません。</size>	要使用传送石吗？\n<size=22>无法得知会传送到哪里。新手队伍可能会全灭。</size>	要使用傳送石嗎？\n<size=22>無法得知會傳送到哪裡。新手隊伍可能會全滅。</size>	¿Usar la piedra de salto?\n<size=22>No se sabe adónde lleva. Un grupo novato podría caer entero.</size>	Usar a pedra de dobra?\n<size=22>Não dá para saber para onde leva. Um grupo novato pode ser aniquilado.</size>	Warpstein benutzen?\n<size=22>Wohin er führt, ist ungewiss. Eine unerfahrene Gruppe könnte untergehen.</size>	Utiliser la pierre de distorsion ?\n<size=22>Impossible de savoir où elle mène. Un groupe novice pourrait être anéanti.</size>	Gunakan batu warp?\n<size=22>Tidak diketahui ke mana tujuannya. Party pemula bisa musnah.</size>
+ (사용함)	 (used)	 （使用済み）	 （已使用）	 （已使用）	 (usado)	 (usado)	 (benutzt)	 (utilisé)	 (dipakai)
+ · 금화 {0}	 · Gold {0}	 · 金貨 {0}	 · 金币 {0}	 · 金幣 {0}	 · Oro {0}	 · Ouro {0}	 · Gold {0}	 · Or {0}	 · Emas {0}
+측면!	Flank!	側面！	侧面！	側面！	¡Flanco!	Flanco!	Flanke!	Flanc !	Sisi!
+빗나감	Miss	ミス	未命中	未命中	Fallo	Errou	Verfehlt	Raté	Meleset
+레이어 키 — 비워두면 base 레이어에 추가됩니다.\n	Layer key — leave empty to add to the base layer.\n	レイヤーキー — 空欄ならbaseレイヤーに追加されます。\n	图层键 — 留空则添加到base图层。\n	圖層鍵 — 留空則添加到base圖層。\n	Clave de capa — vacía para añadir a la capa base.\n	Chave de camada — vazia para adicionar à camada base.\n	Ebenenschlüssel — leer lassen für die Basisebene.\n	Clé de calque — vide pour l'ajouter au calque de base.\n	Kunci layer — kosongkan untuk menambah ke layer base.\n
+예) equip_sword / buff_rage / skill_passive	e.g. equip_sword / buff_rage / skill_passive	例) equip_sword / buff_rage / skill_passive	例) equip_sword / buff_rage / skill_passive	例) equip_sword / buff_rage / skill_passive	p. ej. equip_sword / buff_rage / skill_passive	ex.: equip_sword / buff_rage / skill_passive	z. B. equip_sword / buff_rage / skill_passive	ex. equip_sword / buff_rage / skill_passive	mis. equip_sword / buff_rage / skill_passive
+<b>던전 포탈</b>을 눌러 출정을 준비하세요.	Tap the <b>Dungeon Portal</b> to prepare a sortie.	<b>ダンジョンポータル</b>をタップして出撃を準備しましょう。	点击<b>地下城传送门</b>准备出征。	點擊<b>地下城傳送門</b>準備出征。	Toca el <b>Portal de la mazmorra</b> para preparar la expedición.	Toque no <b>Portal da masmorra</b> para preparar a expedição.	Tippe auf das <b>Dungeonportal</b>, um den Aufbruch vorzubereiten.	Touchez le <b>Portail du donjon</b> pour préparer l'expédition.	Ketuk <b>Portal Dungeon</b> untuk bersiap berangkat.
+<b>출정</b>을 누르면 파티가 던전으로 내려갑니다.	Tap <b>Sortie</b> and the party heads down into the dungeon.	<b>出撃</b>をタップするとパーティーがダンジョンへ降ります。	点击<b>出征</b>，队伍就会进入地下城。	點擊<b>出征</b>，隊伍就會進入地下城。	Toca <b>Expedición</b> y el grupo bajará a la mazmorra.	Toque em <b>Expedição</b> e o grupo desce à masmorra.	Tippe auf <b>Aufbruch</b>, und die Gruppe steigt in den Dungeon hinab.	Touchez <b>Expédition</b> et le groupe descend dans le donjon.	Ketuk <b>Berangkat</b> dan party turun ke dungeon.
+건너뛰기	Skip	スキップ	跳过	跳過	Omitir	Pular	Überspringen	Passer	Lewati
+화면을 누르면 계속	Tap the screen to continue	画面をタップして続ける	点击画面继续	點擊畫面繼續	Toca la pantalla para continuar	Toque na tela para continuar	Tippe auf den Bildschirm, um fortzufahren	Touchez l'écran pour continuer	Ketuk layar untuk lanjut
+표시된 곳을 누르세요	Tap the highlighted spot	表示された場所をタップしてください	请点击标示的位置	請點擊標示的位置	Toca el lugar señalado	Toque no local indicado	Tippe auf die markierte Stelle	Touchez l'endroit indiqué	Ketuk tempat yang ditandai
+한 번 더 누르면 종료됩니다	Press again to quit	もう一度押すと終了します	再按一次即退出	再按一次即退出	Pulsa de nuevo para salir	Pressione de novo para sair	Erneut drücken zum Beenden	Appuyez encore pour quitter	Tekan sekali lagi untuk keluar
+다시 묻지 않기	Don't ask again	今後表示しない	不再询问	不再詢問	No volver a preguntar	Não perguntar de novo	Nicht mehr fragen	Ne plus demander	Jangan tanya lagi
+예	Yes	はい	是	是	Sí	Sim	Ja	Oui	Ya
+난이도	Difficulty	難易度	难度	難度	Dificultad	Dificuldade	Schwierigkeit	Difficulté	Kesulitan
+보스 속도	Boss Speed	ボス速度	首领速度	首領速度	Velocidad de jefes	Velocidade dos chefes	Bosstempo	Vitesse des boss	Kecepatan Bos
+확인 창	Confirmations	確認ウィンドウ	确认窗口	確認視窗	Confirmaciones	Confirmações	Bestätigungen	Confirmations	Konfirmasi
+다시 묻지 않기로 한 확인 창	Confirmations set to not ask again	今後表示しないにした確認ウィンドウ	已设为不再询问的确认窗口	已設為不再詢問的確認視窗	Confirmaciones que ya no se preguntan	Confirmações que não perguntam mais	Bestätigungen, die nicht mehr fragen	Confirmations désactivées	Konfirmasi yang diatur tidak ditanya lagi
+다시 묻기	Ask Again	再び確認する	重新询问	重新詢問	Volver a preguntar	Perguntar de novo	Wieder fragen	Redemander	Tanya Lagi
+저장된 용병단 삭제	Delete Saved Company	保存された傭兵団を削除	删除已保存的佣兵团	刪除已儲存的傭兵團	Borrar compañía guardada	Apagar companhia salva	Gespeicherten Trupp löschen	Supprimer la compagnie sauvegardée	Hapus Kelompok Tersimpan
+새로 시작	Start Over	最初から始める	重新开始	重新開始	Empezar de nuevo	Recomeçar	Neu beginnen	Recommencer	Mulai Baru
+저장된 용병단이 삭제되고 처음 화면으로 돌아갑니다.\n새로 시작하시겠습니까?	Your saved company will be deleted and you'll return to the title screen.\nStart over?	保存された傭兵団が削除され、タイトル画面に戻ります。\n最初から始めますか？	已保存的佣兵团将被删除并返回开始画面。\n要重新开始吗？	已儲存的傭兵團將被刪除並返回開始畫面。\n要重新開始嗎？	Se borrará la compañía guardada y volverás a la pantalla de inicio.\n¿Empezar de nuevo?	A companhia salva será apagada e você voltará à tela inicial.\nRecomeçar?	Dein gespeicherter Trupp wird gelöscht und du kehrst zum Titelbildschirm zurück.\nNeu beginnen?	Votre compagnie sauvegardée sera supprimée et vous reviendrez à l'écran titre.\nRecommencer ?	Kelompok tersimpan akan dihapus dan kamu kembali ke layar judul.\nMulai baru?
+전투 표시	Combat Display	戦闘表示	战斗显示	戰鬥顯示	Indicadores de combate	Indicadores de combate	Kampfanzeige	Affichage du combat	Tampilan Tempur
+피해 숫자	Damage numbers	ダメージ数値	伤害数字	傷害數字	Números de daño	Números de dano	Schadenszahlen	Chiffres de dégâts	Angka damage
+회복 숫자	Healing numbers	回復数値	治疗数字	治療數字	Números de curación	Números de cura	Heilungszahlen	Chiffres de soin	Angka pemulihan
+떨어진 장비 · 영혼 이름	Dropped gear and soul names	落ちた装備・魂の名前	掉落装备·灵魂名称	掉落裝備·靈魂名稱	Nombres de equipo y almas caídos	Nomes de equipamentos e almas caídos	Namen fallengelassener Ausrüstung und Seelen	Noms des équipements et âmes tombés	Nama perlengkapan & jiwa yang jatuh
+화면 흔들림	Screen shake	画面の揺れ	画面震动	畫面震動	Vibración de pantalla	Tremor de tela	Bildschirmwackeln	Tremblement de l'écran	Getaran layar
+공격 범위 표시	Attack area display	攻撃範囲表示	攻击范围显示	攻擊範圍顯示	Mostrar áreas de ataque	Mostrar áreas de ataque	Angriffsbereiche anzeigen	Afficher les zones d'attaque	Tampilkan area serangan
+볼륨	Volume	音量	音量	音量	Volumen	Volume	Lautstärke	Volume	Volume
+효과음	Sound Effects	効果音	音效	音效	Efectos de sonido	Efeitos sonoros	Soundeffekte	Effets sonores	Efek Suara
+배경음	Music	BGM	背景音乐	背景音樂	Música	Música	Musik	Musique	Musik
+언어	Language	言語	语言	語言	Idioma	Idioma	Sprache	Langue	Bahasa
+알림	Notifications	通知	通知	通知	Notificaciones	Notificações	Benachrichtigungen	Notifications	Notifikasi
+해상도	Resolution	解像度	分辨率	解析度	Resolución	Resolução	Auflösung	Résolution	Resolusi
+전체 화면	Fullscreen	フルスクリーン	全屏	全螢幕	Pantalla completa	Tela cheia	Vollbild	Plein écran	Layar Penuh
+고객 지원	Support	カスタマーサポート	客户支持	客戶支援	Soporte	Suporte	Support	Assistance	Dukungan
+문의 메일  <color=#{0}><size=20>{1}</size></color>	Contact email  <color=#{0}><size=20>{1}</size></color>	お問い合わせメール  <color=#{0}><size=20>{1}</size></color>	联系邮箱  <color=#{0}><size=20>{1}</size></color>	聯絡信箱  <color=#{0}><size=20>{1}</size></color>	Correo de contacto  <color=#{0}><size=20>{1}</size></color>	E-mail de contato  <color=#{0}><size=20>{1}</size></color>	Kontakt-E-Mail  <color=#{0}><size=20>{1}</size></color>	E-mail de contact  <color=#{0}><size=20>{1}</size></color>	Email kontak  <color=#{0}><size=20>{1}</size></color>
+메일 보내기	Send Email	メールを送る	发送邮件	傳送郵件	Enviar correo	Enviar e-mail	E-Mail senden	Envoyer un e-mail	Kirim Email
+공식 홈페이지	Official Website	公式サイト	官方网站	官方網站	Sitio oficial	Site oficial	Offizielle Website	Site officiel	Situs Resmi
+바로 가기	Open	開く	前往	前往	Abrir	Abrir	Öffnen	Ouvrir	Buka
+[{0}] 문의	[{0}] Inquiry	[{0}] お問い合わせ	[{0}] 咨询	[{0}] 諮詢	[{0}] Consulta	[{0}] Contato	[{0}] Anfrage	[{0}] Demande	[{0}] Pertanyaan
+문의 내용을 여기에 적어 주세요.\n\n\n	Please write your inquiry here.\n\n\n	お問い合わせ内容をここに書いてください。\n\n\n	请在此填写咨询内容。\n\n\n	請在此填寫諮詢內容。\n\n\n	Escribe aquí tu consulta.\n\n\n	Escreva sua mensagem aqui.\n\n\n	Bitte schreibe dein Anliegen hier.\n\n\n	Veuillez écrire votre demande ici.\n\n\n	Silakan tulis pertanyaanmu di sini.\n\n\n
+개인정보처리방침	Privacy Policy	プライバシーポリシー	隐私政策	隱私權政策	Política de privacidad	Política de privacidade	Datenschutzerklärung	Politique de confidentialité	Kebijakan Privasi
+이용약관	Terms of Service	利用規約	服务条款	服務條款	Términos de servicio	Termos de serviço	Nutzungsbedingungen	Conditions d'utilisation	Ketentuan Layanan
+게임	Game	ゲーム	游戏	遊戲	Juego	Jogo	Spiel	Jeu	Permainan
+화면	Display	画面	画面	畫面	Pantalla	Tela	Anzeige	Affichage	Tampilan
+사운드	Sound	サウンド	声音	聲音	Sonido	Som	Ton	Son	Suara
+시스템	System	システム	系统	系統	Sistema	Sistema	System	Système	Sistem
+효 과 음	Sound Effects	効果音	音效	音效	Efectos de sonido	Efeitos sonoros	Soundeffekte	Effets sonores	Efek Suara
+전 체 화 면	Fullscreen	フルスクリーン	全屏	全螢幕	Pantalla completa	Tela cheia	Vollbild	Plein écran	Layar Penuh
+설 정	Settings	設定	设置	設定	Ajustes	Configurações	Einstellungen	Paramètres	Pengaturan
+배 경 음 악	Music	BGM	背景音乐	背景音樂	Música	Música	Musik	Musique	Musik
+알 림	Notifications	通知	通知	通知	Notificaciones	Notificações	Benachrichtigungen	Notifications	Notifikasi
+언 어	Language	言語	语言	語言	Idioma	Idioma	Sprache	Langue	Bahasa
+켜짐	On	オン	开启	開啟	Activado	Ligado	An	Activé	Aktif
+해 상 도	Resolution	解像度	分辨率	解析度	Resolución	Resolução	Auflösung	Résolution	Resolusi
+암습	Ambush	闇討ち	暗袭	暗襲	Emboscada	Emboscada	Hinterhalt	Embuscade	Serangan Gelap
+대상의 등 뒤로 파고들어 찌릅니다.	Slips behind the target and stabs.	対象の背後に回り込んで突き刺します。	潜到目标背后刺击。	潛到目標背後刺擊。	Se cuela tras el objetivo y apuñala.	Esgueira-se atrás do alvo e apunhala.	Schleicht hinter das Ziel und sticht zu.	Se glisse derrière la cible et la poignarde.	Menyelinap ke belakang target dan menusuk.
+발목 공격	Ankle Strike	足首攻撃	攻击脚踝	攻擊腳踝	Golpe al tobillo	Golpe no tornozelo	Knöchelhieb	Frappe aux chevilles	Serang Pergelangan
+발목을 베어 걸음을 늦춥니다.	Slashes the ankles to slow the target.	足首を斬って歩みを遅らせます。	斩击脚踝，减缓移动。	斬擊腳踝，減緩移動。	Corta los tobillos para frenar al objetivo.	Corta os tornozelos para desacelerar o alvo.	Schlitzt die Knöchel auf und verlangsamt das Ziel.	Tranche les chevilles pour ralentir la cible.	Menebas pergelangan kaki untuk memperlambat target.
+독 바르기	Apply Poison	毒塗り	涂毒	塗毒	Untar veneno	Aplicar veneno	Gift auftragen	Enduire de poison	Lumuri Racun
+무기에 독을 발라 공격에 독을 싣습니다.	Coats the weapon in poison so attacks poison.	武器に毒を塗り、攻撃に毒を乗せます。	在武器上涂毒，使攻击附带毒素。	在武器上塗毒，使攻擊附帶毒素。	Unta el arma con veneno para que sus ataques envenenen.	Passa veneno na arma para que os ataques envenenem.	Bestreicht die Waffe mit Gift, damit Angriffe vergiften.	Enduit l'arme de poison pour que ses attaques empoisonnent.	Melumuri senjata dengan racun agar serangan meracuni.
+숨 돌리기	Catch Breath	一息つく	喘口气	喘口氣	Recobrar aliento	Recuperar o fôlego	Durchatmen	Reprendre son souffle	Tarik Napas
+전투가 끝나면 숨을 돌립니다.	Catches its breath after a fight.	戦闘が終わると一息つきます。	战斗结束后喘口气。	戰鬥結束後喘口氣。	Recobra el aliento al acabar el combate.	Recupera o fôlego quando a luta acaba.	Atmet nach dem Kampf durch.	Reprend son souffle après le combat.	Menarik napas setelah pertarungan usai.
+몸을 던져 적을 들이받고 밀어냅니다.	Throws its body into the enemy, ramming it back.	体ごとぶつかって敵を押しのけます。	以身体猛撞敌人并将其推开。	以身體猛撞敵人並將其推開。	Se lanza contra el enemigo y lo embiste hacia atrás.	Joga o corpo contra o inimigo e o empurra.	Wirft sich gegen den Feind und stößt ihn zurück.	Se jette sur l'ennemi et le repousse.	Menerjang musuh dengan tubuh dan mendorongnya.
+연속 찌르기	Double Thrust	連続突き	连续刺击	連續刺擊	Estocada doble	Estocada dupla	Doppelstich	Double estoc	Tusukan Beruntun
+두 번 연달아 찌릅니다.	Thrusts twice in a row.	2回連続で突きます。	连续刺击两次。	連續刺擊兩次。	Da dos estocadas seguidas.	Dá duas estocadas seguidas.	Sticht zweimal hintereinander zu.	Frappe d'estoc deux fois de suite.	Menusuk dua kali berturut-turut.
+공포탄	Terror Shot	恐怖弾	恐惧弹	恐懼彈	Disparo del terror	Disparo do terror	Schreckensgeschoss	Tir de terreur	Tembakan Teror
+공포를 실은 마력탄을 쏩니다.	Fires a mana bolt laced with fear.	恐怖を込めた魔力弾を撃ちます。	发射带有恐惧的魔力弹。	發射帶有恐懼的魔力彈。	Dispara un proyectil mágico cargado de miedo.	Dispara um projétil mágico carregado de medo.	Feuert ein mit Furcht geladenes Magiegeschoss.	Tire un projectile magique chargé de peur.	Menembakkan peluru mana yang membawa ketakutan.
+격려	Encourage	激励	鼓舞	鼓舞	Ánimo	Encorajar	Ermutigen	Encouragement	Semangati
+주변 동료를 북돋웁니다.	Rallies nearby comrades.	周りの仲間を奮い立たせます。	鼓舞周围的同伴。	鼓舞周圍的同伴。	Anima a los compañeros cercanos.	Anima os companheiros próximos.	Spornt Gefährten in der Nähe an.	Galvanise les compagnons proches.	Membangkitkan semangat rekan di sekitar.
+불씨 뱉기	Spit Ember	火種吐き	吐火星	吐火星	Escupir brasa	Cuspir brasa	Glut spucken	Cracher des braises	Semburan Bara
+불씨를 뱉어 적을 태웁니다.	Spits embers to burn enemies.	火種を吐いて敵を焼きます。	吐出火星灼烧敌人。	吐出火星灼燒敵人。	Escupe brasas para quemar al enemigo.	Cospe brasas para queimar os inimigos.	Spuckt Glut und verbrennt Feinde.	Crache des braises pour brûler les ennemis.	Menyemburkan bara untuk membakar musuh.
+응급 처치	First Aid	応急処置	急救	急救	Primeros auxilios	Primeiros socorros	Erste Hilfe	Premiers soins	Pertolongan Pertama
+가장 다친 동료를 응급 처치합니다.	Gives first aid to the most wounded comrade.	最も傷ついた仲間を応急処置します。	为伤势最重的同伴急救。	為傷勢最重的同伴急救。	Da primeros auxilios al compañero más herido.	Presta primeiros socorros ao companheiro mais ferido.	Leistet dem am schwersten verletzten Gefährten Erste Hilfe.	Prodigue les premiers soins au compagnon le plus blessé.	Memberi pertolongan pertama ke rekan paling terluka.
+서리 뱉기	Spit Frost	霜吐き	吐寒霜	吐寒霜	Escupir escarcha	Cuspir geada	Frost spucken	Cracher du givre	Semburan Embun Beku
+서리를 뱉어 적을 얼립니다.	Spits frost to freeze enemies.	霜を吐いて敵を凍らせます。	吐出寒霜冻结敌人。	吐出寒霜凍結敵人。	Escupe escarcha para congelar al enemigo.	Cospe geada para congelar os inimigos.	Spuckt Frost und lässt Feinde erstarren.	Crache du givre pour geler les ennemis.	Menyemburkan embun beku untuk membekukan musuh.
+발차기	Kick	蹴り	踢击	踢擊	Patada	Chute	Tritt	Coup de pied	Tendangan
+적을 걷어차 밀어내고 잠시 휘청이게 합니다.	Kicks the enemy back and staggers it briefly.	敵を蹴り飛ばし、少しの間よろめかせます。	踢开敌人并使其短暂踉跄。	踢開敵人並使其短暫踉蹌。	Patea al enemigo hacia atrás y lo hace tambalear un momento.	Chuta o inimigo para trás e o faz cambalear um instante.	Tritt den Feind zurück und bringt ihn kurz ins Taumeln.	Repousse l'ennemi d'un coup de pied et le fait chanceler.	Menendang musuh mundur dan membuatnya terhuyung sejenak.
+기합	Battle Cry	気合	运气	運氣	Grito de guerra	Grito de guerra	Kampfschrei	Cri de guerre	Pekik Perang

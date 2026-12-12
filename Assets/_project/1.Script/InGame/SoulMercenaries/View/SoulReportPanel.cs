@@ -47,9 +47,12 @@ namespace SoulMercenaries
             SoulUi.Place(mark.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(22, -30), new Vector2(82, 30));
             var title = SoulUi.Text(header, "전투 통계", 36, SoulUi.Accent);
             title.fontStyle = FontStyles.Bold;
-            SoulUi.Place(title.rectTransform, Vector2.zero, new Vector2(0, 1), new Vector2(100, 0), new Vector2(300, 0));
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            // the party tabs start where the title as shown ends ("Statistiques de combat" is wider than 전투 통계)
+            float titleEnd = 100 + Mathf.Clamp(Mathf.Ceil(title.GetPreferredValues(SoulUi.Shown(title.text)).x) + 8, 200, 560);
+            SoulUi.Place(title.rectTransform, Vector2.zero, new Vector2(0, 1), new Vector2(100, 0), new Vector2(titleEnd, 0));
             tabs = SoulUi.Rect("Parties", header);
-            SoulUi.Place(tabs, Vector2.zero, Vector2.one, new Vector2(310, 10), new Vector2(-200, -10));
+            SoulUi.Place(tabs, Vector2.zero, Vector2.one, new Vector2(titleEnd + 10, 10), new Vector2(-200, -10));
             var layout = SoulUi.Horizontal(tabs.gameObject, 10);
             layout.childAlignment = TextAnchor.MiddleLeft;
             var close = SoulUi.Button(header, "닫기", SoulUi.TabInactive, Hide, 22);
@@ -93,7 +96,11 @@ namespace SoulMercenaries
         {
             string label = $"{report.Party}파티" + (fresh.Contains(report) ? "  " + SoulUi.Colored("귀환", SoulUi.Good) : "");
             var tab = SoulUi.Button(tabs, label, report == shown ? SoulUi.TabActive : SoulUi.TabInactive, () => { shown = report; Refresh(); }, 22);
-            SoulUi.Layout(tab.gameObject, fresh.Contains(report) ? 170 : 110, 64);
+            // as wide as its label as shown ("Groupe 1" is wider than 1파티), never wrapping onto two lines
+            float width = fresh.Contains(report) ? 170 : 110;
+            var words = tab.GetComponentInChildren<TMPro.TMP_Text>();
+            if (words != null) width = Mathf.Max(width, Mathf.Ceil(words.GetPreferredValues(SoulUi.Shown(words.text)).x) + 40);
+            SoulUi.Layout(tab.gameObject, width, 64);
         }
 
         static Color OutcomeColor(SoulTripReport report)
@@ -254,12 +261,13 @@ namespace SoulMercenaries
         {
             var pill = SoulUi.Panel("Tag", tile, new Color(0, 0, 0, .78f), true);
             pill.raycastTarget = false;
-            SoulUi.Place(pill.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(3, -27), new Vector2(9 + text.Length * 18, -3));
             var label = SoulUi.Text(pill.transform, text, 15, color ?? SoulUi.SubText, TextAlignmentOptions.Center);
             label.fontSize = 17;
             label.fontStyle = FontStyles.Bold;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Stretch(label.rectTransform);
+            float width = SoulUi.PillWidth(label, text, 12, 6 + text.Length * 18, tile.rect.width > 10 ? tile.rect.width - 6 : 9999);
+            SoulUi.Place(pill.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(3, -27), new Vector2(3 + width, -3));
         }
     }
 }

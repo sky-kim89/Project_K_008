@@ -121,11 +121,56 @@ namespace SoulMercenaries
                 case StatType.CursedHp: return "저주 (최대 HP)";
                 case StatType.ExpGainBonus: return "경험치 획득";
                 case StatType.SkillCooldownReduce: return "재사용 대기 감소";
+                case StatType.PartyExp: return "파티(자신 포함) 경험치·숙련";
+                case StatType.PartyWound: return "파티(자신 포함) 부상 저항";
+                case StatType.PartyFatigue: return "파티(자신 포함) 피로 감소";
+                case StatType.PartyRegen: return "파티(자신 포함) HP 재생";
+                case StatType.PartyCooldown: return "파티(자신 포함) 재사용 대기 감소";
+                case StatType.PartyDamage: return "파티(자신 포함) 피해";
+                case StatType.PartyReact: return "파티(자신 포함) 반응 확률";
+                case StatType.PartyLoot: return "파티(자신 포함) 장비 드롭";
                 default: return id.ToString();
             }
         }
 
         public const float BaseStamina = 100f;
+        // A mercenary's walking pace (user 2026-12-12): 3.3, then its job and race, then a little of its own from the 민첩 it was
+        // hired with (±0.02 a point around 12, at most ±0.2). Growth, training and gear 민첩 never speed it up; only %-bonuses do.
+        public const float MercenaryMoveSpeed = 3.3f, PersonalPace = .02f, PersonalPaceCap = .2f, PersonalPaceCentre = 12f;
+        public const float MonsterMoveSpeed = 1.9f, MonsterMoveAgility = .1f;
+
+        public static float JobPace(string job)
+        {
+            switch (job)
+            {
+                case "암살자": return .6f;
+                case "길잡이": return .5f;
+                case "궁수": return .4f;
+                case "검사": case "투사": case "창기사": case "마검사": return .1f;
+                case "용기사": return 0f;
+                case "수호자": case "성기사": return -.4f;
+                case "마법사": case "화염마법사": case "빙결마법사": case "저주술사": case "사령술사": case "소환사": case "영혼술사": case "성직자": return -.2f;
+                default: return 0f;
+            }
+        }
+
+        public static float RacePace(string race)
+        {
+            switch (race)
+            {
+                case "수인": return .2f;
+                case "엘프": return .15f;
+                case "드워프": return -.2f;
+                default: return 0f;
+            }
+        }
+
+        // What a mercenary adds to the flat MercenaryMoveSpeed.
+        public static float MercenaryPace(string job, string race, float hiredAgility)
+            => JobPace(job) + RacePace(race) + Mathf.Clamp(PersonalPace * (hiredAgility - PersonalPaceCentre), -PersonalPaceCap, PersonalPaceCap);
+
+        // A monster's walking speed as before 2026-12-12: 1.9 + 0.1 a point of 민첩 (its kinds are tuned to it).
+        public static float MonsterMoveShift(float agility) => MonsterMoveSpeed + MonsterMoveAgility * agility - MercenaryMoveSpeed;
 
         public static readonly SoulStatConversion[] Defaults =
         {
@@ -147,7 +192,9 @@ namespace SoulMercenaries
             Rule(StatType.MpRegen, .15f, StatType.Recovery, .045f, StatType.Magic, .01f),
             Rule(StatType.StaminaRegen, 2f, StatType.Regeneration, .5f, StatType.Vitality, .2f),
             Rule(StatType.ActionSpeed, 1, StatType.Agility, .045f),
-            Rule(StatType.MoveSpeed, 1.9f, StatType.Agility, .1f),
+            // 이동 속도 no longer grows with 민첩 (user 2026-12-12: agility made late mercenaries fly around). Only the flat here; a
+            // mercenary adds its job, race and hired 민첩 (MercenaryPace), a monster its own 민첩 (MonsterMoveShift), each in its build.
+            new SoulStatConversion { Output = StatType.MoveSpeed, Formula = new SoulValue { Flat = MercenaryMoveSpeed } },
             Rule(StatType.Accuracy, .75f, StatType.Agility, .015f),
             Rule(StatType.Evasion, 0, StatType.Agility, .01f),
             // 민첩: a quick hand finds the gap — 치명타 확률 +0.2% and 치명타 피해 +0.8% a point (user 2026-11-19: the agile dealers

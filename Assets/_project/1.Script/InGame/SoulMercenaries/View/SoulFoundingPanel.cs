@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,10 +21,17 @@ namespace SoulMercenaries
 
         bool picking;
 
+        // The table on screen (the tutorial walks it: SoulFoundingTour), and the moment it shows.
+        public static SoulFoundingPanel Current { get; private set; }
+        public static event Action Opened;
+        public bool Visible => shade != null;
+
         public static SoulFoundingPanel Show(Transform root, SoulCampaign campaign, Action done)
         {
             var panel = new SoulFoundingPanel(root, campaign, done);
             panel.Pick();
+            Current = panel;
+            Opened?.Invoke();
             return panel;
         }
 
@@ -59,11 +66,32 @@ namespace SoulMercenaries
 
         static readonly StatType[] CardStats = { StatType.MaxHp, StatType.MaxMp, StatType.Attack, StatType.SpellPower, StatType.Armor, StatType.ActionSpeed };
         const float Top = 84, Bottom = Pad + 80 + 16, Face = 128;
+        const float SwapWidth = 132, SwapRoom = SwapWidth + 6; // the swap button, and the room the lines beside it leave
 
+        // The icon size is worked out beforehand (SizeAbilities); the built cards are then measured, and if one still runs
+        //   past its frame (a title or row taller than reckoned) the icons shrink by what is missing and it is built again.
         void Pick()
         {
+            tileTrim = 0;
+            for (int tries = 0; tries < 4; tries++)
+            {
+                float over = BuildPick();
+                if (over <= 1) break;
+                tileTrim += Mathf.Ceil((over + 1) / Mathf.Max(1, abilityLines));
+            }
+        }
+
+        float tileTrim;
+        int abilityLines = 3;
+        readonly System.Collections.Generic.List<RectTransform> cardLists = new();
+
+        float BuildPick()
+        {
             picking = true;
+            cardLists.Clear();
             var body = Window("용병 선택", new Vector2(1840, 1020));
+            SizeAbilities();
+            abilityTile = Mathf.Max(40, abilityTile - tileTrim);
 
             int n = campaign.Candidates.Count;
             for (int i = 0; i < n; i++)
@@ -74,13 +102,26 @@ namespace SoulMercenaries
                 SoulUi.Place(column, new Vector2(i / (float)n, 0), new Vector2((i + 1f) / n, 1),
                     new Vector2(i == 0 ? Pad : Gap / 2, Bottom), new Vector2(i == n - 1 ? -Pad : -Gap / 2, -Top));
                 Card(column, offer);
+                SoulTutorialTargets.Mark("found.card." + i, column);
                 // the swap, top right of its card (over the name line's empty end)
                 var reroll = SoulUi.Button(column, "교체", SoulUi.TabActive, () => Reroll(slot), 20, Dice);
-                SoulUi.Place((RectTransform)reroll.transform, Vector2.one, Vector2.one, new Vector2(-10 - 132, -10 - 56), new Vector2(-10, -10));
+                SoulUi.Place((RectTransform)reroll.transform, Vector2.one, Vector2.one, new Vector2(-10 - SwapWidth, -10 - 56), new Vector2(-10, -10));
+                SoulTutorialTargets.Mark("found.swap." + i, reroll);
             }
 
             var next = SoulUi.Button(body, "결정", Confirm, Naming, 26);
             SoulUi.Place((RectTransform)next.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-180, Pad), new Vector2(180, Pad + SoulUi.TouchSize));
+            SoulTutorialTargets.Mark("found.next", next);
+
+            float over = 0;
+            Canvas.ForceUpdateCanvases();
+            foreach (var list in cardLists)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(list);
+                var view = (RectTransform)list.parent;
+                over = Mathf.Max(over, LayoutUtility.GetPreferredHeight(list) - view.rect.height);
+            }
+            return over;
         }
 
         int rerolledAt = -1;
@@ -103,6 +144,8 @@ namespace SoulMercenaries
             var inner = SoulUi.Rect("Inner", frame);
             SoulUi.Stretch(inner, 8);
             var list = SoulKit.Scroll(inner);
+            cardLists.Add(list);
+            list.GetComponent<VerticalLayoutGroup>().spacing = ListGap; // titles sit close to their icons
 
             var head = SoulUi.Row(list, Face, 14);
             var face = SoulUi.Portrait(head, SoulPortraits.For(hero), Face, SoulIconSet.Ui("race"), 2.6f, .38f);
@@ -119,19 +162,92 @@ namespace SoulMercenaries
             var name = SoulUi.Name(texts, hero.Name, Color.white, TextAlignmentOptions.MidlineLeft);
             name.fontStyle = FontStyles.Bold;
             SoulUi.Layout(name.gameObject, -1, SoulUi.NameHeight);
+            // the swap button floats over the card's top right: the two lines beside it stop short of it (a long
+            // translation shrinks instead of running under the button)
+            name.margin = new Vector4(0, 0, SwapRoom, 0);
+            bool besideSwap = true;
             string title = hero.Recruit != null && !string.IsNullOrEmpty(hero.Recruit.Title) ? hero.Recruit.Title + " · " : "";
-            foreach (string line in new[] { $"{title}{hero.Race.Id} {hero.Job}", SoulTemper.Name(hero.Nature), SoulDescribe.AptitudeText(hero) })
+            string aptitude = SoulDescribe.AptitudeText(hero);
+            foreach (string line in new[] { $"{title}{hero.Race.Id} {hero.Job}", SoulTemper.Name(hero.Nature), aptitude })
             {
+                // the three grades are one long line in Latin languages ("Blessures … · Fatigue … · Croissance …"): it shrinks further
+                bool grades = ReferenceEquals(line, aptitude);
                 var sub = SoulUi.Text(texts, line, 18, SoulUi.SubText);
-                SoulUi.FitLine(sub, 16);
+                SoulUi.FitLine(sub, grades ? 13 : 16);
+                if (besideSwap)
+                {
+                    // beside the swap button the room is short: a long translation ("Désamorceur de pièges · Humain
+                    //   Éclaireur") folds onto two small lines in the same height instead of ending in "…"
+                    sub.margin = new Vector4(0, 0, SwapRoom, 0);
+                    sub.textWrappingMode = TextWrappingModes.Normal;
+                    sub.maxVisibleLines = 2;
+                    sub.lineSpacing = -26;
+                    sub.fontSizeMin = 11;
+                    sub.overflowMode = TextOverflowModes.Ellipsis;
+                    besideSwap = false;
+                }
                 SoulUi.Layout(sub.gameObject, -1, 28);
             }
 
             var stats = SoulKit.FitGrid(list, 150, 64, 6, 3);
             foreach (var stat in SoulSheetKit.MainStats) SoulSheetKit.StatTile(stats, hero, stat, rules);
-            var rows = SoulKit.FitGrid(list, 200, 36, 4, 2);
-            foreach (var stat in CardStats) SoulSheetKit.StatRow(rows, hero, stat, rules);
-            SoulSheetKit.Abilities(list, hero, rules, null, 64);
+            // the six fight numbers on two lines of three, icon and number only (the name on hover / tap)
+            var chips = SoulKit.FitGrid(list, 120, ChipHeight, ChipGap, 3);
+            foreach (var stat in CardStats) StatChip(chips, hero, stat, rules);
+            SoulSheetKit.Abilities(list, hero, rules, null, abilityTile, true);
+        }
+
+        static void StatChip(Transform parent, SoulMercenary hero, StatType stat, SoulStatRules rules)
+        {
+            float amount = SoulDescribe.CombatValue(hero, stat);
+            var chip = SoulUi.Panel("Stat", parent, SoulUi.SlotBg, true);
+            chip.raycastTarget = true;
+            var icon = SoulUi.Icon(chip.transform, SoulSheetKit.StatIcon(stat), 26);
+            SoulUi.Place(icon.rectTransform, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(6, -13), new Vector2(32, 13));
+            var value = SoulUi.Text(chip.transform, SoulDescribe.Value(stat, amount), 20,
+                Mathf.Approximately(amount, 0) ? new Color(.42f, .45f, .50f) : Color.white, TextAlignmentOptions.MidlineRight);
+            value.fontStyle = FontStyles.Bold;
+            value.textWrappingMode = TextWrappingModes.NoWrap; // one size for all six (no shrinking 177%)
+            SoulUi.Place(value.rectTransform, Vector2.zero, Vector2.one, new Vector2(34, 0), new Vector2(-7, 0));
+            SoulSheetKit.AttachStat(chip, () => hero, stat, rules);
+        }
+
+        // ── the ability icons: as big as the card's height allows ──
+        //   The card's column holds, without scrolling: the face and its lines, the main stat tiles, the number chips and
+        //   three titled icon grids. What is left goes to the icons, the same size on all three cards: 6 a line while every
+        //   list fits a line, else 7 or 8 a line so the extra lines still fit (a long list of skills, the 8th active).
+        const float ChipHeight = 36, ChipGap = 6, AbilityGap = 10, ListGap = 6, ListPad = 8, SectionHeight = SoulSheetKit.CompactTitle;
+        float abilityTile = 64;
+
+        void SizeAbilities()
+        {
+            float column = (1020 - Top - Bottom) - 16 - ListPad;                       // the card's list, inside its frame
+            float width = 1840f / 3 - Pad - Gap / 2 - 16 - 16;                        // the narrower (outer) card's list
+            float fixedHeight = Face + (64 * 2 + 8) + (ChipHeight * 2 + ChipGap) + SectionHeight * 3 + ListGap * 8;
+            float room = column - fixedHeight;
+            var counts = new System.Collections.Generic.List<int[]>();
+            foreach (var offer in campaign.Candidates)
+            {
+                var hero = offer.Preview(campaign.Rules);
+                int talents = 0;
+                foreach (var _ in hero.EffectiveTalents()) talents++;
+                if (hero.Trait != null) talents++;
+                counts.Add(new[] { talents, hero.AllActiveSkills().Count, hero.ShownPassives().Count });
+            }
+            for (int per = 6; per <= 8; per++)
+            {
+                float tile = Mathf.Floor((width - AbilityGap * (per - 1)) / per);
+                int lines = 0;
+                foreach (var hero in counts)
+                {
+                    int those = 0;
+                    foreach (int n in hero) those += Mathf.Max(1, Mathf.CeilToInt(n / (float)per));
+                    lines = Mathf.Max(lines, those);
+                }
+                abilityTile = tile;
+                abilityLines = lines;
+                if (lines * tile + (lines - 3) * AbilityGap <= room) return;
+            }
         }
 
         // ── 2. the guild's name: typed, or a recommendation from the die (SoulGuildNames) ──
@@ -160,22 +276,46 @@ namespace SoulMercenaries
             var found = SoulUi.Button(body, "창단", Confirm, Found, 26);
             found.interactable = Named;
             SoulUi.Place((RectTransform)found.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(10, Pad), new Vector2(370, Pad + SoulUi.TouchSize));
+            SoulTutorialTargets.Mark("found.go", found);
+            SoulTutorialTargets.Mark("found.name", (RectTransform)field.transform);
             input.onValueChanged.AddListener(value => { name = value; found.interactable = Named; });
 
             var roll = SoulUi.Button(body, "", SoulUi.TabActive, () => input.text = RandomName(), 22, Dice); // onValueChanged keeps the name
             SoulUi.Place((RectTransform)roll.transform, Vector2.one, Vector2.one, new Vector2(-Pad - SoulUi.TouchSize, -96 - SoulUi.TouchSize), new Vector2(-Pad, -96));
+            SoulTutorialTargets.Mark("found.roll", roll);
 
             var previous = SoulUi.Button(body, "이전", SoulUi.TabInactive, Pick, 26);
             SoulUi.Place((RectTransform)previous.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(-370, Pad), new Vector2(-10, Pad + SoulUi.TouchSize));
         }
 
-        const int NameLimit = 16;
+        // 16 letters in Korean (and the CJK languages); a Latin-letter name in the language played runs longer ("Unauslöschlicher Wächter")
+        static int NameLimit
+        {
+            get
+            {
+                var language = LocalizationManager.Instance != null ? LocalizationManager.Instance.CurrentLanguage : GameLanguage.Korean;
+                return language is GameLanguage.Korean or GameLanguage.Japanese or GameLanguage.ChineseSimplified or GameLanguage.ChineseTraditional ? 16 : 30;
+            }
+        }
         bool Named => !string.IsNullOrWhiteSpace(name);
 
         static string RandomName()
         {
             var (front, back) = SoulGuildNames.Roll(new System.Random());
-            return SoulGuildNames.Of(front, back);
+            var manager = LocalizationManager.Instance;
+            var language = manager != null ? manager.CurrentLanguage : GameLanguage.Korean;
+            if (language == GameLanguage.Korean) return SoulGuildNames.Of(front, back);
+            // in the language played, word by word, in its own order: the adjective after the noun in es/pt/fr/id
+            // ("Faucon Noir"), no space in Japanese and Chinese ("黒き鷹")
+            string adjective = manager.LocalizeText(SoulGuildNames.Front[front]), noun = manager.LocalizeText(SoulGuildNames.Back[back]);
+            switch (language)
+            {
+                case GameLanguage.SpanishLatinAmerica: case GameLanguage.PortugueseBrazil: case GameLanguage.French: case GameLanguage.Indonesian:
+                    return noun + " " + adjective;
+                case GameLanguage.Japanese: case GameLanguage.ChineseSimplified: case GameLanguage.ChineseTraditional:
+                    return adjective + noun;
+                default: return adjective + " " + noun;
+            }
         }
 
         void Found()
@@ -184,6 +324,7 @@ namespace SoulMercenaries
             SoulSave.Save(campaign, true);
             SoulUi.Clear(shade.transform);
             UnityEngine.Object.Destroy(shade.gameObject);
+            if (Current == this) Current = null;
             done?.Invoke();
         }
 

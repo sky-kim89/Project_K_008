@@ -24,7 +24,7 @@ MonoBehaviour:
   ActiveSkills:
   - {fileID: 11400000, guid: 3d46575109d820f40b77e48aea13cd69, type: 2}
   - {fileID: 11400000, guid: f6582247119901043a430deea351dcae, type: 2}
-  - {fileID: 11400000, guid: 03eaeda8362959f4b9b3388c7ef14c1e, type: 2}
+  - {fileID: 11400000, guid: 08d0bab66e7587f45af9044226d38e57, type: 2}
   Passives:
   - {fileID: 11400000, guid: 24f2af3d829041e4d8c2f673280cb28d, type: 2}
   Talents: []

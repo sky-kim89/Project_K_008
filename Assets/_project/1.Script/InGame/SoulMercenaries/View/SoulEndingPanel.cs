@@ -177,7 +177,9 @@ namespace SoulMercenaries
             {
                 var opened = SoulUi.Text(window, c.EndingNote, 28, SoulUi.Good, TextAlignmentOptions.Center);
                 SoulUi.FitLine(opened, 20);
-                SoulUi.Place(opened.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 130), new Vector2(-40, 176));
+                // (two lines: what opened, then the 전승 — SoulLegacy.OpenedText)
+                opened.lineSpacing = -10;
+                SoulUi.Place(opened.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 120), new Vector2(-40, 228));
                 Reveal(opened, 1.5f);
             }
 

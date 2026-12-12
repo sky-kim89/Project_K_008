@@ -44,7 +44,8 @@ namespace SoulMercenaries
         public bool Disgraced;
         public float QuestScale => Disgraced ? .7f : 1f;
         // A notice's gold: its own, then 평판 and the board's level (+) and the disgrace (−30%); 던전 탐사 pays as written.
-        public int QuestReward(SoulQuest quest) => Mathf.RoundToInt((quest.Kind == SoulQuestKind.Explore ? quest.Reward : quest.Reward * QuestPay) * GoldRate);
+        // paid gold is always a round hundred (user 2026-12-12)
+        public int QuestReward(SoulQuest quest) => Mathf.Max(1, Mathf.RoundToInt((quest.Kind == SoulQuestKind.Explore ? quest.Reward : quest.Reward * QuestPay) * GoldRate / 100f)) * 100;
 
         // Word of a village that holds gets around: every second wave held, a step up for what the merchant brings.
         public int WaveTier => Mathf.Min(WavesCleared / 2, 3);
@@ -127,6 +128,7 @@ namespace SoulMercenaries
 
         public string UpgradeBlock(SoulBuildingKind kind)
         {
+            if (kind == SoulBuildingKind.FlagStand && !FlagStandShown) return "1차 웨이브 격퇴 필요";
             int need = GuildLevelToReach(kind, Level(kind) + 1);
             return GuildLevel < need ? $"길드 Lv.{need} 필요" : null;
         }
@@ -261,7 +263,7 @@ namespace SoulMercenaries
                 {
                     case SoulVillageEvent.Festival: return "수확 축제 — 상점 20% 할인";
                     case SoulVillageEvent.Plague: return "역병 — 성당 치료비 2배 (만능약 1개를 나눠 받았습니다)";
-                    case SoulVillageEvent.Pilgrim: return "순례자 — 다음 출정에 축복을 무료로 받았습니다";
+                    case SoulVillageEvent.Pilgrim: return "순례자 — 오늘 하루 생명의 가호를 무료로 받았습니다";
                     default: return null;
                 }
             }
@@ -291,10 +293,11 @@ namespace SoulMercenaries
             if (random.NextDouble() < .35 + .05 * WaveTier + .03 * MerchantPatron) RollMerchant();
             if (MerchantHere) report.Add("떠돌이 상인이 광장에 왔습니다");
             Event = SoulVillageEvent.None;
+            Blessing = null; // the church's blessing lasts the day it was given
             double roll = random.NextDouble();
             if (roll < .15) Event = SoulVillageEvent.Festival;
             else if (roll < .25) Event = SoulVillageEvent.Plague;
-            else if (roll < .35 && Blessing == null) Event = SoulVillageEvent.Pilgrim;
+            else if (roll < .35) Event = SoulVillageEvent.Pilgrim;
             switch (Event)
             {
                 case SoulVillageEvent.Plague: AddSupply("panacea", 1); break;

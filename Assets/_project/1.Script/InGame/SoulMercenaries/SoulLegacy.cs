@@ -62,6 +62,31 @@ namespace SoulMercenaries
         public static bool DifficultyOpen(SoulDifficulty difficulty, int cleared) => (int)difficulty <= cleared + 1;
         public static int BundlesFor(int cleared) => Mathf.Clamp(cleared + 2, 1, BundleCount);
 
+        // 전승 (user 2026-12-10): what else the wins carry, by how many difficulties were cleared before the company was
+        // founded (SoulCampaign.Legacy, 0–3; one past the job bundles' first): each clear opens one more rank on every
+        // 능력치 단련 of the guild and makes 정예·전설 a little likelier at the 창단 table and the guild; from the first
+        // clear a hire may, very rarely, be born with a talent its job never has (숨은 재능, SoulCampaign.HiddenTalentOf).
+        public const int MaxLegacy = 3;
+        public static int LegacyFor(int cleared) => Mathf.Clamp(cleared + 1, 0, MaxLegacy);
+        public static int Legacy => LegacyFor(Cleared);
+
+        // % per grade (일반 · 정예 · 전설) at the 창단 table: 45/40/15 → 40/42/18 → 35/44/21 → 30/46/24.
+        public static int[] FoundingOdds(int legacy)
+        {
+            int l = Mathf.Clamp(legacy, 0, MaxLegacy);
+            return new[] { 45 - 5 * l, 40 + 2 * l, 15 + 3 * l };
+        }
+
+        // How much likelier than an 일반 one a 정예 / 전설 recruit is to be among the guild's candidates.
+        public static float HireWeight(SoulStyleRarity rarity, int legacy)
+        {
+            int l = Mathf.Clamp(legacy, 0, MaxLegacy);
+            return rarity == SoulStyleRarity.Rare ? 1 + .5f * l : rarity == SoulStyleRarity.Special ? 1 + .25f * l : 1;
+        }
+
+        // The chance one person (named or plain) is born with a 숨은 재능: none before the first clear, then 0.5% a clear.
+        public static float HiddenTalentChance(int legacy) => .005f * Mathf.Clamp(legacy, 0, MaxLegacy);
+
         static SoulLegacyData Saved => UserDataManager.Instance?.Get<SoulLegacyData>();
         public static int Cleared => Saved?.Cleared ?? -1;
         public static bool DifficultyOpen(SoulDifficulty difficulty) => DifficultyOpen(difficulty, Cleared);
@@ -85,7 +110,17 @@ namespace SoulMercenaries
                 parts.Add($"{SoulCampaign.DifficultyName((SoulDifficulty)d)}({SoulCampaign.FloorsOf((SoulDifficulty)d)}층)");
             for (int b = BundlesFor(before); b < BundlesFor(after); b++)
                 parts.Add(string.Join("·", System.Array.ConvertAll(JobBundles[b], job => job)));
-            return parts.Count > 0 ? "새로 열림: " + string.Join(" · ", parts) : "";
+            if (parts.Count == 0) return "";
+            // the 전승 on a line of its own
+            var perks = new List<string>();
+            int was = LegacyFor(before), now = LegacyFor(after);
+            if (now > was)
+            {
+                perks.Add($"능력치 단련 최대 Lv.{SoulCampaign.StatDrillRanks + now}");
+                perks.Add("정예·전설 용병 등장 증가");
+                if (was == 0) perks.Add("숨은 재능 용병 등장");
+            }
+            return "새로 열림: " + string.Join(" · ", parts) + (perks.Count > 0 ? "\n" + string.Join(" · ", perks) : "");
         }
     }
 

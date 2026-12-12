@@ -180,11 +180,12 @@ namespace SoulMercenaries
             {
                 var pill = SoulUi.Panel("Badge", box, new Color(0, 0, 0, .78f), true);
                 pill.raycastTarget = false;
-                SoulUi.Place(pill.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-Mathf.Max(26, 18 + badge.Length * 16), 3), new Vector2(-3, 40));
                 var text = SoulUi.Text(pill.transform, badge, 16, badgeColor ?? Color.white, TextAlignmentOptions.Center);
                 text.fontStyle = FontStyles.Bold;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
                 SoulUi.Stretch(text.rectTransform);
+                float width = SoulUi.PillWidth(text, badge, 14, 26, box.rect.width > 10 ? box.rect.width - 6 : 9999);
+                SoulUi.Place(pill.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-3 - width, 3), new Vector2(-3, 40));
             }
             if (onClick != null)
             {
@@ -271,6 +272,20 @@ namespace SoulMercenaries
             figure.anchoredPosition = new Vector2(0, 4 - feet * fit);
         }
 
+        // Something that can be done now (a guild node to raise …): a round red dot on the top-right corner.
+        public static Image NoticeDot(RectTransform parent, float size, float inset = 4)
+        {
+            var dot = SoulUi.Panel("NoticeDot", parent, new Color(.92f, .2f, .18f, 1f), true);
+            SoulUi.Round(dot, 20f / size); // radius = half the size: a circle
+            dot.raycastTarget = false;
+            var r = dot.rectTransform;
+            r.anchorMin = r.anchorMax = r.pivot = Vector2.one;
+            r.sizeDelta = new Vector2(size, size);
+            r.anchoredPosition = new Vector2(size / 2 - inset, size / 2 - inset);
+            r.SetAsLastSibling();
+            return dot;
+        }
+
         // The mercenary's job as a small badge in its portrait's top-left corner, the same on every popup (corner: only
         // the battle HUD's cards, whose top-left holds the leader's crown).
         public static Image JobBadge(RectTransform portrait, SoulMercenary hero, float size, Vector2? at = null)
@@ -325,12 +340,14 @@ namespace SoulMercenaries
         {
             var pill = SoulUi.Panel("Grade", tile, new Color(0, 0, 0, .78f), true);
             pill.raycastTarget = false;
-            SoulUi.Place(pill.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(3, -27), new Vector2(57, -3));
             var text = SoulUi.Text(pill.transform, $"{grade}등급", 15, SoulUi.Soul, TextAlignmentOptions.Center);
             text.fontSize = 17; // (Text lifts anything under 28: this one must fit its pill)
             text.fontStyle = FontStyles.Bold;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Stretch(text.rectTransform);
+            // as wide as the word as shown ("Grade 8"), within the tile
+            float width = SoulUi.PillWidth(text, $"{grade}등급", 12, 54, tile.rect.width > 10 ? tile.rect.width - 6 : 120);
+            SoulUi.Place(pill.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(3, -27), new Vector2(3 + width, -3));
         }
 
         // Filled / empty dots (wounds, levels).
@@ -382,9 +399,22 @@ namespace SoulMercenaries
             SoulUi.Layout(texts.gameObject, -1, -1, 1);
             var name = SoulUi.Text(texts, title, 26, Color.white, TextAlignmentOptions.BottomLeft);
             name.fontStyle = FontStyles.Bold;
-            SoulUi.Layout(name.gameObject, -1, 40);
+            // a long name (translated gear: "Armure de chevalier lourd de bronze …") takes two lines, a little smaller
+            name.fontSizeMax = name.fontSize;
+            name.fontSizeMin = 20;
+            name.enableAutoSizing = true;
+            name.maxVisibleLines = 2;
+            name.lineSpacing = -16;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            SoulUi.Layout(name.gameObject, -1, 58);
             var sub = SoulUi.Text(texts, subtitle, 17, SoulUi.SubText, TextAlignmentOptions.TopLeft);
-            SoulUi.Layout(sub.gameObject, -1, 84);
+            // a long subtitle (gear: kind · weight · every stat, longer translated) shrinks to its three lines'
+            //   room instead of running into what is under the header
+            sub.fontSizeMax = sub.fontSize;
+            sub.fontSizeMin = 16;
+            sub.enableAutoSizing = true;
+            sub.overflowMode = TextOverflowModes.Ellipsis;
+            SoulUi.Layout(sub.gameObject, -1, 80);
             return row;
         }
 
@@ -523,11 +553,23 @@ namespace SoulMercenaries
             layout.childForceExpandHeight = false;
             SoulUi.Icon(row.transform, StatIcon(stat), large ? 36 : 28);
             var name = SoulUi.Text(row.transform, SoulDescribe.StatName(rules, stat), large ? 22 : 18, HeroStatPipeline.IsUpper(stat) ? SoulDescribe.StatColor(rules, stat) : SoulUi.SubText);
-            name.textWrappingMode = TextWrappingModes.NoWrap;
+            // a long translated name ("Atténuation physique") folds onto a second line, a little smaller if it must, instead of "…"
+            name.textWrappingMode = TextWrappingModes.Normal;
+            name.maxVisibleLines = 2;
+            name.lineSpacing = -18;
+            name.fontSizeMax = name.fontSize;
+            name.fontSizeMin = large ? 16 : 14;
+            name.enableAutoSizing = true;
             SoulUi.Layout(name.gameObject, -1, -1, 1);
             var value = SoulUi.Text(row.transform, SoulDescribe.Value(stat, amount), large ? 25 : 20, Mathf.Approximately(amount, 0) ? new Color(.42f, .45f, .50f) : Color.white, TextAlignmentOptions.MidlineRight);
             value.fontStyle = FontStyles.Bold;
             value.textWrappingMode = TextWrappingModes.NoWrap;
+            // the number keeps its width; the name gets the rest (two lines, then "…" as the last resort)
+            SoulUi.Layout(value.gameObject, Mathf.Ceil(value.GetPreferredValues(value.text).x) + 2, -1, 0);
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            // ellipsis also hides a line taller than its box (the Hangul fallback font stands taller than its size):
+            // the text area reaches a little past the row's padding
+            name.margin = new Vector4(0, -4, 0, -4);
             AttachStat(row, () => hero, stat, rules);
             return row.rectTransform;
         }
@@ -576,7 +618,8 @@ namespace SoulMercenaries
             }
             if (special.Count > 0) Group(list, hero, rules, "특수 효과", special.ToArray());
 
-            GroupTitle(list, "성장 성향");
+            // the growth cells ("근력 ▲▲") need their name: a quiet grey title, not the old yellow one
+            Section(list, "성장 성향", null, CompactTitle, CompactSize);
             var growth = SoulKit.FitGrid(list, DetailCell, DetailRow, 8);
             var tendency = new Dictionary<StatType, float>();
             foreach (var bonus in hero.Race.GrowthWeights) tendency[bonus.Stat] = (tendency.TryGetValue(bonus.Stat, out float a) ? a : 0) + bonus.Value;
@@ -625,11 +668,11 @@ namespace SoulMercenaries
             foreach (var stat in stats) StatRow(grid, hero, stat, rules, true);
         }
 
+        // no title over each group (the icons and names say enough): only a small gap between groups
         static void GroupTitle(Transform list, string title)
         {
-            var label = SoulUi.Text(list, title, 24, SoulUi.Accent, TextAlignmentOptions.BottomLeft);
-            label.fontStyle = FontStyles.Bold;
-            SoulUi.Layout(label.gameObject, -1, 44);
+            if (list.childCount == 0) return;
+            SoulUi.Layout(SoulUi.Rect("Gap", list).gameObject, -1, 10);
         }
 
         // ── talents, skills, passives, souls ─────────────────────
@@ -693,19 +736,20 @@ namespace SoulMercenaries
         }
 
         // Talents, active skills and passives, each under its own title as icon tiles. locked: after a lock changed;
-        // tile: smaller where three sheets share a screen (the 창단 table).
-        public static void Abilities(Transform list, SoulMercenary hero, SoulStatRules rules, Action locked, float tile = AbilityTile)
+        // tile: smaller where three sheets share a screen (the 창단 table); compact: smaller titles there too.
+        public static void Abilities(Transform list, SoulMercenary hero, SoulStatRules rules, Action locked, float tile = AbilityTile, bool compact = false)
         {
+            float titleHeight = compact ? CompactTitle : 40, titleSize = compact ? CompactSize : 23;
             var talents = new List<KeyValuePair<SoulTalentData, int>>(hero.EffectiveTalents());
             var trait = hero.Trait;
-            Section(list, $"재능 {talents.Count + (trait != null ? 1 : 0)}", null);
+            Section(list, $"재능 {talents.Count + (trait != null ? 1 : 0)}", null, titleHeight, titleSize);
             var talentGrid = SoulUi.Flow(list, new Vector2(tile, tile), 10);
             if (trait != null) IconTile(talentGrid, hero, trait.Icon, trait.SkillName, false, () => SoulDescribe.TraitLines(trait));
             string weapon = hero.Equipped(SoulEquipSlot.MainHand)?.WeaponTag;
             foreach (var entry in talents) TalentTile(talentGrid, hero, entry.Key, entry.Value, !entry.Key.Allows(weapon), rules);
 
             var actives = hero.AllActiveSkills();
-            Section(list, $"액티브 스킬 {actives.Count}", actives.Count == 0 ? "없음" : null);
+            Section(list, $"액티브 스킬 {actives.Count}", actives.Count == 0 ? "없음" : null, titleHeight, titleSize);
             var activeGrid = SoulUi.Flow(list, new Vector2(tile, tile), 10);
             foreach (var skill in actives)
             {
@@ -717,7 +761,7 @@ namespace SoulMercenaries
             }
 
             var passives = hero.ShownPassives();
-            Section(list, $"패시브 스킬 {passives.Count}", passives.Count == 0 ? "없음" : null);
+            Section(list, $"패시브 스킬 {passives.Count}", passives.Count == 0 ? "없음" : null, titleHeight, titleSize);
             var passiveGrid = SoulUi.Flow(list, new Vector2(tile, tile), 10);
             foreach (var passive in passives)
             {
@@ -730,15 +774,29 @@ namespace SoulMercenaries
 
         // ── titles, lines, badges ────────────────────────────────
 
-        public static RectTransform Section(Transform parent, string title, string note)
+        // compact titles (the 창단 cards, 성장 성향): their exact size and height — SoulUi.Text would raise any size to 28
+        //   and SoulUi.Row any height to 44
+        public const float CompactTitle = 30, CompactSize = 21;
+
+        public static RectTransform Section(Transform parent, string title, string note, float height = 40, float size = 23)
         {
-            var row = SoulUi.Row(parent, 40, 10);
-            var label = SoulUi.Text(row, title, 23, SoulUi.SectionLbl, TextAlignmentOptions.BottomLeft);
+            bool compact = height < 44;
+            RectTransform row;
+            if (compact)
+            {
+                row = SoulUi.Rect("Row", parent);
+                SoulUi.Horizontal(row.gameObject, 10).childAlignment = TextAnchor.MiddleLeft;
+                SoulUi.Layout(row.gameObject, -1, height).flexibleHeight = 0;
+            }
+            else row = SoulUi.Row(parent, height, 10);
+            var label = SoulUi.Text(row, title, size, SoulUi.SectionLbl, TextAlignmentOptions.BottomLeft);
+            if (compact) label.fontSize = size;
             label.fontStyle = FontStyles.Bold;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             if (!string.IsNullOrEmpty(note))
             {
                 var hint = SoulUi.Text(row, note, 17, NoteColor, TextAlignmentOptions.BottomLeft);
+                if (compact) hint.fontSize = size - 2;
                 hint.textWrappingMode = TextWrappingModes.NoWrap;
                 SoulUi.Layout(hint.gameObject, -1, -1, 1);
             }
@@ -787,18 +845,18 @@ namespace SoulMercenaries
         // A short word on a dark pill in a corner (corner: (0,0) bottom-left … (1,1) top-right).
         public static void Pill(Transform tile, string text, Vector2 corner)
         {
-            float width = Mathf.Max(28, 14 + text.Length * 15);
             var pill = SoulUi.Panel("Badge", tile, new Color(0, 0, 0, .78f), true);
             pill.raycastTarget = false;
             var rect = pill.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = corner;
             rect.anchoredPosition = new Vector2(corner.x > .5f ? -3 : 3, corner.y > .5f ? -3 : 3);
-            rect.sizeDelta = new Vector2(width, 28);
             var label = SoulUi.Text(pill.transform, text, 16, Color.white, TextAlignmentOptions.Center);
             label.fontStyle = FontStyles.Bold;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.raycastTarget = false;
             SoulUi.Stretch(label.rectTransform);
+            var area = tile as RectTransform;
+            rect.sizeDelta = new Vector2(SoulUi.PillWidth(label, text, 14, 28, area != null && area.rect.width > 10 ? area.rect.width - 6 : 9999), 28);
         }
     }
 }

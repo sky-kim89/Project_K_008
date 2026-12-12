@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -98,16 +98,32 @@ public class TutorialManager : Singleton<TutorialManager>
         if (Instance != this) return;
         SoulMercenaries.SoulVillageView.OnShown  += HandleVillageShown;
         SoulMercenaries.SoulVillageView.OnHidden += HandleVillageHidden;
+        SoulMercenaries.SoulHudView.OnShown      += HandleDungeonShown;
+        SoulMercenaries.SoulHudView.OnHidden     += HandleDungeonHidden;
+        SoulMercenaries.SoulBuildingPopup.Opened += HandleBuildingOpened;
+        SoulMercenaries.SoulFoundingPanel.Opened += HandleFoundingOpened;
+        SoulMercenaries.SoulDifficultyPicker.Opened += HandleDifficultyOpened;
+        SoulMercenaries.SoulReturnPanel.Opened += HandleReturnOpened;
+        OnFinished += HandleFinished;
 
         // ⚠ 매니저가 화면보다 늦게 생길 수 있다 (AutoCreate 는 씬 로드 뒤에 돈다)
         //   이미 떠 있는 마을은 OnShown 을 놓친 뒤다. 지금 상태를 직접 본다.
         if (SoulMercenaries.SoulVillageView.Current != null) HandleVillageShown();
+        if (SoulMercenaries.SoulHudView.Current != null) HandleDungeonShown();
+        if (SoulMercenaries.SoulFoundingPanel.Current != null && SoulMercenaries.SoulFoundingPanel.Current.Visible) HandleFoundingOpened();
     }
 
     void OnDisable()
     {
         SoulMercenaries.SoulVillageView.OnShown  -= HandleVillageShown;
         SoulMercenaries.SoulVillageView.OnHidden -= HandleVillageHidden;
+        SoulMercenaries.SoulHudView.OnShown      -= HandleDungeonShown;
+        SoulMercenaries.SoulHudView.OnHidden     -= HandleDungeonHidden;
+        SoulMercenaries.SoulBuildingPopup.Opened -= HandleBuildingOpened;
+        SoulMercenaries.SoulFoundingPanel.Opened -= HandleFoundingOpened;
+        SoulMercenaries.SoulDifficultyPicker.Opened -= HandleDifficultyOpened;
+        SoulMercenaries.SoulReturnPanel.Opened -= HandleReturnOpened;
+        OnFinished -= HandleFinished;
 
         // 씬이 갈리거나 매니저가 꺼질 때 멈춘 채로 두지 않는다.
         // 이 한 줄이 없으면 "튜토리얼 중 씬 전환 = 게임 영구 정지" 가 된다.
@@ -127,28 +143,136 @@ public class TutorialManager : Singleton<TutorialManager>
     {
         var campaign = SoulMercenaries.SoulCampaign.Current;
         if (campaign == null) return;
-        if (campaign.Reports.Count > 0 || campaign.Away.Count > 0)
+        if (campaign.Reports.Count > 0 || campaign.Away.Count > 0) MarkDone(TutorialId.SoulFirstTrip);
+        else Enqueue(TutorialId.SoulFirstTrip);
+        QueueVillageTours();
+    }
+
+    /// <summary>
+    /// 첫 귀환 뒤의 두 안내 — 의뢰(던전 탐사 보상 · 1층 의뢰), 그다음 길드(파티 정원 · 고용).
+    ///
+    /// ⚠ 이 기록이 생기기 전부터 하던 용병단은 이미 지나간 단계다
+    ///   첫 의뢰를 이미 받았으면 의뢰 안내를, 파티 정원을 이미 올렸으면 길드 안내를 완료로 남긴다.
+    /// ⚠ 길드 안내는 파티 정원 값이 모일 때까지 기다린다 (그 전에는 예약하지 않는다 —
+    ///   큐에 세워 두면 마을에 들를 때마다 '아직' 인 채로 남는다).
+    /// </summary>
+    void QueueVillageTours()
+    {
+        var campaign = SoulMercenaries.SoulCampaign.Current;
+        var data = Data;
+        if (campaign == null || data == null || campaign.Founding) return;
+
+        if (!data.IsCompleted(TutorialId.SoulQuestTour))
         {
-            var data = Data;
-            if (data != null && !data.IsCompleted(TutorialId.SoulFirstTrip))
-            {
-                data.MarkCompleted(TutorialId.SoulFirstTrip);
-                UserDataManager.Instance?.RequestSave();
-            }
+            if (SoulQuestTour.Done(campaign)) MarkDone(TutorialId.SoulQuestTour);
+            else if (SoulQuestTour.Due(campaign)) Enqueue(TutorialId.SoulQuestTour);
+            return; // 길드 안내는 의뢰 안내 뒤에
+        }
+        if (!data.IsCompleted(TutorialId.SoulGuildTour))
+        {
+            if (SoulGuildTour.Done(campaign)) MarkDone(TutorialId.SoulGuildTour);
+            else if (SoulGuildTour.Due(campaign)) Enqueue(TutorialId.SoulGuildTour);
+            return; // 마을 브리핑은 길드 안내 뒤에
+        }
+        // 첫 귀환에 벌써 층을 돌파했으면 웨이브 안내를 마무리 인사(마을 브리핑) 앞에
+        if (!data.IsCompleted(TutorialId.SoulWaveTour) && SoulWaveTour.Due(campaign))
+        {
+            Enqueue(TutorialId.SoulWaveTour);
             return;
         }
-        Enqueue(TutorialId.SoulFirstTrip);
+        if (!data.IsCompleted(TutorialId.SoulVillageTour))
+        {
+            Enqueue(TutorialId.SoulVillageTour);
+            return;
+        }
+        if (!data.IsCompleted(TutorialId.SoulFlagTour) && SoulFlagTour.Due(campaign)) Enqueue(TutorialId.SoulFlagTour);
+    }
+
+    /// <summary>
+    /// 마을에 머무는 동안 1초마다 다시 본다.
+    ///
+    /// ⚠ 원정 · 웨이브는 마을을 보는 중에도 끝난다
+    ///   던전을 지켜보지 않았으면 마을은 그대로 떠 있어 OnShown 이 다시 오지 않는다.
+    ///   층 돌파(웨이브 안내) · 웨이브 격퇴(깃발대 안내)를 그 자리에서 잡는다.
+    /// </summary>
+    float _villageCheckAt;
+    void Update()
+    {
+        if (Instance != this || IsPlaying || UnityEngine.Time.unscaledTime < _villageCheckAt) return;
+        _villageCheckAt = UnityEngine.Time.unscaledTime + 1f;
+        if (SoulMercenaries.SoulVillageView.Current != null) QueueVillageTours();
+    }
+
+    /// <summary>한 안내가 끝났다 — 의뢰 안내 다음은 같은 자리에서 길드 안내, 그다음 마을 브리핑.</summary>
+    void HandleFinished(TutorialId id)
+    {
+        if ((id == TutorialId.SoulQuestTour || id == TutorialId.SoulGuildTour || id == TutorialId.SoulWaveTour) && SoulMercenaries.SoulVillageView.Current != null) QueueVillageTours();
+    }
+
+    /// <summary>귀환 결과 — 첫 원정의 결과에만 안내 (그 뒤로 다녀온 용병단은 이미 본 것으로 친다).</summary>
+    void HandleReturnOpened(SoulMercenaries.SoulTripReport report)
+    {
+        var campaign = SoulMercenaries.SoulCampaign.Current;
+        if (campaign == null) return;
+        if (campaign.Reports.Count > 1) { MarkDone(TutorialId.SoulReturnTour); return; }
+        Enqueue(TutorialId.SoulReturnTour);
     }
 
     /// <summary>
     /// 마을을 떠났다 (던전 · 타이틀) — 마을을 가리키던 안내는 전제가 깨졌다.
     /// 예약은 버리고, 재생 중이면 중단한다 (완료 여부는 시나리오의 CompleteOnAbort 가 정한다 —
     /// 첫 출정은 '보내기' 로 마을을 떠나는 것이 곧 끝이다).
+    ///
+    /// ⚠ 큐를 통째로 비우지 않는다
+    ///   던전은 마을 위에 겹쳐 올라온 뒤 마을을 숨긴다. 그 사이 던전 안내가 먼저 예약됐을 수 있다.
     /// </summary>
-    void HandleVillageHidden()
+    void HandleVillageHidden() => StopScoped(VillageTours);
+
+    static readonly TutorialId[] VillageTours = { TutorialId.SoulFirstTrip, TutorialId.SoulReturnTour, TutorialId.SoulQuestTour, TutorialId.SoulGuildTour, TutorialId.SoulVillageTour, TutorialId.SoulWaveTour, TutorialId.SoulFlagTour };
+
+    /// <summary>
+    /// 던전 화면이 떴다 — 처음 내려간 용병단(아직 원정 기록이 없다)이면 던전 안내.
+    /// 마을에서 보낸 평범한 원정만 (웨이브 · 토너먼트 · 보스 훈련소는 아니다).
+    /// </summary>
+    void HandleDungeonShown()
     {
-        CancelQueued(TutorialId.SoulFirstTrip);
-        if (Current != null && Current.Id == TutorialId.SoulFirstTrip) Abort();
+        var hud = SoulMercenaries.SoulHudView.Current;
+        var campaign = SoulMercenaries.SoulCampaign.Current;
+        if (hud == null || campaign == null || !hud.PlainTrip) return;
+        if (campaign.Reports.Count > 0) { MarkDone(TutorialId.SoulDungeonTour); return; }
+        Enqueue(TutorialId.SoulDungeonTour);
+    }
+
+    /// <summary>창단 화면 — 튜토리얼을 고른 용병단이면 창단 안내 (아니오를 골랐으면 이미 본 것으로 적혀 있다).</summary>
+    void HandleFoundingOpened() => Enqueue(TutorialId.SoulFounding);
+
+    /// <summary>난이도 선택 — 튜토리얼을 고른 직후 (아니오 · 이미 본 사람은 완료로 적혀 있어 거른다).</summary>
+    void HandleDifficultyOpened() => Enqueue(TutorialId.SoulDifficulty);
+
+    void HandleDungeonHidden() => StopScoped(new[] { TutorialId.SoulDungeonTour });
+
+    /// <summary>건물 화면이 열렸다 — 처음이면 그 건물 안내 (지어진 건물만: 빈 터에는 설명할 화면이 없다).</summary>
+    void HandleBuildingOpened(SoulMercenaries.SoulBuildingKind kind)
+    {
+        var campaign = SoulMercenaries.SoulCampaign.Current;
+        var id = SoulBuildingTour.IdOf(kind);
+        if (campaign == null || id == TutorialId.None || campaign.Level(kind) <= 0) return;
+        Enqueue(id);
+    }
+
+    /// <summary>예약에서 빼고, 재생 중이면 중단한다 (다른 예약은 그대로 둔다).</summary>
+    void StopScoped(TutorialId[] ids)
+    {
+        foreach (var id in ids) CancelQueued(id);
+        if (Current != null && Array.IndexOf(ids, Current.Id) >= 0) Stop(complete: Current.CompleteOnAbort);
+    }
+
+    void MarkDone(TutorialId id)
+    {
+        var data = Data;
+        if (data == null || data.IsCompleted(id)) return;
+        data.MarkCompleted(id);
+        UserDataManager.Instance?.RequestSave();
     }
 
     // ── 예약 큐 ──────────────────────────────────────────────
@@ -162,7 +286,7 @@ public class TutorialManager : Singleton<TutorialManager>
     //    TryPlay 가 완료 기록을 보고 거르므로, 두 번째 승리부터는
     //    아무것도 재생되지 않고 큐만 비워진다.
 
-    readonly Queue<TutorialId> _queue = new();
+    readonly List<TutorialId> _queue = new();
     Coroutine _pump;
 
     /// <summary>
@@ -175,7 +299,7 @@ public class TutorialManager : Singleton<TutorialManager>
     public void Enqueue(params TutorialId[] ids)
     {
         foreach (var id in ids)
-            if (!_queue.Contains(id)) _queue.Enqueue(id);
+            if (!_queue.Contains(id) && (Current == null || Current.Id != id)) _queue.Add(id);
         PumpQueue();
     }
 
@@ -185,12 +309,7 @@ public class TutorialManager : Singleton<TutorialManager>
     /// </summary>
     public void CancelQueued(TutorialId id)
     {
-        if (!_queue.Contains(id)) return;
-
-        var kept = new List<TutorialId>(_queue);
-        kept.RemoveAll(q => q == id);
-        _queue.Clear();
-        foreach (var q in kept) _queue.Enqueue(q);
+        _queue.RemoveAll(q => q == id);
     }
 
     void PumpQueue()
@@ -216,14 +335,21 @@ public class TutorialManager : Singleton<TutorialManager>
     {
         while (_queue.Count > 0)
         {
-            if (IsPlaying || !CanStartNow(_queue.Peek()))
+            if (!IsPlaying)
             {
-                yield return null;   // timeScale 0 이어도 프레임마다 돈다
-                continue;
+                // ⚠ 앞엣것이 아직 못 뜬다고 뒤엣것까지 세워 두지 않는다
+                //   길드 안내가 '마을이 조용해질 때' 를 기다리는 동안 상점을 열면 상점 안내는 지금 떠야 한다.
+                //   앞에서부터 보고, 전제가 사라진 것(Expired)은 버리고, 처음으로 뜰 수 있는 것을 띄운다.
+                _queue.RemoveAll(id => _scenarios.TryGetValue(id, out var s) && s.Expired);
+                int ready = _queue.FindIndex(CanStartNow);
+                if (ready >= 0)
+                {
+                    var id = _queue[ready];
+                    _queue.RemoveAt(ready);
+                    TryPlay(id);
+                }
             }
-
-            TryPlay(_queue.Dequeue());
-            yield return null;
+            yield return null;   // timeScale 0 이어도 프레임마다 돈다
         }
         _pump = null;
     }
@@ -235,9 +361,10 @@ public class TutorialManager : Singleton<TutorialManager>
     bool CanStartNow(TutorialId id)
     {
         if (!_scenarios.TryGetValue(id, out var scenario)) return true;
+        if (!scenario.Ready) return false;
 
         var pm = PopupManager.Instance;
-        if (pm == null || !pm.HasAnyOpen) return true;
+        if (pm == null || !pm.HasAnyOpen) return scenario.StagePopup == PopupType.None;
 
         // 자기 무대 팝업 하나만 떠 있는 경우만 예외 (승리 팝업 위의 BattleResult 등)
         return scenario.StagePopup != PopupType.None
@@ -250,8 +377,20 @@ public class TutorialManager : Singleton<TutorialManager>
     /// </summary>
     void RegisterDefaults()
     {
-        // 강제 진행 — 마을의 첫 출정
+        // 강제 진행 — 첫 순환: 마을의 첫 출정 → 던전 → 첫 귀환의 의뢰 → 길드
+        Register(new SoulDifficultyTour());
+        Register(new SoulFoundingTour());
         Register(new SoulFirstTripTutorial());
+        Register(new SoulDungeonTour());
+        Register(new SoulQuestTour());
+        Register(new SoulReturnTour());
+        Register(new SoulGuildTour());
+        Register(new SoulVillageTour());
+        Register(new SoulWaveTour());
+        Register(new SoulFlagTour());
+
+        // 건물 안내 — 처음 열 때 한 번, 그 뒤로는 i 버튼
+        foreach (var tour in SoulBuildingTour.All()) Register(tour);
     }
 
     public void Register(TutorialScenario scenario)
@@ -297,7 +436,10 @@ public class TutorialManager : Singleton<TutorialManager>
         if (IsPlaying) return false;
         if (!_scenarios.TryGetValue(id, out var scenario)) return false;
 
-        StartScenario(scenario, 0, recordProgress: id.IsForced());
+        // ⚠ 이미 본 안내를 다시 볼 때는 기록하지 않는다
+        //   기록하면 '보는 중' 자리를 차지해, 앱이 꺼졌다 켜질 때 이어 볼 강제 안내의 자리를 덮는다.
+        CancelQueued(id);
+        StartScenario(scenario, 0, recordProgress: id.IsForced() && Data != null && !Data.IsCompleted(id), replay: true);
         return true;
     }
 
@@ -321,7 +463,7 @@ public class TutorialManager : Singleton<TutorialManager>
         // ⚠ 도움말을 건너뛴 것으로 강제 진행 큐까지 접지 않는다
         //   버튼은 이제 도움말(i 버튼)에만 붙는다. 그걸 닫았다고 아직 보지도 않은
         //   로비·장수 안내를 "봤다" 로 기록하면 영영 안 뜬다.
-        if (Current.Id.IsForced()) DropQueuedAsCompleted();
+        if (Current.SkipFoldsQueue) DropQueuedAsCompleted();
 
         Stop(complete: true);
     }
@@ -331,11 +473,9 @@ public class TutorialManager : Singleton<TutorialManager>
         if (_queue.Count == 0) return;
 
         var data = Data;
-        while (_queue.Count > 0)
-        {
-            var id = _queue.Dequeue();
+        foreach (var id in _queue)
             if (id.IsForced()) data?.MarkCompleted(id);
-        }
+        _queue.Clear();
         UserDataManager.Instance?.RequestSave();
     }
 
@@ -358,10 +498,11 @@ public class TutorialManager : Singleton<TutorialManager>
 
     bool _recordProgress;
 
-    void StartScenario(TutorialScenario scenario, int startStep, bool recordProgress = true)
+    void StartScenario(TutorialScenario scenario, int startStep, bool recordProgress = true, bool replay = false)
     {
         Current         = scenario;
         _recordProgress = recordProgress;
+        scenario.Replaying = replay;
         scenario.Rewind(startStep);
 
         if (_recordProgress)
@@ -381,7 +522,7 @@ public class TutorialManager : Singleton<TutorialManager>
         //   건너뛰기에 가려 보이지 않았다.
         //   도움말(i 버튼)로 다시 볼 때만 남긴다 — 그쪽은 스스로 연 화면이라
         //   빠져나갈 문이 필요하다.
-        _overlay.SetSkipVisible(!scenario.Id.IsForced());
+        _overlay.SetSkipVisible(scenario.Skippable);
         _overlay.ShowBlockOnly();
 
         OnStarted?.Invoke(scenario.Id);
@@ -480,7 +621,8 @@ public class TutorialManager : Singleton<TutorialManager>
                 break;
 
             case TutorialAdvance.Condition:
-                yield return WaitCondition(step.WaitUntil);
+                // (직접 해 보는 스텝은 제 시간을 쓴다 — 적을 찾아 걷는 데는 1분이 모자랄 수 있다)
+                yield return WaitCondition(step.WaitUntil, step.PassInput ? step.Duration : 60f, quiet: step.PassInput); // (직접 해 보는 스텝은 시간이 다 되면 넘어가는 것이 정상이다)
                 break;
 
             case TutorialAdvance.Timed:
@@ -558,6 +700,11 @@ public class TutorialManager : Singleton<TutorialManager>
             Time.timeScale = restore;
         }
 
+        // ⚠ timeScale 만으로는 던전이 안 멈춘다
+        //   용병단의 시계와 원정은 unscaledDeltaTime 으로 흐른다 (SoulExpeditionRunner — 배속을 따로 곱한다).
+        //   읽는 동안 전투가 굴러가지 않게 그쪽도 붙잡는다.
+        SoulMercenaries.SoulExpeditionRunner.Held = on;
+
         _paused = on;
     }
 
@@ -595,15 +742,15 @@ public class TutorialManager : Singleton<TutorialManager>
         void Mark() => clicked = true;
     }
 
-    static IEnumerator WaitCondition(Func<bool> condition)
+    static IEnumerator WaitCondition(Func<bool> condition, float timeout = 60f, bool quiet = false)
     {
         if (condition == null) yield break;
-        float end = Time.realtimeSinceStartup + 60f;
+        float end = Time.realtimeSinceStartup + timeout;
         while (!condition())
         {
             if (Time.realtimeSinceStartup > end)
             {
-                Debug.LogWarning("[Tutorial] 조건 대기 시간 초과 — 다음 스텝으로 넘어갑니다.");
+                if (!quiet) Debug.LogWarning("[Tutorial] 조건 대기 시간 초과 — 다음 스텝으로 넘어갑니다.");
                 yield break;
             }
             yield return null;

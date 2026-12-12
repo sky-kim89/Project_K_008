@@ -118,6 +118,7 @@ namespace SoulMercenaries
             }
             var boost = owner.Boost(skill);
             owner.SkillCooldowns[Id(skill)] = skill.Cooldown * (1 - Mathf.Clamp(owner.Stats.Total(StatType.SkillCooldownReduce), 0, .6f)) * boost.CooldownScale;
+            if (skill.Cooldown > 0 && SoulCareer.QuickRecast(owner, echoRoll)) owner.SkillCooldowns[Id(skill)] = 0; // 전술가 마스터
             owner.Cooldown = ActionTime(skill) / (SoulCombat.ActionSpeed(owner) * boost.SpeedScale);
             if (skill.HpCost > 0) owner.Hp = Mathf.Max(1, owner.Hp * (1 - skill.HpCost)); // 희생, 악마의 계약: paid in blood
             return true;
@@ -295,10 +296,19 @@ namespace SoulMercenaries
         public static float ActionSpeed(SoulCombatant actor)
             => Mathf.Clamp(actor.Stats.Total(StatType.ActionSpeed), .5f, 2f) * (actor.Has(SoulStatus.Chill) ? ChillSlow : 1f) * Tempo(actor);
 
-        // 보스 템포 (BattleSettingsData.BossTempo, a difficulty setting): a boss's attacks, skills and patterns all run at
-        // this rate — .9 a relaxed boss, 1.1 a quick one. Everyone else, and anyone's movement or statuses, at 1.
+        // 보스 템포 — 개발자가 정해서 출시하는 밸런스 값 (플레이어 설정 아님). 보스의 기본 공격·스킬·패턴(예고·공격·회복·
+        // 패턴 사이 휴식)이 모두 이 배율로 진행된다: .9 = 느긋, 1.1 = 빠름. 이동 속도·상태이상 시간, 보스 아닌 쪽은 1.
+        // 난이도마다 일부러 더 빠르다 (BossTempoFor: 보통 1 · 어려움 1.05 · 극한 1.1). BossTempo 는 그 위에 곱하는 기준값.
+        // 출시 값은 여기 숫자를 고친다. 에디터에서는 치트 창(던전 탭) 슬라이더로 잠깐 바꿔 볼 수 있다 (저장 안 됨).
+        public static float BossTempo = 1f;
+        public const float MinBossTempo = .5f, MaxBossTempo = 1.5f;
+
+        public static float BossTempoFor(SoulDifficulty difficulty)
+            => difficulty == SoulDifficulty.Extreme ? 1.1f : difficulty == SoulDifficulty.Hard ? 1.05f : 1f;
+
         public static float Tempo(SoulCombatant actor)
-            => actor is SoulMonster { Data: { Guardian: true } } ? BattleSettingsData.BossTempo : 1f;
+            => actor is SoulMonster { Data: { Guardian: true } }
+                ? Mathf.Clamp(BossTempo * BossTempoFor(SoulCampaign.Current?.Difficulty ?? SoulDifficulty.Normal), MinBossTempo, MaxBossTempo) : 1f;
 
         public static float MoveSpeed(SoulCombatant actor)
             => actor.Stats.Total(StatType.MoveSpeed) * (actor.Has(SoulStatus.Chill) ? ChillSlow : 1f);
@@ -347,8 +357,11 @@ namespace SoulMercenaries
                 * (1 + Mathf.Max(0, actor.Stats.Total(StatType.ManaRegenRate))) * dt); // 명상: faster, always
             actor.Stamina = Mathf.Min(actor.Stats.Total(StatType.MaxStamina), actor.Stamina + actor.Stats.Total(StatType.StaminaRegen) * actor.StaminaRegenScale * dt);
             actor.TickTimedBuffs(dt);
-            var ids = new List<string>(actor.SkillCooldowns.Keys);
-            foreach (string id in ids) actor.SkillCooldowns[id] = Mathf.Max(0, actor.SkillCooldowns[id] - dt);
+            if (actor.SkillCooldowns.Count > 0)
+            {
+                cooldownKeys.Clear(); cooldownKeys.AddRange(actor.SkillCooldowns.Keys);
+                foreach (string id in cooldownKeys) actor.SkillCooldowns[id] = Mathf.Max(0, actor.SkillCooldowns[id] - dt);
+            }
 
             if (actor.ImbueRemaining > 0) actor.ImbueRemaining = Mathf.Max(0, actor.ImbueRemaining - dt);
             if (actor.FollowupRemaining > 0) actor.FollowupRemaining = Mathf.Max(0, actor.FollowupRemaining - dt);
@@ -358,6 +371,7 @@ namespace SoulMercenaries
                 float dps = status.DamagePerSecond * status.Stacks;
                 if (status.Kind == SoulStatus.Poison) dps += actor.Stats.Total(StatType.MaxHp) * PoisonShare(status.Grade);
                 else if (IsDamageOverTime(status.Kind)) dps *= DotScale(status.Grade);
+                dps *= 1 - DamageMath.ReductionRate(actor.Stats.Total(StatType.Armor)); // 방어력: every kind of damage
                 if (dps > 0)
                 {
                     SoulMeter.Hurt(status.By, actor, dps * dt, status.Source ?? StatusName(status.Kind));
@@ -370,10 +384,17 @@ namespace SoulMercenaries
                 actor.Statuses.RemoveAt(i);
                 if (IsControl(status.Kind)) actor.StatusImmunity[status.Kind] = ControlImmunity;
             }
-            var immune = new List<SoulStatus>(actor.StatusImmunity.Keys);
-            foreach (var kind in immune) actor.StatusImmunity[kind] = Mathf.Max(0, actor.StatusImmunity[kind] - dt);
+            if (actor.StatusImmunity.Count > 0)
+            {
+                immunityKeys.Clear(); immunityKeys.AddRange(actor.StatusImmunity.Keys);
+                foreach (var kind in immunityKeys) actor.StatusImmunity[kind] = Mathf.Max(0, actor.StatusImmunity[kind] - dt);
+            }
             RefreshStatusEffects(actor);
         }
+
+        // TickResources runs for every unit every tick: the keys go through these instead of a new list each time.
+        static readonly List<string> cooldownKeys = new List<string>();
+        static readonly List<SoulStatus> immunityKeys = new List<SoulStatus>();
 
         // 전투 통계: what a timed buff's HP 재생 healed goes to whoever laid it (재생의 서약, 숲의 숨결, a scroll); the
         // unit's own regeneration is not counted.
@@ -428,17 +449,29 @@ namespace SoulMercenaries
 
         // Status stat changes live on one timed-buff layer ("status"), recomputed only when a status, its grade
         // or its poison stage changes — so they survive stat rebuilds like any timed buff.
+        static readonly System.Text.StringBuilder signatureBuilder = new System.Text.StringBuilder();
+
+        static bool Same(System.Text.StringBuilder built, string text)
+        {
+            if (text == null || built.Length != text.Length) return false;
+            for (int i = 0; i < text.Length; i++) if (built[i] != text[i]) return false;
+            return true;
+        }
+
         public static void RefreshStatusEffects(SoulCombatant unit)
         {
-            var key = new System.Text.StringBuilder();
+            // nothing on it and nothing was: no work (most units, most ticks)
+            if (unit.Statuses.Count == 0 && unit.StatusSignature == "") return;
+            var key = signatureBuilder;
+            key.Clear();
             foreach (var status in unit.Statuses)
             {
                 key.Append((int)status.Kind).Append(':').Append(status.Grade);
                 if (status.Kind == SoulStatus.Poison) key.Append(status.Elapsed >= PoisonWitherAfter ? 'w' : status.Elapsed >= PoisonWeakenAfter ? 'k' : '-');
                 key.Append('|');
             }
+            if (Same(key, unit.StatusSignature)) return; // (compared in place: no string a tick)
             string signature = key.ToString();
-            if (signature == unit.StatusSignature) return;
             unit.StatusSignature = signature;
             var totals = new Dictionary<StatType, float>();
             foreach (var status in unit.Statuses)
@@ -567,7 +600,7 @@ namespace SoulMercenaries
                         Pay(target, pattern);
                         guard = Mathf.Clamp01(pattern.GuardMultiplier);
                         guardedBy = pattern;
-                        float counter = Mathf.Max(1, pattern.Damage.Evaluate(target.Stats.Combat) - attacker.Stats.Total(StatType.Armor) * .5f);
+                        float counter = DamageMath.AfterArmor(pattern.Damage.Evaluate(target.Stats.Combat), attacker.Stats.Total(StatType.Armor) * .5f);
                         SoulMeter.Hurt(target, attacker, counter, pattern.Id);
                         result.Countered = true;
                         result.CounterDamage = counter;
@@ -589,6 +622,8 @@ namespace SoulMercenaries
             // 약점 사격·산산조각: a foe already under a status (burning, frozen, slowed …) is hit harder — not by the status's own ticking
             float afflicted = attacker.Stats.Total(StatType.AfflictedDamage);
             if (afflicted > 0 && hit.School != SoulDamageSchool.Other && target.Statuses.Count > 0) raw *= 1 + afflicted;
+            // 선봉장 (경력 재능): the party hits harder, more once a comrade has fallen this fight
+            raw *= SoulCareer.DamageScale(attacker);
             // 치명타 (blows and spells, not a status's ticking)
             float crit = Mathf.Clamp01(attacker.Stats.Total(StatType.CritChance) + hit.CritBonus);
             if (crit > 0 && hit.School != SoulDamageSchool.Other && random.NextDouble() < crit)
@@ -598,13 +633,11 @@ namespace SoulMercenaries
                 float frenzy = attacker.Stats.Total(StatType.CritFrenzy);
                 if (frenzy > 0) attacker.AddTimedBuff(CritFrenzyKey, new[] { new SoulStatBonus { Stat = StatType.CritChance, Value = frenzy } }, CritFrenzyTime);
             }
+            // 방어력: every kind of damage (user 2026-12-12), as a score (DamageMath.ReductionRate); then the school's own 내성
+            float ignore = Mathf.Clamp01(Mathf.Max(hit.ArmorIgnore, attacker.Stats.Total(StatType.ArmorShred))); // 파쇄의
+            raw = DamageMath.AfterArmor(raw, target.Stats.Total(StatType.Armor) * (1 - ignore) - hit.Pierce);
             float resist;
-            if (hit.School == SoulDamageSchool.Physical)
-            {
-                float ignore = Mathf.Clamp01(Mathf.Max(hit.ArmorIgnore, attacker.Stats.Total(StatType.ArmorShred))); // 파쇄의
-                raw = Mathf.Max(1, raw - Mathf.Max(0, target.Stats.Total(StatType.Armor) * (1 - ignore) - hit.Pierce));
-                resist = target.Stats.Total(StatType.PhysicalResist);
-            }
+            if (hit.School == SoulDamageSchool.Physical) resist = target.Stats.Total(StatType.PhysicalResist);
             else if (hit.School == SoulDamageSchool.Magic) resist = target.Stats.Total(StatType.MagicResist);
             else resist = StatusResist(target, hit.Kind);
             result.Source = hit.Source;
@@ -681,8 +714,8 @@ namespace SoulMercenaries
                 float taken = Mathf.Min(damage, target.Barrier);
                 target.Barrier -= taken;
                 damage -= taken;
-                // 전투 통계: what the barrier soaked counts as its caster's healing (힐)
-                SoulMeter.Record(SoulEventKind.Heal, target.BarrierBy ?? target, target, taken, target.BarrierSource ?? "신성한 방패");
+                // 전투 통계: what the barrier soaked is damage its caster kept off (탱, user 2026-12-13; was 힐)
+                SoulMeter.Record(SoulEventKind.Prevent, target.BarrierBy ?? target, target, taken, target.BarrierSource ?? "신성한 방패");
             }
             float shield = Mathf.Clamp(target.Stats.Total(StatType.ManaShield), 0, MaxManaShield);
             if (shield > 0 && target.Mp > 0)
@@ -766,6 +799,7 @@ namespace SoulMercenaries
         // 거부의 (special option): once a floor, a mercenary felled by a blow keeps 1 HP instead.
         public static void Defy(SoulCombatant unit)
         {
+            if (unit is SoulMercenary tended) SoulCareer.AfterBlow(tended); // 백전노장 · 군의관 마스터
             if (unit.Alive || !(unit is SoulMercenary hero) || hero.DefyUsed || hero.Stats.Total(StatType.DeathDefy) <= 0) return;
             hero.DefyUsed = true;
             hero.Hp = 1;
@@ -775,7 +809,7 @@ namespace SoulMercenaries
         }
 
         // Tired mercenaries pay more for every pattern (SoulFatigue).
-        public static float FatigueCostScale(SoulCombatant unit) => unit is SoulMercenary hero ? SoulFatigue.CostScale(hero.Fatigue) : 1f;
+        public static float FatigueCostScale(SoulCombatant unit) => unit is SoulMercenary hero ? 1 + (SoulFatigue.CostScale(hero.Fatigue) - 1) * SoulCareer.FatigueEase(hero) : 1f;
 
         public const float ExecuteThreshold = .35f;
         public const string CritFrenzyKey = "trait_crit_frenzy";
@@ -939,7 +973,7 @@ namespace SoulMercenaries
                 if (passive.Stamina > 0) owner.Stamina = Mathf.Min(owner.Stats.Total(StatType.MaxStamina), owner.Stamina + passive.Stamina * scale);
                 float damage = passive.Damage.Evaluate(owner.Stats.Combat) * scale;
                 if (damage > 0 && target != null && target.Alive)
-                    SoulMeter.Hurt(owner, target, damage, passive.SkillName);
+                    SoulMeter.Hurt(owner, target, DamageMath.AfterArmor(damage, target.Stats.Total(StatType.Armor)), passive.SkillName);
             }
         }
     }

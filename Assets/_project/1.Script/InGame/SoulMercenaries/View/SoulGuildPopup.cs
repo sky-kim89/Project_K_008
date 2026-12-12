@@ -28,6 +28,7 @@ namespace SoulMercenaries
 
         protected override void OnBeforeOpen() { base.OnBeforeOpen(); partyOrder.Clear(); }
         protected override void TabChosen(int index) { if (index == 0) partyOrder.Clear(); }
+        protected override bool TabDot(int index) => index == 3 && AnyRaisable();
 
         List<SoulMercenary> InPartyOrder()
         {
@@ -72,6 +73,7 @@ namespace SoulMercenaries
             SoulUi.Place(center, Vector2.zero, Vector2.one, new Vector2(RailWidth + Gap, 0), Vector2.zero);
             var bar = SoulUi.Framed("PartyBar", center, SoulKit.CardBg, SoulUi.Accent, 3);
             SoulUi.Place(bar, new Vector2(0, 1), Vector2.one, new Vector2(0, -PartyBarHeight), Vector2.zero);
+            SoulTutorialTargets.Mark("guild.party.bar", bar);
             var order = InPartyOrder();
             var hero = Picked(order);
             PartyEditor(bar, party);
@@ -81,6 +83,7 @@ namespace SoulMercenaries
             SoulUi.Place(divider.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(8, -PartyBarHeight - DividerGap / 2 - 1), new Vector2(-8, -PartyBarHeight - DividerGap / 2 + 1));
             var rosterArea = SoulUi.Rect("Roster", center);
             SoulUi.Place(rosterArea, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PartyBarHeight - DividerGap));
+            SoulTutorialTargets.Mark("guild.party.roster", rosterArea);
             var main = SoulKit.Scroll(rosterArea);
             var head = SoulKit.Section(main, "용병", $"{Campaign.HeadCount}/{Campaign.RosterLimit}");
             var filters = new[] { "전체", "미편성" };
@@ -123,7 +126,7 @@ namespace SoulMercenaries
 
             var mainStats = SoulKit.FitGrid(side, 220, 72, 8, 3);
             foreach (var stat in SoulSheetKit.MainStats) SoulSheetKit.StatTile(mainStats, hero, stat, rules);
-            var keys = SoulKit.FitGrid(side, 220, 40, 6, 3);
+            var keys = SoulKit.FitGrid(side, 220, 46, 6, 3); // room for a name on two lines
             foreach (var stat in PartyKeyStats) SoulSheetKit.StatRow(keys, hero, stat, rules);
             SoulSheetKit.Abilities(side, hero, rules, null);
         }
@@ -150,10 +153,16 @@ namespace SoulMercenaries
             var name = SoulUi.Text(top, party.Name, 32, SoulUi.Accent);
             name.fontStyle = FontStyles.Bold;
             name.textWrappingMode = TextWrappingModes.NoWrap;
-            SoulUi.Layout(name.gameObject, -1, -1);
+            // its width as shown ("Groupe 1" is wider than 파티 1): the line after it starts past it, not under it
+            SoulUi.Layout(name.gameObject, Mathf.Ceil(name.GetPreferredValues(SoulUi.Shown(name.text)).x) + 4, -1);
             string state = Campaign.IsAway(party) ? SoulUi.Colored("원정 중", SoulUi.Accent) : $"{party.TargetFloor}층 · {SoulParty.ModeName(party.TargetMode)}";
             var info = SoulUi.Text(top, $"{party.Members.Count}/{Campaign.PartySize}   ·   전투력 {party.Power}   ·   {state}", 22, SoulUi.SubText);
-            info.textWrappingMode = TextWrappingModes.NoWrap;
+            SoulUi.FitLine(info, 14); // smaller before "…" when translated
+            // a long translation folds onto a second line instead of ending in "…"
+            info.textWrappingMode = TextWrappingModes.Normal;
+            info.maxVisibleLines = 2;
+            info.lineSpacing = -20;
+            info.fontSizeMin = 13;
             info.overflowMode = TextOverflowModes.Ellipsis;
             SoulUi.Layout(info.gameObject, -1, -1, 1);
             // the picked one in or out, then 파티 설정 (both a little shorter than the row, not filling it)
@@ -161,6 +170,7 @@ namespace SoulMercenaries
             if (hero != null) PartyAction(top, hero, party);
             var settings = SoulUi.Button(top, "파티 설정", SoulUi.TabInactive, () => SoulPartyPopup.Open(party), 20, SoulIconSet.Ui("gear"));
             ShortButton(settings, 180);
+            SoulTutorialTargets.Mark("guild.party.settings", (RectTransform)settings.transform);
 
             // all five seats, the same card as the list below: taken, free, or not open yet
             var seats = SoulUi.Rect("Seats", bar);
@@ -275,6 +285,7 @@ namespace SoulMercenaries
                 Tree(panel, (SoulPerkTree)t, node, Mathf.Min(width / trees, height));
             }
 
+            SoulTutorialTargets.Mark("guild.trees", main);
             // 배우기 / 강화 pinned under the panel's scroll, as in 서고 · 영혼 제단 · 훈련소
             var wallet = SoulUi.Rect("Wallet", sideArea);
             SoulUi.Place(wallet, new Vector2(0, 1), Vector2.one, new Vector2(0, -ManageHeadHeight), Vector2.zero);
@@ -284,6 +295,24 @@ namespace SoulMercenaries
             var side = SoulKit.Side(detail, 64, out var foot);
             if (pickedBuilding is SoulBuildingKind kind) BuildingDetail(side, foot, kind);
             else if (pickedPerk is SoulPerk perk) PerkDetail(side, foot, SoulCampaign.PerkDef(perk));
+        }
+
+        // Something in 길드 관리 that can be raised right now (the same nodes that carry a red dot).
+        bool AnyRaisable()
+        {
+            foreach (var def in SoulCampaign.PerkDefs)
+                if (PerkShown(def) && Campaign.PerkBlock(def.Perk) == null) return true;
+            foreach (var slot in SoulCampaign.BuildingSlots)
+                if (Campaign.InVillage(slot.kind) && (slot.kind != SoulBuildingKind.Alchemy || Campaign.AlchemyShown) && CanRaise(slot.kind)) return true;
+            return false;
+        }
+
+        bool PerkShown(SoulPerkDef def) => def.NeedLevels == null || def.Building != SoulBuildingKind.Alchemy || Campaign.AlchemyShown;
+
+        bool CanRaise(SoulBuildingKind kind)
+        {
+            int cost = Campaign.UpgradeCost(kind);
+            return cost >= 0 && Campaign.Gold >= cost && Campaign.UpgradeBlock(kind) == null;
         }
 
         void PickFirst()
@@ -341,15 +370,15 @@ namespace SoulMercenaries
                 return;
             }
             // (연금술 공방's nodes only once the workshop opens, as the building itself)
-            var defs = System.Array.FindAll(SoulCampaign.PerkDefs, d => d.Tree == tree && (d.NeedLevels == null || d.Building != SoulBuildingKind.Alchemy || Campaign.AlchemyShown));
+            var defs = System.Array.FindAll(SoulCampaign.PerkDefs, d => d.Tree == tree && PerkShown(d));
             int columns = SoulCampaign.ColumnsOf(tree);
             foreach (var def in defs)
                 if (def.Requires is SoulPerk need)
                 {
                     var above = SoulCampaign.PerkDef(need);
-                    TechLine(grid, Cell(above.Row, above.Column, columns), Cell(def.Row, def.Column, columns), node, Campaign.PerkLevel(need) >= above.MaxLevel ? look.glow : DimLine);
+                    TechLine(grid, Cell(above.Row, above.Column, columns), Cell(def.Row, def.Column, columns), node, Campaign.PerkLevel(need) >= SoulCampaign.FullRank(above) ? look.glow : DimLine);
                 }
-            foreach (var def in defs) Place(PerkTile(grid, def, node, look.glow), Cell(def.Row, def.Column, columns), node);
+            foreach (var def in defs) Place(SoulTutorialTargets.Mark("guild.perk." + def.Perk, PerkTile(grid, def, node, look.glow)), Cell(def.Row, def.Column, columns), node);
         }
 
         static readonly Color DimLine = new Color(.62f, .64f, .72f, 1f), LineEdge = new Color(0, 0, 0, .75f);
@@ -408,14 +437,15 @@ namespace SoulMercenaries
         RectTransform PerkTile(Transform parent, SoulPerkDef def, float size, Color glow)
         {
             int level = Campaign.PerkLevel(def.Perk);
-            bool maxed = level >= def.MaxLevel, chosen = pickedPerk == def.Perk;
+            bool maxed = level >= Campaign.PerkMax(def), chosen = pickedPerk == def.Perk;
             string block = Campaign.PerkBlock(def.Perk);
             bool open = !maxed && (block == null || block == SoulCampaign.GoldShort);
             Color border = chosen ? Color.white : maxed ? SoulUi.Accent : level > 0 ? SoulUi.Good : open ? glow : new Color(.26f, .27f, .33f);
             Color tint = level > 0 ? Color.white : open ? new Color(.62f, .64f, .7f) : new Color(.3f, .31f, .35f);
             var perk = def.Perk;
-            var tile = NodeFrame(parent, SoulIconSet.Get(def.Icon), size, border, chosen, tint, $"{level}/{def.MaxLevel}",
+            var tile = NodeFrame(parent, SoulIconSet.Get(def.Icon), size, border, chosen, tint, $"{level}/{Campaign.PerkMax(def)}",
                 maxed ? SoulUi.Accent : level > 0 ? SoulUi.Good : SoulUi.SubText, () => { pickedPerk = perk; pickedBuilding = null; Message = null; Refresh(); });
+            if (block == null) SoulKit.NoticeDot(tile, Mathf.Clamp(size * .26f, 16, 26));
             if (!Application.isMobilePlatform) SoulTooltip.Attach(tile, SoulIconSet.Get(def.Icon), def.Name, () => PerkLines(def));
             return tile;
         }
@@ -424,12 +454,13 @@ namespace SoulMercenaries
         RectTransform BuildingTile(Transform parent, SoulBuildingKind kind, float size, Color glow, bool locked = false)
         {
             var building = Campaign.Building(kind);
-            int level = Campaign.Level(kind), max = Campaign.MaxLevelOf(kind), cost = Campaign.UpgradeCost(kind);
-            bool can = cost >= 0 && Campaign.Gold >= cost && Campaign.UpgradeBlock(kind) == null, chosen = pickedBuilding == kind;
+            int level = Campaign.Level(kind), max = Campaign.MaxLevelOf(kind);
+            bool can = !locked && CanRaise(kind), chosen = pickedBuilding == kind;
             Color border = chosen ? Color.white : can ? glow : level >= max ? SoulUi.Accent : level > 0 ? SoulUi.Good : new Color(.26f, .27f, .33f);
             var tile = NodeFrame(parent, BuildingPicture(building, level), size, border, chosen, level > 0 ? Color.white : new Color(.45f, .45f, .5f),
                 locked ? "잠김" : level > 0 ? $"Lv.{level}" : "미건설", level >= max ? SoulUi.Accent : level > 0 ? Color.white : SoulUi.SubText,
                 () => { pickedBuilding = kind; pickedPerk = null; Message = null; Refresh(); }, 4);
+            if (can) SoulKit.NoticeDot(tile, Mathf.Clamp(size * .22f, 16, 26));
             if (!Application.isMobilePlatform) SoulTooltip.Attach(tile, BuildingPicture(building, level), building.Name, () => BuildingLines(kind));
             return tile;
         }
@@ -440,8 +471,8 @@ namespace SoulMercenaries
         // ── now and next: all a tooltip or the side panel says ──
 
         // (what it gives now, what the next rank gives — null when there is none)
-        static (string now, string next) NowNext(SoulPerkDef def, int level)
-            => (level > 0 ? def.Effects[level - 1] : null, level < def.MaxLevel ? def.Effects[level] : null);
+        (string now, string next) NowNext(SoulPerkDef def, int level)
+            => (level > 0 ? def.Effects[level - 1] : null, level < Campaign.PerkMax(def) ? def.Effects[level] : null);
 
         (string now, string next) NowNext(SoulBuildingKind kind)
         {
@@ -464,7 +495,7 @@ namespace SoulMercenaries
             int level = Campaign.PerkLevel(def.Perk);
             var (now, next) = NowNext(def, level);
             int cost = Campaign.NextPerkCost(def.Perk);
-            var lines = new List<SoulLine> { new SoulLine(SoulIconSet.Ui("gold"), "") { Price = cost >= 0 ? $"{cost}" : "", Times = $"{level}/{def.MaxLevel}" } };
+            var lines = new List<SoulLine> { new SoulLine(SoulIconSet.Ui("gold"), "") { Price = cost >= 0 ? $"{cost}" : "", Times = $"{level}/{Campaign.PerkMax(def)}" } };
             lines.AddRange(NowNextLines(now, next, "다음"));
             string block = Campaign.PerkBlock(def.Perk);
             if (block != null && next != null && block != SoulCampaign.GoldShort) lines.Add(new SoulLine(null, SoulUi.Colored(block, SoulUi.Bad)));
@@ -505,10 +536,10 @@ namespace SoulMercenaries
         void PerkDetail(Transform side, Transform foot, SoulPerkDef def)
         {
             int level = Campaign.PerkLevel(def.Perk);
-            bool maxed = level >= def.MaxLevel;
+            bool maxed = level >= Campaign.PerkMax(def);
             var look = TreeLooks[(int)def.Tree];
             DetailHead(side, SoulIconSet.Get(def.Icon), 8, level > 0 ? SoulUi.Accent : look.border, def.Name,
-                SoulUi.Colored(SoulCampaign.TreeNames[(int)def.Tree], look.glow), $"{level}/{def.MaxLevel}", maxed ? SoulUi.Accent : level > 0 ? SoulUi.Good : SoulUi.SubText);
+                SoulUi.Colored(SoulCampaign.TreeNames[(int)def.Tree], look.glow), $"{level}/{Campaign.PerkMax(def)}", maxed ? SoulUi.Accent : level > 0 ? SoulUi.Good : SoulUi.SubText);
             var (now, next) = NowNext(def, level);
             NowNextRows(side, now, next, "다음");
             string block = Campaign.PerkBlock(def.Perk);
@@ -521,6 +552,7 @@ namespace SoulMercenaries
                     () => { Message = Campaign.BuyPerk(perk) ? null : Campaign.PerkBlock(perk); Refresh(); }, 24, out _, out _, out _);
             buy.interactable = block == null;
             SoulUi.Layout(buy.gameObject, -1, 64, 1);
+            SoulTutorialTargets.Mark("guild.buy." + perk, buy); // (the picked node's: the tutorial waits for 파티 정원's)
         }
 
         void BuildingDetail(Transform side, Transform foot, SoulBuildingKind kind)
@@ -698,6 +730,7 @@ namespace SoulMercenaries
             var area = SoulUi.Rect("Candidates", body);
             SoulUi.Place(area, Vector2.zero, new Vector2(0, 1), Vector2.zero, new Vector2(HireListWidth, -HireBar - 8));
             var cards = SoulKit.FitGrid(SoulKit.Scroll(area), 600, CandidateHeight, 12, 1);
+            SoulTutorialTargets.Mark("guild.hire.list", area);
             foreach (var (offer, tags) in TaggedOffers()) CandidateRow(cards, offer, tags);
 
             var pane = SoulUi.Framed("Sheet", body, SoulKit.CardBg, SoulUi.PanelBorder, 2);
@@ -762,6 +795,10 @@ namespace SoulMercenaries
             foreach (var hero in Campaign.Roster) jobs.Add(hero.Job);
             foreach (var trip in Campaign.Away) foreach (var hero in trip.Party) jobs.Add(hero.Job);
             foreach (var offer in offers) if (!jobs.Contains(offer.Preview(Campaign.Rules).Job)) tags[offer].Add(("새 직업", NewJobTag));
+            // 경력 용병: its career talent by name
+            foreach (var offer in offers) if (offer.Career != null) tags[offer].Add((offer.Career.Name, SoulDescribe.TalentColor(SoulTalentKind.Career)));
+            // 숨은 재능: the talent its job never has, by name
+            foreach (var offer in offers) if (offer.Hidden != null) tags[offer].Add((offer.Hidden.Name, SoulDescribe.TalentColor(offer.Hidden.Kind)));
 
             var shown = new List<(SoulHireOffer offer, List<(string text, Color color)> tags)>();
             foreach (var offer in picks) shown.Add((offer, tags[offer]));
@@ -778,7 +815,7 @@ namespace SoulMercenaries
             label.fontSize = 20;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Stretch(label.rectTransform);
-            SoulUi.Layout(pill.gameObject, label.GetPreferredValues(label.text).x + 24, 32);
+            SoulUi.Layout(pill.gameObject, label.GetPreferredValues(SoulUi.Shown(label.text)).x + 24, 32);
         }
 
         // A candidate on its own line, like a shop's goods: portrait | the name and its tags, race · job · level, the six
@@ -869,7 +906,9 @@ namespace SoulMercenaries
             foreach (var (text, color) in lines)
             {
                 var line = SoulUi.Text(texts, text, 22, color);
-                SoulUi.FitLine(line, 22);
+                // the grades line runs long translated ("Blessures … · Fatigue … · Croissance …"): it shrinks to fit
+                //   rather than ending in "…" ("…" stays the last resort)
+                SoulUi.FitLine(line, 14);
                 line.overflowMode = TextOverflowModes.Ellipsis;
             }
 
@@ -880,6 +919,7 @@ namespace SoulMercenaries
             var hire = SoulUi.Button(inner, null, blocked ? SoulUi.TabInactive : HireColor,
                 () => Confirm("hire", $"정말 고용하시겠습니까?\n<size=24>{shown} · {offer.Price:N0} 금화</size>", () => Message = Campaign.Hire(offer) ? null : "고용할 수 없습니다"), 26);
             hire.interactable = !blocked;
+            SoulTutorialTargets.Mark("guild.hire.button", hire);
             var stack = SoulUi.Rect("Stack", hire.transform.Find("Content"));
             SoulUi.Vertical(stack.gameObject, 0, 0, false).childAlignment = TextAnchor.MiddleCenter;
             var word = SoulUi.Text(stack, "<b>고용</b>", 30, Color.white, TextAlignmentOptions.Center);

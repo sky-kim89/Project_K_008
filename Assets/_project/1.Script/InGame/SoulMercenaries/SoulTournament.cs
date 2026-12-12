@@ -294,6 +294,8 @@ namespace SoulMercenaries
                 RestoreAll(copy);
                 copies.Add(copy);
             }
+            SoulCareer.Apply(copies, Rules); // 경력 재능 work in the arena too
+            foreach (var copy in copies) RestoreAll(copy);
             return copies;
         }
 

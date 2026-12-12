@@ -8,14 +8,18 @@ namespace SoulMercenaries
     {
         // ── 강화 (무기고) ────────────────────────────────────────
         // A piece at home (kept or worn by a mercenary at home) goes up a level for gold: its base options grow, more
-        // the higher it goes (SoulItem.PlusScale). The armoury's level is how far it goes (+3 a level, +9 at the top). A try may fail —
-        // the gold is gone, the piece stays as it was (never breaks). Dearer by grade, and steeply by the level it is going for:
-        // 50 × grade × 1, 3, 6, 12, 22, 40, 70, 120, 200 (a 3등급 piece: 150 for +1 … 30,000 for +9).
-        public const int MaxPlus = 9, PlusPerStorageLevel = 3, PlusCostBase = 50;
-        static readonly float[] PlusChances = { 1f, .9f, .8f, .7f, .6f, .5f, .4f, .3f, .25f };
-        static readonly int[] PlusCostSteps = { 1, 3, 6, 12, 22, 40, 70, 120, 200 };
+        // the higher it goes (SoulItem.PlusScale). The armoury's level is how far it goes (user 2026-12-10: none at Lv.1,
+        // +5 at Lv.2, +10 at Lv.3). A try may fail — the gold is gone, the piece stays as it was (never breaks). Dearer by
+        // grade, and steeply by the level it is going for: 50 × grade × 1, 3, 6, 12, 22, 40, 70, 120, 200, 320
+        // (a 3등급 piece: 150 for +1 … 48,000 for +10).
+        public const int MaxPlus = 10, PlusCostBase = 50;
+        static readonly float[] PlusChances = { 1f, .9f, .8f, .7f, .6f, .5f, .4f, .3f, .25f, .2f };
+        static readonly int[] PlusCostSteps = { 1, 3, 6, 12, 22, 40, 70, 120, 200, 320 };
 
-        public int PlusCap => Mathf.Min(MaxPlus, PlusPerStorageLevel * StorageLevel);
+        // How far an armoury of this level raises gear, and the level that a step needs.
+        public static int PlusCapAt(int storageLevel) => storageLevel >= 3 ? MaxPlus : storageLevel == 2 ? 5 : 0;
+        public static int StorageLevelFor(int plus) => plus <= 0 ? 1 : plus <= 5 ? 2 : 3;
+        public int PlusCap => PlusCapAt(StorageLevel);
         public static float BasePlusChance(SoulItem item) => PlusChances[Mathf.Clamp(item.Plus, 0, PlusChances.Length - 1)];
         // 실패 보정: every failed try since the last success adds this to the next one (kept on the piece, saved).
         public const float PlusFailBonus = .1f;

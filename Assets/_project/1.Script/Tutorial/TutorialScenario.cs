@@ -65,6 +65,31 @@ public abstract class TutorialScenario
     /// </summary>
     public virtual PopupType StagePopup => PopupType.None;
 
+    /// <summary>
+    /// 지금 시작해도 되는가 — 팝업 검사(StagePopup) 말고 화면 사정이 더 있을 때.
+    /// 마을 안내는 귀환 결과·레벨업 같은 마을 위의 패널이 다 걷힌 뒤에 시작해야 한다.
+    /// 예약 큐는 false 인 동안 이 시나리오를 붙잡아 두고 뒤엣것을 먼저 본다.
+    /// </summary>
+    public virtual bool Ready => true;
+
+    /// <summary>
+    /// 예약해 둔 전제가 사라졌는가 — true 면 큐에서 (완료 기록 없이) 버린다.
+    /// 건물 안내는 그 건물 화면이 닫히면 더 보여 줄 곳이 없다.
+    /// </summary>
+    public virtual bool Expired => false;
+
+    /// <summary>오른쪽 위 '건너뛰기' 를 보일까. 기본: 도움말(i 버튼)만.</summary>
+    public virtual bool Skippable => !Id.IsForced();
+
+    /// <summary>
+    /// 건너뛰면 예약된 강제 안내까지 함께 접을까. 기본: 강제 진행만.
+    /// 건물 안내를 건너뛴 것으로 첫 순환 안내(의뢰·길드)까지 '봤다' 가 되면 안 된다.
+    /// </summary>
+    public virtual bool SkipFoldsQueue => Id.IsForced();
+
+    /// <summary>i 버튼으로 다시 보는 중인가 (처음 저절로 뜬 것과 말을 조금 달리할 때).</summary>
+    public bool Replaying { get; internal set; }
+
     /// <summary>말풍선 오른쪽 아래에 띄울 안내. 스텝 종류에 따라 갈린다.</summary>
     public virtual string HintFor(TutorialStep step) => step.Advance switch
     {
@@ -182,6 +207,18 @@ public abstract class TutorialScenario
     {
         Manager.Unblock();
         yield return WaitUntilRaw(condition, timeout);
+    }
+
+    /// <summary>
+    /// 아무 기록도 남기지 않고 다른 안내를 '본 것' 으로 친다 — 이 시나리오가 그 화면을 이미 설명했을 때
+    /// (의뢰 안내가 게시판을 짚었으면 게시판의 첫 안내는 다시 뜨지 않는다).
+    /// </summary>
+    protected static void MarkSeen(TutorialId id)
+    {
+        var data = UserDataManager.Instance?.Get<TutorialData>();
+        if (data == null || data.IsCompleted(id)) return;
+        data.MarkCompleted(id);
+        UserDataManager.Instance?.RequestSave();
     }
 
     static IEnumerator WaitUntilRaw(Func<bool> condition, float timeout)

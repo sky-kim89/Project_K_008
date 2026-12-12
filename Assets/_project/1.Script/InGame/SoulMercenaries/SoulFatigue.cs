@@ -57,7 +57,7 @@ namespace SoulMercenaries
 
         // Rate for one mercenary: hardier bodies tire slower (2% a point of vitality, at most half); 낙천적 less.
         public static float Gain(SoulMercenary hero, float minutes, bool fighting)
-            => minutes / MinutesPerPoint * (fighting ? CombatScale : 1f) * (1 - Mathf.Min(.5f, hero.Stats.Total(StatType.Vitality) * .02f)) * SoulTemper.FatigueScale(hero) * SoulAptitude.FatigueScale(hero) * (1 - hero.GuildFatigue);
+            => minutes / MinutesPerPoint * (fighting ? CombatScale : 1f) * (1 - Mathf.Min(.5f, hero.Stats.Total(StatType.Vitality) * .02f)) * SoulTemper.FatigueScale(hero) * SoulAptitude.FatigueScale(hero) * (1 - hero.GuildFatigue) * (1 - SoulCareer.Fatigue(hero));
 
         public static void Add(SoulMercenary hero, float amount)
         {
@@ -75,10 +75,11 @@ namespace SoulMercenaries
             if (tier == hero.FatigueTier && hero.TimedBuffs.Exists(b => b.Id == BuffId) == tier > 0) return;
             hero.FatigueTier = tier;
             var bonuses = new List<SoulStatBonus>();
+            float ease = SoulCareer.FatigueEase(hero); // 행군 대장 마스터: half as bad
             foreach (var (stat, share) in Shares(tier))
             {
                 float current = hero.Stats.Combat.Get(stat) - hero.Stats.Combat.GetLayer("timed:" + BuffId, stat);
-                bonuses.Add(new SoulStatBonus { Stat = stat, Value = current * share });
+                bonuses.Add(new SoulStatBonus { Stat = stat, Value = current * share * ease });
             }
             hero.AddTimedBuff(BuffId, bonuses.ToArray(), bonuses.Count > 0 ? float.MaxValue : 0);
         }

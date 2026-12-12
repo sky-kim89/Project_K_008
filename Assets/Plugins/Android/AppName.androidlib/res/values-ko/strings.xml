@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 기기 언어가 한국어일 때의 홈 화면 앱 이름. 다른 언어는 Player Settings 의 Product Name(Soul Vessel). -->
+<!-- 이름을 바꾸면 GooglePlayBuild.ProductName · 번역표 Notification.Title · GooglePlayStore/listings 도 함께 고칠 것 -->
+<resources>
+    <string name="app_name">소울 베슬</string>
+</resources>

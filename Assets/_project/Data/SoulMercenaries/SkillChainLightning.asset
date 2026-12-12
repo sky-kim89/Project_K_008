@@ -15,10 +15,11 @@ MonoBehaviour:
   SkillName: "\uC5F0\uC1C4 \uBC88\uAC1C"
   Description: "\uBC88\uAC1C\uAC00 \uC801\uC5D0\uC11C \uC801\uC73C\uB85C \uD295\uACA8
     \uB098\uAC11\uB2C8\uB2E4."
-  Cooldown: 3.2
+  Cooldown: 12
   SoulId: chain_lightning
   Trigger: 3
   Grade: 2
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
   TalentTier: 1
   Weapons: []
@@ -38,10 +39,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 6
   Damage:
-    Flat: 14
+    Flat: 27.1
     Terms:
     - Stat: 19
-      Factor: 1.8
+      Factor: 3.48
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -56,6 +57,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   SpiritLook: 
+  Minions: []
   SpiritInterval: 1.2
   WoundChance:
     Flat: 0
@@ -89,7 +91,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 2
-  UpgradeTo: {fileID: 0}
+  MasterLevel: 0
   Chance:
     Flat: 0
     Terms: []
@@ -106,7 +108,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
   Range: 5
+  Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 1.2
@@ -135,6 +140,29 @@ MonoBehaviour:
       Maximum: 1e+9
   Icon: {fileID: 21300000, guid: 5e581520cf0acd949bf879a0dd726a4d, type: 3}
   SelfBuffs: []
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
   Technique: 0
   ExecuteBelow: 0
   DrainMana: 0
@@ -183,3 +211,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

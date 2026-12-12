@@ -279,14 +279,18 @@ namespace SoulMercenaries
         public static Sprite Disc => disc != null ? disc : disc = Make(32, 32, (x, y) => Circle(x, y, 32, 0, 1), new Vector2(.5f, .5f), 32);
         public static Sprite Ring => ring != null ? ring : ring = Make(32, 32, (x, y) => Circle(x, y, 32, 3, 1), new Vector2(.5f, .5f), 32);
         static readonly System.Collections.Generic.Dictionary<int, Sprite> annuli = new System.Collections.Generic.Dictionary<int, Sprite>();
+        const int AnnulusSteps = 64;
+
         public static Sprite Annulus(float inner)
         {
-            int key = Mathf.RoundToInt(Mathf.Clamp01(inner) * 1000);
+            // in steps of one pixel of its 64-pixel radius: a ring's inside is never finer than that, and the cache (kept
+            // for good) stays at 65 sprites at most instead of one for every thousandth a boss's ring might come to
+            int key = Mathf.RoundToInt(Mathf.Clamp01(inner) * AnnulusSteps);
             if (!annuli.TryGetValue(key, out var sprite))
             {
                 sprite = Make(128, 128, (x, y) => {
                     float radius = new Vector2(x - 63.5f, y - 63.5f).magnitude / 63.5f;
-                    return radius <= 1 && radius >= key / 1000f ? Color.white : Color.clear;
+                    return radius <= 1 && radius >= key / (float)AnnulusSteps ? Color.white : Color.clear;
                 }, new Vector2(.5f, .5f), 128);
                 annuli[key] = sprite;
             }
@@ -366,6 +370,70 @@ namespace SoulMercenaries
             tmp.outlineWidth = .25f;
             tmp.outlineColor = new Color32(0, 0, 0, 220);
             return tmp;
+        }
+
+        // ── callout words: a skill's name, 막기, a status … (2026-12-12) ──
+        // Styled after the pixel damage numbers (SoulDamageNumbers), which lead: their purple-black outline, the same
+        // outline again one step lower as a shadow, and the colour shaded light at the top to deeper at the foot.
+        // What stays their own: the smooth bold letters (Korean has no pixel font here) and a straight rise.
+        // One shared material per font (outline + underlay, the OUTLINE_ON UNDERLAY_ON variant the TMP Drop Shadow
+        // preset keeps in builds); the colour is the vertex gradient, so fading only touches the vertex alpha.
+        const float CalloutOutline = .36f, CalloutShadowDrop = .75f;
+        static readonly System.Collections.Generic.Dictionary<TMP_FontAsset, Material> calloutMaterials = new System.Collections.Generic.Dictionary<TMP_FontAsset, Material>();
+
+        public static TextMeshPro CalloutText(string name, Transform parent, string text, float size, Color color, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var tmp = go.AddComponent<TextMeshPro>();
+            var material = CalloutMaterial(tmp.font);
+            if (material != null) tmp.fontSharedMaterial = material;
+            tmp.text = text;
+            tmp.fontSize = size;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.rectTransform.sizeDelta = new Vector2(4, 1);
+            tmp.sortingOrder = order;
+            Shade(tmp, color);
+            return tmp;
+        }
+
+        // the numbers' shading: a little lighter at the top, a little deeper at the foot
+        public static void Shade(TextMeshPro tmp, Color color)
+        {
+            Color top = Color.Lerp(color, Color.white, .3f), foot = Color.Lerp(color, Color.black, .2f);
+            top.a = foot.a = 1;
+            tmp.color = Color.white;
+            tmp.enableVertexGradient = true;
+            tmp.colorGradient = new VertexGradient(top, top, foot, foot);
+        }
+
+        static Material CalloutMaterial(TMP_FontAsset font)
+        {
+            if (font == null || font.material == null) return null;
+            if (calloutMaterials.TryGetValue(font, out var made) && made != null) return made;
+            ShaderUtilities.GetShaderPropertyIDs();
+            made = new Material(font.material) { name = font.name + " Callout", hideFlags = HideFlags.DontUnloadUnusedAsset };
+            made.EnableKeyword(ShaderUtilities.Keyword_Outline);
+            made.EnableKeyword(ShaderUtilities.Keyword_Underlay);
+            made.SetColor(ShaderUtilities.ID_OutlineColor, (Color)SoulDamageNumbers.OutlineColor);
+            made.SetFloat(ShaderUtilities.ID_OutlineWidth, CalloutOutline);
+            made.SetFloat(ShaderUtilities.ID_OutlineSoftness, 0);
+            made.SetColor(ShaderUtilities.ID_UnderlayColor, (Color)SoulDamageNumbers.ShadowColor);
+            made.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0);
+            made.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -CalloutShadowDrop);
+            made.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0);
+            // the shadow is the outlined shape: underlay dilate is scaled by ratio C, the outline by ratio A
+            made.SetFloat(ShaderUtilities.ID_UnderlayDilate, CalloutOutline);
+            for (int i = 0; i < 2; i++)
+            {
+                ShaderUtilities.UpdateShaderRatios(made);
+                float a = made.GetFloat(ShaderUtilities.ID_ScaleRatio_A), c = made.GetFloat(ShaderUtilities.ID_ScaleRatio_C);
+                if (c > 0) made.SetFloat(ShaderUtilities.ID_UnderlayDilate, Mathf.Min(1, CalloutOutline * a / c));
+            }
+            ShaderUtilities.UpdateShaderRatios(made);
+            return calloutMaterials[font] = made;
         }
     }
 
@@ -578,33 +646,40 @@ namespace SoulMercenaries
 
     public sealed class SoulFloatingText : MonoBehaviour
     {
-        const float NumberLife = .9f, WordLife = 1.5f, MarkLife = 1.1f, PopTime = .16f, Outline = .4f;
-        const float NumberSize = 1.15f, WordSize = 1.45f, MarkSize = 9f, MarkLift = .85f;
+        // One family with the pixel damage numbers (SoulDamageNumbers), which lead (2026-12-12):
+        //   - words (skill names, 막기, statuses …) take their outline colour, their drop shadow and their light-top /
+        //     deep-foot shading (SoulSprites.CalloutText), but keep smooth letters and rise straight up;
+        //   - the ! ? marks are glyphs of the numbers' own pixel font (SoulDamageNumbers.GlyphSprite), standing still
+        //     over the head instead of hopping.
+        // Both come in like the numbers do: a quick slam (big → a touch under → settle).
+        const float NumberLife = .9f, WordLife = 1.5f, MarkLife = 1.1f;
+        const float NumberSize = 1.15f, WordSize = 1.45f, MarkScale = 1.75f, MarkLift = .85f;
+        const float SlamTime = .09f, SettleTime = .18f, WordUnder = .93f, MarkUnder = .86f;
         // a ! that came to nothing: it shakes, reddening, then drops
         const float ShakeTime = .32f, ShakeRate = 11f, ShakeWidth = .16f, ShakeTilt = 14f, DropTime = .5f, DropPull = 14f, DropTilt = 50f;
-        static readonly Color Noticed = new Color(1f, .9f, .15f), Unaware = new Color(1f, .3f, .28f);
+        static readonly Color Noticed = new Color(1f, .93f, .3f), Unaware = new Color(1f, .42f, .36f);
 
         // Zoomed out the camera sees more, the words stay as big on screen (kept by SoulWorldView).
         public static float Zoom = 1;
 
-        TextMeshPro text;
+        TextMeshPro text;     // a word
+        SpriteRenderer glyph; // a ! or ?
         Color color;
         SoulUnitView over; // a reaction mark stays over its unit
-        float age, life, pop, failing = -1;
+        float age, life, pop, under, size = 1, failing = -1;
         Vector3 spot;
 
         public bool Alert => color == Noticed; // a ! (a ? has nothing to lose)
 
         static SoulFloatingText Make(Transform parent, string message, Color color, float size, float life, float pop)
         {
-            var tmp = SoulSprites.WorldText("Float", parent, message, size, color, 900);
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.outlineWidth = Outline;
+            var tmp = SoulSprites.CalloutText("Float", parent, message, size, color, 900);
             var floating = tmp.gameObject.AddComponent<SoulFloatingText>();
             floating.text = tmp;
             floating.color = color;
             floating.life = life;
             floating.pop = pop;
+            floating.under = WordUnder;
             floating.Scale();
             return floating;
         }
@@ -614,63 +689,67 @@ namespace SoulMercenaries
         {
             if (string.IsNullOrEmpty(message)) return;
             bool number = char.IsDigit(message[0]); // a word (a skill's name, 막기 …) has to be read: larger, brighter and it stays longer
-            var floating = number ? Make(parent, message, color, size * NumberSize, life > 0 ? life : NumberLife, 1.2f)
-                : Make(parent, message, Color.Lerp(color, Color.white, .25f), size * WordSize, life > 0 ? life : WordLife, 1.35f);
+            var floating = number ? Make(parent, message, color, size * NumberSize, life > 0 ? life : NumberLife, 1.3f)
+                : Make(parent, message, color, size * WordSize, life > 0 ? life : WordLife, 1.45f);
             floating.transform.position = position + new Vector3(UnityEngine.Random.Range(-.15f, .15f), 0, 0);
         }
 
-        // Damage, told apart at a glance: a plain hit white, what our mercenaries take red, a critical hit much bigger in
-        // gold to orange with 치명타 over it, popping harder and staying longer. All with a thick dark outline.
-        static readonly Color HitColor = new Color(1f, .97f, .9f), TakenColor = new Color(1f, .36f, .3f),
-                              CritTop = new Color(1f, .95f, .35f), CritBottom = new Color(1f, .5f, .1f), CritTaken = new Color(1f, .2f, .45f);
-        const float HitSize = 5.2f, CritSize = 8.2f, CritLife = 1.25f, DamageOutline = .5f;
-
-        // HP given back: a green +N, as readable as a hit.
+        // Damage and heal numbers are pixel-font numbers (SoulDamageNumbers, one mesh per view): a hit we deal white,
+        // what our mercenaries take red, a crit slams in big in gold to orange (red to pink on us) with a !, heals a green +N.
         public static readonly Color HealColor = new Color(.35f, 1f, .45f);
         public static void Heal(Transform parent, Vector3 position, float amount)
         {
             if (!BattleSettingsData.ShowHealNumbers || amount < 1) return; // 설정: 회복 숫자 끔
-            var heal = Make(parent, "+" + Mathf.FloorToInt(amount), HealColor, HitSize * NumberSize, NumberLife * 1.3f, 1.4f);
-            heal.text.outlineWidth = DamageOutline;
-            heal.text.outlineColor = new Color32(0, 40, 10, 230);
-            heal.transform.position = position + new Vector3(UnityEngine.Random.Range(-.25f, .25f), .1f, 0);
+            SoulDamageNumbers.Show(parent, position + Vector3.up * .1f, amount, SoulNumberKind.Heal);
         }
 
         public static void Damage(Transform parent, Vector3 position, float amount, bool critical, bool taken)
         {
             if (!BattleSettingsData.ShowDamageNumbers) return; // 설정: 피해 숫자 끔
-            string number = Mathf.CeilToInt(amount).ToString();
-            var jitter = new Vector3(UnityEngine.Random.Range(-.25f, .25f), UnityEngine.Random.Range(0, .15f), 0);
-            if (!critical)
-            {
-                var plain = Make(parent, number, taken ? TakenColor : HitColor, HitSize * NumberSize, NumberLife, 1.35f);
-                plain.text.outlineWidth = DamageOutline;
-                plain.transform.position = position + jitter;
-                return;
-            }
-            var crit = Make(parent, $"<size=48%>치명타</size>\n{number}", Color.white, CritSize * NumberSize, CritLife, 2.1f);
-            crit.text.outlineWidth = DamageOutline;
-            crit.text.lineSpacing = -30;
-            crit.text.enableVertexGradient = true;
-            crit.text.colorGradient = taken ? new VertexGradient(CritTaken, CritTaken, TakenColor, TakenColor) : new VertexGradient(CritTop, CritTop, CritBottom, CritBottom);
-            crit.transform.position = position + jitter + Vector3.up * .2f;
+            var kind = critical ? (taken ? SoulNumberKind.CritTaken : SoulNumberKind.Crit) : (taken ? SoulNumberKind.Taken : SoulNumberKind.Hit);
+            SoulDamageNumbers.Show(parent, position + Vector3.up * (critical ? .2f : 0), amount, kind);
         }
 
         // ! it saw the attack coming · ? it did not. Stands above the head, over the words that rise there.
         public static SoulFloatingText Mark(Transform parent, SoulUnitView unit, bool noticed)
         {
-            var floating = Make(parent, noticed ? "!" : "?", noticed ? Noticed : Unaware, MarkSize, MarkLife, 1.9f);
+            var go = new GameObject("Mark");
+            go.transform.SetParent(parent, false);
+            var floating = go.AddComponent<SoulFloatingText>();
+            floating.glyph = go.AddComponent<SpriteRenderer>();
+            floating.glyph.sprite = SoulDamageNumbers.GlyphSprite(noticed ? '!' : '?');
+            floating.glyph.sortingOrder = 900;
+            floating.color = noticed ? Noticed : Unaware;
+            floating.glyph.color = floating.color;
+            floating.life = MarkLife;
+            floating.pop = 2.1f;
+            floating.under = MarkUnder;
+            floating.size = MarkScale;
             floating.over = unit;
             floating.transform.position = unit.HeadPosition + Vector3.up * (MarkLift * Zoom);
+            floating.Scale();
             return floating;
         }
 
-        void Scale() => transform.localScale = Vector3.one * (Zoom * Mathf.Lerp(pop, 1, Mathf.Clamp01(age / PopTime)));
+        void Scale()
+        {
+            float s;
+            if (age < SlamTime) { float t = age / SlamTime; s = Mathf.Lerp(pop, under, t * t); }
+            else if (age < SettleTime) s = Mathf.Lerp(under, 1, (age - SlamTime) / (SettleTime - SlamTime));
+            else s = 1;
+            transform.localScale = Vector3.one * (Zoom * size * s);
+        }
+
+        void Paint(Color c, float alpha)
+        {
+            if (glyph != null) glyph.color = new Color(c.r, c.g, c.b, alpha);
+            else if (text != null) text.color = new Color(1, 1, 1, alpha); // the hue is in its gradient
+        }
 
         // A ? that reads the attack after all turns into ! (and pops again).
         public void Notice()
         {
-            text.text = "!";
+            if (glyph != null) glyph.sprite = SoulDamageNumbers.GlyphSprite('!');
             color = Noticed;
             age = 0;
         }
@@ -690,13 +769,13 @@ namespace SoulMercenaries
                 float fading = 1 - failing / ShakeTime, swing = Mathf.Sin(failing * ShakeRate * Mathf.PI * 2) * fading;
                 transform.position = spot + Vector3.right * (swing * ShakeWidth * Zoom);
                 transform.rotation = Quaternion.Euler(0, 0, -swing * ShakeTilt);
-                text.color = Color.Lerp(Noticed, Unaware, 1 - fading);
+                Paint(Color.Lerp(Noticed, Unaware, 1 - fading), 1);
                 return;
             }
             float fall = failing - ShakeTime;
             transform.position = spot + Vector3.down * (.5f * DropPull * fall * fall * Zoom);
             transform.rotation = Quaternion.Euler(0, 0, -DropTilt * fall / DropTime);
-            text.color = new Color(Unaware.r, Unaware.g, Unaware.b, Mathf.Clamp01(2 * (1 - fall / DropTime)));
+            Paint(Unaware, Mathf.Clamp01(2 * (1 - fall / DropTime)));
             if (fall >= DropTime && Application.isPlaying) Destroy(gameObject);
         }
 
@@ -712,7 +791,7 @@ namespace SoulMercenaries
             }
             if (over != null) transform.position = over.HeadPosition + Vector3.up * ((MarkLift + over.CastLift) * Zoom);
             else transform.position += Vector3.up * (1.1f * Zoom * Time.deltaTime * (1 - age / life));
-            text.color = new Color(color.r, color.g, color.b, Mathf.Clamp01(2.5f * (1 - age / life)));
+            Paint(color, Mathf.Clamp01(2.5f * (1 - age / life)));
             if (age >= life) Destroy(gameObject);
         }
     }

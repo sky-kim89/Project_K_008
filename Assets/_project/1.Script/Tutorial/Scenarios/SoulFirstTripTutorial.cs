@@ -54,6 +54,7 @@ public class SoulFirstTripTutorial : TutorialScenario
             yield return Show(TutorialStep.Point(
                     () => Village != null ? Village.Portal : null,
                     "<b>던전 포탈</b>을 눌러 출정을 준비하세요.")
+                .With(() => Village != null ? Village.PortalPlate : null)
                 .ClickTarget().KeepRunning()
                 .Until(() => Dispatch == null || Dispatch.Visible));
     }

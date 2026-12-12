@@ -147,8 +147,8 @@ public sealed class AndroidLocalNotificationManager : MonoBehaviour
         if (!Enabled || AndroidNotificationCenter.UserPermissionToPost != PermissionStatus.Allowed)
             return;
 
-        string title = LocalizationManager.Instance.Get("픽셀 제너럴");
-        string text  = LocalizationManager.Instance.Get("새로운 모험을 시작해봐요!");
+        string title = LocalizationManager.Instance.Get("Notification.Title");
+        string text  = LocalizationManager.Instance.Get("Notification.Text");
 
         DateTime now = DateTime.Now;
         for (int day = 1; day <= ReminderCount; day++)

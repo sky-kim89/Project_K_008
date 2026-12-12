@@ -7,6 +7,8 @@ namespace SoulMercenaries
     // learned (Lv.1); one it knows goes up a level, to the skill's master level (SoulSkillLevels: 1, 3 or 5). The
     // library's building level caps how far books take it (its top level opens the rest). Each mercenary keeps its
     // own levels. A book not wanted can be sold.
+    // Lessons (user 2026-12-12): with no book, for four times a book's sale price, the library teaches the very basics, to
+    // Lv.1 only — from its Lv.2 the common skills (격려, 응급 처치 …), from its Lv.3 each job's one beginner skill.
     public sealed partial class SoulCampaign
     {
         // Skills registered on the old shelf (older saves): moved onto the mercenaries when the save is read.
@@ -37,7 +39,7 @@ namespace SoulMercenaries
             if (LibraryLevel <= 0) return "서고를 지어야 합니다";
             if (hero == null || book == null || !Books.Contains(book)) return "없는 책";
             int level = HeroSkillLevel(hero, book);
-            if (level == 0) return SoulSkillUsePolicy.Blocked(hero, book);
+            if (level == 0) return LearnBlock(hero, book);
             use = BookUse.LevelUp;
             if (level >= book.MaxLevel) return $"최대 레벨입니다 (Lv.{book.MaxLevel})";
             int need = Mathf.Min(level + 1, Mathf.Max(1, MaxLevelOf(SoulBuildingKind.Library)));
@@ -71,7 +73,74 @@ namespace SoulMercenaries
             return true;
         }
 
-        public static int BookPrice(SoulActiveSkillData book) => Mathf.RoundToInt(60 * book.BookTier * GoldRate);
+        public static int BookPrice(SoulActiveSkillData book) => Mathf.RoundToInt(600 * book.BookTier * GoldRate); // ×10 (user 2026-12-12)
+
+        // Whether it may learn the skill at all: its job and talent (the weapon may come later, as at a level-up).
+        static string LearnBlock(SoulMercenary hero, SoulActiveSkillData skill)
+        {
+            if (!skill.AllowsJob(hero.Job)) return $"{skill.JobNames} 전용";
+            if (skill.RequiredTalent != null && hero.TalentTier(skill.RequiredTalent) < skill.TalentTier)
+                return $"재능 필요: {skill.RequiredTalent.Name}" + (skill.TalentTier > 1 ? $" Lv.{skill.TalentTier}" : "");
+            return null;
+        }
+
+        // ── lessons: the basics without a book ──
+        public const int CommonLessonLevel = 2, JobLessonLevel = 3, LessonPriceTimes = 4;
+
+        // Each job's beginner skill: a 하급 skill of its own that few hires start with (by SoulId). Anyone whose job and
+        // talents allow it may learn any of them.
+        static readonly Dictionary<string, string> JobLessons = new Dictionary<string, string>
+        {
+            ["검사"] = "sword_wave", ["궁수"] = "pin_shot", ["길잡이"] = "net_throw", ["마검사"] = "spb_frost_blade",
+            ["마법사"] = "slow_spell", ["빙결마법사"] = "frost_touch", ["사령술사"] = "life_drain", ["성기사"] = "pal_light_brand",
+            ["성직자"] = "holy_touch", ["소환사"] = "spirit_gust", ["수호자"] = "shoulder_bash", ["암살자"] = "throat_cut",
+            ["영혼술사"] = "sbn_soul_bind", ["용기사"] = "drg_rising_thrust", ["저주술사"] = "corrosion_curse", ["창기사"] = "spear_push",
+            ["투사"] = "rage_charge", ["화염마법사"] = "ember_arrow",
+        };
+
+        public static int LessonPrice(SoulActiveSkillData skill) => BookPrice(skill) * LessonPriceTimes;
+
+        public SoulActiveSkillData JobLesson(string job)
+            => !string.IsNullOrEmpty(job) && JobLessons.TryGetValue(job, out var id) ? System.Array.Find(Data.AllSkills, s => s != null && SoulSkillUsePolicy.Id(s) == id) : null;
+
+        // What the library teaches this one: every basic it may learn (job and talent allow it) — the common ones
+        // (하급, the training pool's), then its own job's beginner skill, then the other jobs' (user 2026-12-12: all of them, not only its own).
+        public List<SoulActiveSkillData> Lessons(SoulMercenary hero)
+        {
+            var list = new List<SoulActiveSkillData>();
+            if (hero == null) return list;
+            void Add(SoulActiveSkillData skill) { if (skill != null && !list.Contains(skill) && LearnBlock(hero, skill) == null) list.Add(skill); }
+            foreach (var skill in Data.TrainingActives)
+                if (CommonSkill(skill) && skill.Grade <= 1 && !skill.Basic) Add(skill);
+            Add(JobLesson(hero.Job));
+            foreach (var job in JobLessons.Keys) Add(JobLesson(job));
+            return list;
+        }
+
+        public int LessonLevel(SoulActiveSkillData skill) => CommonSkill(skill) ? CommonLessonLevel : JobLessonLevel;
+
+        public string LessonBlock(SoulMercenary hero, SoulActiveSkillData skill)
+        {
+            if (hero == null || skill == null || !Lessons(hero).Contains(skill)) return "배울 수 없는 스킬";
+            if (KnownSkills(hero).Contains(skill)) return "이미 배운 스킬";
+            int need = LessonLevel(skill);
+            if (LibraryLevel < need) return $"서고 Lv.{need} 필요";
+            string why = LearnBlock(hero, skill);
+            if (why != null) return why;
+            return Gold < LessonPrice(skill) ? "금화 부족" : null;
+        }
+
+        public bool TakeLesson(SoulMercenary hero, SoulActiveSkillData skill, out string result)
+        {
+            result = LessonBlock(hero, skill);
+            if (result != null || !Spend(LessonPrice(skill))) return false;
+            hero.LearnSkill(skill);
+            hero.SkillLevels[SoulSkillUsePolicy.Id(skill)] = 1;
+            hero.Rebuild(Rules);
+            result = $"{hero.Name}: '{skill.SkillName}' 습득";
+            Changed("서고: " + result);
+            return true;
+        }
 
         public bool SellBook(SoulActiveSkillData book)
         {

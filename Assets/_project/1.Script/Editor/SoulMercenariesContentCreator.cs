@@ -714,10 +714,12 @@ public static partial class SoulMercenariesContentCreator
         ApplyRosterExpansion();
         ApplyNewJobs();
         ApplyUltimates(); // 필살기 · 직업 스킬 보충 · 패시브 (2026-12-04)
+        ApplyCareerTalents(); // 경력 재능 (고용으로만, 2026-12-10)
         ApplySkillDeal(); // 용병 시작 스킬 재분배 (2026-12-04)
         ApplyGoldRush();
         RemoveStyleSkills();
         ApplyCastTweens();
+        ApplyBalance1213(); // 밸런스 12-13: last, over the spell and skill values written above
         CreateVillageScene(village);
     }
 
@@ -3013,10 +3015,10 @@ public static partial class SoulMercenariesContentCreator
                     Cell = new Vector2Int(17, 3), Size = new Vector2Int(4, 3), StartLevel = 1, UpgradeCosts = new[] { 0, 250, 600 },
                     Sprites = new[] { null, VillageSprite("shop_1"), VillageSprite("shop_2"), VillageSprite("shop_3") },
                     LevelNotes = new[] { "오늘의 물건 4칸 · 기본 물약과 두루마리", "오늘의 물건 6칸 · 입고 등급 +1 · 마나 물약·질풍/숨결의 두루마리", "오늘의 물건 8칸 · 입고 등급 +2 · 상급 물약·만능약·정화의 두루마리" } },
-                new SoulBuildingDef { Kind = SoulBuildingKind.Church, Name = "성당", Description = "부상을 치료하고, 컨디션을 되찾고, 금화를 바쳐 다음 출정에 축복을 받습니다.",
+                new SoulBuildingDef { Kind = SoulBuildingKind.Church, Name = "성당", Description = "부상을 치료하고, 컨디션을 되찾고, 금화를 바쳐 하루 동안 축복을 받습니다.",
                     Cell = new Vector2Int(25, 8), Size = new Vector2Int(4, 5), StartLevel = 1, UpgradeCosts = new[] { 200, 350, 700 },
                     Sprites = new[] { null, VillageSprite("church_1"), VillageSprite("church_2"), VillageSprite("church_3") },
-                    LevelNotes = new[] { "부상 치료 · 생명의 가호", "치료 시간 −25% · 가호 효과 +25% · 숨결의 가호", "치료 시간 −50% · 가호 효과 +50% · 용기의 가호" } },
+                    LevelNotes = new[] { "부상 치료 · 생명의 가호", "치료 시간 −25% · 가호 효과 +25% · 숨결·신속의 가호", "치료 시간 −50% · 가호 효과 +50% · 용기의 가호" } },
                 new SoulBuildingDef { Kind = SoulBuildingKind.Training, Name = "훈련소", Description = "용병을 훈련합니다. 훈련이 끝나면 레벨업처럼 스탯·재능·스킬 중 하나를 고릅니다.",
                     Cell = new Vector2Int(1, 9), Size = new Vector2Int(5, 4), StartLevel = 0, UpgradeCosts = new[] { 250, 400, 800 },
                     Sprites = new[] { null, VillageSprite("training_1"), VillageSprite("training_2"), VillageSprite("training_3") },
@@ -3024,11 +3026,11 @@ public static partial class SoulMercenariesContentCreator
                 new SoulBuildingDef { Kind = SoulBuildingKind.Storage, Name = "무기고", Description = "장비를 보관하고, 용병에게 장착하고, 쓰지 않는 장비를 팝니다.",
                     Cell = new Vector2Int(22, 3), Size = new Vector2Int(4, 3), StartLevel = 1, UpgradeCosts = new[] { 0, 250, 550 },
                     Sprites = new[] { null, VillageSprite("storage_1"), VillageSprite("storage_2"), VillageSprite("storage_3") },
-                    LevelNotes = new[] { "장비 60개 보관 · 강화 +3까지", "장비 120개 보관 · 강화 +6까지", "장비 180개 보관 · 강화 +9까지" } },
+                    LevelNotes = new[] { "장비 60개 보관", "장비 120개 보관 · 강화 +5까지", "장비 180개 보관 · 강화 +10까지" } },
                 new SoulBuildingDef { Kind = SoulBuildingKind.Library, Name = "서고", Description = "던전에서 가져온 스킬북을 등록하고, 금화를 내고 용병에게 스킬을 가르칩니다.",
                     Cell = new Vector2Int(7, 2), Size = new Vector2Int(4, 4), StartLevel = 0, UpgradeCosts = new[] { 250, 600, 1200 },
                     Sprites = new[] { null, VillageSprite("library_1"), VillageSprite("library_2"), VillageSprite("library_3") },
-                    LevelNotes = new[] { "스킬 등록·배우기 (스킬 Lv.1까지)", "같은 책으로 스킬 Lv.2까지", "스킬 Lv.3 이상 (마스터 레벨까지)" } },
+                    LevelNotes = new[] { "스킬북으로 스킬 배우기 (Lv.1까지)", "스킬북으로 Lv.2까지 · 공통 기초 스킬 배우기 (금화)", "스킬북으로 마스터 레벨까지 · 직업 초급 스킬 배우기 (금화)" } },
                 new SoulBuildingDef { Kind = SoulBuildingKind.Memorial, Name = "기념비", Description = "용병단과 함께한 모든 용병의 기록과 연대기.",
                     Cell = new Vector2Int(7, 10), Size = new Vector2Int(3, 3), StartLevel = 1, UpgradeCosts = new[] { 0 },
                     Sprites = new[] { null, VillageSprite("memorial_1") }, LevelNotes = new string[0] },
@@ -3551,6 +3553,68 @@ public static partial class SoulMercenariesContentCreator
         Require(!swung && nearest < Vector2.Distance(obeyFrom, home) - 1f, "a forced order strikes nothing on the way and walks on (" + obeying.Action + ")");
         Require(!obey.Forced(obeying) && !obey.HasMoveOrder(obeying), "automatic control takes over once the forced order is walked");
 
+        // The whole party sent somewhere marches together: a slowed one is not left behind by a quick one; one caught by
+        // a status is left behind; one ahead covers the ones behind.
+        {
+            SoulDungeonSession March(out SoulMercenary quick, out SoulMercenary slowed, float slow, bool quiet = true)
+            {
+                var s = new SoulDungeonSession(dungeon, rules, new[] { ria, thorData }, 9);
+                quick = s.Mercenaries[0]; slowed = s.Mercenaries[1];
+                foreach (var m in s.Mercenaries)
+                {
+                    foreach (SoulStatus kind in System.Enum.GetValues(typeof(SoulStatus))) m.StatusImmunity[kind] = 9999;
+                    m.Position = home;
+                }
+                slowed.Stats.Combat.Add(StatType.MoveSpeed, -slowed.Stats.Total(StatType.MoveSpeed) * slow, "test");
+                if (quiet) foreach (var monster in s.Monsters) monster.Hp = 0; // nothing to cover on the way
+                return s;
+            }
+            var far = order.Map.Center(new Vector2Int(order.Map.Width - 2, order.Map.Height - 2));
+            var march = March(out var quick, out var slowed, .4f);
+            Require(march.CommandParty(far) && march.Marching(quick) && march.Marching(slowed), "the party takes an order together");
+            float widest = 0, walked = 0;
+            int ticks = 0;
+            for (; ticks < 2400 && march.Mercenaries.Exists(m => march.HasMoveOrder(m)); ticks++)
+            {
+                var was = quick.Position;
+                march.Tick(.05f);
+                walked += Vector2.Distance(was, quick.Position);
+                if (march.HasMoveOrder(quick) && march.HasMoveOrder(slowed)) widest = Mathf.Max(widest, Vector2.Distance(quick.Position, slowed.Position));
+            }
+            Debug.Log($"MARCH widest {widest:0.00} walked {walked:0.0} ticks {ticks}");
+            Require(walked > 4 && widest <= SoulDungeonSession.PartyGap + 1.6f, $"a party order walks together (widest gap {widest:0.0}, walked {walked:0.0})");
+            Require(!march.Mercenaries.Exists(m => march.HasMoveOrder(m)), "a party order is walked to the end");
+
+            // a status on one: the rest run on without it
+            var left = March(out var runner2, out var caught, .4f);
+            left.CommandParty(far);
+            for (int i = 0; i < 10; i++) left.Tick(.05f);
+            caught.Statuses.Add(new SoulStatusState { Kind = SoulStatus.Slow, Remaining = 999 });
+            float apart = 0;
+            for (int i = 0; i < 400 && left.HasMoveOrder(runner2); i++) { left.Tick(.05f); apart = Mathf.Max(apart, Vector2.Distance(runner2.Position, caught.Position)); }
+            Debug.Log($"MARCH left behind {apart:0.00}");
+            Require(!left.Marching(caught) && apart > SoulDungeonSession.PartyGap + 1.6f, $"one caught by a status is left behind (apart {apart:0.0})");
+
+            // the one ahead covers the one behind: a monster on it is hit from where the quick one stands
+            var cover = March(out var guard, out var lagging, .8f, quiet: false);
+            for (int i = 1; i < cover.Monsters.Count; i++) cover.Monsters[i].Hp = 0; // only the one placed below
+            cover.CommandParty(far);
+            for (int i = 0; i < 400 && Vector2.Distance(guard.Position, lagging.Position) < SoulDungeonSession.PartyGap * .6f; i++) cover.Tick(.05f);
+            var foe = cover.Monsters[0];
+            foe.Position = guard.Position + (lagging.Position - guard.Position).normalized * .8f;
+            foe.Hp = foe.Stats.Total(StatType.MaxHp) * 50;
+            foe.CurrentTarget = lagging;
+            cover.CombatEvents.Clear();
+            bool covered = false;
+            for (int i = 0; i < 200 && !covered && cover.HasMoveOrder(guard); i++)
+            {
+                cover.Tick(.05f);
+                covered = cover.CombatEvents.Exists(e => e.Actor == guard && (e.Kind == SoulEventKind.Attack || e.Kind == SoulEventKind.Skill));
+                cover.CombatEvents.Clear();
+            }
+            Require(covered, $"one ahead in a march covers the one behind ({guard.Action}; marching {cover.Marching(guard)}/{cover.Marching(lagging)}, gap {Vector2.Distance(guard.Position, lagging.Position):0.0}, foe {foe.Alive}/{foe.Invulnerable} at {Vector2.Distance(foe.Position, guard.Position):0.0}, statuses {lagging.Statuses.Count}, down {lagging.Disabled}, orders {cover.HasMoveOrder(guard)}/{cover.HasMoveOrder(lagging)})");
+        }
+
         ValidateWallsAndExploration(dungeon, ruins, rules, ria, thorData);
         ValidateLeaderAndPatterns(dungeon, rules, ria, thorData);
         ValidateTemper(dungeon, rules, ria, thorData);
@@ -3787,7 +3851,7 @@ public static partial class SoulMercenariesContentCreator
             {
                 Caster = caster, Target = unit, Name = "test", Shape = SoulAreaShape.Circle, Anchor = SoulAreaAnchor.Target, Origin = unit.Position,
                 Direction = Vector2.right, Size = size, Width = 1, WindUp = windUp, Rest = 1, Hostile = true, Hits = 1, Data = boss ? signature : null,
-                Hit = new SoulHit { School = SoulDamageSchool.Physical, Kind = SoulDamageKind.Impact, Raw = unit.Stats.Total(StatType.MaxHp) * share + unit.Stats.Total(StatType.Armor), Melee = true },
+                Hit = new SoulHit { School = SoulDamageSchool.Physical, Kind = SoulDamageKind.Impact, Raw = unit.Stats.Total(StatType.MaxHp) * share * (1 + unit.Stats.Total(StatType.Armor) / DamageMath.ArmorConstant), Melee = true },
             });
             float hp = unit.Hp, step = 0;
             bool rolled = false, walked = false, hurt = false;
@@ -3837,7 +3901,7 @@ public static partial class SoulMercenariesContentCreator
         // 구르기: anyone rolls when its feet will not do, toward a way out further than the roll reaches too, and
         // not again before its wait is over
         Require(!SoulDungeonSession.RecruitOne(karonData, rules).Patterns().Exists(p => p != null && p.Category == SoulPatternCategory.Defense && p.DefenseMode == SoulDefenseMode.Roll), "this check needs one with no 구르기 of its own");
-        var untaught = Blow(karonData, 1.1f, .7f, .5f, true, EvadeFirst, teach: false);
+        var untaught = Blow(karonData, 1.4f, .7f, .5f, true, EvadeFirst, teach: false); // (1.1 is walked out of now)
         Require(!untaught.hit && untaught.rolled, $"a mercenary with no 곡예 rolls out when it cannot walk ({untaught})");
         {
             var far = SoulDungeonSession.RecruitOne(karonData, rules, "roll_far");
@@ -3861,8 +3925,8 @@ public static partial class SoulMercenariesContentCreator
                 twice.Telegraphs.Add(new SoulTelegraph
                 {
                     Caster = thrower, Target = unit, Data = signature, Name = "test", Shape = SoulAreaShape.Circle, Anchor = SoulAreaAnchor.Target, Origin = unit.Position,
-                    Direction = Vector2.right, Size = 1.1f, Width = 1, WindUp = .7f, Rest = 1, Hostile = true, Hits = 1,
-                    Hit = new SoulHit { School = SoulDamageSchool.Physical, Kind = SoulDamageKind.Impact, Raw = unit.Stats.Total(StatType.MaxHp) * .5f + unit.Stats.Total(StatType.Armor), Melee = true },
+                    Direction = Vector2.right, Size = 1.4f, Width = 1, WindUp = .7f, Rest = 1, Hostile = true, Hits = 1,
+                    Hit = new SoulHit { School = SoulDamageSchool.Physical, Kind = SoulDamageKind.Impact, Raw = unit.Stats.Total(StatType.MaxHp) * .5f * (1 + unit.Stats.Total(StatType.Armor) / DamageMath.ArmorConstant), Melee = true },
                 });
                 int rolls = 0;
                 for (int i = 0; i * .05f < 1f; i++)
@@ -3877,6 +3941,34 @@ public static partial class SoulMercenariesContentCreator
             for (int i = 0; i * .05f < SoulDungeonSession.RollCooldown; i++) { twice.Tick(.05f); twice.CombatEvents.Clear(); }
             int later = Rolls();
             Require(first == 1 && soon == 0 && later == 1, $"구르기 waits for its cooldown ({first}, {soon}, then {later})");
+        }
+        // under the player's move order an area coming down on the way is still got out of — and the order goes on
+        {
+            var obeyArea = new SoulDungeonSession(pit, rules, new[] { karonData }, 17);
+            var unit = obeyArea.Mercenaries[0];
+            EvadeFirst(obeyArea, unit);
+            obeyArea.Monsters[0].Position = new Vector2(-500, -500);
+            var orderGoal = unit.Position + Vector2.right * 12;
+            Require(obeyArea.Command(unit, orderGoal, out _) && obeyArea.Forced(unit), "a forced order for the area check");
+            unit.Hp = unit.Stats.Total(StatType.MaxHp); unit.Stamina = unit.Stats.Total(StatType.MaxStamina);
+            float hpBefore = unit.Hp;
+            obeyArea.Telegraphs.Add(new SoulTelegraph
+            {
+                Caster = obeyArea.Monsters[0], Target = unit, Data = signature, Name = "test", Shape = SoulAreaShape.Circle, Anchor = SoulAreaAnchor.Target,
+                Origin = unit.Position + Vector2.right * 3f, Direction = Vector2.right, Size = 5f, Width = 1, WindUp = 1.2f, Rest = 1, Hostile = true, Hits = 1,
+                Hit = new SoulHit { School = SoulDamageSchool.Physical, Kind = SoulDamageKind.Impact, Raw = unit.Stats.Total(StatType.MaxHp) * .5f * (1 + unit.Stats.Total(StatType.Armor) / DamageMath.ArmorConstant), Melee = true },
+            });
+            bool dodged = false;
+            for (int i = 0; i * .05f < 1.6f; i++)
+            {
+                obeyArea.Tick(.05f);
+                dodged |= unit.Action == "범위 벗어나기" || unit.Action == "장판 대기" || obeyArea.CombatEvents.Exists(e => e.Kind == SoulEventKind.Roll && e.Target == unit);
+                obeyArea.CombatEvents.Clear();
+            }
+            bool stillOrdered = obeyArea.HasMoveOrder(unit);
+            for (int i = 0; i < 600 && obeyArea.HasMoveOrder(unit); i++) obeyArea.Tick(.05f);
+            Require(dodged && unit.Hp >= hpBefore && stillOrdered && Vector2.Distance(unit.Position, orderGoal) < 1f,
+                $"a forced order still gets out of an area, then walks on (dodged {dodged}, hp {unit.Hp:0}/{hpBefore:0}, ordered {stillOrdered}, {Vector2.Distance(unit.Position, orderGoal):0.0} from the orderGoal)");
         }
 
         // 장판 표시: by default the bosses' only, and every floor's boss counts as one
@@ -3961,7 +4053,7 @@ public static partial class SoulMercenariesContentCreator
                 {
                     Caster = far, Target = runner, Data = signature, Name = name, Shape = SoulAreaShape.Circle, Anchor = SoulAreaAnchor.Target, Origin = at,
                     Direction = Vector2.right, Size = 1.6f, Width = 1, WindUp = windUp, Rest = 1, Hostile = true, Hits = 1,
-                    Hit = new SoulHit { School = SoulDamageSchool.Physical, Kind = SoulDamageKind.Impact, Raw = runner.Stats.Total(StatType.MaxHp) * .3f + runner.Stats.Total(StatType.Armor), Melee = true },
+                    Hit = new SoulHit { School = SoulDamageSchool.Physical, Kind = SoulDamageKind.Impact, Raw = runner.Stats.Total(StatType.MaxHp) * .3f * (1 + runner.Stats.Total(StatType.Armor) / DamageMath.ArmorConstant), Melee = true },
                 };
                 var first = Area("first", runner.Position, 1.6f);
                 var second = Area("second", runner.Position + Vector2.right * 1.4f, 2.4f);
@@ -4284,24 +4376,33 @@ public static partial class SoulMercenariesContentCreator
         var order = new List<string>();
         int struck = 0, inside = 0;
         var caughtBy = new List<string>();
-        for (int i = 0; i < 1600 && order.Count < 8; i++)
+        var reached = new HashSet<SoulCombatant>();
+        bool wasCasting = false;
+        var kindsOfPattern = new HashSet<string>();
+        foreach (var pattern in boss.Telegraphs) if (pattern != null) kindsOfPattern.Add(pattern.SkillName);
+        int watchFor = Mathf.Max(8, 2 * kindsOfPattern.Count + 1);
+        for (int i = 0; i < 4000 && order.Count < watchFor; i++)
         {
             foreach (var hero in fight.Mercenaries) { hero.Hp = hero.Stats.Total(StatType.MaxHp); hero.Stamina = hero.Stats.Total(StatType.MaxStamina); } // measure dodging, not survival
             fight.Monsters[0].Hp = fight.Monsters[0].Stats.Total(StatType.MaxHp); // the plain rotation, never enraged
             fight.Tick(.05f);
             foreach (var e in fight.CombatEvents) if (e.Kind == SoulEventKind.Telegraph && !string.IsNullOrEmpty(e.Label)) order.Add(e.Label);
-            // On the tick of a hit the boss did nothing else (it was winding up): every result it caused is the area's.
-            if (fight.CombatEvents.Exists(e => e.Kind == SoulEventKind.Impact))
+            // what the boss's blows reached (a pattern's own areas: the boss is busy with it, it swings at nothing else)
+            foreach (var e in fight.CombatEvents)
+                if (e.Actor == fight.Monsters[0] && e.Target is SoulMercenary
+                    && (e.Kind == SoulEventKind.Hit || e.Kind == SoulEventKind.Miss || e.Kind == SoulEventKind.Evade || e.Kind == SoulEventKind.Roll || e.Kind == SoulEventKind.Guard))
+                    reached.Add(e.Target);
+            // a pattern has landed: an old-style area's impact, or the end of a boss action (the remade bosses')
+            bool casting = fight.Monsters[0].BossCast != null;
+            if (fight.CombatEvents.Exists(e => e.Kind == SoulEventKind.Impact) || wasCasting && !casting)
             {
                 struck++;
-                var caught = new HashSet<SoulCombatant>();
-                foreach (var e in fight.CombatEvents)
-                    if (e.Actor == fight.Monsters[0] && e.Target is SoulMercenary
-                        && (e.Kind == SoulEventKind.Hit || e.Kind == SoulEventKind.Miss || e.Kind == SoulEventKind.Evade || e.Kind == SoulEventKind.Roll || e.Kind == SoulEventKind.Guard))
-                        caught.Add(e.Target);
-                inside += caught.Count;
-                foreach (var who in caught) caughtBy.Add(((SoulMercenary)who).Name);
+                inside += reached.Count;
+                foreach (var who in reached) caughtBy.Add(((SoulMercenary)who).Name);
+                reached.Clear();
             }
+            else if (!casting && !fight.Telegraphs.Exists(t => t.Caster == fight.Monsters[0])) reached.Clear(); // a plain blow between patterns
+            wasCasting = casting;
             fight.CombatEvents.Clear();
         }
         var names = new List<string>();
@@ -4313,6 +4414,7 @@ public static partial class SoulMercenariesContentCreator
 
         // Alone against the boss, eight patterns each: the slow tank is caught more often than the nimble fighter.
         var karonData = AssetDatabase.LoadAssetAtPath<SoulMercenaryData>(DataPath + "/MercenaryKaron.asset");
+        int soloPatterns = 0;
         int Caught(SoulMercenaryData who, int seed)
         {
             var solo = new SoulDungeonSession(arena, rules, new[] { who }, seed);
@@ -4325,26 +4427,70 @@ public static partial class SoulMercenariesContentCreator
             foreach (var pattern in hero.AllPatterns()) if (pattern.Category == SoulPatternCategory.Support || pattern.Ambush) hero.ToggleLock(pattern);
             hero.Position = solo.Monsters[0].Position + Vector2.left * 1.5f;
             int hits = 0, patterns = 0;
+            bool soloCasting = false, landed = false;
             for (int i = 0; i < 2400 && patterns < 8; i++)
             {
                 hero.Hp = hero.Stats.Total(StatType.MaxHp);
                 hero.Stamina = hero.Stats.Total(StatType.MaxStamina); // reaction is measured, not the stamina economy
                 solo.Monsters[0].Hp = solo.Monsters[0].Stats.Total(StatType.MaxHp);
                 solo.Tick(.05f);
-                if (solo.CombatEvents.Exists(e => e.Kind == SoulEventKind.Impact))
+                bool inPattern = soloCasting || solo.Monsters[0].BossCast != null || solo.CombatEvents.Exists(e => e.Kind == SoulEventKind.Impact);
+                if (inPattern) landed |= solo.CombatEvents.Exists(e => e.Actor == solo.Monsters[0] && e.Target == hero && e.Kind == SoulEventKind.Hit);
+                bool now = solo.Monsters[0].BossCast != null;
+                if (solo.CombatEvents.Exists(e => e.Kind == SoulEventKind.Impact) || soloCasting && !now)
                 {
                     patterns++;
-                    if (solo.CombatEvents.Exists(e => e.Actor == solo.Monsters[0] && e.Target == hero && e.Kind != SoulEventKind.Telegraph && e.Kind != SoulEventKind.Impact)) hits++;
+                    if (landed) hits++;
+                    landed = false;
                 }
+                soloCasting = now;
                 solo.CombatEvents.Clear();
             }
+            soloPatterns += patterns;
             return hits;
         }
         int tankHits = Caught(thorData, 41) + Caught(thorData, 42), nimbleHits = Caught(karonData, 41) + Caught(karonData, 42);
-        Debug.Log($"TELEGRAPH solo, 16 patterns each: 토르 caught {tankHits}, 카론 caught {nimbleHits}");
+        Debug.Log($"TELEGRAPH solo, 16 patterns each: 토르 caught {tankHits}, 카론 caught {nimbleHits} ({soloPatterns} patterns landed in all)");
         Require(nimbleHits < tankHits, $"high agility dodges more (토르 {tankHits}, 카론 {nimbleHits})");
         Require(order.Count >= names.Count, $"the boss uses its patterns ({string.Join(", ", order)})");
-        for (int i = 0; i < names.Count; i++) Require(order[i] == names[i], $"boss patterns come in a fixed order ({string.Join(", ", order)})");
+        // no fixed order: weighed each time (what it catches, where they stand, who did the most) — never the same twice running
+        for (int i = 1; i < order.Count; i++) Require(order[i] != order[i - 1], $"a boss never repeats its last pattern ({string.Join(", ", order)})");
+        Require(new HashSet<string>(order).Count >= Mathf.Min(3, names.Count), $"a boss mixes its patterns ({string.Join(", ", order)})");
+        // none is left out: within two rounds of its list every pattern has come
+        var missing = new List<string>(kindsOfPattern);
+        missing.RemoveAll(order.Contains);
+        Require(missing.Count == 0, $"a boss uses every pattern it has (missing {string.Join(", ", missing)}; order {string.Join(", ", order)})");
+        // 기여도: of two standing alike, the one that has done the most to the boss is the one its next pattern aims at
+        {
+            int Aim(int favourite)
+            {
+                var duel = new SoulDungeonSession(arena, rules, new[] { ria, ria }, 52);
+                duel.AutoExplore = false;
+                var lord = duel.Monsters[0];
+                for (int i = 0; i < duel.Mercenaries.Count; i++)
+                {
+                    var hero = duel.Mercenaries[i];
+                    Unshaken(hero);
+                    hero.Position = lord.Position + new Vector2(-1.6f, i == 0 ? 1.2f : -1.2f);
+                }
+                int aimed = -1;
+                bool opened = false;
+                for (int i = 0; i < 1200 && aimed < 0; i++)
+                {
+                    foreach (var hero in duel.Mercenaries) { hero.Hp = hero.Stats.Total(StatType.MaxHp); hero.Stamina = hero.Stats.Total(StatType.MaxStamina); }
+                    lord.Hp = lord.Stats.Total(StatType.MaxHp);
+                    if (opened) { lord.Hate.Clear(); lord.Hate[duel.Mercenaries[favourite]] = 1000; lord.Hate[duel.Mercenaries[1 - favourite]] = 10; }
+                    duel.Tick(.05f);
+                    foreach (var e in duel.CombatEvents)
+                        if (e.Kind == SoulEventKind.Telegraph && e.Actor == lord) { if (opened && aimed < 0) aimed = duel.Mercenaries.IndexOf(e.Target as SoulMercenary); opened = true; }
+                    duel.CombatEvents.Clear();
+                }
+                Debug.Log($"TELEGRAPH contribution: favourite {favourite} → aimed {aimed}");
+                return aimed;
+            }
+            int toFirst = Aim(0), toSecond = Aim(1);
+            Require(toFirst == 0 && toSecond == 1, $"a boss aims its next pattern at the one that has done the most to it (aimed {toFirst} / {toSecond})");
+        }
         float ratio = inside / (float)Mathf.Max(1, struck * fight.Mercenaries.Count);
         Debug.Log($"TELEGRAPH {struck} hits, mercenaries caught {inside} ({ratio:P0}); order {string.Join(" → ", order)}");
         // Reaction depends on agility (a slow tank is caught often), so only "some get out" is required here.
@@ -4358,12 +4504,13 @@ public static partial class SoulMercenariesContentCreator
         victim.Position = stunned.Monsters[0].Position + Vector2.left * 1.2f;
         victim.Statuses.Add(new SoulStatusState { Kind = SoulStatus.Stun, Remaining = 999 });
         bool hit = false;
-        for (int i = 0; i < 200 && !hit; i++)
+        for (int i = 0; i < 400 && !hit; i++)
         {
             victim.Hp = victim.Stats.Total(StatType.MaxHp);
+            bool patterning = stunned.Monsters[0].BossCast != null; // a remade boss's action (its areas live in the cast)
             stunned.Tick(.05f);
             hit = stunned.CombatEvents.Exists(e => e.Kind == SoulEventKind.Hit && e.Target == victim && e.Actor == stunned.Monsters[0])
-                && stunned.Telegraphs.Exists(x => x.Struck);
+                && (patterning || stunned.Monsters[0].BossCast != null || stunned.Telegraphs.Exists(x => x.Struck));
             stunned.CombatEvents.Clear();
         }
         Require(hit, "a stunned mercenary is caught by the red area");
@@ -4470,9 +4617,19 @@ public static partial class SoulMercenariesContentCreator
         Require(campaign.PerkBlock(SoulPerk.Agility) == "길드 회관 Lv.2 필요", "row 2 opens at guild Lv.2");
         var hero = campaign.Roster[0];
         int gold = campaign.Gold, price = campaign.NextPerkCost(SoulPerk.BattleExperience);
-        Require(price > 0 && campaign.BuyPerk(SoulPerk.BattleExperience) && Mathf.Abs(hero.Stats.Total(StatType.ExpGainBonus) - .05f) < .001f && campaign.Gold == gold - price, "실전 경험 on every mercenary, for gold");
+        Require(price > 0 && campaign.BuyPerk(SoulPerk.BattleExperience) && Mathf.Abs(hero.Stats.Total(StatType.ExpGainBonus) - .1f) < .001f && campaign.Gold == gold - price, "실전 경험 on every mercenary, for gold");
         Require(campaign.NextPerkCost(SoulPerk.BattleExperience) > price, "the next rank costs more");
         Require(campaign.BuyPerk(SoulPerk.BattleExperience) && campaign.BuyPerk(SoulPerk.BattleExperience), "실전 경험 3/3");
+        campaign.SetAmount(eItem.Gold, 1000000);
+        Require(campaign.PerkBlock(SoulPerk.BattleExperience) == "MAX" && campaign.PerkMax(SoulCampaign.PerkDef(SoulPerk.BattleExperience)) == 3, "보통: 실전 경험 stops at 3");
+        var goldDef = SoulCampaign.PerkDef(SoulPerk.GoldGain);
+        Require(campaign.PerkMax(goldDef) == 3 && campaign.BuyPerk(SoulPerk.GoldGain) && Mathf.Abs(hero.Stats.Total(StatType.GoldFind) - .1f) < .001f, "금화 수집: 금화 획득 +10% a rank, 3 ranks at 보통");
+        campaign.Difficulty = SoulDifficulty.Hard;
+        Require(campaign.PerkMax(goldDef) == 4 && campaign.BuyPerk(SoulPerk.BattleExperience) && campaign.PerkBlock(SoulPerk.BattleExperience) == "MAX", "어려움: 4 ranks");
+        campaign.Difficulty = SoulDifficulty.Extreme;
+        Require(campaign.PerkMax(goldDef) == 5 && campaign.BuyPerk(SoulPerk.BattleExperience) && Mathf.Abs(hero.Stats.Total(StatType.ExpGainBonus) - .5f) < .001f && SoulCampaign.PerkCost(goldDef, 4) == 3800, "최상: 5 ranks, 경험치 획득 +50%");
+        Require(SoulCampaign.FullRank(SoulCampaign.PerkDef(SoulPerk.BattleExperience)) == 3, "탐구심 still wants 실전 경험 3");
+        campaign.Difficulty = SoulDifficulty.Normal;
         float strength = hero.Stats.Total(StatType.Strength);
         Require(campaign.BuyPerk(SoulPerk.Strength) && Mathf.Abs(hero.Stats.Total(StatType.Strength) - strength - 1) < .01f, "근력 +1");
         Require(campaign.BuyPerk(SoulPerk.PartySize) && campaign.BuyPerk(SoulPerk.PartySize) && campaign.PartySize == 5, "guild Lv.1: five seats");
@@ -6462,12 +6619,13 @@ public static partial class SoulMercenariesContentCreator
         Require(enchanted, "the mage enchants or hastens the allies");
 
         // The village loop.
-        var campaign = new SoulCampaign(village, 5);
+        Require(new SoulCampaign(village, 5).Active.Count == 0, "a company that turned the tutorial down starts with no notice taken");
+        var campaign = new SoulCampaign(village, 5, tutorial: true);
         Require(campaign.Roster.Count == SoulCampaign.StartingMercenaries && campaign.Parties.Count == SoulCampaign.StartingParties && campaign.Parties[0].Members.Count == 2 && campaign.PartySize == 3,
             "the company starts with two mercenaries in one party of three seats");
         var starter = campaign.Active.Find(q => q.Kind == SoulQuestKind.Explore);
         Require(campaign.Active.Count == 1 && starter != null && starter.Title == "던전 탐사" && campaign.QuestReward(starter) == Mathf.RoundToInt(SoulCampaign.StarterReward * SoulCampaign.GoldRate) && !starter.Done,
-            "a new company has one notice taken: 던전 탐사 for 300 gold");
+            "a tutorial company has one notice taken: 던전 탐사 for 400 gold");
         // who comes to the guild: 희귀 from level 2, 특별 from level 3
         for (int guild = 1; guild <= 3; guild++)
         {
@@ -6514,6 +6672,7 @@ public static partial class SoulMercenariesContentCreator
         ValidateTalents(village, dungeon, rules);
         ValidateSoulSkills(village, dungeon, rules);
         ValidateRosterTraits(village, dungeon, rules);
+        ValidateCareerTalents(village, rules);
         ValidateRosterExpansion();
         ValidateNewJobs();
         ValidateUltimates();
@@ -6551,11 +6710,11 @@ public static partial class SoulMercenariesContentCreator
             "the church takes everyone in at once");
         campaign.Advance(SoulCampaign.HealMinutes(2) + 1);
         Require(campaign.Roster.TrueForAll(h => h.Wounds == 0 && !campaign.InTreatment(h)), "everyone's wounds healed when their treatment is over");
-        // the dungeon's game speed goes round 1 → 2 → 4 → 8 → 1
+        // the dungeon's game speed goes round 1 → 1.5 → 2 (→ 4 → 8 in the editor only) → 1
         SoulExpeditionRunner.GameSpeed = 1;
         var speeds = new List<float>();
-        for (int i = 0; i < 4; i++) { SoulExpeditionRunner.NextGameSpeed(); speeds.Add(SoulExpeditionRunner.GameSpeed); }
-        Require(speeds[0] == 2 && speeds[1] == 4 && speeds[2] == 8 && speeds[3] == 1, "game speed x1 / x2 / x4 / x8");
+        for (int i = 0; i < SoulExpeditionRunner.GameSpeeds.Length; i++) { SoulExpeditionRunner.NextGameSpeed(); speeds.Add(SoulExpeditionRunner.GameSpeed); }
+        Require(speeds[0] == 1.5f && speeds[1] == 2 && speeds[speeds.Count - 1] == 1, "game speed x1 / x1.5 / x2");
         // 훈련: a slot a level of the training ground, paid up front; when the time is up one more pick, shown beside the level
         {
             var grounds = new SoulCampaign(village, 88);
@@ -6746,6 +6905,7 @@ public static partial class SoulMercenariesContentCreator
             Require(lab.BuyPerk(SoulPerk.BrewMastery) && lab.GreatChance > SoulBrewing.GreatChance && Mathf.Abs(lab.GreatChance + SoulBrewing.SuccessChance + lab.FailChance - 1) < .001f, "연금 숙련: more 대성공, out of 실패");
             Require(lab.BuyPerk(SoulPerk.ElixirShelf) && lab.RecipeRoom == SoulCampaign.MaxRecipes + 2, "영약 선반: two more elixirs kept");
         }
+        campaign.Wallet.Add(eItem.Gold, SoulCampaign.Blessings[0].Cost); // blessings cost more since they last the day
         Require(campaign.Bless(SoulCampaign.Blessings[0]), "a blessing at the church");
 
         var quest = campaign.Board.Find(q => q.Kind == SoulQuestKind.Hunt) ?? campaign.Board[0];
@@ -6782,7 +6942,7 @@ public static partial class SoulMercenariesContentCreator
         }
         if (quest.Kind == SoulQuestKind.Hunt) Require(quest.Done && campaign.Claim(quest), "a finished quest pays at the board");
         int purse = campaign.Gold;
-        Require(starter.Done && campaign.Claim(starter) && campaign.Gold == purse + SoulCampaign.StarterReward, "back from the dungeon: 던전 탐사 pays 300 gold");
+        Require(starter.Done && campaign.Claim(starter) && campaign.Gold == purse + SoulCampaign.StarterReward, "back from the dungeon: 던전 탐사 pays 400 gold");
         campaign.Levels[SoulBuildingKind.Board] = 1;
         ValidateBoard(campaign);
         ValidateVillageSystems(village, dungeon, rules);
@@ -7539,7 +7699,11 @@ public static partial class SoulMercenariesContentCreator
             foreach (var def in SoulFlags.All) Require(ids.Add(def.Id), $"flag {def.Id}: its own id");
             var banner = new SoulCampaign(village, 72);
             banner.Wallet.Add(eItem.Gold, 100000);
-            Require(banner.FlagsOwned.Count == 0 && banner.FlagSlotsOpen == 1, "a new company has no flags and one stand");
+            Require(banner.FlagsOwned.Count == 0 && banner.FlagSlotsOpen == 0 && !banner.FlagStandShown && !banner.InVillage(SoulBuildingKind.FlagStand)
+                && banner.UpgradeBlock(SoulBuildingKind.FlagStand) != null, "a new company has no flags and no 깃발대 yet");
+            banner.WavesCleared = 1;
+            banner.OpenFlagStand();
+            Require(banner.FlagSlotsOpen == 1 && banner.FlagStandShown && banner.InVillage(SoulBuildingKind.FlagStand), "the first wave held: the 깃발대 stands at Lv.1");
             banner.BossFloors.Add(1);
             banner.Touch();
             var bearer = banner.Roster[0];
@@ -7592,13 +7756,27 @@ public static partial class SoulMercenariesContentCreator
         Require(campaign.BookBlock(mage, fire, out var firstUse) == null && firstUse == SoulCampaign.BookUse.Learn && campaign.UseBook(mage, fire, out _)
             && mage.AllActiveSkills().Contains(fire) && SoulCampaign.HeroSkillLevel(mage, fire) == 1 && campaign.Gold == goldBefore && campaign.Books.Count == booksBefore - 1,
             "a book teaches its skill (the book is spent, no gold)");
+        // lessons: the basics with no book, for four times a book's price, Lv.1 only — common from library Lv.2, the job's one from Lv.3
+        var common = campaign.Lessons(mage).Find(s => campaign.CommonSkill(s) && !SoulCampaign.KnownSkills(mage).Contains(s)
+            && (s.RequiredTalent == null || mage.TalentTier(s.RequiredTalent) >= s.TalentTier));
+        var mageLesson = campaign.JobLesson(mage.Job);
+        Require(common != null && mageLesson != null && SoulCampaign.LessonPrice(common) == SoulCampaign.BookPrice(common) * 4, "the library teaches basics for gold");
+        campaign.Wallet.Add(eItem.Gold, SoulCampaign.LessonPrice(common) + SoulCampaign.LessonPrice(mageLesson));
+        Require(campaign.LessonBlock(mage, common) != null, "a level-1 library teaches no basics");
         campaign.Books.Add(fire);
         Require(campaign.BookBlock(mage, fire, out _) != null, "a level-1 library holds level 1");
         Require(campaign.Upgrade(SoulBuildingKind.Library) && campaign.BookBlock(mage, fire, out var up) == null && up == SoulCampaign.BookUse.LevelUp && campaign.UseBook(mage, fire, out _)
             && SoulCampaign.HeroSkillLevel(mage, fire) == 2 && SoulSkillUsePolicy.Power(mage, fire) > 1.1f, "a second book: level 2, stronger");
+        campaign.Wallet.Add(eItem.Gold, SoulCampaign.LessonPrice(common) + SoulCampaign.LessonPrice(mageLesson));
+        int beforeLesson = campaign.Gold;
+        Require(campaign.LessonBlock(mage, mageLesson) != null, "the job's beginner skill waits for library level 3");
+        Require(campaign.TakeLesson(mage, common, out _) && SoulCampaign.HeroSkillLevel(mage, common) == 1 && campaign.Gold == beforeLesson - SoulCampaign.LessonPrice(common)
+            && campaign.LessonBlock(mage, common) != null, "library level 2: a common basic for gold, at Lv.1, once");
         var other = Mage(campaign) != mage ? Mage(campaign) : campaign.Roster.Find(h => h != mage && SoulCampaign.KnownSkills(h).Contains(fire));
         if (other != null && other != mage) Require(other.SkillLevel(fire) <= 1, "levels are each mercenary's own");
         Require(campaign.Upgrade(SoulBuildingKind.Library), "library level 3");
+        if (!SoulCampaign.KnownSkills(mage).Contains(mageLesson))
+            Require(campaign.TakeLesson(mage, mageLesson, out _) && SoulCampaign.HeroSkillLevel(mage, mageLesson) == 1, "library level 3: the job's beginner skill");
         campaign.ChangeOrders(campaign.Parties[0], orders => orders.PotionHealth = .5f);
         campaign.Books.Add(fire); campaign.Books.Add(fire);
         Require(campaign.UseBook(mage, fire, out _) && SoulCampaign.HeroSkillLevel(mage, fire) == 3, "level 3");
@@ -7659,12 +7837,18 @@ public static partial class SoulMercenariesContentCreator
         campaign.Inventory.Add(anvil);
         float plainScale = anvil.BaseScale;
         campaign.Wallet.Add(eItem.Gold, 1000000);
+        int storageWas = campaign.Level(SoulBuildingKind.Storage);
+        campaign.Levels[SoulBuildingKind.Storage] = 1;
+        Require(campaign.PlusCap == 0 && campaign.PlusBlock(anvil) != null && !campaign.Enhance(anvil) && anvil.Plus == 0, "강화: closed at 무기고 Lv.1");
+        campaign.Levels[SoulBuildingKind.Storage] = 2;
+        Require(campaign.PlusCap == 5 && SoulCampaign.PlusCapAt(3) == SoulCampaign.MaxPlus && SoulCampaign.MaxPlus == 10, "강화: +5 at 무기고 Lv.2, +10 at Lv.3");
         for (int tries = 0; tries < 500 && anvil.Plus < campaign.PlusCap; tries++) campaign.Enhance(anvil);
         Require(anvil.Plus == campaign.PlusCap && Mathf.Abs(anvil.BaseScale - plainScale * SoulItem.PlusScale(anvil.Plus)) < .001f && campaign.PlusBlock(anvil) != null,
             $"강화: growing more a level, up to the armoury's cap (+{anvil.Plus})");
         Require(SoulSave.Write(anvil).Plus == anvil.Plus && !campaign.Surplus(anvil), "강화: saved, and never sold off as surplus");
         Require(anvil.Rolled.Count > 0 && anvil.PlusFails == 0, "강화 +3: a new option, and the failures counted since are cleared by a success");
         campaign.Inventory.Remove(anvil);
+        campaign.Levels[SoulBuildingKind.Storage] = storageWas;
 
         // ── codex ──
         Require(campaign.Records.Count >= campaign.Roster.Count, "every mercenary is in the codex");
@@ -7771,7 +7955,7 @@ public static partial class SoulMercenariesContentCreator
         Require(floor3.Monsters.Exists(m => ruins.Roster(3).All().Contains(m.Data)) && !floor3.Monsters.Exists(m => m.Data == ruins.Roster(1).Boss), "floor 3 spawns its own roster");
         var m1 = floor1.Monsters.Find(m => !m.Data.Guardian && floor3.Monsters.Exists(o => o.Data == m.Data));
         var m3 = m1 != null ? floor3.Monsters.Find(m => m.Data == m1.Data) : null;
-        Require(m3 != null && Mathf.Abs(m3.Stats.Total(StatType.MaxHp) / m1.Stats.Total(StatType.MaxHp) - SoulDungeonSession.FloorPower(3)) < .05f, "floor 3 monsters: health ×2.56");
+        Require(m3 != null && Mathf.Abs(m3.Stats.Total(StatType.MaxHp) / m1.Stats.Total(StatType.MaxHp) - SoulDungeonSession.MonsterPower(3) / SoulDungeonSession.MonsterPower(1)) < .05f, "floor 3 monsters: health grows with MonsterPower");
         var leaver = floor1.Mercenaries[0];
         Require(leaver.Grade == 9, "grade 9 at the start");
         leaver.Position = floor1.Map.Center(floor1.Exits[0] + new Vector2Int(0, 2));

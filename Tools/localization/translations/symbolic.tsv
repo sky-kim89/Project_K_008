@@ -1,0 +1,27 @@
+Notification.Title	소울 베슬	Soul Vessel	ソウルベッセル	灵魂之器	靈魂之器	Soul Vessel	Soul Vessel	Soul Vessel	Soul Vessel	Soul Vessel
+Notification.Text	용병들이 출정 명령을 기다리고 있어요!	Your mercenaries are waiting for orders!	傭兵たちが出撃命令を待っています！	佣兵们正在等待出征命令！	傭兵們正在等待出征命令！	¡Tus mercenarios esperan órdenes!	Seus mercenários estão aguardando ordens!	Deine Söldner warten auf Befehle!	Vos mercenaires attendent vos ordres !	Tentara bayaranmu menunggu perintah!
+Grade.Excellent	최상	Excellent	最高	极佳	極佳	Excelente	Excelente	Ausgezeichnet	Excellent	Sangat Baik
+GearAfter.Grade0	조잡한	Crude	粗末な	粗糙的	粗糙的	de mala calidad	de má qualidade	Grober	de piètre qualité	Kasar
+GearAfter.Grade1	평범한	Common	平凡な	普通的	普通的	común	comum	Gewöhnlicher	ordinaire	Biasa
+GearAfter.Grade2	좋은	Fine	良い	优良的	優良的	de calidad	de qualidade	Guter	de qualité	Bagus
+GearAfter.Grade3	정교한	Exquisite	精巧な	精巧的	精巧的	de fina factura	de fino acabamento	Feiner	de belle facture	Halus
+GearAfter.Grade4	명장의	Masterwork	名匠の	名匠的	名匠的	de maestro	de mestre	Meisterhafter	de maître	Mahakarya
+GearAfter.Grade5	전설의	Legendary	伝説の	传说的	傳說的	de leyenda	de lenda	Legendärer	légendaire	Legendaris
+GearAfter.Material.Silk	비단	Silk	絹	丝绸	絲綢	de seda	de seda	Seide	de soie	Sutra
+GearAfter.Material.Spiritwood	영목	Spiritwood	霊木	灵木	靈木	de madera espiritual	de madeira espiritual	Geisterholz	de bois spirituel	Kayu Roh
+GearAfter.Material.Bronze	청동	Bronze	青銅	青铜	青銅	de bronce	de bronze	Bronze	de bronze	Perunggu
+GearAfter.Material.Steel	강철	Steel	鋼鉄	钢铁	鋼鐵	de acero	de aço	Stahl	d'acier	Baja
+GearAfter.Material.Mithril	미스릴	Mithril	ミスリル	秘银	秘銀	de mithril	de mithril	Mithril	de mithril	Mithril
+GearAfter.Material.BlackIron	흑철	Black Iron	黒鉄	黑铁	黑鐵	de hierro negro	de ferro negro	Schwarzeisen	de fer noir	Besi Hitam
+GearAfter.Special.mastery	숙련의	Adept	熟練の	熟练之	熟練之	de experto	de perito	Geübter	d'expert	Mahir
+GearAfter.Special.swift	신속의	Swift	迅速の	迅捷之	迅捷之	de celeridad	de celeridade	Flinker	de célérité	Cepat
+GearAfter.Special.cycle	순환의	Cycling	循環の	循环之	循環之	del ciclo	do ciclo	Kreisender	du cycle	Berputar
+GearAfter.Special.frugal	절제의	Frugal	節制の	节制之	節制之	de templanza	de economia	Sparsamer	d'économie	Hemat
+GearAfter.Special.reach	사수의	Marksman's	射手の	射手之	射手之	del tirador	do atirador	Schützen-	du tireur	Penembak
+GearAfter.Special.storm	폭풍의	Storm	嵐の	风暴	風暴	de la tormenta	da tempestade	Stürmischer	de la tempête	Badai
+GearAfter.Special.lasting	영속의	Lasting	永続の	永续之	永續之	de permanencia	de permanência	Andauernder	de durée	Abadi
+GearAfter.Special.smash	강타의	Smashing	強打の	重击之	重擊之	de impacto	de impacto	Wuchtiger	d'écrasement	Hantaman
+GearAfter.Special.blight	침식의	Blighting	侵食の	侵蚀之	侵蝕之	de corrosión	de corrosão	Zersetzender	de corrosion	Pengikis
+GearAfter.Special.blessed	축복의	Blessed	祝福の	祝福之	祝福之	de bendición	de bênção	Gesegneter	de bénédiction	Berkah
+GearAfter.Special.honed	연마의	Honed	研磨の	磨砺之	磨礪之	de afilado	de afiação	Geschliffener	d'affûtage	Terasah
+GearAfter.Special.arcane	비전의	Arcane	秘伝の	奥术之	奧術之	de lo arcano	do arcano	Arkaner	des arcanes	Arkana

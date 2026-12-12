@@ -19,6 +19,7 @@ MonoBehaviour:
   SoulId: spb_mana_slash
   Trigger: 3
   Grade: 1
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: f64af054b1b6fe04b88d12e2405f4b5c, type: 2}
   TalentTier: 1
   Weapons:
@@ -39,12 +40,12 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 8
   Damage:
-    Flat: 4
+    Flat: 5.2
     Terms:
     - Stat: 16
-      Factor: 0.6
+      Factor: 0.78
     - Stat: 19
-      Factor: 0.6
+      Factor: 0.78
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:

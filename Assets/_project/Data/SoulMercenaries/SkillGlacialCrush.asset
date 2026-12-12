@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: SkillGlacialCrush
   m_EditorClassIdentifier: 
   SkillName: "\uBE59\uD558 \uBD95\uAD34"
-  Description: "\uAC70\uB300\uD55C \uC5BC\uC74C \uB369\uC5B4\uB9AC\uB97C \uBB34\uB108\uB728\uB824 \uB113\uC740 \uBC94\uC704\uC5D0 \uD070 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \uB0C9\uAE30\uB97C \uB0A8\uAE30\uACE0 18% \uD655\uB960\uB85C \uC5BC\uB9BD\uB2C8\uB2E4."
-  Cooldown: 22
+  Description: "\uAC70\uB300\uD55C \uC5BC\uC74C \uB369\uC5B4\uB9AC\uB97C \uBB34\uB108\uB728\uB824
+    \uB113\uC740 \uBC94\uC704\uC5D0 \uD070 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4.
+    \uB0C9\uAE30\uB97C \uB0A8\uAE30\uACE0 18% \uD655\uB960\uB85C \uC5BC\uB9BD\uB2C8\uB2E4."
+  Cooldown: 24
   SoulId: glacial_crush
   Trigger: 9
   Grade: 3
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
   TalentTier: 1
   Weapons: []
@@ -37,10 +40,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 7
   Damage:
-    Flat: 24
+    Flat: 25.2
     Terms:
     - Stat: 19
-      Factor: 2.8
+      Factor: 2.94
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -55,6 +58,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   SpiritLook: 
+  Minions: []
   SpiritInterval: 1.2
   WoundChance:
     Flat: 0
@@ -88,7 +92,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 3
-  UpgradeTo: {fileID: 0}
+  MasterLevel: 0
   Chance:
     Flat: 0
     Terms: []
@@ -137,6 +141,29 @@ MonoBehaviour:
       Maximum: 1e+9
   Icon: {fileID: 21300000, guid: 3d12aba14b2a4fc8a45e37c3cc7e5e52, type: 3}
   SelfBuffs: []
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
   Technique: 0
   ExecuteBelow: 0
   DrainMana: 0
@@ -185,3 +212,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

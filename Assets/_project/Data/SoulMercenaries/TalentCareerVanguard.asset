@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52eb9cb5b74e40678fcaa3e554bbd7c2, type: 3}
+  m_Name: TalentCareerVanguard
+  m_EditorClassIdentifier: 
+  Id: vanguard
+  TalentName: "\uC120\uBD09\uC7A5"
+  Description: "\uC5B8\uC81C\uB098 \uC55E\uC7A5\uC11C \uC628 \uACBD\uB825. \uD30C\uD2F0(\uC790\uC2E0
+    \uD3EC\uD568)\uAC00 \uC8FC\uB294 \uD53C\uD574\uAC00 \uC624\uB985\uB2C8\uB2E4."
+  Icon: {fileID: 7761820258874564927, guid: 7439a0df9ec4a3b4595bcf3a0acc9bc2, type: 3}
+  Kind: 6
+  WeaponTags: []
+  RaceOnly: 
+  JobOnly: 
+  Tiers:
+  - Bonuses:
+    - Stat: 115
+      Value: 0.02
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 115
+      Value: 0.015
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 115
+      Value: 0.015
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 115
+      Value: 0.015
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 115
+      Value: 0.015
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects:
+    - {fileID: 11400000, guid: a915fec2c50dd4c43b4f378b457741c6, type: 2}

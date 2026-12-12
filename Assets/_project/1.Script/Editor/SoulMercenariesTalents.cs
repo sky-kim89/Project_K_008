@@ -495,7 +495,7 @@ public static partial class SoulMercenariesContentCreator
         foreach (var talent in talents)
             if (talent.Tiered && talent.Kind != SoulTalentKind.Special)
                 Require(Array.Exists(talent.Tiers[talent.MaxTier - 1].Effects, e => e != null && e.name.StartsWith("PassiveMastery") && !string.IsNullOrEmpty(e.Description)
-                        && (e.AlwaysBonuses.Length > 0 || e.ControlTaken < 1)), $"{talent.name}: its top tier has a mastery");
+                        && (e.AlwaysBonuses.Length > 0 || e.ControlTaken < 1 || talent.Kind == SoulTalentKind.Career)), $"{talent.name}: its top tier has a mastery"); // (경력: rules in SoulCareer)
 
         // a talent of one tier is simply had: at its top from the start, no tier shown, no level-up card to raise it
         {

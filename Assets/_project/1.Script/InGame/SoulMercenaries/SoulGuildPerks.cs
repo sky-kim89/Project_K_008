@@ -9,7 +9,7 @@ namespace SoulMercenaries
         // 운영 (the buildings' own upgrades among them)
         PartySize, PartyCount, PotionPower, ScrollScribe, CampMastery, ExitMap, AntidoteWard, AutoObjects, Endurance, CampSupply, SoulStones,
         Contacts, Renown, ShopDiscount, ChurchPatron, ConditionCare, TrainingCost, TrainingTime, JointSparring, CarryKinds, QuestSlot, BoardRefresh, AutoLoot,
-        ElixirCost, BrewMastery, ElixirShelf,
+        ElixirCost, BrewMastery, ElixirShelf, GoldGain,
         // 성장 (growth, then stats)
         BattleExperience, MasteryBook, GrowthCounsel, ConditionKeep, Curiosity, FreeReroll, StatManual, SharedLessons,
         Strength, Agility, Magic, Vitality, Will, Luck, ReactDrill, CritChance, SpellStudy, CritDamage, Suture, Undying,
@@ -33,6 +33,9 @@ namespace SoulMercenaries
         public int[] NeedLevels;          // that building's level each rank wants (null: none)
         public bool Kept;                 // 초기화 leaves it (seats and parties: members sit in them)
         public int[] Costs;               // gold each rank (null: the row's price)
+        public int BaseLevel;             // 능력치 단련: the ranks open to a first company; each clear before it opens one more
+                                          // (SoulCampaign.PerkMax, up to MaxLevel) — 0: every rank, always
+        public bool ByDifficulty;         // 금화·경험치 획득: 보통 3 ranks, 어려움 4, 최상 5 (SoulCampaign.DifficultyRanks)
         public int MaxLevel => Effects.Length;
     }
 
@@ -78,8 +81,29 @@ namespace SoulMercenaries
             SoulStatBonus[] perRank = null, SoulPerk? requires = null)
             => new SoulPerkDef { Perk = perk, Tree = tree, Row = row, Column = column, Name = name, Icon = icon, Effects = effects, PerRank = perRank, Requires = requires };
 
-        static SoulPerkDef StatNode(SoulPerk perk, int row, int column, string name, StatType stat, int ranks = 3)
-            => Node(perk, G, row, column, name + " 단련", "stat:" + stat, Ranks(ranks, n => $"{name} +{n}"), Stats((stat, 1)));
+        // 능력치 단련: StatDrillRanks ranks, one more for each difficulty cleared before the company was founded (전승).
+        public const int StatDrillRanks = 2;
+        static SoulPerkDef StatNode(SoulPerk perk, int row, int column, string name, StatType stat)
+        {
+            var def = Node(perk, G, row, column, name + " 단련", "stat:" + stat, Ranks(StatDrillRanks + SoulLegacy.MaxLegacy, n => $"{name} +{n}"), Stats((stat, 1)));
+            def.BaseLevel = StatDrillRanks;
+            return def;
+        }
+
+        // 금화·경험치 획득 (user 2026-12-12): 보통 3 ranks, one more a difficulty up (어려움 4, 최상 5).
+        public const int DifficultyRanks = 3;
+        // +10% a rank (doubled, user 2026-12-12); the first ranks keep the row price, the late ones climb steeper.
+        static readonly int[] DifficultyRankCosts = { 300, 750, 1400, 2400, 3800 };
+        static SoulPerkDef ByDifficulty(SoulPerkDef def) { def.ByDifficulty = true; def.Costs = DifficultyRankCosts; return def; }
+
+        // The ranks this company may take: a 능력치 단련 grows with the clears before it (Legacy), 금화·경험치 획득 with
+        // the difficulty.
+        public int PerkMax(SoulPerkDef def)
+            => def.ByDifficulty ? Mathf.Min(def.MaxLevel, DifficultyRanks + (int)Difficulty)
+            : def.BaseLevel > 0 ? Mathf.Min(def.MaxLevel, def.BaseLevel + Legacy) : def.MaxLevel;
+        // What a node under an arrow wants of the one above: its full rank, or a 능력치 단련's / 획득 node's first ranks
+        // (a veteran company or a harder game is not asked for more than a first one).
+        public static int FullRank(SoulPerkDef def) => def.ByDifficulty ? DifficultyRanks : def.BaseLevel > 0 ? def.BaseLevel : def.MaxLevel;
 
         // The 건물 line: each building's node, three a row (row, column in grid cells).
         public static readonly (SoulBuildingKind kind, float row, float column)[] BuildingSlots =
@@ -128,26 +152,27 @@ namespace SoulMercenaries
             Needs(Node(SoulPerk.ElixirCost, O, 2, 4, "영약 원가 절감", "ui:potion_mana", Ranks(2, n => $"영약 제조 비용 −{n * 10}%")), SoulBuildingKind.Alchemy, new[] { 1, 2 }),
             Needs(Node(SoulPerk.BrewMastery, O, 3, 4, "연금 숙련", "ui:buff", Ranks(2, n => $"영약 대성공 확률 +{n * 3}%")), SoulBuildingKind.Alchemy, new[] { 2, 3 }),
             Needs(Node(SoulPerk.ElixirShelf, O, 4, 4, "영약 선반", "ui:vault", new[] { "영약 보관 +2" }), SoulBuildingKind.Alchemy, new[] { 3 }),
+            ByDifficulty(Node(SoulPerk.GoldGain, O, 0, 4, "금화 수집", "stat:GoldFind", Ranks(DifficultyRanks + 2, n => $"금화 획득 +{n * 10}%"), Stats((StatType.GoldFind, .1f)))),
 
             // 성장: mercenaries grow faster and better; what makes them stronger outright is half what it was, in among it
-            Node(SoulPerk.BattleExperience, G, 0, 0, "실전 경험", "guild:experience", Ranks(3, n => $"경험치 획득 +{n * 5}%"), Stats((StatType.ExpGainBonus, .05f))),
+            ByDifficulty(Node(SoulPerk.BattleExperience, G, 0, 0, "실전 경험", "guild:experience", Ranks(DifficultyRanks + 2, n => $"경험치 획득 +{n * 10}%"), Stats((StatType.ExpGainBonus, .1f)))),
             Node(SoulPerk.MasteryBook, G, 0, 1, "몬스터 연구", "guild:mastery", Ranks(2, n => $"몬스터 숙련 획득 +{n * 12.5f:0.#}%")),
             Node(SoulPerk.GrowthCounsel, G, 0, 2, "성장 상담", "guild:counsel", Ranks(2, n => $"레벨업 다시 뽑기 비용 −{n * 25}%")),
             Node(SoulPerk.ConditionKeep, G, 0, 3, "컨디션 관리", "guild:condition", Ranks(2, n => $"탐험 중 컨디션 소모 −{n * 10}%")),
             Node(SoulPerk.Curiosity, G, 1, 0, "탐구심", "ui:kills", Ranks(2, n => $"첫 처치 경험치 +{n * 12.5f:0.#}%"), null, SoulPerk.BattleExperience),
-            StatNode(SoulPerk.Strength, 1, 1, "근력", StatType.Strength, 2),
+            StatNode(SoulPerk.Strength, 1, 1, "근력", StatType.Strength),
             Node(SoulPerk.FreeReroll, G, 1, 2, "두 번째 기회", "guild:free_reroll", new[] { "레벨업마다 첫 다시 뽑기 무료" }, null, SoulPerk.GrowthCounsel),
-            StatNode(SoulPerk.Vitality, 1, 3, "체력", StatType.Vitality, 2),
-            StatNode(SoulPerk.Agility, 2, 0, "민첩", StatType.Agility, 2),
+            StatNode(SoulPerk.Vitality, 1, 3, "체력", StatType.Vitality),
+            StatNode(SoulPerk.Agility, 2, 0, "민첩", StatType.Agility),
             Node(SoulPerk.StatManual, G, 2, 1, "단련 교본", "guild:manual", new[] { $"레벨업 능력치 카드 +{StatPick:0} → +{StatPick + 1:0}" }),
-            StatNode(SoulPerk.Magic, 2, 2, "마력", StatType.Magic, 2),
-            StatNode(SoulPerk.Will, 2, 3, "정신력", StatType.Will, 2),
+            StatNode(SoulPerk.Magic, 2, 2, "마력", StatType.Magic),
+            StatNode(SoulPerk.Will, 2, 3, "정신력", StatType.Will),
             Node(SoulPerk.CritChance, G, 3, 0, "급소 노리기", "stat:CritChance", Ranks(2, n => $"치명타 확률 +{n}%"), Stats((StatType.CritChance, .01f)), SoulPerk.Agility),
             Node(SoulPerk.SharedLessons, G, 3, 1, "경험 공유", "guild:shared", Ranks(2, n => $"대기 용병도 원정 경험치의 {n * 7.5f:0.#}% 획득"), null, SoulPerk.StatManual),
             Node(SoulPerk.SpellStudy, G, 3, 2, "마법 연구", "stat:SpellPower", Ranks(2, n => $"마법 위력 +{n * 3}%"), Stats((StatType.SpellPower, .03f)), SoulPerk.Magic),
             Node(SoulPerk.ReactDrill, G, 3, 3, "반응 훈련", "guild:react", Ranks(2, n => $"공격 반응 확률 +{n * 2}%"), null, SoulPerk.Will),
             Node(SoulPerk.CritDamage, G, 4, 0, "결정타", "stat:CritDamage", Ranks(2, n => $"치명타 피해 +{n * 10}%"), Stats((StatType.CritDamage, .1f)), SoulPerk.CritChance),
-            StatNode(SoulPerk.Luck, 4, 1, "운", StatType.Luck, 2),
+            StatNode(SoulPerk.Luck, 4, 1, "운", StatType.Luck),
             Node(SoulPerk.Suture, G, 4, 2, "봉합술", "stat:WoundResist", Ranks(2, n => $"부상 저항 +{n * 10}%"), Stats((StatType.WoundResist, .1f))),
             Node(SoulPerk.Undying, G, 4, 3, "불굴", "stat:DeathDefy", new[] { "층마다 한 번, 쓰러질 피해를 HP 1로 버팀" }, Stats((StatType.DeathDefy, 1)), SoulPerk.ReactDrill),
 
@@ -155,7 +180,7 @@ namespace SoulMercenaries
 
         public static SoulPerkDef PerkDef(SoulPerk perk) => System.Array.Find(PerkDefs, def => def.Perk == perk);
         // (연금술 공방: only once it opens or was built — AlchemyShown)
-        public bool InVillage(SoulBuildingKind kind) => HasBuilding(kind) && System.Array.Exists(Data.Buildings, b => b.Kind == kind) && (kind != SoulBuildingKind.Alchemy || AlchemyShown);
+        public bool InVillage(SoulBuildingKind kind) => HasBuilding(kind) && System.Array.Exists(Data.Buildings, b => b.Kind == kind) && (kind != SoulBuildingKind.Alchemy || AlchemyShown) && (kind != SoulBuildingKind.FlagStand || FlagStandShown);
 
         public readonly Dictionary<SoulPerk, int> Perks = new Dictionary<SoulPerk, int>();
         public int PerkLevel(SoulPerk perk) => Perks.TryGetValue(perk, out int level) ? level : 0;
@@ -165,10 +190,10 @@ namespace SoulMercenaries
         {
             var def = PerkDef(perk);
             int level = PerkLevel(perk);
-            if (def == null || level >= def.MaxLevel) return "MAX";
+            if (def == null || level >= PerkMax(def)) return "MAX";
             if (def.NeedLevels != null && Level(def.Building) < def.NeedLevels[level]) return $"{Building(def.Building).Name} Lv.{def.NeedLevels[level]} 필요";
             if (Level(SoulBuildingKind.Guild) < RowGuildLevel(def.Row)) return $"{Building(SoulBuildingKind.Guild).Name} Lv.{RowGuildLevel(def.Row)} 필요";
-            if (def.Requires is SoulPerk need && PerkLevel(need) < PerkDef(need).MaxLevel) return $"{PerkDef(need).Name} {PerkDef(need).MaxLevel}/{PerkDef(need).MaxLevel} 필요";
+            if (def.Requires is SoulPerk need && PerkLevel(need) < FullRank(PerkDef(need))) return $"{PerkDef(need).Name} {FullRank(PerkDef(need))}/{PerkMax(PerkDef(need))} 필요";
             if (Gold < PerkCost(def, level)) return GoldShort;
             return null;
         }
@@ -179,7 +204,7 @@ namespace SoulMercenaries
         {
             var def = PerkDef(perk);
             int level = PerkLevel(perk);
-            return def == null || level >= def.MaxLevel ? -1 : PerkCost(def, level);
+            return def == null || level >= PerkMax(def) ? -1 : PerkCost(def, level);
         }
 
         public bool BuyPerk(SoulPerk perk)
@@ -190,7 +215,7 @@ namespace SoulMercenaries
             ApplyGuildStats();
             if (perk == SoulPerk.PartyCount) SyncParties();
             if (perk == SoulPerk.Contacts || perk == SoulPerk.Renown) RefreshOffers();
-            Changed($"길드 특성: {def.Name} {PerkLevel(perk)}/{def.MaxLevel} — {def.Effects[PerkLevel(perk) - 1]}");
+            Changed($"길드 특성: {def.Name} {PerkLevel(perk)}/{PerkMax(def)} — {def.Effects[PerkLevel(perk) - 1]}");
             return true;
         }
 

@@ -130,6 +130,8 @@ public class PopupManager : Singleton<PopupManager>
     public bool IsOpen(PopupType type) => _openByType.ContainsKey(type);
     public bool HasAnyOpen             => _stack.Count > 0;
     public int  OpenCount              => _stack.Count;
+    /// <summary>맨 위에 열린 팝업 (없으면 null). 뒤로가기(BackButtonHandler)가 닫아도 되는지 본다.</summary>
+    public PopupBase Top                => _stack.Count > 0 ? _stack[_stack.Count - 1] : null;
 
     public T Get<T>(PopupType type) where T : PopupBase
     {

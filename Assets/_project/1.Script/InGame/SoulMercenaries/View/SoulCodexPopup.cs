@@ -358,9 +358,14 @@ namespace SoulMercenaries
             SoulUi.Place(picture, Vector2.zero, Vector2.one, new Vector2(8, 54), new Vector2(-8, -8));
             SoulKit.MonsterFigure(picture, monster, 4, new Vector2(150, 136));
             var name = InkText(card, $"<b>{monster.Name}</b>", 22, Color.white, TextAlignmentOptions.Center);
-            name.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.FitLine(name, 16);
-            SoulUi.Place(name.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(6, 8), new Vector2(-6, 52));
+            // a long translated name ("Chasseur homme-grenouille") takes two smaller lines instead of running into the next tile
+            name.textWrappingMode = TextWrappingModes.Normal;
+            name.maxVisibleLines = 2;
+            name.lineSpacing = -22;
+            name.fontSizeMin = 14;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            SoulUi.Place(name.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(6, 6), new Vector2(-6, 54));
             var edge = card.GetComponent<Image>();
             var fill = card.Find("Fill")?.GetComponent<Image>();
             if (edge != null) edge.raycastTarget = true;

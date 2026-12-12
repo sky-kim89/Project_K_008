@@ -1,0 +1,120 @@
+아직 쓰러뜨린 몬스터가 없습니다.	No monsters defeated yet.	まだ倒したモンスターがいません。	还没有击倒过怪物。	還沒有擊倒過怪物。	Aún no has derrotado monstruos.	Nenhum monstro derrotado ainda.	Noch keine Monster besiegt.	Aucun monstre vaincu pour l'instant.	Belum ada monster yang dikalahkan.
+  보스	  Boss	  ボス	  首领	  首領	  Jefe	  Chefe	  Boss	  Boss	  Bos
+  엘리트	  Elite	  エリート	  精英	  精英	  Élite	  Elite	  Elite	  Élite	  Elit
+영혼 {0}%	Soul {0}%	魂 {0}%	灵魂 {0}%	靈魂 {0}%	Alma {0}%	Alma {0}%	Seele {0}%	Âme {0}%	Jiwa {0}%
+영혼 없음	No soul	魂なし	无灵魂	無靈魂	Sin alma	Sem alma	Keine Seele	Pas d'âme	Tanpa jiwa
+<b>{0}</b>{1}\n<size=24><color=#{2}>함께 처치 {3} · 직접 {4} · {5}층에서 처음\n{6}\n{7}</color></size>	<b>{0}</b>{1}\n<size=24><color=#{2}>Party kills {3} · Own kills {4} · First seen on floor {5}\n{6}\n{7}</color></size>	<b>{0}</b>{1}\n<size=24><color=#{2}>共同撃破 {3} · 直接 {4} · {5}階で初遭遇\n{6}\n{7}</color></size>	<b>{0}</b>{1}\n<size=24><color=#{2}>共同击杀 {3} · 亲自 {4} · 首次见于第{5}层\n{6}\n{7}</color></size>	<b>{0}</b>{1}\n<size=24><color=#{2}>共同擊殺 {3} · 親自 {4} · 首次見於第{5}層\n{6}\n{7}</color></size>	<b>{0}</b>{1}\n<size=24><color=#{2}>Bajas del grupo {3} · Propias {4} · Visto por primera vez en el piso {5}\n{6}\n{7}</color></size>	<b>{0}</b>{1}\n<size=24><color=#{2}>Abates do grupo {3} · Próprios {4} · Visto pela primeira vez no andar {5}\n{6}\n{7}</color></size>	<b>{0}</b>{1}\n<size=24><color=#{2}>Gruppensiege {3} · Eigene {4} · Zuerst auf Ebene {5}\n{6}\n{7}</color></size>	<b>{0}</b>{1}\n<size=24><color=#{2}>Éliminations du groupe {3} · Personnelles {4} · Vu d'abord à l'étage {5}\n{6}\n{7}</color></size>	<b>{0}</b>{1}\n<size=24><color=#{2}>Kill party {3} · Sendiri {4} · Pertama di lantai {5}\n{6}\n{7}</color></size>
+도감	Codex	図鑑	图鉴	圖鑑	Códice	Códice	Kompendium	Codex	Ensiklopedia
+수레	Cart	荷車	货车	貨車	Carro	Carroça	Karren	Charrette	Gerobak
+떠났습니다	Gone	去りました	已离开	已離開	Se ha ido	Partiu	Abgereist	Parti	Sudah pergi
+단골 Lv.{0} · {1}% 할인	Regular Lv.{0} · {1}% off	常連 Lv.{0} · {1}%割引	熟客 Lv.{0} · 折扣{1}%	熟客 Lv.{0} · 折扣{1}%	Cliente habitual Nv.{0} · {1}% de descuento	Cliente fiel Nv.{0} · {1}% de desconto	Stammkunde Stufe {0} · {1}% Rabatt	Habitué Nv {0} · {1}% de remise	Langganan Lv.{0} · diskon {1}%
+특가 -{0}%	Deal -{0}%	特価 -{0}%	特价 -{0}%	特價 -{0}%	Oferta -{0}%	Oferta -{0}%	Angebot -{0}%	Promo -{0}%	Promo -{0}%
+단골 -{0}%	Regular -{0}%	常連 -{0}%	熟客 -{0}%	熟客 -{0}%	Habitual -{0}%	Fiel -{0}%	Stammkunde -{0}%	Habitué -{0}%	Langganan -{0}%
+딜	DPS	火力	输出	輸出	DPS	DPS	DPS	DPS	DPS
+힐	Heal	回復	治疗	治療	Cura	Cura	Heilung	Soin	Heal
+탱	Tank	タンク	坦克	坦克	Tanque	Tanque	Tank	Tank	Tank
+받은 피해	Damage Taken	被ダメージ	承受伤害	承受傷害	Daño recibido	Dano recebido	Erlittener Schaden	Dégâts subis	Damage Diterima
+디버프	Debuffs	デバフ	减益	減益	Perjuicios	Penalidades	Schwächungen	Affaiblissements	Debuff
+{0} · 피로 {1} 이상	{0} · Fatigue {1} or worse	{0} · 疲労{1}以上	{0} · 疲劳{1}以上	{0} · 疲勞{1}以上	{0} · Fatiga {1} o peor	{0} · Fadiga {1} ou pior	{0} · Erschöpfung {1} oder schlimmer	{0} · Fatigue {1} ou pire	{0} · Kelelahan {1} atau lebih
+<b>{0} 설정</b>   <size=26>{1}</size>	<b>{0} Setup</b>   <size=26>{1}</size>	<b>{0} 設定</b>   <size=26>{1}</size>	<b>{0} 设置</b>   <size=26>{1}</size>	<b>{0} 設定</b>   <size=26>{1}</size>	<b>Configurar {0}</b>   <size=26>{1}</size>	<b>Configurar {0}</b>   <size=26>{1}</size>	<b>{0} einstellen</b>   <size=26>{1}</size>	<b>Réglages {0}</b>   <size=26>{1}</size>	<b>Atur {0}</b>   <size=26>{1}</size>
+목표 층	Target Floor	目標階	目标楼层	目標樓層	Piso objetivo	Andar alvo	Zielebene	Étage cible	Lantai Target
+여기까지 내려가고, 더 깊이는 가지 않습니다.	Goes down this far and no deeper.	ここまで降り、それ以上深くは行きません。	下到这里为止，不再深入。	下到這裡為止，不再深入。	Baja hasta aquí y no más.	Desce até aqui e não mais fundo.	Steigt bis hierhin hinab, nicht tiefer.	Descend jusqu'ici, pas plus bas.	Turun sampai sini, tidak lebih dalam.
+목표 층 도달 후	After reaching the target floor	目標階到達後	到达目标楼层后	到達目標樓層後	Al llegar al piso objetivo	Ao chegar ao andar alvo	Nach Erreichen der Zielebene	Une fois l'étage cible atteint	Setelah mencapai lantai target
+사냥: 몬스터를 찾아 싸웁니다.	Hunt: seeks out monsters to fight.	狩り: モンスターを探して戦います。	狩猎：寻找怪物战斗。	狩獵：尋找怪物戰鬥。	Caza: busca monstruos para luchar.	Caça: procura monstros para lutar.	Jagd: sucht Monster zum Kämpfen.	Chasse : cherche des monstres à combattre.	Berburu: mencari monster untuk dilawan.
+탐험: 보스·상자·숨겨진 방을 찾습니다.	Explore: looks for bosses, chests and hidden rooms.	探索: ボス・宝箱・隠し部屋を探します。	探索：寻找首领、宝箱和隐藏房间。	探索：尋找首領、寶箱和隱藏房間。	Explorar: busca jefes, cofres y salas ocultas.	Explorar: procura chefes, baús e salas ocultas.	Erkunden: sucht Bosse, Truhen und geheime Räume.	Explorer : cherche boss, coffres et salles cachées.	Jelajah: mencari bos, peti, dan ruang tersembunyi.
+탐색 전략	Search Strategy	探索戦略	探索策略	探索策略	Estrategia	Estratégia	Strategie	Stratégie	Strategi
+신중: 위기를 일찍 판단하고, 다치지 않았어도 불리한 싸움에서 물러납니다. 부상 하나 덜 쌓여도 돌아오고, 동료가 쓰러지면 탐험을 끝냅니다.	Cautious: senses danger early and pulls out of bad fights even unhurt. Heads back one injury sooner, and ends the trip if a comrade falls.	慎重: 危機を早めに判断し、傷ついていなくても不利な戦いから退きます。負傷が1つ少なくても戻り、仲間が倒れたら探索を終えます。	谨慎：及早判断危机，即使没受伤也会退出不利的战斗。负伤少一处也会返回，同伴倒下就结束探索。	謹慎：及早判斷危機，即使沒受傷也會退出不利的戰鬥。負傷少一處也會返回，同伴倒下就結束探索。	Prudente: detecta el peligro pronto y abandona peleas malas aunque no esté herido. Vuelve con una herida menos y termina si cae un compañero.	Cauteloso: percebe o perigo cedo e sai de lutas ruins mesmo sem ferimentos. Volta com um ferimento a menos e encerra se um companheiro cair.	Vorsichtig: erkennt Gefahr früh und zieht sich auch unverletzt aus schlechten Kämpfen zurück. Kehrt eine Verletzung früher um und beendet die Tour, wenn ein Gefährte fällt.	Prudent : repère le danger tôt et quitte les combats défavorables même indemne. Rentre une blessure plus tôt et arrête si un compagnon tombe.	Hati-hati: menilai bahaya lebih awal dan mundur dari pertarungan buruk meski belum terluka. Pulang satu cedera lebih awal, dan berhenti jika rekan tumbang.
+균형: 기본 판단입니다.	Balanced: the default judgment.	バランス: 基本の判断です。	均衡：默认判断。	均衡：預設判斷。	Equilibrado: el criterio por defecto.	Equilibrado: o critério padrão.	Ausgewogen: das Standardverhalten.	Équilibré : le jugement par défaut.	Seimbang: penilaian bawaan.
+과감: 위기를 늦게 판단하고 불리한 싸움도 더 버팁니다.	Bold: senses danger late and holds on longer in bad fights.	果敢: 危機を遅めに判断し、不利な戦いでも粘ります。	果敢：较晚判断危机，在不利的战斗中也会坚持更久。	果敢：較晚判斷危機，在不利的戰鬥中也會堅持更久。	Audaz: detecta el peligro tarde y aguanta más en peleas malas.	Ousado: percebe o perigo tarde e aguenta mais em lutas ruins.	Kühn: erkennt Gefahr spät und hält in schlechten Kämpfen länger durch.	Audacieux : repère le danger tard et tient plus longtemps.	Berani: menilai bahaya lebih lambat dan bertahan lebih lama di pertarungan buruk.
+회복 포션 사용 · HP	Healing Potion · HP	回復ポーション使用 · HP	使用恢复药水 · HP	使用恢復藥水 · HP	Poción curativa · PV	Poção de cura · PV	Heiltrank · LP	Potion de soin · PV	Ramuan Pemulih · HP
+HP가 이 아래로 떨어지면 마십니다. 상급 회복 포션은 5% 더 아래에서 마십니다.	Drinks when HP falls below this. Greater potions are drunk 5% lower.	HPがこれを下回ると飲みます。上級回復ポーションはさらに5%下で飲みます。	HP低于此值时饮用。高级恢复药水在再低5%时饮用。	HP低於此值時飲用。高級恢復藥水在再低5%時飲用。	Bebe cuando los PV bajan de aquí. Las pociones mayores, un 5% más abajo.	Bebe quando o PV cai abaixo disto. Poções maiores, 5% mais abaixo.	Trinkt, wenn die LP darunter fallen. Große Heiltränke 5% tiefer.	Boit quand les PV passent sous ce seuil. Les potions supérieures, 5% plus bas.	Diminum saat HP turun di bawah ini. Ramuan besar diminum 5% lebih rendah.
+포션으로 부상 치료	Treat injuries with potions	ポーションで負傷治療	用药水治疗负伤	用藥水治療負傷	Curar heridas con pociones	Tratar ferimentos com poções	Verletzungen mit Tränken heilen	Soigner les blessures par potion	Obati cedera dengan ramuan
+전투 밖에서 깊은 부상을 치료하려고 회복 포션을 마십니다.	Drinks healing potions out of combat to treat deep injuries.	戦闘外で深い負傷を治すために回復ポーションを飲みます。	在战斗外饮用恢复药水以治疗重伤。	在戰鬥外飲用恢復藥水以治療重傷。	Fuera de combate, bebe pociones para curar heridas graves.	Fora de combate, bebe poções para curar ferimentos graves.	Trinkt außerhalb des Kampfes Heiltränke gegen schwere Verletzungen.	Hors combat, boit des potions pour soigner les blessures graves.	Di luar tempur, minum ramuan untuk mengobati cedera parah.
+사용	Use	使用	使用	使用	Usar	Usar	Benutzen	Utiliser	Pakai
+안 함	Off	使わない	不使用	不使用	No	Não	Aus	Non	Tidak
+야영 기준 · 피로	Camp at · Fatigue	野営基準 · 疲労	扎营标准 · 疲劳	紮營標準 · 疲勞	Acampar con · Fatiga	Acampar com · Fadiga	Lagern bei · Erschöpfung	Camper à · Fatigue	Kemah saat · Kelelahan
+누군가 이 상태가 되면 안전한 곳에서 야영 도구를 씁니다.	When anyone reaches this state, uses camp gear in a safe spot.	誰かがこの状態になると、安全な場所で野営道具を使います。	有人达到此状态时，会在安全处使用野营工具。	有人達到此狀態時，會在安全處使用野營工具。	Cuando alguien llega a este estado, usa el equipo de acampada en un lugar seguro.	Quando alguém chega a este estado, usa o equipamento de acampamento num lugar seguro.	Erreicht jemand diesen Zustand, wird an sicherer Stelle gelagert.	Quand quelqu'un atteint cet état, utilise le matériel de camp en lieu sûr.	Jika ada yang mencapai kondisi ini, alat kemah dipakai di tempat aman.
+야영 기준 · 부상	Camp at · Injury	野営基準 · 負傷	扎营标准 · 负伤	紮營標準 · 負傷	Acampar con · Heridas	Acampar com · Ferimentos	Lagern bei · Verletzung	Camper à · Blessure	Kemah saat · Cedera
+누군가 이만큼 다치면 안전한 곳에서 야영 도구를 씁니다.	When anyone is this injured, uses camp gear in a safe spot.	誰かがこれだけ傷つくと、安全な場所で野営道具を使います。	有人伤到这个程度时，会在安全处使用野营工具。	有人傷到這個程度時，會在安全處使用野營工具。	Cuando alguien está así de herido, usa el equipo de acampada en un lugar seguro.	Quando alguém está ferido assim, usa o equipamento de acampamento num lugar seguro.	Ist jemand so stark verletzt, wird an sicherer Stelle gelagert.	Quand quelqu'un est autant blessé, utilise le matériel de camp en lieu sûr.	Jika ada yang terluka sebanyak ini, alat kemah dipakai di tempat aman.
+행동 방침	Orders	行動方針	行动方针	行動方針	Órdenes	Ordens	Befehle	Consignes	Arahan
+<b>{0}파티</b>   {1}	<b>Party {0}</b>   {1}	<b>{0}パーティー</b>   {1}	<b>{0}队</b>   {1}	<b>{0}隊</b>   {1}	<b>Grupo {0}</b>   {1}	<b>Grupo {0}</b>   {1}	<b>Gruppe {0}</b>   {1}	<b>Groupe {0}</b>   {1}	<b>Party {0}</b>   {1}
+   <size=24><color=#{0}>{1}일차 · {2} · 금화 +{3}</color></size>	   <size=24><color=#{0}>Day {1} · {2} · Gold +{3}</color></size>	   <size=24><color=#{0}>{1}日目 · {2} · 金貨 +{3}</color></size>	   <size=24><color=#{0}>第{1}天 · {2} · 金币 +{3}</color></size>	   <size=24><color=#{0}>第{1}天 · {2} · 金幣 +{3}</color></size>	   <size=24><color=#{0}>Día {1} · {2} · Oro +{3}</color></size>	   <size=24><color=#{0}>Dia {1} · {2} · Ouro +{3}</color></size>	   <size=24><color=#{0}>Tag {1} · {2} · Gold +{3}</color></size>	   <size=24><color=#{0}>Jour {1} · {2} · Or +{3}</color></size>	   <size=24><color=#{0}>Hari {1} · {2} · Emas +{3}</color></size>
+전리품	Loot	戦利品	战利品	戰利品	Botín	Butim	Beute	Butin	Jarahan
+판매	Sell	販売	出售	出售	Vender	Vender	Verkaufen	Vendre	Jual
+영혼석에 담아 옴	Brought in soulstones	魂石に込めて持ち帰り	装入灵魂石带回	裝入靈魂石帶回	Traídas en piedras de alma	Trazidas em pedras de alma	In Seelensteinen mitgebracht	Rapportées dans des pierres d'âme	Dibawa dalam batu jiwa
+격퇴	Repelled	撃退	击退	擊退	Repelida	Repelida	Abgewehrt	Repoussée	Dipukul mundur
+방어 성공	Defended	防衛成功	防守成功	防守成功	Defensa lograda	Defesa bem-sucedida	Verteidigt	Défense réussie	Bertahan
+무사 귀환	Safe Return	無事帰還	平安归来	平安歸來	Regreso a salvo	Retorno seguro	Sicher zurück	Retour sain et sauf	Pulang Selamat
+<b>{0}파티</b>  ·  {1}일차  ·  {2}	<b>Party {0}</b>  ·  Day {1}  ·  {2}	<b>{0}パーティー</b>  ·  {1}日目  ·  {2}	<b>{0}队</b>  ·  第{1}天  ·  {2}	<b>{0}隊</b>  ·  第{1}天  ·  {2}	<b>Grupo {0}</b>  ·  Día {1}  ·  {2}	<b>Grupo {0}</b>  ·  Dia {1}  ·  {2}	<b>Gruppe {0}</b>  ·  Tag {1}  ·  {2}	<b>Groupe {0}</b>  ·  Jour {1}  ·  {2}	<b>Party {0}</b>  ·  Hari {1}  ·  {2}
+  ·  생존 {0}	  ·  Survivors {0}	  ·  生存 {0}	  ·  存活 {0}	  ·  存活 {0}	  ·  Supervivientes {0}	  ·  Sobreviventes {0}	  ·  Überlebende {0}	  ·  Survivants {0}	  ·  Selamat {0}
+웨이브	Wave	ウェーブ	波次	波次	Oleada	Onda	Welle	Vague	Gelombang
+도달	Reached	到達	到达	到達	Alcanzado	Alcançado	Erreicht	Atteint	Dicapai
+{0}차	No. {0}	第{0}	第{0}次	第{0}次	N.º {0}	N.º {0}	Nr. {0}	N° {0}	Ke-{0}
+처치	Kills	撃破	击杀	擊殺	Bajas	Abates	Siege	Éliminations	Kill
+획득	Obtained	獲得	获得	獲得	Obtenido	Obtido	Erhalten	Obtenu	Didapat
+레벨업 {0}명	{0} leveled up	レベルアップ {0}人	升级 {0}人	升級 {0}人	{0} subieron de nivel	{0} subiram de nível	{0} aufgestiegen	{0} ont monté de niveau	{0} naik level
+무기고 가득	Armory full	武器庫が満杯	武器库已满	武器庫已滿	Armería llena	Arsenal cheio	Waffenkammer voll	Armurerie pleine	Gudang senjata penuh
+{0}개 버림	{0} discarded	{0}個破棄	丢弃{0}件	丟棄{0}件	{0} descartados	{0} descartados	{0} weggeworfen	{0} jetés	{0} dibuang
+{0}개 자동 판매 +{1}	{0} auto-sold +{1}	{0}個自動販売 +{1}	自动出售{0}件 +{1}	自動出售{0}件 +{1}	{0} vendidos automáticamente +{1}	{0} vendidos automaticamente +{1}	{0} automatisch verkauft +{1}	{0} vendus auto +{1}	{0} terjual otomatis +{1}
+레벨업 +{0}	Level up +{0}	レベルアップ +{0}	升级 +{0}	升級 +{0}	Subida de nivel +{0}	Subida de nível +{0}	Aufstieg +{0}	Niveau +{0}	Naik level +{0}
+처치 {0}	Kills {0}	撃破 {0}	击杀 {0}	擊殺 {0}	Bajas {0}	Abates {0}	Siege {0}	Éliminations {0}	Kill {0}
+확인	OK	確認	确认	確認	Aceptar	OK	OK	OK	OK
+구매	Buy	購入	购买	購買	Comprar	Comprar	Kaufen	Acheter	Beli
+보관품	Stored Items	保管品	保管品	保管品	Guardados	Guardados	Lagerbestand	Objets stockés	Barang Simpanan
+축제 20% 할인	Festival 20% off	祭り 20%割引	节庆 八折	節慶 八折	Festival: 20% de descuento	Festival: 20% de desconto	Fest: 20% Rabatt	Fête : 20% de remise	Festival diskon 20%
+오늘의 물건	Today's Goods	今日の品	今日商品	今日商品	Artículos de hoy	Itens de hoje	Heutige Waren	Articles du jour	Barang Hari Ini
+{0}개 구매 — {1} 금화	Buy {0} — {1} gold	{0}個購入 — {1} 金貨	购买{0}个 — {1} 金币	購買{0}個 — {1} 金幣	Comprar {0} — {1} de oro	Comprar {0} — {1} de ouro	{0} kaufen — {1} Gold	Acheter {0} — {1} or	Beli {0} — {1} emas
+기록을 확인하고 있습니다	Checking records	記録を確認しています	正在查看记录	正在查看紀錄	Revisando registros	Verificando registros	Aufzeichnungen werden geprüft	Vérification des archives	Memeriksa catatan
+용병단을 확인하고 있습니다	Checking the company	傭兵団を確認しています	正在查看佣兵团	正在查看傭兵團	Revisando la compañía	Verificando a companhia	Söldnertrupp wird geprüft	Vérification de la compagnie	Memeriksa kelompok
+시작 화면을 준비하고 있습니다	Preparing the title screen	タイトル画面を準備しています	正在准备开始画面	正在準備開始畫面	Preparando la pantalla de inicio	Preparando a tela inicial	Startbildschirm wird vorbereitet	Préparation de l'écran titre	Menyiapkan layar judul
+<size=48%>치명타</size>\n{0}	<size=48%>Critical</size>\n{0}	<size=48%>クリティカル</size>\n{0}	<size=48%>暴击</size>\n{0}	<size=48%>暴擊</size>\n{0}	<size=48%>Crítico</size>\n{0}	<size=48%>Crítico</size>\n{0}	<size=48%>Kritisch</size>\n{0}	<size=48%>Critique</size>\n{0}	<size=48%>Kritikal</size>\n{0}
+{0} 재능 없음	No {0} talent	{0}の才能なし	无{0}天赋	無{0}天賦	Sin talento de {0}	Sem talento de {0}	Kein {0}-Talent	Pas de talent {0}	Tanpa bakat {0}
+착용 중	Equipped	装備中	装备中	裝備中	Equipado	Equipado	Angelegt	Équipé	Dipakai
+{0} 재능 없음 · {1} 스킬을 쓸 수 없습니다	No {0} talent · can't use {1} skills	{0}の才能なし · {1}スキルを使えません	无{0}天赋 · 无法使用{1}技能	無{0}天賦 · 無法使用{1}技能	Sin talento de {0} · no puede usar habilidades de {1}	Sem talento de {0} · não pode usar habilidades de {1}	Kein {0}-Talent · {1}-Fertigkeiten nicht nutzbar	Pas de talent {0} · compétences {1} inutilisables	Tanpa bakat {0} · tidak bisa memakai skill {1}
+비어 있음	Empty	空き	空	空	Vacío	Vazio	Leer	Vide	Kosong
+{0} 재능 없이 장착할까요?\n<size=24><color=#{1}>{2}</color> · 	Equip without {0} talent?\n<size=24><color=#{1}>{2}</color> · 	{0}の才能なしで装備しますか？\n<size=24><color=#{1}>{2}</color> · 	要在没有{0}天赋的情况下装备吗？\n<size=24><color=#{1}>{2}</color> · 	要在沒有{0}天賦的情況下裝備嗎？\n<size=24><color=#{1}>{2}</color> · 	¿Equipar sin talento de {0}?\n<size=24><color=#{1}>{2}</color> · 	Equipar sem talento de {0}?\n<size=24><color=#{1}>{2}</color> · 	Ohne {0}-Talent anlegen?\n<size=24><color=#{1}>{2}</color> · 	Équiper sans talent {0} ?\n<size=24><color=#{1}>{2}</color> · 	Pakai tanpa bakat {0}?\n<size=24><color=#{1}>{2}</color> · 
+{0} 스킬을 쓸 수 없고 기본 공격 위력 {1}%</size>	can't use {0} skills, basic attack power {1}%</size>	{0}スキルを使えず、基本攻撃の威力 {1}%</size>	无法使用{0}技能，普通攻击威力 {1}%</size>	無法使用{0}技能，普通攻擊威力 {1}%</size>	no podrá usar habilidades de {0}; potencia del ataque básico {1}%</size>	não poderá usar habilidades de {0}; potência do ataque básico {1}%</size>	{0}-Fertigkeiten nicht nutzbar, Grundangriff {1}%</size>	compétences {0} inutilisables, attaque de base à {1}%</size>	skill {0} tidak bisa dipakai, kekuatan serangan dasar {1}%</size>
+장착할 수 없습니다	Can't equip	装備できません	无法装备	無法裝備	No se puede equipar	Não é possível equipar	Kann nicht angelegt werden	Impossible d'équiper	Tidak bisa dipakai
+보관 장비	Stored Gear	保管装備	保管装备	保管裝備	Equipo guardado	Equipamento guardado	Gelagerte Ausrüstung	Équipement stocké	Perlengkapan Simpanan
+칸 확장 {0}	Expand slots {0}	枠拡張 {0}	扩充栏位 {0}	擴充欄位 {0}	Ampliar espacios {0}	Expandir espaços {0}	Plätze erweitern {0}	Agrandir {0}	Tambah slot {0}
+확장 완료	Fully expanded	拡張完了	扩充完成	擴充完成	Ampliación completa	Expansão completa	Voll ausgebaut	Agrandissement terminé	Sudah maksimal
+무기고 칸 확장	Expand Armory	武器庫枠拡張	扩充武器库栏位	擴充武器庫欄位	Ampliar armería	Expandir arsenal	Waffenkammer erweitern	Agrandir l'armurerie	Tambah Slot Gudang Senjata
+보관 칸 +{0} ({1} → {2})	Storage slots +{0} ({1} → {2})	保管枠 +{0}（{1} → {2}）	保管栏位 +{0}（{1} → {2}）	保管欄位 +{0}（{1} → {2}）	Espacios +{0} ({1} → {2})	Espaços +{0} ({1} → {2})	Lagerplätze +{0} ({1} → {2})	Emplacements +{0} ({1} → {2})	Slot simpanan +{0} ({1} → {2})
+보관 칸 {0} (최대)	Storage slots {0} (max)	保管枠 {0}（最大）	保管栏位 {0}（最大）	保管欄位 {0}（最大）	Espacios {0} (máx.)	Espaços {0} (máx.)	Lagerplätze {0} (max.)	Emplacements {0} (max)	Slot simpanan {0} (maks)
+강화 닫기	Close Upgrade	強化を閉じる	关闭强化	關閉強化	Cerrar mejora	Fechar melhoria	Verbessern schließen	Fermer l'amélioration	Tutup Peningkatan
+일괄 판매 닫기	Close Bulk Sale	一括販売を閉じる	关闭批量出售	關閉批量出售	Cerrar venta múltiple	Fechar venda em lote	Massenverkauf schließen	Fermer la vente groupée	Tutup Jual Massal
+일괄 판매	Bulk Sale	一括販売	批量出售	批量出售	Venta múltiple	Venda em lote	Massenverkauf	Vente groupée	Jual Massal
+무기고 Lv.{0} · 최대 +{1}	Armory Lv.{0} · max +{1}	武器庫 Lv.{0} · 最大 +{1}	武器库 Lv.{0} · 最高 +{1}	武器庫 Lv.{0} · 最高 +{1}	Armería Nv.{0} · máx. +{1}	Arsenal Nv.{0} · máx. +{1}	Waffenkammer Stufe {0} · max. +{1}	Armurerie Nv {0} · max +{1}	Gudang Senjata Lv.{0} · maks +{1}
+강화 중…	Upgrading…	強化中…	强化中…	強化中…	Mejorando…	Melhorando…	Wird verbessert…	Amélioration…	Meningkatkan…
+강화 — {0} 금화	Upgrade — {0} gold	強化 — {0} 金貨	强化 — {0} 金币	強化 — {0} 金幣	Mejorar — {0} de oro	Melhorar — {0} de ouro	Verbessern — {0} Gold	Améliorer — {0} or	Tingkatkan — {0} emas
+{0} · {1} 금화	{0} · {1} gold	{0} · {1} 金貨	{0} · {1} 金币	{0} · {1} 金幣	{0} · {1} de oro	{0} · {1} de ouro	{0} · {1} Gold	{0} · {1} or	{0} · {1} emas
+강화 실패	Upgrade failed	強化失敗	强化失败	強化失敗	Mejora fallida	Melhoria falhou	Verbesserung gescheitert	Échec de l'amélioration	Peningkatan gagal
+대성공! +2	Great success! +2	大成功！ +2	大成功！ +2	大成功！ +2	¡Gran éxito! +2	Grande sucesso! +2	Voller Erfolg! +2	Succès critique ! +2	Sukses besar! +2
+대성공!	Great success!	大成功！	大成功！	大成功！	¡Gran éxito!	Grande sucesso!	Voller Erfolg!	Succès critique !	Sukses besar!
+연출 생략	Skip animation	演出スキップ	跳过演出	跳過演出	Omitir animación	Pular animação	Animation überspringen	Passer l'animation	Lewati animasi
+무기고 Lv.{0}	Armory Lv.{0}	武器庫 Lv.{0}	武器库 Lv.{0}	武器庫 Lv.{0}	Armería Nv.{0}	Arsenal Nv.{0}	Waffenkammer Stufe {0}	Armurerie Nv {0}	Gudang Senjata Lv.{0}
++{0} 달성	Reached +{0}	+{0} 達成	达成 +{0}	達成 +{0}	+{0} alcanzado	+{0} alcançado	+{0} erreicht	+{0} atteint	+{0} tercapai
+기본 능력치 ×{0}	Base stats ×{0}	基本能力値 ×{0}	基础能力值 ×{0}	基礎能力值 ×{0}	Atributos base ×{0}	Atributos base ×{0}	Grundwerte ×{0}	Stats de base ×{0}	Stat dasar ×{0}
+성공 확률	Success Chance	成功確率	成功几率	成功機率	Probabilidad de éxito	Chance de sucesso	Erfolgschance	Chance de réussite	Peluang Sukses
+대성공 {0}%	Great success {0}%	大成功 {0}%	大成功 {0}%	大成功 {0}%	Gran éxito {0}%	Grande sucesso {0}%	Voller Erfolg {0}%	Succès critique {0}%	Sukses besar {0}%
+성공의 {0}% — 한 번에 +2	{0}% of successes — +2 at once	成功の{0}% — 一度に+2	成功时有{0}% — 一次+2	成功時有{0}% — 一次+2	{0}% de los éxitos — +2 de golpe	{0}% dos sucessos — +2 de uma vez	{0}% der Erfolge — +2 auf einmal	{0}% des réussites — +2 d'un coup	{0}% dari sukses — langsung +2
++{0} 기본 확률 {1}%	+{0} base chance {1}%	+{0} 基本確率 {1}%	+{0} 基础几率 {1}%	+{0} 基礎機率 {1}%	+{0} probabilidad base {1}%	+{0} chance base {1}%	+{0} Grundchance {1}%	+{0} chance de base {1}%	+{0} peluang dasar {1}%
+실패 보정 +{0}% / 실패 {1}회	Failure bonus +{0}% / {1} [1:failure|failures]	失敗補正 +{0}% / 失敗 {1}回	失败补正 +{0}% / 失败 {1}次	失敗補正 +{0}% / 失敗 {1}次	Bonif. por fallos +{0}% / {1} [1:fallo|fallos]	Bônus por falhas +{0}% / {1} [1:falha|falhas]	Fehlschlagbonus +{0}% / {1} [1:Fehlschlag|Fehlschläge]	Bonus d'échec +{0}% / {1} [1:échec|échecs]	Bonus gagal +{0}% / gagal {1} kali
+안 쓰는 장비	Unused Gear	使わない装備	闲置装备	閒置裝備	Equipo sin usar	Equipamento sem uso	Ungenutzte Ausrüstung	Équipement inutile	Perlengkapan Tak Terpakai
+용병단 누구에게도 더 나은 장비가 아닌 것 (전용·특수 옵션 장비 제외)	Gear that's no upgrade for anyone in the company (excludes exclusive and special-option gear)	傭兵団の誰にとってもより良い装備ではないもの（専用・特殊オプション装備を除く）	对佣兵团任何人都不是更好装备的物品（专属、特殊词条装备除外）	對傭兵團任何人都不是更好裝備的物品（專屬、特殊詞條裝備除外）	Equipo que no mejora a nadie de la compañía (excepto el exclusivo y con propiedades especiales)	Equipamento que não melhora ninguém da companhia (exceto exclusivo e com propriedades especiais)	Ausrüstung, die für niemanden im Trupp besser ist (ohne exklusive und Spezialausrüstung)	Équipement qui n'améliore personne de la compagnie (hors exclusif et propriétés spéciales)	Perlengkapan yang tidak lebih baik untuk siapa pun di kelompok (kecuali eksklusif dan opsi khusus)
+선택 해제	Deselect	選択解除	取消选择	取消選擇	Deseleccionar	Desmarcar	Abwählen	Désélectionner	Batal pilih
+  {0}개	  {0}	  {0}個	  {0}件	  {0}件	  {0}	  {0}	  {0}	  {0}	  {0}
+상점이 있어야 팔 수 있습니다	Selling requires a shop	ショップがないと売れません	需要商店才能出售	需要商店才能出售	Se necesita una tienda para vender	É preciso uma loja para vender	Zum Verkaufen braucht es einen Laden	Il faut une boutique pour vendre	Perlu toko untuk menjual
+판매 — {0} 금화	Sell — {0} gold	販売 — {0} 金貨	出售 — {0} 金币	出售 — {0} 金幣	Vender — {0} de oro	Vender — {0} de ouro	Verkaufen — {0} Gold	Vendre — {0} or	Jual — {0} emas
+장비 {0}개를 판매할까요?\n<size=24>{1} 금화</size>	Sell {0} [0:piece|pieces] of gear?\n<size=24>{1} gold</size>	装備{0}個を販売しますか？\n<size=24>{1} 金貨</size>	要出售{0}件装备吗？\n<size=24>{1} 金币</size>	要出售{0}件裝備嗎？\n<size=24>{1} 金幣</size>	¿Vender {0} [0:pieza|piezas] de equipo?\n<size=24>{1} de oro</size>	Vender {0} [0:peça|peças] de equipamento?\n<size=24>{1} de ouro</size>	{0} [0:Ausrüstungsteil|Ausrüstungsteile] verkaufen?\n<size=24>{1} Gold</size>	Vendre {0} [0:pièce|pièces] d'équipement ?\n<size=24>{1} or</size>	Jual {0} perlengkapan?\n<size=24>{1} emas</size>
+저장된 용병단이 삭제됩니다.\n새로 시작하시겠습니까?	Your saved company will be deleted.\nStart a new game?	保存された傭兵団が削除されます。\n新しく始めますか？	已保存的佣兵团将被删除。\n要重新开始吗？	已儲存的傭兵團將被刪除。\n要重新開始嗎？	Se borrará la compañía guardada.\n¿Empezar de nuevo?	A companhia salva será apagada.\nComeçar de novo?	Dein gespeicherter Trupp wird gelöscht.\nNeu beginnen?	Votre compagnie sauvegardée sera supprimée.\nCommencer une nouvelle partie ?	Kelompok yang tersimpan akan dihapus.\nMulai baru?
+이어하기	Continue	続きから	继续游戏	繼續遊戲	Continuar	Continuar	Fortsetzen	Continuer	Lanjutkan
+새 게임	New Game	ニューゲーム	新游戏	新遊戲	Nueva partida	Novo jogo	Neues Spiel	Nouvelle partie	Permainan Baru
+종료	Quit	終了	退出	退出	Salir	Sair	Beenden	Quitter	Keluar
+판정	Decision	判定	判定	判定	Decisión	Decisão	Entscheidung	Décision	Keputusan
+토너먼트 토큰	Tournament Tokens	トーナメントトークン	锦标赛代币	錦標賽代幣	Fichas de torneo	Fichas de torneio	Turniermarken	Jetons de tournoi	Token Turnamen
+보유 토큰 {0}	Tokens {0}	所持トークン {0}	持有代币 {0}	持有代幣 {0}	Fichas {0}	Fichas {0}	Marken {0}	Jetons {0}	Token {0}
+보유 금화 {0}	Gold {0}	所持金貨 {0}	持有金币 {0}	持有金幣 {0}	Oro {0}	Ouro {0}	Gold {0}	Or {0}	Emas {0}
+출전	Enter	出場	出战	出戰	Participar	Participar	Antreten	Participer	Ikut
+대진표	Bracket	対戦表	对阵表	對陣表	Cuadro	Chave	Turnierbaum	Tableau	Bagan
+상점	Shop	ショップ	商店	商店	Tienda	Loja	Laden	Boutique	Toko

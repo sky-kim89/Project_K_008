@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -348,7 +348,17 @@ namespace SoulMercenaries
         void Store(Transform column)
         {
             string count = $"{Campaign.Inventory.Count}/{Campaign.StorageCapacity}";
-            var head = SoulKit.Section(column, "보관 장비", Campaign.Inventory.Count > Campaign.StorageCapacity ? SoulUi.Colored(count, SoulUi.Bad) : count);
+            var title = SoulKit.Section(column, "보관 장비", Campaign.Inventory.Count > Campaign.StorageCapacity ? SoulUi.Colored(count, SoulUi.Bad) : count);
+            // the three buttons sit beside the title while it all fits (Korean); a longer translated title keeps its line
+            //   and the buttons take their own, right-aligned, instead of covering it
+            var head = title;
+            float width = ((RectTransform)column).rect.width, need = 14 * 4 + 200 + 160 + 200 + 24;
+            foreach (var text in title.GetComponentsInChildren<TMP_Text>()) need += text.GetPreferredValues(SoulUi.Shown(text.text)).x;
+            if (width > 10 && need > width)
+            {
+                head = SoulUi.Row(column, 52, 14);
+                head.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleRight;
+            }
             // 칸 확장: more room for gold (StorageStep at a time)
             bool canExpand = Campaign.CanExpandStorage;
             var expand = SoulUi.Button(head, canExpand ? $"칸 확장 {Campaign.StorageExpansionCost:N0}" : "확장 완료", SoulUi.TabInactive,
@@ -364,6 +374,7 @@ namespace SoulMercenaries
             });
             var forgeMode = SoulUi.Button(head, forge ? "강화 닫기" : "강화", forge ? SoulUi.TabActive : SoulUi.TabInactive,
                 () => { forge = !forge; bulk = false; forging = null; forged = null; chosen = null; marked.Clear(); Refresh(); }, 18, SoulIconSet.Ui("equipment"));
+            forgeMode.interactable = forge || Campaign.PlusCap > 0;   // 강화 opens at 무기고 Lv.2
             SoulUi.Layout(forgeMode.gameObject, 160, 44);
             var mode =SoulUi.Button(head, bulk ? "일괄 판매 닫기" : "일괄 판매", bulk ? SoulUi.TabActive : SoulUi.TabInactive,
                 () => { bulk = !bulk; forge = false; forging = null; forged = null; marked.Clear(); Refresh(); }, 18, SoulIconSet.Ui("gold"));
@@ -428,7 +439,16 @@ namespace SoulMercenaries
             var button = SoulUi.Button(row, $"{name} {SoulDescribe.Small(count.ToString())}", on ? SoulUi.TabActive : SoulUi.TabInactive,
                 () => { filter = slot; accessory = 0; Refresh(); }, 20);
             SoulUi.Layout(button.gameObject, -1, 48, 1);
-            foreach (var label in button.GetComponentsInChildren<TMP_Text>()) SoulUi.FitLine(label, 16);
+            // a long translated slot name ("Main principale") folds rather than shrinking to nothing
+            foreach (var label in button.GetComponentsInChildren<TMP_Text>())
+            {
+                label.textWrappingMode = TextWrappingModes.Normal;
+                label.maxVisibleLines = 3; // name over two lines, its count under it ("Main / principale / 27")
+                label.lineSpacing = -24;
+                label.fontSizeMax = label.fontSize;
+                label.fontSizeMin = 15;
+                label.enableAutoSizing = true;
+            }
         }
 
         // ── 강화 ─────────────────────────────────────────────────
@@ -463,7 +483,7 @@ namespace SoulMercenaries
         }
 
         // The forge, top to bottom: the picked mercenary's worn pieces (the storehouse's are on the right), the stage —
-        // the piece large between its level now and the next — the nine steps (+3 +6 +9 marked with what they bring,
+        // the piece large between its level now and the next — the ten steps (+3 +6 +9 marked with what they bring,
         // past the armoury's cap locked), the base options now → after as tiles, the chance as a bar (실패 보정 green on
         // top), and 강화 pinned at the foot with its price. A try holds a beat (the piece shakes under the hammer), then
         // shows: a success bursts gold (more at the high levels, a pillar for a milestone), a failure slumps in smoke.
@@ -698,7 +718,7 @@ namespace SoulMercenaries
             SoulUi.Layout(text.gameObject, -1, 48, 1);
             if (!locked) return;
             SoulUi.Icon(card, SoulIconSet.Ui("lock"), 28);
-            var need = SoulUi.Text(card, $"무기고 Lv.{(goal + SoulCampaign.PlusPerStorageLevel - 1) / SoulCampaign.PlusPerStorageLevel}", 20, SoulUi.Bad, TextAlignmentOptions.MidlineRight);
+            var need = SoulUi.Text(card, $"무기고 Lv.{SoulCampaign.StorageLevelFor(goal)}", 20, SoulUi.Bad, TextAlignmentOptions.MidlineRight);
             need.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Layout(need.gameObject, 130, 48);
         }
@@ -720,7 +740,7 @@ namespace SoulMercenaries
             rect.sizeDelta = new Vector2(Mathf.Ceil(label.GetPreferredValues(text).x + 40), 40);
         }
 
-        // +1 … +9 as a row of steps: reached ones gold, the next outlined white, the milestones (+3 +6 +9) purple-framed
+        // +1 … +10 as a row of steps: reached ones gold, the next outlined white, the milestones (+3 +6 +9) purple-framed
         // with what they bring on hover, those past the armoury's cap dark with a lock.
         void Track(Transform side, SoulItem piece)
         {
@@ -752,7 +772,7 @@ namespace SoulMercenaries
                     var lines = new List<SoulLine>();
                     if (reward != null) lines.Add(new SoulLine(null, SoulUi.Colored(reward, SoulItemRules.SpecialColor)));
                     lines.Add(new SoulLine(null, $"기본 능력치 ×{SoulItem.PlusScale(s):0.##}"));
-                    if (s > Campaign.PlusCap) lines.Add(new SoulLine(SoulIconSet.Ui("lock"), SoulUi.Colored($"무기고 Lv.{(s + SoulCampaign.PlusPerStorageLevel - 1) / SoulCampaign.PlusPerStorageLevel} 필요", SoulUi.Bad)));
+                    if (s > Campaign.PlusCap) lines.Add(new SoulLine(SoulIconSet.Ui("lock"), SoulUi.Colored($"무기고 Lv.{SoulCampaign.StorageLevelFor(s)} 필요", SoulUi.Bad)));
                     return lines;
                 });
             }

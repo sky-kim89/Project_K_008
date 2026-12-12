@@ -148,17 +148,17 @@ public static partial class SoulMercenariesContentCreator
             Require(cast.Pulses == 2, twice.SkillName + " strikes twice");
         }
         // 보스 템포: at .5 a boss's pattern advances half as fast and its blows come half as often; a mercenary keeps its pace
-        var tempo = typeof(BattleSettingsData).GetProperty("BossTempo");
+        float shipped = SoulCombat.BossTempo;
         try
         {
-            tempo.SetValue(null, .5f);
+            SoulCombat.BossTempo = .5f;
             var slow = OssuaryArena(boss, "MercenaryRia"); var slowBoss = slow.Monsters[0];
             slow.PlayPracticePattern(all.Single(t => t.Id == "ossuary_stomp"), slow.Mercenaries[0]);
             DragonCall(slow, "TickBossActions", .4f);
             Require(Mathf.Abs(slowBoss.BossCast.Elapsed - .2f) < .001f && Mathf.Approximately(SoulCombat.Tempo(slowBoss), .5f)
                 && Mathf.Approximately(SoulCombat.Tempo(slow.Mercenaries[0]), 1), "the boss tempo slows the boss's pattern and nobody else");
         }
-        finally { tempo.SetValue(null, 1f); }
+        finally { SoulCombat.BossTempo = shipped; }
         // struck for more than a piece's worth, a chunk of bone falls off and a skeleton gets up out of it
         var struck = OssuaryArena(boss, "MercenaryRia"); var shedder = struck.Monsters[0];
         int before = struck.Monsters.Count(m => m.Summoned);

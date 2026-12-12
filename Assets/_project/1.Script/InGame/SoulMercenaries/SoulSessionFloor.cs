@@ -13,6 +13,14 @@ namespace SoulMercenaries
             if (!floors.TryGetValue(floor, out var shared)) floors[floor] = shared = new SoulDungeonSession.SharedFloor();
             return shared;
         }
+
+        // The company's first floor (SoulFirstMap) once nobody is on it any more: dropped, so the next party down
+        // that day gets a floor 1 of its own, generated as always.
+        public void ForgetFirstMap()
+        {
+            if (floors.TryGetValue(1, out var shared) && shared.Layout != null && SoulFirstMap.Is(shared.Layout)
+                && !shared.Parties.Exists(party => party.Active)) floors.Remove(1);
+        }
     }
 
     // A floor is one place shared by the parties on it: the map, the monsters, chests, traps and objects. Each

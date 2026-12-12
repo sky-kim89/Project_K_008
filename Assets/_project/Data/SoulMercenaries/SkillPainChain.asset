@@ -16,7 +16,7 @@ MonoBehaviour:
   Description: "\uC800\uC8FC\uC758 \uC0AC\uC2AC\uC774 \uC801\uC5D0\uC11C \uC801\uC73C\uB85C
     \uC62E\uACA8 \uAC00\uBA70 \uCD5C\uB300 \uB137\uC744 \uBB36\uACE0 \uC57D\uD558\uAC8C
     \uB9CC\uB4ED\uB2C8\uB2E4."
-  Cooldown: 10
+  Cooldown: 12
   SoulId: pain_chain
   Trigger: 3
   Grade: 2
@@ -40,10 +40,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 8
   Damage:
-    Flat: 6
+    Flat: 6.6
     Terms:
     - Stat: 19
-      Factor: 0.8
+      Factor: 0.89
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -133,7 +133,7 @@ MonoBehaviour:
       Terms: []
       Minimum: -1e+9
       Maximum: 1e+9
-    Grade: 1
+    Grade: 2
     GradeBonus:
       Flat: 0
       Terms: []

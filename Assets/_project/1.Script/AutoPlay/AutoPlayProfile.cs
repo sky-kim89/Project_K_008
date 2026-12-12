@@ -64,12 +64,17 @@ namespace SoulAutoPlay
             AutoPlayInvest.Perk(SoulPerk.PartyCount, 2),
             AutoPlayInvest.Build(SoulBuildingKind.Guild, 3),
             AutoPlayInvest.Build(SoulBuildingKind.Shop, 2),
+            AutoPlayInvest.Build(SoulBuildingKind.Storage, 2),   // 무기고 강화 up to +5
             AutoPlayInvest.Perk(SoulPerk.PartyCount, 3),
             AutoPlayInvest.Build(SoulBuildingKind.Church, 3),
             AutoPlayInvest.Build(SoulBuildingKind.Guild, 4),
+            AutoPlayInvest.Build(SoulBuildingKind.FlagStand, 2), // a second flag (guild Lv.5, after wave 1)
             AutoPlayInvest.Perk(SoulPerk.PartyCount, 4),
             AutoPlayInvest.Build(SoulBuildingKind.Guild, 5),
             AutoPlayInvest.Perk(SoulPerk.PartyCount, 5),
+            AutoPlayInvest.Build(SoulBuildingKind.Storage, 3),   // 강화 up to +10 (guild Lv.7)
+            AutoPlayInvest.Build(SoulBuildingKind.FlagStand, 3),
+            AutoPlayInvest.Build(SoulBuildingKind.Alchemy, 1),   // 연금술 공방 (guild Lv.12)
         };
 
         public static AutoPlayProfile Named(string name)

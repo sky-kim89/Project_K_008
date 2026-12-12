@@ -58,11 +58,76 @@ namespace SoulMercenaries
             int order = High, bool glow = true, float drag = 1.5f, bool spin = false)
         {
             if (sprite == null || count <= 0) return;
-            var host = new GameObject("Particles");
-            host.transform.SetParent(parent, false);
-            host.transform.position = position;
-            var system = host.AddComponent<SoulFxParticles>();
+            SoulFxParticles system = null;
+            while (system == null && spareSystems.Count > 0) system = spareSystems.Pop(); // (one destroyed with its scene: skipped)
+            if (system == null) system = new GameObject("Particles").AddComponent<SoulFxParticles>();
+            var host = system.transform;
+            host.SetParent(parent, false);
+            host.position = position;
+            host.localRotation = Quaternion.identity;
             system.Setup(sprite, count, speed, from, to, life, gravity, size, direction, spread, jitter, order, glow, drag, spin);
+        }
+
+        // ── particle pool ──
+        // A spell bolt's trail alone threw out a burst every 0.025 s, each a host and its bits made and destroyed: in a
+        // wave that was most of the frame's garbage. Spent hosts and bits wait under an inactive root (kept across
+        // scenes) for the next burst. A host destroyed with what it hung on simply never comes back.
+        const int MaxSpareSystems = 160, MaxSpareBits = 800;
+        static readonly Stack<SoulFxParticles> spareSystems = new Stack<SoulFxParticles>();
+        static readonly Stack<SpriteRenderer> spareBits = new Stack<SpriteRenderer>();
+        static Transform poolRoot;
+        static Material plainMaterial; // a new SpriteRenderer's own (a bit that was glowing goes back to it)
+
+        static Transform PoolRoot
+        {
+            get
+            {
+                if (poolRoot == null)
+                {
+                    var go = new GameObject("SoulFxPool");
+                    go.SetActive(false); // everything under it is off without touching each
+                    Object.DontDestroyOnLoad(go);
+                    poolRoot = go.transform;
+                }
+                return poolRoot;
+            }
+        }
+
+        public static SpriteRenderer Bit(Transform host, Sprite sprite, Color color, int order, bool glow)
+        {
+            SpriteRenderer bit = null;
+            while (bit == null && spareBits.Count > 0) bit = spareBits.Pop();
+            if (bit == null)
+            {
+                bit = SoulSprites.Renderer("Bit", host, sprite, color, order);
+                if (plainMaterial == null) plainMaterial = bit.sharedMaterial;
+            }
+            else
+            {
+                bit.transform.SetParent(host, false);
+                bit.sprite = sprite;
+                bit.color = color;
+                bit.sortingOrder = order;
+                if (plainMaterial != null) bit.sharedMaterial = plainMaterial;
+            }
+            if (glow && Additive != null) bit.sharedMaterial = Additive;
+            bit.transform.localRotation = Quaternion.identity;
+            return bit;
+        }
+
+        public static void ReleaseBit(SpriteRenderer bit)
+        {
+            if (bit == null) return;
+            if (spareBits.Count >= MaxSpareBits) { Object.Destroy(bit.gameObject); return; }
+            bit.transform.SetParent(PoolRoot, false);
+            spareBits.Push(bit);
+        }
+
+        public static void ReleaseSystem(SoulFxParticles system)
+        {
+            if (spareSystems.Count >= MaxSpareSystems) { Object.Destroy(system.gameObject); return; }
+            system.transform.SetParent(PoolRoot, false);
+            spareSystems.Push(system);
         }
     }
 
@@ -153,11 +218,14 @@ namespace SoulMercenaries
             float spread, float jitter, int order, bool glow, float damping, bool spin)
         {
             from = start; to = end; life = lifetime; gravity = pull; drag = damping; size = scale;
-            velocity = new Vector3[count]; lives = new float[count]; spins = new float[count];
+            age = 0;
+            bits.Clear(); sprites.Clear();
+            if (velocity == null || velocity.Length < count) { velocity = new Vector3[count]; lives = new float[count]; spins = new float[count]; }
+            else System.Array.Clear(spins, 0, count); // (a pooled host: the last burst's spin must not carry over)
             float spriteSize = Mathf.Max(.01f, sprite.bounds.size.x);
             for (int i = 0; i < count; i++)
             {
-                var renderer = SoulFx.Renderer("Bit", transform, sprite, start, order, glow);
+                var renderer = SoulFx.Bit(transform, sprite, start, order, glow);
                 float angle = (direction + Random.Range(-spread / 2, spread / 2)) * Mathf.Deg2Rad;
                 float pace = speed * Random.Range(.6f, 1.4f);
                 velocity[i] = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle) * (spread >= 360 ? SoulFx.GroundSquash + .3f : 1), 0) * pace;
@@ -181,7 +249,7 @@ namespace SoulMercenaries
             {
                 if (bits[i] == null) continue;
                 float t = age / lives[i];
-                if (t >= 1) { Destroy(bits[i].gameObject); bits[i] = null; continue; }
+                if (t >= 1) { SoulFx.ReleaseBit(sprites[i]); bits[i] = null; continue; }
                 any = true;
                 velocity[i] *= Mathf.Exp(-drag * dt);
                 velocity[i].y -= gravity * dt;
@@ -191,7 +259,7 @@ namespace SoulMercenaries
                 c.a *= 1 - t * t;
                 sprites[i].color = c;
             }
-            if (!any) Destroy(gameObject);
+            if (!any) SoulFx.ReleaseSystem(this);
         }
     }
 

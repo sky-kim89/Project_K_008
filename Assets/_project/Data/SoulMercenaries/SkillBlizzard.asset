@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: SkillBlizzard
   m_EditorClassIdentifier: 
   SkillName: "\uB208\uBCF4\uB77C"
-  Description: "\uB113\uAC8C \uB208\uBCF4\uB77C\uB97C \uC77C\uC73C\uCF1C \uC801\uC758 \uACF5\uACA9\u00B7\uC774\uB3D9 \uC18D\uB3C4\uB97C \uB0AE\uCD94\uACE0, 40% \uD655\uB960\uB85C \uC5BC\uB9BD\uB2C8\uB2E4."
-  Cooldown: 4.8
+  Description: "\uB113\uAC8C \uB208\uBCF4\uB77C\uB97C \uC77C\uC73C\uCF1C \uC801\uC758
+    \uACF5\uACA9\xB7\uC774\uB3D9 \uC18D\uB3C4\uB97C \uB0AE\uCD94\uACE0, 40% \uD655\uB960\uB85C
+    \uC5BC\uB9BD\uB2C8\uB2E4."
+  Cooldown: 24
   SoulId: blizzard
   Trigger: 9
   Grade: 3
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
   TalentTier: 1
   Weapons: []
@@ -37,10 +40,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 7
   Damage:
-    Flat: 6
+    Flat: 13.4
     Terms:
     - Stat: 19
-      Factor: 0.7
+      Factor: 1.57
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -55,6 +58,7 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   SpiritLook: 
+  Minions: []
   SpiritInterval: 1.2
   WoundChance:
     Flat: 0
@@ -88,7 +92,7 @@ MonoBehaviour:
       Maximum: 1e+9
   ReviveRatio: 0
   BookTier: 3
-  UpgradeTo: {fileID: 0}
+  MasterLevel: 0
   Chance:
     Flat: 0
     Terms: []
@@ -105,7 +109,10 @@ MonoBehaviour:
     Minimum: -1e+9
     Maximum: 1e+9
   Knockback: 0
+  KnockDown: 0
+  KnockDownTime: 0
   Range: 5
+  Advance: 0
   ProjectileSpeed: 0
   ProjectileRadius: 0.12
   CastTime: 2
@@ -134,6 +141,29 @@ MonoBehaviour:
       Maximum: 1e+9
   Icon: {fileID: 21300000, guid: 9f67a3a3e4afecc4eb83ee6931f5fd92, type: 3}
   SelfBuffs: []
+  RetaliationStatus:
+    Kind: 0
+    Chance:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Duration:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    DamagePerSecond:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
+    Grade: 1
+    GradeBonus:
+      Flat: 0
+      Terms: []
+      Minimum: -1e+9
+      Maximum: 1e+9
   Technique: 0
   ExecuteBelow: 0
   DrainMana: 0
@@ -182,3 +212,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

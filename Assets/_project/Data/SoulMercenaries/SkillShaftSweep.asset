@@ -19,6 +19,7 @@ MonoBehaviour:
   SoulId: shaft_sweep
   Trigger: 3
   Grade: 1
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 86056421356961f44a7e5da35e211660, type: 2}
   TalentTier: 1
   Weapons:
@@ -39,10 +40,10 @@ MonoBehaviour:
   DamageSchool: 0
   DamageKind: 1
   Damage:
-    Flat: 4
+    Flat: 5.2
     Terms:
     - Stat: 16
-      Factor: 0.6
+      Factor: 0.78
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -211,3 +212,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

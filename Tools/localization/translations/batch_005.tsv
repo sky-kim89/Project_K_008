@@ -1,0 +1,120 @@
+상	High	高	高	高	Alto	Alto	Hoch	Élevé	Tinggi
+부상	Injury	負傷	负伤	負傷	Heridas	Ferimentos	Verletzung	Blessure	Cedera
+피로	Fatigue	疲労	疲劳	疲勞	Fatiga	Fadiga	Erschöpfung	Fatigue	Kelelahan
+성장성	Growth	成長性	成长性	成長性	Crecimiento	Crescimento	Wachstum	Croissance	Pertumbuhan
+고를 레벨업이 없습니다	No level-ups to choose	選べるレベルアップがありません	没有可选择的升级	沒有可選擇的升級	No hay subidas de nivel por elegir	Não há subidas de nível para escolher	Keine Stufenaufstiege zur Auswahl	Aucune montée de niveau à choisir	Tidak ada naik level untuk dipilih
+파티 정원	Party Size	パーティー定員	队伍人数	隊伍人數	Tamaño del grupo	Tamanho do grupo	Gruppengröße	Taille du groupe	Ukuran Party
+파티 {0}명	Party of {0}	パーティー{0}人	队伍{0}人	隊伍{0}人	Grupo de {0}	Grupo de {0}	Gruppe aus {0}	Groupe de {0}	Party {0} orang
+파티 편성	Party Formation	パーティー編成	队伍编成	隊伍編成	Formación de grupos	Formação de grupos	Gruppenaufstellung	Formation des groupes	Formasi Party
+파티 {0}개	{0} [0:party|parties]	パーティー{0}組	{0}支队伍	{0}支隊伍	{0} [0:grupo|grupos]	{0} [0:grupo|grupos]	{0} [0:Gruppe|Gruppen]	{0} [0:groupe|groupes]	{0} party
+두루마리 필사	Scroll Copying	巻物の写本	卷轴抄写	卷軸抄寫	Copia de pergaminos	Cópia de pergaminhos	Rollenabschrift	Copie de parchemins	Penyalinan Gulungan
+두루마리 지속 +{0}%	Scroll duration +{0}%	巻物の持続 +{0}%	卷轴持续时间 +{0}%	卷軸持續時間 +{0}%	Duración de pergaminos +{0}%	Duração dos pergaminhos +{0}%	Rollendauer +{0}%	Durée des parchemins +{0}%	Durasi gulungan +{0}%
+물약 효율	Potion Efficiency	ポーション効率	药水效率	藥水效率	Eficacia de pociones	Eficácia de poções	Trankwirkung	Efficacité des potions	Efisiensi Ramuan
+물약 회복량 +{0}%	Potion healing +{0}%	ポーション回復量 +{0}%	药水回复量 +{0}%	藥水回復量 +{0}%	Curación de pociones +{0}%	Cura de poções +{0}%	Trankheilung +{0}%	Soins des potions +{0}%	Pemulihan ramuan +{0}%
+출구 지도	Exit Map	出口の地図	出口地图	出口地圖	Mapa de salidas	Mapa de saídas	Ausgangskarte	Carte des sorties	Peta Pintu Keluar
+포탈 위치 표시	Shows portal locations	ポータルの位置を表示	显示传送门位置	顯示傳送門位置	Muestra la ubicación de los portales	Mostra a localização dos portais	Zeigt Portalpositionen	Affiche l'emplacement des portails	Menampilkan lokasi portal
+야영 숙련	Camping Expertise	野営の熟練	野营熟练	野營熟練	Experto en acampada	Perícia em acampamento	Lagererfahrung	Maîtrise du campement	Kemahiran Berkemah
+야영 피로 회복 +12.5%	Camp fatigue recovery +12.5%	野営の疲労回復 +12.5%	野营疲劳恢复 +12.5%	野營疲勞恢復 +12.5%	Recuperación de fatiga al acampar +12.5%	Recuperação de fadiga no acampamento +12.5%	Erholung von Erschöpfung im Lager +12.5%	Récupération de fatigue au camp +12.5%	Pemulihan kelelahan saat berkemah +12.5%
+야영 피로 회복 +12.5% · 부상 2 회복	Camp fatigue recovery +12.5% · Heals 2 injury	野営の疲労回復 +12.5% · 負傷2回復	野营疲劳恢复 +12.5% · 负伤恢复2	野營疲勞恢復 +12.5% · 負傷恢復2	Recuperación de fatiga al acampar +12.5% · Cura 2 de heridas	Recuperação de fadiga no acampamento +12.5% · Cura 2 de ferimentos	Erholung im Lager +12.5% · heilt 2 Verletzung	Récupération de fatigue au camp +12.5% · Soigne 2 blessures	Pemulihan kelelahan berkemah +12.5% · Pulihkan 2 cedera
+해독 전문	Antidote Expert	解毒の専門家	解毒专精	解毒專精	Experto en antídotos	Especialista em antídotos	Gegengift-Experte	Expert en antidotes	Ahli Penawar
+해독제·만능약: 상태이상 면역 +10초	Antidote & Panacea: status immunity +10s	解毒剤・万能薬：状態異常免疫 +10秒	解毒剂·万能药：异常状态免疫 +10秒	解毒劑·萬能藥：異常狀態免疫 +10秒	Antídoto y panacea: inmunidad a estados +10 s	Antídoto e panaceia: imunidade a efeitos +10 s	Gegengift & Allheilmittel: Zustandsimmunität +10 Sek.	Antidote et panacée : immunité aux altérations +10 s	Penawar & Obat Mujarab: kebal status +10 dtk
+오브젝트 활용	Object Use	オブジェクト活用	物件运用	物件運用	Uso de objetos	Uso de objetos	Objektnutzung	Utilisation des objets	Pemanfaatan Objek
+던전 오브젝트 자동 사용	Uses dungeon objects automatically	ダンジョンのオブジェクトを自動使用	自动使用地下城物件	自動使用地下城物件	Usa los objetos de la mazmorra automáticamente	Usa os objetos da masmorra automaticamente	Nutzt Dungeon-Objekte automatisch	Utilise les objets du donjon automatiquement	Otomatis memakai objek dungeon
+지구력	Endurance	持久力	耐力	耐力	Resistencia	Resistência	Ausdauer	Endurance	Daya Tahan
+야영 보급	Camp Supplies	野営の補給	野营补给	野營補給	Suministros de acampada	Suprimentos de acampamento	Lagervorräte	Fournitures de camp	Perbekalan Berkemah
+출정마다 1회용 야영 도구 1개	1 single-use camping kit per sortie	出撃ごとに使い捨て野営道具1個	每次出征获得1个一次性野营工具	每次出征獲得1個一次性野營工具	1 equipo de acampada desechable por expedición	1 kit de acampamento descartável por expedição	1 Einweg-Lagerausrüstung pro Aufbruch	1 kit de camp à usage unique par expédition	1 perlengkapan kemah sekali pakai per keberangkatan
+영혼석 보급	Soulstone Supply	魂石の補給	灵魂石补给	靈魂石補給	Suministro de piedras de alma	Suprimento de pedras da alma	Seelensteinvorrat	Provision de pierres d'âme	Perbekalan Batu Jiwa
+출정 때 영혼석 1개를 갖고 출발	Sets out carrying 1 soulstone	出撃時に魂石を1個持って出発	出征时携带1个灵魂石出发	出征時攜帶1個靈魂石出發	Parte con 1 piedra de alma	Parte com 1 pedra da alma	Bricht mit 1 Seelenstein auf	Part avec 1 pierre d'âme	Berangkat membawa 1 batu jiwa
+인맥	Connections	人脈	人脉	人脈	Contactos	Contatos	Beziehungen	Relations	Koneksi
+고용 후보 +{0}명	Hiring candidates +{0}	雇用候補 +{0}人	招募候选 +{0}人	招募候選 +{0}人	Candidatos a contratar +{0}	Candidatos à contratação +{0}	Anwerbekandidaten +{0}	Candidats à l'embauche +{0}	Kandidat rekrut +{0}
+상점 할인	Shop Discount	ショップ割引	商店折扣	商店折扣	Descuento en tienda	Desconto na loja	Ladenrabatt	Réduction en boutique	Diskon Toko
+소모품 −{0}%	Consumables −{0}%	消耗品 −{0}%	消耗品 −{0}%	消耗品 −{0}%	Consumibles −{0}%	Consumíveis −{0}%	Verbrauchsgüter −{0}%	Consommables −{0}%	Barang habis pakai −{0}%
+준비물 칸	Supply Slots	準備品の枠	准备物品栏	準備物品欄	Espacios de suministros	Espaços de suprimentos	Vorratsplätze	Emplacements de provisions	Slot Perbekalan
+준비물 종류 +{0}	Supply types +{0}	準備品の種類 +{0}	准备物品种类 +{0}	準備物品種類 +{0}	Tipos de suministros +{0}	Tipos de suprimentos +{0}	Vorratsarten +{0}	Types de provisions +{0}	Jenis perbekalan +{0}
+훈련 비용 절감	Training Cost Cut	訓練費用削減	训练费用削减	訓練費用削減	Reducción del coste de entrenamiento	Redução do custo de treino	Günstigeres Training	Réduction du coût d'entraînement	Penghematan Biaya Latihan
+훈련비 −{0}%	Training cost −{0}%	訓練費 −{0}%	训练费 −{0}%	訓練費 −{0}%	Coste de entrenamiento −{0}%	Custo de treino −{0}%	Trainingskosten −{0}%	Coût d'entraînement −{0}%	Biaya latihan −{0}%
+성당 후원	Church Patronage	聖堂への寄進	圣堂赞助	聖堂贊助	Mecenazgo de la iglesia	Patrocínio da igreja	Kirchenspende	Mécénat de l'église	Dukungan Gereja
+치료·컨디션 회복 비용 −{0}%	Treatment & condition recovery cost −{0}%	治療・コンディション回復費用 −{0}%	治疗·状态恢复费用 −{0}%	治療·狀態恢復費用 −{0}%	Coste de tratamiento y recuperación de condición −{0}%	Custo de tratamento e recuperação de condição −{0}%	Kosten für Behandlung & Verfassung −{0}%	Coût des soins et de la remise en forme −{0}%	Biaya perawatan & pemulihan kondisi −{0}%
+의뢰 확장	Quest Expansion	依頼の拡張	委托扩充	委託擴充	Más encargos	Mais missões	Auftragserweiterung	Contrats supplémentaires	Perluasan Misi
+동시에 받는 의뢰 +1	Active quests +1	同時に受けられる依頼 +1	可同时接受的委托 +1	可同時接受的委託 +1	Encargos simultáneos +1	Missões simultâneas +1	Gleichzeitige Aufträge +1	Contrats simultanés +1	Misi aktif sekaligus +1
+훈련 시간 단축	Shorter Training	訓練時間短縮	训练时间缩短	訓練時間縮短	Entrenamiento más corto	Treino mais curto	Kürzeres Training	Entraînement écourté	Latihan Lebih Singkat
+훈련 시간 −{0}%	Training time −{0}%	訓練時間 −{0}%	训练时间 −{0}%	訓練時間 −{0}%	Tiempo de entrenamiento −{0}%	Tempo de treino −{0}%	Trainingszeit −{0}%	Durée d'entraînement −{0}%	Waktu latihan −{0}%
+휴양 관리	Rest Care	休養管理	休养管理	休養管理	Cuidado del descanso	Cuidado do descanso	Erholungspflege	Gestion du repos	Perawatan Istirahat
+마을 컨디션 회복 +{0}%	Village condition recovery +{0}%	村のコンディション回復 +{0}%	村庄状态恢复 +{0}%	村莊狀態恢復 +{0}%	Recuperación de condición en la aldea +{0}%	Recuperação de condição na vila +{0}%	Verfassungserholung im Dorf +{0}%	Remise en forme au village +{0}%	Pemulihan kondisi di desa +{0}%
+의뢰 수소문	Quest Inquiries	依頼の聞き込み	打听委托	打聽委託	Buscar encargos	Procurar missões	Auftragssuche	Recherche de contrats	Mencari Misi
+게시판 새로고침 무료	Free Quest Board refresh	掲示板の更新が無料	告示板免费刷新	告示板免費刷新	Actualizar el Tablón gratis	Atualizar o Mural de graça	Anschlagbrett kostenlos erneuern	Actualisation du Tableau gratuite	Muat ulang Papan Misi gratis
+합동 대련	Joint Sparring	合同組手	联合切磋	聯合切磋	Práctica conjunta	Treino conjunto	Gemeinsamer Übungskampf	Entraînement commun	Tanding Gabungan
+대련에 두 파티 함께 출전	Two parties enter sparring together	組手に2パーティーで出場	两支队伍一同参加切磋	兩支隊伍一同參加切磋	Dos grupos participan juntos en la práctica	Dois grupos participam juntos do treino	Zwei Gruppen treten gemeinsam zum Übungskampf an	Deux groupes participent ensemble à l'entraînement	Dua party ikut tanding bersama
+명성	Renown	名声	名声	名聲	Renombre	Renome	Ruhm	Renommée	Ketenaran
+정예·전설 고용 후보가 길드 회관 Lv.1 일찍 등장	Elite & Legendary candidates appear 1 Guild Hall Lv. earlier	精鋭・伝説の雇用候補がギルド会館Lv.1早く登場	精英·传说招募候选提前1级公会大厅出现	精英·傳說招募候選提前1級公會大廳出現	Los candidatos Élite y Legendarios aparecen 1 Nv. de Sede del gremio antes	Candidatos Elite e Lendários aparecem 1 Nv. da Sede da guilda antes	Elite- & legendäre Kandidaten erscheinen 1 Gildenhallen-Stufe früher	Les candidats Élite et Légendaires apparaissent 1 Nv de Maison de guilde plus tôt	Kandidat Elit & Legendaris muncul 1 Lv. Balai Guild lebih awal
+장비 자동 습득	Auto Gear Pickup	装備自動取得	自动拾取装备	自動拾取裝備	Recogida automática de equipo	Coleta automática de equipamento	Automatisches Ausrüstung-Aufheben	Ramassage auto d'équipement	Ambil Perlengkapan Otomatis
+장비 자동 습득 30%	Auto gear pickup 30%	装備自動取得 30%	自动拾取装备 30%	自動拾取裝備 30%	Recogida automática de equipo 30%	Coleta automática de equipamento 30%	Automatisches Aufheben 30%	Ramassage auto d'équipement 30%	Ambil perlengkapan otomatis 30%
+장비 자동 습득 60%	Auto gear pickup 60%	装備自動取得 60%	自动拾取装备 60%	自動拾取裝備 60%	Recogida automática de equipo 60%	Coleta automática de equipamento 60%	Automatisches Aufheben 60%	Ramassage auto d'équipement 60%	Ambil perlengkapan otomatis 60%
+장비 자동 습득 90%	Auto gear pickup 90%	装備自動取得 90%	自动拾取装备 90%	自動拾取裝備 90%	Recogida automática de equipo 90%	Coleta automática de equipamento 90%	Automatisches Aufheben 90%	Ramassage auto d'équipement 90%	Ambil perlengkapan otomatis 90%
+영약 원가 절감	Elixir Cost Cut	霊薬の原価削減	灵药成本削减	靈藥成本削減	Elixires más baratos	Elixires mais baratos	Günstigere Elixiere	Élixirs moins chers	Penghematan Biaya Eliksir
+영약 제조 비용 −{0}%	Elixir brewing cost −{0}%	霊薬の製造費用 −{0}%	灵药制作费用 −{0}%	靈藥製作費用 −{0}%	Coste de preparar elixires −{0}%	Custo de preparar elixires −{0}%	Elixier-Braukosten −{0}%	Coût de préparation des élixirs −{0}%	Biaya meracik eliksir −{0}%
+연금 숙련	Alchemy Expertise	錬金の熟練	炼金熟练	煉金熟練	Pericia alquímica	Perícia alquímica	Alchemieerfahrung	Maîtrise alchimique	Kemahiran Alkimia
+영약 대성공 확률 +{0}%	Elixir great success chance +{0}%	霊薬の大成功確率 +{0}%	灵药大成功概率 +{0}%	靈藥大成功機率 +{0}%	Probabilidad de gran éxito de elixires +{0}%	Chance de grande sucesso de elixires +{0}%	Chance auf Elixier-Volltreffer +{0}%	Chance de grand succès des élixirs +{0}%	Peluang sukses besar eliksir +{0}%
+영약 선반	Elixir Shelf	霊薬の棚	灵药架	靈藥架	Estante de elixires	Prateleira de elixires	Elixierregal	Étagère à élixirs	Rak Eliksir
+영약 보관 +2	Elixir storage +2	霊薬の保管 +2	灵药存放 +2	靈藥存放 +2	Almacén de elixires +2	Armazenamento de elixires +2	Elixierlager +2	Stockage d'élixirs +2	Penyimpanan eliksir +2
+실전 경험	Field Experience	実戦経験	实战经验	實戰經驗	Experiencia de campo	Experiência de campo	Praxiserfahrung	Expérience du terrain	Pengalaman Tempur
+경험치 획득 +{0}%	EXP gain +{0}%	経験値獲得 +{0}%	经验值获得 +{0}%	經驗值獲得 +{0}%	EXP obtenida +{0}%	EXP obtida +{0}%	EP-Gewinn +{0}%	Gain d'EXP +{0}%	Perolehan EXP +{0}%
+몬스터 연구	Monster Research	モンスター研究	怪物研究	怪物研究	Estudio de monstruos	Estudo de monstros	Monsterforschung	Étude des monstres	Riset Monster
+몬스터 숙련 획득 +{0}%	Monster mastery gain +{0}%	モンスター熟練獲得 +{0}%	怪物熟练获得 +{0}%	怪物熟練獲得 +{0}%	Dominio de monstruos obtenido +{0}%	Domínio de monstros obtido +{0}%	Monsterübung +{0}%	Gain d'expertise des monstres +{0}%	Perolehan kemahiran monster +{0}%
+성장 상담	Growth Counseling	成長相談	成长咨询	成長諮詢	Asesoría de crecimiento	Aconselhamento de crescimento	Wachstumsberatung	Conseil de croissance	Konsultasi Pertumbuhan
+레벨업 다시 뽑기 비용 −{0}%	Level-up reroll cost −{0}%	レベルアップ引き直し費用 −{0}%	升级重抽费用 −{0}%	升級重抽費用 −{0}%	Coste de volver a tirar en subida de nivel −{0}%	Custo de sortear de novo ao subir de nível −{0}%	Kosten für Stufenaufstieg-Neuwurf −{0}%	Coût de relance de montée de niveau −{0}%	Biaya undi ulang naik level −{0}%
+컨디션 관리	Condition Care	コンディション管理	状态管理	狀態管理	Cuidado de la condición	Cuidado da condição	Verfassungspflege	Gestion de la forme	Perawatan Kondisi
+탐구심	Curiosity	探究心	求知欲	求知慾	Curiosidad	Curiosidade	Wissbegier	Curiosité	Rasa Ingin Tahu
+첫 처치 경험치 +{0}%	First-kill EXP +{0}%	初討伐経験値 +{0}%	首次击杀经验值 +{0}%	首次擊殺經驗值 +{0}%	EXP de primera baja +{0}%	EXP do primeiro abate +{0}%	EP für Erstbesiegung +{0}%	EXP de première victoire +{0}%	EXP pembasmian pertama +{0}%
+두 번째 기회	Second Chance	セカンドチャンス	第二次机会	第二次機會	Segunda oportunidad	Segunda chance	Zweite Chance	Seconde chance	Kesempatan Kedua
+레벨업마다 첫 다시 뽑기 무료	First reroll free on every level-up	レベルアップごとに最初の引き直しが無料	每次升级首次重抽免费	每次升級首次重抽免費	La primera tirada extra es gratis en cada subida de nivel	A primeira nova tentativa é grátis a cada subida de nível	Erster Neuwurf bei jedem Stufenaufstieg kostenlos	Première relance gratuite à chaque montée de niveau	Undi ulang pertama gratis setiap naik level
+단련 교본	Training Manual	鍛錬の教本	锻炼教本	鍛鍊教本	Manual de entrenamiento	Manual de treino	Trainingshandbuch	Manuel d'entraînement	Buku Latihan
+레벨업 능력치 카드 +{0} → +{1}	Level-up stat cards +{0} → +{1}	レベルアップ能力値カード +{0} → +{1}	升级属性卡 +{0} → +{1}	升級屬性卡 +{0} → +{1}	Cartas de atributo al subir de nivel +{0} → +{1}	Cartas de atributo ao subir de nível +{0} → +{1}	Stufenaufstieg-Wertekarten +{0} → +{1}	Cartes de stat de montée de niveau +{0} → +{1}	Kartu stat naik level +{0} → +{1}
+급소 노리기	Aim for Vitals	急所狙い	瞄准要害	瞄準要害	Apuntar a puntos vitales	Mirar pontos vitais	Schwachstellen anvisieren	Viser les points vitaux	Incar Titik Vital
+치명타 확률 +{0}%	Critical chance +{0}%	クリティカル確率 +{0}%	暴击率 +{0}%	暴擊率 +{0}%	Probabilidad de crítico +{0}%	Chance de crítico +{0}%	Kritische Chance +{0}%	Chance de critique +{0}%	Peluang kritis +{0}%
+경험 공유	Shared Lessons	経験の共有	经验共享	經驗共享	Lecciones compartidas	Lições compartilhadas	Geteilte Erfahrung	Leçons partagées	Berbagi Pengalaman
+대기 용병도 원정 경험치의 {0}% 획득	Idle mercenaries also gain {0}% of expedition EXP	待機中の傭兵も遠征経験値の{0}%を獲得	待命佣兵也获得远征经验值的{0}%	待命傭兵也獲得遠征經驗值的{0}%	Los mercenarios en espera también obtienen el {0}% de la EXP de la expedición	Mercenários em espera também ganham {0}% da EXP da expedição	Wartende Söldner erhalten ebenfalls {0}% der Expeditions-EP	Les mercenaires en attente gagnent aussi {0}% de l'EXP d'expédition	Tentara bayaran yang menunggu juga mendapat {0}% EXP ekspedisi
+마법 연구	Spell Study	魔法研究	魔法研究	魔法研究	Estudio de hechizos	Estudo de magias	Zauberstudium	Étude des sorts	Riset Sihir
+마법 위력 +{0}%	Spell power +{0}%	魔法威力 +{0}%	魔法威力 +{0}%	魔法威力 +{0}%	Poder mágico +{0}%	Poder mágico +{0}%	Zauberkraft +{0}%	Pouvoir magique +{0}%	Kekuatan sihir +{0}%
+반응 훈련	Reaction Drill	反応訓練	反应训练	反應訓練	Entrenamiento de reflejos	Treino de reflexos	Reaktionstraining	Entraînement des réflexes	Latihan Reaksi
+결정타	Decisive Blow	決定打	决定一击	決定一擊	Golpe decisivo	Golpe decisivo	Entscheidender Schlag	Coup décisif	Pukulan Penentu
+치명타 피해 +{0}%	Critical damage +{0}%	クリティカルダメージ +{0}%	暴击伤害 +{0}%	暴擊傷害 +{0}%	Daño crítico +{0}%	Dano crítico +{0}%	Kritischer Schaden +{0}%	Dégâts critiques +{0}%	Damage kritis +{0}%
+봉합술	Suturing	縫合術	缝合术	縫合術	Sutura	Sutura	Nähkunst	Suture	Teknik Jahit Luka
+부상 저항 +{0}%	Injury resistance +{0}%	負傷耐性 +{0}%	负伤抗性 +{0}%	負傷抗性 +{0}%	Resistencia a heridas +{0}%	Resistência a ferimentos +{0}%	Verletzungsresistenz +{0}%	Résistance aux blessures +{0}%	Ketahanan cedera +{0}%
+불굴	Indomitable	不屈	不屈	不屈	Indomable	Indomável	Unbeugsam	Indomptable	Pantang Menyerah
+층마다 한 번, 쓰러질 피해를 HP 1로 버팀	Once per floor, survives a lethal blow with 1 HP	階ごとに一度、倒れるダメージをHP1で耐える	每层一次，以1点HP扛住致命伤害	每層一次，以1點HP扛住致命傷害	Una vez por piso, resiste un golpe letal con 1 PV	Uma vez por andar, resiste a um golpe letal com 1 PV	Einmal pro Ebene übersteht er einen tödlichen Treffer mit 1 LP	Une fois par étage, survit à un coup fatal avec 1 PV	Sekali per lantai, bertahan dari serangan mematikan dengan 1 HP
+{0} Lv.{1} 필요	Requires {0} Lv.{1}	{0} Lv.{1}が必要	需要{0} Lv.{1}	需要{0} Lv.{1}	Requiere {0} Nv.{1}	Requer {0} Nv.{1}	Benötigt {0} Stufe {1}	Requiert {0} Nv.{1}	Butuh {0} Lv.{1}
+{0} {1}/{2} 필요	Requires {0} {1}/{2}	{0} {1}/{2}が必要	需要{0} {1}/{2}	需要{0} {1}/{2}	Requiere {0} {1}/{2}	Requer {0} {1}/{2}	Benötigt {0} {1}/{2}	Requiert {0} {1}/{2}	Butuh {0} {1}/{2}
+길드 특성: {0} {1}/{2} — {3}	Guild Perk: {0} {1}/{2} — {3}	ギルド特性：{0} {1}/{2} — {3}	公会特性：{0} {1}/{2} — {3}	公會特性：{0} {1}/{2} — {3}	Talento del gremio: {0} {1}/{2} — {3}	Talento da guilda: {0} {1}/{2} — {3}	Gildenvorteil: {0} {1}/{2} — {3}	Atout de guilde : {0} {1}/{2} — {3}	Keahlian Guild: {0} {1}/{2} — {3}
+길드 특성을 초기화했습니다	Guild perks reset	ギルド特性を初期化しました	已重置公会特性	已重置公會特性	Talentos del gremio reiniciados	Talentos da guilda redefinidos	Gildenvorteile zurückgesetzt	Atouts de guilde réinitialisés	Keahlian guild direset
+운영	Operations	運営	运营	營運	Gestión	Gestão	Betrieb	Gestion	Operasional
+성장	Growth	成長	成长	成長	Crecimiento	Crescimento	Wachstum	Croissance	Pertumbuhan
+건물	Buildings	建物	建筑	建築	Edificios	Construções	Gebäude	Bâtiments	Bangunan
+ 단련	 Training	鍛錬	锻炼	鍛鍊	 (entrenamiento)	 (treino)	-Training	 (entraînement)	 (latihan)
+최강의 한 방	Mightiest Blow	最強の一撃	最强一击	最強一擊	Golpe más poderoso	Golpe mais poderoso	Stärkster Schlag	Coup le plus puissant	Pukulan Terkuat
+한 원정 최다 피해	Most Damage in One Expedition	1回の遠征での最多ダメージ	单次远征最高伤害	單次遠征最高傷害	Más daño en una expedición	Mais dano em uma expedição	Meister Schaden in einer Expedition	Plus de dégâts en une expédition	Damage Terbanyak dalam Satu Ekspedisi
+한 원정 최다 치유	Most Healing in One Expedition	1回の遠征での最多回復	单次远征最高治疗	單次遠征最高治療	Más curación en una expedición	Mais cura em uma expedição	Meiste Heilung in einer Expedition	Plus de soins en une expédition	Penyembuhan Terbanyak dalam Satu Ekspedisi
+한 원정 최다 방어	Most Damage Blocked in One Expedition	1回の遠征での最多防御	单次远征最高防御	單次遠征最高防禦	Más daño bloqueado en una expedición	Mais dano bloqueado em uma expedição	Meiste Abwehr in einer Expedition	Plus de dégâts bloqués en une expédition	Pertahanan Terbanyak dalam Satu Ekspedisi
+가장 많이 버틴 원정	Most Damage Taken in One Expedition	1回の遠征での最多被ダメージ	单次远征最高承受伤害	單次遠征最高承受傷害	Mayor daño recibido en una expedición	Maior dano recebido em uma expedição	Höchster erlittener Schaden in einer Expedition	Maximum de dégâts subis en une expédition	Kerusakan Terbanyak yang Diterima dalam Satu Ekspedisi
+한 원정 최다 처치	Most Kills in One Expedition	1回の遠征での最多討伐	单次远征最多击杀	單次遠征最多擊殺	Más bajas en una expedición	Mais abates em uma expedição	Meiste Besiegte in einer Expedition	Plus de victimes en une expédition	Pembasmian Terbanyak dalam Satu Ekspedisi
+한 원정 최다 금화	Most Gold in One Expedition	1回の遠征での最多金貨	单次远征最多金币	單次遠征最多金幣	Más oro en una expedición	Mais ouro em uma expedição	Meistes Gold in einer Expedition	Plus d'or en une expédition	Emas Terbanyak dalam Satu Ekspedisi
+최고 레벨	Highest Level	最高レベル	最高等级	最高等級	Nivel más alto	Nível mais alto	Höchste Stufe	Niveau le plus élevé	Level Tertinggi
+최다 출정	Most Sorties	最多出撃	最多出征	最多出征	Más expediciones	Mais expedições	Meiste Aufbrüche	Plus d'expéditions	Keberangkatan Terbanyak
+통산 최다 처치	Most Kills Overall	通算最多討伐	累计最多击杀	累計最多擊殺	Más bajas en total	Mais abates no total	Meiste Besiegte insgesamt	Plus de victimes au total	Total Pembasmian Terbanyak
+최단 정복	Fastest Conquest	最短制覇	最快征服	最快征服	Conquista más rápida	Conquista mais rápida	Schnellste Eroberung	Conquête la plus rapide	Penaklukan Tercepat
+{0}회	{0} [0:time|times]	{0}回	{0}次	{0}次	{0} [0:vez|veces]	{0} [0:vez|vezes]	{0}-mal	{0} fois	{0} kali
+{0}마리	{0}	{0}体	{0}只	{0}隻	{0}	{0}	{0}	{0}	{0} ekor
+{0}일	{0} [0:day|days]	{0}日	{0}天	{0}天	{0} [0:día|días]	{0} [0:dia|dias]	{0} [0:Tag|Tage]	{0} [0:jour|jours]	{0} hari
+원정	Expedition	遠征	远征	遠征	Expedición	Expedição	Expedition	Expédition	Ekspedisi
+사냥	Hunting	狩り	狩猎	狩獵	Caza	Caça	Jagd	Chasse	Perburuan
+방어와 정복	Defense & Conquest	防衛と制覇	防御与征服	防禦與征服	Defensa y conquista	Defesa e conquista	Verteidigung & Eroberung	Défense et conquête	Pertahanan & Penaklukan
+용병단	Company	傭兵団	佣兵团	傭兵團	Compañía	Companhia	Söldnertrupp	Compagnie	Kelompok
+마을	Village	村	村庄	村莊	Aldea	Vila	Dorf	Village	Desa
+수집	Collection	収集	收集	收集	Colección	Coleção	Sammlung	Collection	Koleksi
+토너먼트	Tournament	トーナメント	锦标赛	錦標賽	Torneo	Torneio	Turnier	Tournoi	Turnamen
+전투	Combat	戦闘	战斗	戰鬥	Combate	Combate	Kampf	Combat	Pertempuran
+첫 출정	First Sortie	初出撃	首次出征	首次出征	Primera expedición	Primeira expedição	Erster Aufbruch	Première expédition	Keberangkatan Pertama
+던전 원정 1회	1 dungeon expedition	ダンジョン遠征1回	地下城远征1次	地下城遠征1次	1 expedición a la mazmorra	1 expedição à masmorra	1 Dungeon-Expedition	1 expédition en donjon	1 ekspedisi dungeon
+노련한 용병단	Seasoned Company	熟練の傭兵団	老练的佣兵团	老練的傭兵團	Compañía curtida	Companhia experiente	Erfahrener Söldnertrupp	Compagnie aguerrie	Kelompok Berpengalaman
+던전 원정 50회	50 dungeon expeditions	ダンジョン遠征50回	地下城远征50次	地下城遠征50次	50 expediciones a la mazmorra	50 expedições à masmorra	50 Dungeon-Expeditionen	50 expéditions en donjon	50 ekspedisi dungeon
+원정의 달인	Expedition Master	遠征の達人	远征达人	遠征達人	Maestro de expediciones	Mestre das expedições	Expeditionsmeister	Maître des expéditions	Ahli Ekspedisi

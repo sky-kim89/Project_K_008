@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52eb9cb5b74e40678fcaa3e554bbd7c2, type: 3}
+  m_Name: TalentCareerVeteran
+  m_EditorClassIdentifier: 
+  Id: veteran
+  TalentName: "\uBC31\uC804\uB178\uC7A5"
+  Description: "\uC218\uB9CE\uC740 \uC804\uC7A5\uC744 \uBC84\uD168 \uC628 \uACBD\uB825.
+    \uD30C\uD2F0(\uC790\uC2E0 \uD3EC\uD568)\uC758 \uBD80\uC0C1\uC774 \uB35C \uC313\uC785\uB2C8\uB2E4."
+  Icon: {fileID: -4676857945282514641, guid: 2b7795341b1ef524498cc934e1eb100d, type: 3}
+  Kind: 6
+  WeaponTags: []
+  RaceOnly: 
+  JobOnly: 
+  Tiers:
+  - Bonuses:
+    - Stat: 111
+      Value: 0.06
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 111
+      Value: 0.02
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 111
+      Value: 0.02
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 111
+      Value: 0.02
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects: []
+  - Bonuses:
+    - Stat: 111
+      Value: 0.03
+    Modifiers: []
+    Motions: []
+    Skills: []
+    Effects:
+    - {fileID: 11400000, guid: 21cd7a0af5239c54ab240649bbfc5abc, type: 2}

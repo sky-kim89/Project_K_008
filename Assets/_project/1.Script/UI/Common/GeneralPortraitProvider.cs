@@ -50,6 +50,11 @@ public class GeneralPortraitProvider : MonoBehaviour
     /// <summary>캐시 상한. 넘으면 오래된 것부터 버린다.</summary>
     public static int CacheLimit = 512;
 
+    /// <summary>동작 프레임 캐시 상한 (2026-12-12).
+    ///   키에 외형 JSON 이 들어가 장비를 바꿀 때마다 새 항목(텍스처 여러 장)이 생겼는데 버리는 곳이 없어
+    ///   오래 할수록 계속 쌓였다. 넘으면 가장 오래 안 쓴 것부터 텍스처째 버린다.</summary>
+    public static int FrameCacheLimit = 24;
+
     // ⚠ 이름을 Request 로 두지 말 것 — 아래 Request() 메서드와 충돌한다 (CS0102).
     //   중첩 타입과 멤버는 같은 이름을 쓸 수 없다.
     struct PortraitJob
@@ -82,6 +87,7 @@ public class GeneralPortraitProvider : MonoBehaviour
     readonly Dictionary<string, Sprite> _cache = new();
     readonly Dictionary<string, Sprite[]> _frames = new();   // 동작 프레임 (훈련 중 공격 모션 등)
     readonly LinkedList<string>         _order = new();   // 오래된 것이 앞
+    readonly LinkedList<string>         _frameOrder = new();   // 동작 프레임: 오래 안 쓴 것이 앞
     readonly Queue<PortraitJob>         _queue = new();
 
     CharacterBuilder _builder;
@@ -109,7 +115,11 @@ public class GeneralPortraitProvider : MonoBehaviour
 
     /// <summary>이미 만들어 둔 동작 프레임. 없으면 null.</summary>
     public static Sprite[] GetCachedFrames(string key)
-        => !string.IsNullOrEmpty(key) && Inst._frames.TryGetValue(key, out var f) ? f : null;
+    {
+        if (string.IsNullOrEmpty(key) || !Inst._frames.TryGetValue(key, out var f)) return null;
+        Inst.TouchFrames(key);
+        return f;
+    }
 
     /// <summary>
     /// 한 동작(clip = "Slash", "Jab", "Shot" …)의 프레임을 여백째 잘라 돌려준다 (피벗 = 발밑).
@@ -159,12 +169,12 @@ public class GeneralPortraitProvider : MonoBehaviour
         foreach (var sp in _inst._cache.Values)
             if (sp != null) Destroy(sp.texture);
         foreach (var frames in _inst._frames.Values)
-            foreach (var sp in frames)
-                if (sp != null) Destroy(sp.texture);
+            DestroyFrames(frames);
 
         _inst._cache.Clear();
         _inst._frames.Clear();
         _inst._order.Clear();
+        _inst._frameOrder.Clear();
     }
 
     // ── 내부 ─────────────────────────────────────────────────
@@ -212,7 +222,7 @@ public class GeneralPortraitProvider : MonoBehaviour
             {
                 frames = BuildFrames(req);
                 if (frames == null) return;
-                _frames[req.Name] = frames;
+                StoreFrames(req.Name, frames);
             }
             req.OnFrames?.Invoke(frames);
             return;
@@ -371,6 +381,36 @@ public class GeneralPortraitProvider : MonoBehaviour
                 Destroy(sp);
             }
             _cache.Remove(oldest);
+        }
+    }
+
+    void StoreFrames(string name, Sprite[] frames)
+    {
+        _frames[name] = frames;
+        TouchFrames(name);
+        while (_frameOrder.Count > FrameCacheLimit)
+        {
+            string oldest = _frameOrder.First.Value;
+            _frameOrder.RemoveFirst();
+            if (_frames.TryGetValue(oldest, out var gone)) DestroyFrames(gone);
+            _frames.Remove(oldest);
+        }
+    }
+
+    void TouchFrames(string name)
+    {
+        _frameOrder.Remove(name);
+        _frameOrder.AddLast(name);
+    }
+
+    static void DestroyFrames(Sprite[] frames)
+    {
+        if (frames == null) return;
+        foreach (var sp in frames)
+        {
+            if (sp == null) continue;
+            Destroy(sp.texture);
+            Destroy(sp);
         }
     }
 

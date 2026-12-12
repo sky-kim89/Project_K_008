@@ -149,6 +149,8 @@ namespace SoulMercenaries
                 SoulBossStage.Attach(gameObject, Controller, this, hudRoot); // a boss met on screen: its entrance
                 tripEnd = SoulTripEndStage.Attach(gameObject, Controller, hudRoot); // the trip over: straight to its result
             }
+            if (Controller.FromVillage) SoulWipeAsk.Attach(gameObject, Controller); // all down with a 부활의 두루마리: ask before the wipe (a wave too)
+            Announce(); // (SoulHudTutorial: what the tutorials point at, and the dungeon on screen)
         }
 
         // ── construction ─────────────────────────────────────────
@@ -171,7 +173,7 @@ namespace SoulMercenaries
             where.overflowMode = TextOverflowModes.Ellipsis;
             SoulUi.Place(where.rectTransform, new Vector2(0, .5f), Vector2.one, Vector2.zero, Vector2.zero);
             when = SoulUi.Text(info, "", 20, SoulUi.SubText);
-            SoulUi.FitLine(when, 14);
+            SoulUi.FitLine(when, 11); // a dense line (clock · village time · time left): a translation shrinks before "…"
             when.overflowMode = TextOverflowModes.Ellipsis;
             SoulUi.Place(when.rectTransform, Vector2.zero, new Vector2(1, .5f), Vector2.zero, Vector2.zero);
             gold = Stat(right, SoulIconSet.Ui("gold"), "금화");
@@ -179,7 +181,7 @@ namespace SoulMercenaries
             vault = Stat(right, SoulIconSet.Ui("vault"), "보관한 영혼");
             speedButton = SoulUi.Button(right, "×1", SoulUi.TabInactive, SoulExpeditionRunner.NextGameSpeed, 28, SoulIconSet.Ui("cooldown"));
             SoulUi.Layout(speedButton.gameObject, 110, 80);
-            SoulTooltip.Attach(speedButton, SoulIconSet.Ui("cooldown"), "배속", () => new List<SoulLine> { new SoulLine(null, "누를 때마다 ×1 → ×2 → ×4 → ×8") });
+            SoulTooltip.Attach(speedButton, SoulIconSet.Ui("cooldown"), "배속", () => new List<SoulLine> { new SoulLine(null, "누를 때마다 " + string.Join(" → ", System.Array.ConvertAll(System.Array.FindAll(SoulExpeditionRunner.GameSpeeds, s => s <= 2f), s => $"×{s:0.#}"))) }); // the editor's ×4/×8 are test-only: the tooltip lists the release speeds
             autoButton = SoulUi.Button(right, "자동 ON", SoulUi.TabActive, () =>
             {
                 Session.AutoExplore = !Session.AutoExplore;
@@ -290,6 +292,7 @@ namespace SoulMercenaries
                     Toast($"{def.Name} 사용");
                 }, 17, SoulIconSet.Ui(supply.Icon));
                 SoulUi.Layout(button.gameObject, 116, 80);
+                SoulTutorialTargets.Mark("hud.scroll." + def.Id, button);
                 SoulTooltip.Attach(button, SoulIconSet.Ui(def.Icon), def.Name, () => new List<SoulLine> { new SoulLine(null, def.Description), new SoulLine(null, Session.SupplyBlock(def.Id) ?? "지금 쓸 수 있습니다") });
             }
             foreach (var supply in SoulSupplies.All)
@@ -401,7 +404,13 @@ namespace SoulMercenaries
             card.Name.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Place(card.Name.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(text, -40), new Vector2(-8, -4));
             card.Action = SoulUi.Text(rect, "", 16, SoulUi.SubText);
-            card.Action.textWrappingMode = TextWrappingModes.NoWrap;
+            // race, job and what it is doing: a long translation folds onto a second, smaller line before any "…"
+            card.Action.textWrappingMode = TextWrappingModes.Normal;
+            card.Action.maxVisibleLines = 2;
+            card.Action.lineSpacing = -24;
+            card.Action.fontSizeMax = card.Action.fontSize;
+            card.Action.fontSizeMin = 12;
+            card.Action.enableAutoSizing = true;
             card.Action.overflowMode = TextOverflowModes.Ellipsis;
             SoulUi.Place(card.Action.rectTransform, new Vector2(0, 1), Vector2.one, new Vector2(text, -68), new Vector2(-8, -32)); // tall enough: ellipsis hides a line that overflows downward
             card.Crown = SoulUi.Icon(rect, SoulIconSet.Ui("leader"), 30, "Leader");
@@ -577,7 +586,7 @@ namespace SoulMercenaries
             partyLabel.text = Controller.MoveParty ? "파티 이동" : "개별 이동";
             partyButton.GetComponent<Image>().color = Controller.MoveParty ? SoulUi.TabActive : SoulUi.TabInactive;
             SoulUi.SetLabel(autoButton, Session.AutoExplore ? "자동 ON" : "자동 OFF");
-            SoulUi.SetLabel(speedButton, $"×{SoulExpeditionRunner.GameSpeed:0}");
+            SoulUi.SetLabel(speedButton, $"×{SoulExpeditionRunner.GameSpeed:0.#}");
             speedButton.GetComponent<Image>().color = SoulExpeditionRunner.GameSpeed > 1 ? new Color(.55f, .38f, .12f) : SoulUi.TabInactive;
             SoulUi.SetLabel(aimButton, Session.Wave ? (Escaping ? "취소" : "탈출") : Escaping ? "탈출" : AimLabel(Session.EffectiveMode));
             aimButton.GetComponent<Image>().color = Session.Wave ? (Escaping ? SoulUi.TabInactive : new Color(.6f, .22f, .2f))

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using SoulMercenaries;
 using TMPro;
 using UnityEngine;
@@ -18,7 +18,7 @@ using UnityEngine.UI;
 public sealed class ConfirmPopup : PopupBase
 {
     string _kind;
-    Action _yes;
+    Action _yes, _no;
     bool _skip;
     TextMeshProUGUI _question;
     Image _tick;
@@ -43,11 +43,21 @@ public sealed class ConfirmPopup : PopupBase
         popup.Show(null, question, yes);
     }
 
+    /// <summary>예 / 아니오 가 각각 할 일이 있는 질문 (다시 묻지 않기 없음). 바깥을 누르면 아무것도 하지 않고 닫힌다.</summary>
+    public static void AskChoice(string question, Action yes, Action no)
+    {
+        var popup = PopupManager.Instance != null ? PopupManager.Instance.Open<ConfirmPopup>(PopupType.Confirm) : null;
+        if (popup == null) { yes?.Invoke(); return; }
+        popup.Show(null, question, yes);
+        popup._no = no;
+    }
+
     void Show(string kind, string question, Action yes)
     {
         if (_question == null) Build();
         _kind = kind;
         _yes = yes;
+        _no = null;
         _skip = false;
         _tick.enabled = false;
         _check.gameObject.SetActive(kind != null);
@@ -80,10 +90,20 @@ public sealed class ConfirmPopup : PopupBase
         SoulUi.Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(72, 0), Vector2.zero);
         check.gameObject.AddComponent<Button>().onClick.AddListener(() => { _skip = !_skip; _tick.enabled = _skip; });
 
-        var no = SoulUi.Button(window, "아니오", SoulUi.TabInactive, () => Close(), 22);
+        var no = SoulUi.Button(window, "아니오", SoulUi.TabInactive, Decline, 22);
         SoulUi.Place((RectTransform)no.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-280, 28), new Vector2(-36, 108));
         var ok = SoulUi.Button(window, "예", SoulUi.Confirm, Accept, 22);
         SoulUi.Place((RectTransform)ok.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-540, 28), new Vector2(-296, 108));
+        SoulTutorialTargets.Mark("confirm.yes", (RectTransform)ok.transform); // (the tutorial points at it: 고용 확인)
+    }
+
+    void Decline()
+    {
+        var no = _no;
+        _no = null;
+        _yes = null;
+        Close();
+        no?.Invoke();
     }
 
     void Accept()
@@ -95,6 +115,7 @@ public sealed class ConfirmPopup : PopupBase
         }
         var yes = _yes;
         _yes = null;
+        _no = null;
         Close();
         yes?.Invoke();
     }

@@ -19,6 +19,7 @@ MonoBehaviour:
   SoulId: pal_justice_hammer
   Trigger: 3
   Grade: 2
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 3ba6df930fe17b2449aa3e08bfb707c4, type: 2}
   TalentTier: 1
   Weapons: []
@@ -38,10 +39,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 1
   Damage:
-    Flat: 5
+    Flat: 7.5
     Terms:
     - Stat: 20
-      Factor: 0.6
+      Factor: 0.9
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:

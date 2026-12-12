@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace SoulMercenaries
 {
@@ -33,8 +33,8 @@ namespace SoulMercenaries
     public sealed partial class SoulCampaign
     {
         public const int FoundingSize = 3;
-        // % per grade (SoulStyleRarity order): 전설 a little rarer, not a jackpot
-        public static readonly int[] FoundingOdds = { 45, 40, 15 };
+        // % per grade (SoulStyleRarity order): 전설 a little rarer, not a jackpot — 45/40/15, better with each clear (전승)
+        public int[] FoundingOdds => SoulLegacy.FoundingOdds(Legacy);
         public bool Founding;
         public string GuildName = "";
         public readonly List<SoulHireOffer> Candidates = new List<SoulHireOffer>();
@@ -53,6 +53,7 @@ namespace SoulMercenaries
             seenCandidates.Add(entry.Id);
             var offer = SoulHireOffer.Of(entry, 0, 2 + SoulHireStyles.GearBonus(entry.Rarity));
             offer.Seed = WorldSeed;
+            RollHidden(offer);
             return offer;
         }
 
@@ -64,10 +65,11 @@ namespace SoulMercenaries
             var fresh = pool.FindAll(entry => !seenCandidates.Contains(entry.Id));
             if (fresh.Count > 0) pool = fresh;
             // a grade by the odds, among the grades with anyone left
-            var weights = new int[FoundingOdds.Length];
+            var odds = FoundingOdds;
+            var weights = new int[odds.Length];
             int total = 0;
             for (int grade = 0; grade < weights.Length; grade++)
-                if (pool.Exists(entry => (int)entry.Rarity == grade)) total += weights[grade] = FoundingOdds[grade];
+                if (pool.Exists(entry => (int)entry.Rarity == grade)) total += weights[grade] = odds[grade];
             if (total <= 0) return pool.Count > 0 ? pool[random.Next(pool.Count)] : null;
             int roll = random.Next(total), pick = 0;
             while (roll >= weights[pick]) roll -= weights[pick++];
@@ -84,6 +86,27 @@ namespace SoulMercenaries
                 if (entry == null) break;
                 Candidates.Add(Candidate(entry));
             }
+        }
+
+        // The tutorial's first table: someone to stand in front, someone to hit, someone to help — of the middle grade
+        // where there is one (any grade where not). The die still swaps them as freely as ever.
+        static readonly SoulRole[][] TutorialRoles = { new[] { SoulRole.Tank }, new[] { SoulRole.Melee, SoulRole.Ranged }, new[] { SoulRole.Support } };
+
+        void TutorialTable()
+        {
+            var pool = FoundingPool();
+            var table = new List<SoulHireOffer>();
+            foreach (var roles in TutorialRoles)
+            {
+                var fits = pool.FindAll(entry => System.Array.IndexOf(roles, entry.Template.Role) >= 0 && !table.Exists(o => o.Recruit == entry));
+                var good = fits.FindAll(entry => entry.Rarity == SoulStyleRarity.Special);
+                if (good.Count > 0) fits = good;
+                if (fits.Count == 0) continue;
+                table.Add(Candidate(fits[random.Next(fits.Count)]));
+            }
+            if (table.Count < FoundingSize) return; // (a roster list without one of the three: the usual draw stays)
+            Candidates.Clear();
+            Candidates.AddRange(table);
         }
 
         // A saved company still at its founding: the table as it was left.
@@ -134,7 +157,14 @@ namespace SoulMercenaries
         // The first ones in the first party (and on), their records, the first party's packs.
         void SeatStarters()
         {
-            for (int i = 0; i < Roster.Count && i / PartySize < Parties.Count; i++) Parties[i / PartySize].Members.Add(Roster[i]);
+            // (only those in no party yet, and never past a party's size: seating twice must not double anyone)
+            foreach (var hero in Roster)
+            {
+                if (PartyOf(hero) != null) continue;
+                var party = Parties.Find(p => p.Members.Count < PartySize);
+                if (party == null) break;
+                party.Members.Add(hero);
+            }
             foreach (var hero in Roster) Record(hero);
             AutoFill(Parties[0]);
         }

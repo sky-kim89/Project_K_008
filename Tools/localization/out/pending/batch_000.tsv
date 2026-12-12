@@ -1,0 +1,9 @@
+배울 수 없는 스킬	1.Script/InGame/SoulMercenaries/SoulCampaignLibrary.cs:121
+이미 배운 스킬	1.Script/InGame/SoulMercenaries/SoulCampaignLibrary.cs:122
+서고 Lv.{0} 필요	1.Script/InGame/SoulMercenaries/SoulCampaignLibrary.cs:124
+'{0}' 배우기 · {1}	1.Script/InGame/SoulMercenaries/View/SoulLibraryPopup.cs:112
+금화 {0}을(를) 내고 배울까요?\n<size=24><color=#{1}>{2}</color> · '{3}'</size>	1.Script/InGame/SoulMercenaries/View/SoulLibraryPopup.cs:126
+기초 스킬	1.Script/InGame/SoulMercenaries/View/SoulLibraryPopup.cs:99
+스킬북으로 스킬 배우기 (Lv.1까지)	Data/SoulMercenaries/Village.asset:1726:LevelNotes
+스킬북으로 Lv.2까지 · 공통 기초 스킬 배우기 (금화)	Data/SoulMercenaries/Village.asset:1727:LevelNotes
+스킬북으로 마스터 레벨까지 · 직업 초급 스킬 배우기 (금화)	Data/SoulMercenaries/Village.asset:1728:LevelNotes

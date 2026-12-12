@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Assets.PixelFantasy.Common.Scripts.CollectionScripts;
 using UnityEngine;
 
@@ -81,6 +81,39 @@ namespace SoulMercenaries
         }
 
         // "강철 세이버"; a piece that rolled no picture keeps its template's name.
+        // French, Spanish, Portuguese and Indonesian put what qualifies a thing after it: there the name is built in
+        //   that order from words that agree with any noun ("Lame de bronze de qualité", not "Bon Bronze Lame"). The
+        //   words are GearAfter.* rows of the table; every other language keeps the Korean order, translated word by word.
+        public static bool NamesAfter
+        {
+            get
+            {
+                var language = LocalizationManager.Instance != null ? LocalizationManager.Instance.CurrentLanguage : GameLanguage.Korean;
+                return language == GameLanguage.French || language == GameLanguage.SpanishLatinAmerica
+                    || language == GameLanguage.PortugueseBrazil || language == GameLanguage.Indonesian;
+            }
+        }
+
+        // core: the piece, its material and its grade; specials: the special options after it ("" when none).
+        public static void NameAfter(SoulItem item, out string core, out string specials)
+        {
+            var words = LocalizationManager.Instance;
+            string name = null;
+            var material = SoulMaterial.None;
+            if (!item.Data.Unique && !string.IsNullOrEmpty(item.Part) && Parts.TryGetValue(item.Data.Kind ?? "", out var parts))
+                foreach (var (part, piece) in parts)
+                    if (part == item.Part) { name = piece; if (MaterialWord(item.Material).Length > 0) material = item.Material; }
+            core = words.LocalizeText(name ?? item.Data.Name);
+            if (material != SoulMaterial.None) core += " " + words.Get("GearAfter.Material." + material);
+            if (!item.Data.Unique) core += " " + words.Get("GearAfter.Grade" + SoulItemRules.GradeIndex(item.Grade));
+            specials = "";
+            foreach (string id in item.Specials)
+                if (SoulItemRules.Special(id) != null) specials += " " + words.Get("GearAfter.Special." + id);
+            // already in its language: the text pass must not turn its words back into Korean ones
+            words.Keep(core);
+            words.Keep(specials.Trim());
+        }
+
         public static string Name(SoulItem item)
         {
             if (!string.IsNullOrEmpty(item.Part) && Parts.TryGetValue(item.Data.Kind ?? "", out var parts))

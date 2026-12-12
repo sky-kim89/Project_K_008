@@ -1,0 +1,142 @@
+Korean	English	Japanese	ChineseSimplified	ChineseTraditional	SpanishLatinAmerica	PortugueseBrazil	German	French	Indonesian
+# Game & core loop
+소울 베슬	Soul Vessel	ソウルベッセル	灵魂之器	靈魂之器	Soul Vessel	Soul Vessel	Soul Vessel	Soul Vessel	Soul Vessel
+용병	mercenary	傭兵	佣兵	傭兵	mercenario	mercenário	Söldner	mercenaire	tentara bayaran
+용병단	mercenary company	傭兵団	佣兵团	傭兵團	compañía de mercenarios	companhia de mercenários	Söldnertrupp	compagnie de mercenaires	kelompok tentara bayaran
+길드	guild	ギルド	公会	公會	gremio	guilda	Gilde	guilde	guild
+길드장	guild master	ギルドマスター	公会会长	公會會長	maestro del gremio	mestre da guilda	Gildenmeister	maître de guilde	ketua guild
+영혼	soul	魂	灵魂	靈魂	alma	alma	Seele	âme	jiwa
+영혼석	soulstone	魂石	灵魂石	靈魂石	piedra de alma	pedra da alma	Seelenstein	pierre d'âme	batu jiwa
+흡수	absorb	吸収	吸收	吸收	absorber	absorver	absorbieren	absorber	serap
+파티	party	パーティー	队伍	隊伍	grupo	grupo	Gruppe	groupe	party
+출정	sortie	出撃	出征	出征	expedición	expedição	Aufbruch	expédition	berangkat
+탐험	exploration	探索	探索	探索	exploración	exploração	Erkundung	exploration	eksplorasi
+던전	dungeon	ダンジョン	地下城	地下城	mazmorra	masmorra	Dungeon	donjon	dungeon
+층	floor	階層	层	層	piso	andar	Ebene	étage	lantai
+웨이브	wave	ウェーブ	波次	波次	oleada	onda	Welle	vague	gelombang
+보스	boss	ボス	首领	首領	jefe	chefe	Boss	boss	bos
+몬스터	monster	モンスター	怪物	怪物	monstruo	monstro	Monster	monstre	monster
+마을	village	村	村庄	村莊	aldea	vila	Dorf	village	desa
+귀환	return	帰還	返回	返回	regreso	retorno	Rückkehr	retour	kembali
+탈출	escape	脱出	撤离	撤離	escapar	fugir	Flucht	fuite	kabur
+후퇴	fall back	後退	后撤	後撤	retirada	recuar	Rückzug	repli	mundur
+의뢰	quest	依頼	委托	委託	encargo	missão	Auftrag	contrat	misi
+대련	sparring	手合わせ	切磋	切磋	combate de práctica	treino de combate	Übungskampf	entraînement	tanding
+토너먼트	tournament	トーナメント	锦标赛	錦標賽	torneo	torneio	Turnier	tournoi	turnamen
+난이도	difficulty	難易度	难度	難度	dificultad	dificuldade	Schwierigkeit	difficulté	tingkat kesulitan
+보통	Normal	ノーマル	普通	普通	Normal	Normal	Normal	Normal	Normal
+어려움	Hard	ハード	困难	困難	Difícil	Difícil	Schwer	Difficile	Sulit
+최상	Extreme	エクストリーム	极难	極難	Extremo	Extremo	Extrem	Extrême	Ekstrem
+회차	run	周回	周目	周目	partida	partida	Durchgang	partie	putaran
+# Currencies & items
+금화	gold	金貨	金币	金幣	oro	ouro	Gold	or	emas
+토큰	token	トークン	代币	代幣	ficha	ficha	Marke	jeton	token
+장비	gear	装備	装备	裝備	equipo	equipamento	Ausrüstung	équipement	perlengkapan
+소모품	consumable	消耗品	消耗品	消耗品	consumible	consumível	Verbrauchsgut	consommable	barang habis pakai
+포션	potion	ポーション	药水	藥水	poción	poção	Trank	potion	ramuan
+영약	elixir	霊薬	灵药	靈藥	elixir	elixir	Elixier	élixir	eliksir
+두루마리	scroll	巻物	卷轴	卷軸	pergamino	pergaminho	Schriftrolle	parchemin	gulungan
+부활의 두루마리	Scroll of Revival	復活の巻物	复活卷轴	復活卷軸	Pergamino de resurrección	Pergaminho da ressurreição	Schriftrolle der Wiederbelebung	Parchemin de résurrection	Gulungan Kebangkitan
+깃발	flag	旗	旗帜	旗幟	estandarte	estandarte	Banner	étendard	panji
+주무기	main hand	メイン武器	主手	主手	mano principal	mão principal	Haupthand	main principale	senjata utama
+보조	off-hand	サブ	副手	副手	mano secundaria	mão secundária	Nebenhand	main secondaire	tangan kedua
+장신구	accessory	装身具	饰品	飾品	accesorio	acessório	Schmuck	accessoire	aksesori
+# Buildings
+길드 회관	Guild Hall	ギルド会館	公会大厅	公會大廳	Sede del gremio	Sede da guilda	Gildenhalle	Maison de guilde	Balai Guild
+무기고	Armory	武器庫	武器库	武器庫	Armería	Arsenal	Waffenkammer	Armurerie	Gudang Senjata
+상점	Shop	ショップ	商店	商店	Tienda	Loja	Laden	Boutique	Toko
+성당	Church	聖堂	圣堂	聖堂	Iglesia	Igreja	Kirche	Église	Gereja
+훈련소	Training Ground	訓練所	训练场	訓練場	Campo de entrenamiento	Campo de treino	Übungsplatz	Terrain d'entraînement	Tempat Latihan
+서고	Library	書庫	书库	書庫	Biblioteca	Biblioteca	Bibliothek	Bibliothèque	Perpustakaan
+제단	Altar	祭壇	祭坛	祭壇	Altar	Altar	Altar	Autel	Altar
+게시판	Quest Board	掲示板	告示板	告示板	Tablón	Mural	Anschlagbrett	Tableau	Papan Misi
+연금술 공방	Alchemy Workshop	錬金工房	炼金工坊	煉金工坊	Taller de alquimia	Oficina de alquimia	Alchemiewerkstatt	Atelier d'alchimie	Bengkel Alkimia
+깃발대	Flag Stand	旗台	旗台	旗台	Asta de estandartes	Mastro de estandartes	Bannerständer	Mât des étendards	Tiang Panji
+추모비	Memorial	追悼碑	纪念碑	紀念碑	Memorial	Memorial	Gedenkstein	Mémorial	Monumen
+떠돌이 상인	Wandering Merchant	行商人	流浪商人	流浪商人	Mercader ambulante	Mercador ambulante	Wanderhändler	Marchand ambulant	Pedagang Keliling
+보스 훈련소	Boss Training Ground	ボス訓練所	首领训练场	首領訓練場	Campo de entrenamiento de jefes	Campo de treino de chefes	Boss-Übungsplatz	Terrain d'entraînement de boss	Tempat Latihan Bos
+도감	Codex	図鑑	图鉴	圖鑑	Códice	Códice	Kodex	Codex	Ensiklopedia
+업적	Achievement	実績	成就	成就	Logro	Conquista	Erfolg	Succès	Pencapaian
+연대기	Chronicle	年代記	编年史	編年史	Crónica	Crônica	Chronik	Chronique	Kronik
+탐험 일지	Exploration Log	探索日誌	探索日志	探索日誌	Bitácora de exploración	Diário de exploração	Erkundungsbuch	Journal d'exploration	Jurnal Eksplorasi
+# Growth
+레벨	level	レベル	等级	等級	nivel	nível	Stufe	niveau	level
+경험치	XP	経験値	经验值	經驗值	EXP	EXP	EP	EXP	EXP
+재능	talent	才能	天赋	天賦	talento	talento	Talent	talent	bakat
+스킬	skill	スキル	技能	技能	habilidad	habilidade	Fertigkeit	compétence	skill
+패시브	passive	パッシブ	被动	被動	pasiva	passiva	Passiv	passif	pasif
+필살기	ultimate	必殺技	必杀技	必殺技	definitiva	suprema	Ultimative	ultime	jurus pamungkas
+마스터	master	マスター	精通	精通	maestría	maestria	Meister	maîtrise	master
+훈련	training	訓練	训练	訓練	entrenamiento	treino	Training	entraînement	latihan
+칭호	title	称号	称号	稱號	título	título	Titel	titre	gelar
+성향	temper	気質	性情	性情	temperamento	temperamento	Wesen	tempérament	watak
+전투 스타일	combat style	戦闘スタイル	战斗风格	戰鬥風格	estilo de combate	estilo de combate	Kampfstil	style de combat	gaya bertarung
+숙련	mastery	熟練	熟练	熟練	dominio	domínio	Übung	expertise	kemahiran
+컨디션	condition	コンディション	状态	狀態	condición	condição	Verfassung	forme	kondisi
+피로	fatigue	疲労	疲劳	疲勞	fatiga	fadiga	Erschöpfung	fatigue	kelelahan
+부상	injury	負傷	负伤	負傷	herida	ferimento	Verletzung	blessure	cedera
+적성	aptitude	適性	资质	資質	aptitud	aptidão	Veranlagung	aptitude	bakat bawaan
+성장성	growth	成長性	成长性	成長性	crecimiento	crescimento	Wachstum	croissance	pertumbuhan
+# Grades
+일반	Common	一般	普通	普通	Común	Comum	Gewöhnlich	Commun	Biasa
+정예	Elite	精鋭	精英	精英	Élite	Elite	Elite	Élite	Elit
+전설	Legendary	伝説	传说	傳說	Legendario	Lendário	Legendär	Légendaire	Legendaris
+# Stats
+근력	Strength	筋力	力量	力量	Fuerza	Força	Stärke	Force	Kekuatan
+체력	Vitality	体力	体力	體力	Vitalidad	Vitalidade	Vitalität	Vitalité	Vitalitas
+민첩	Agility	敏捷	敏捷	敏捷	Agilidad	Agilidade	Geschick	Agilité	Kelincahan
+마력	Magic	魔力	魔力	魔力	Magia	Magia	Magie	Magie	Sihir
+정신력	Spirit	精神力	精神	精神	Espíritu	Espírito	Geist	Esprit	Semangat
+운	Luck	運	幸运	幸運	Suerte	Sorte	Glück	Chance	Keberuntungan
+HP	HP	HP	HP	HP	PV	PV	LP	PV	HP
+MP	MP	MP	MP	MP	PM	PM	MP	PM	MP
+스태미나	stamina	スタミナ	耐力	耐力	aguante	vigor	Ausdauer	endurance	stamina
+공격력	Attack	攻撃力	攻击力	攻擊力	Ataque	Ataque	Angriff	Attaque	Serangan
+방어력	Defense	防御力	防御力	防禦力	Defensa	Defesa	Verteidigung	Défense	Pertahanan
+항마력	Magic Resist	魔法耐性	魔抗	魔抗	Resistencia mágica	Resistência mágica	Magieresistenz	Résistance magique	Ketahanan Sihir
+명중	Accuracy	命中	命中	命中	Precisión	Precisão	Treffsicherheit	Précision	Akurasi
+회피	Evasion	回避	闪避	閃避	Evasión	Evasão	Ausweichen	Esquive	Menghindar
+치명타	critical hit	クリティカル	暴击	暴擊	golpe crítico	acerto crítico	kritischer Treffer	coup critique	serangan kritis
+재생력	Regeneration	再生力	再生	再生	Regeneración	Regeneração	Regeneration	Régénération	Regenerasi
+회복력	Recovery	回復力	恢复力	恢復力	Recuperación	Recuperação	Erholung	Récupération	Pemulihan
+행동 속도	Action Speed	行動速度	行动速度	行動速度	Velocidad de acción	Velocidade de ação	Aktionstempo	Vitesse d'action	Kecepatan Aksi
+이동 속도	Move Speed	移動速度	移动速度	移動速度	Velocidad de movimiento	Velocidade de movimento	Lauftempo	Vitesse de déplacement	Kecepatan Gerak
+# Status effects
+기절	stun	気絶	眩晕	暈眩	aturdimiento	atordoamento	Betäubung	étourdissement	pingsan
+빙결	freeze	凍結	冰冻	冰凍	congelación	congelamento	Frost	gel	beku
+석화	petrify	石化	石化	石化	petrificación	petrificação	Versteinerung	pétrification	membatu
+공포	fear	恐怖	恐惧	恐懼	miedo	medo	Furcht	peur	takut
+출혈	bleed	出血	流血	流血	sangrado	sangramento	Blutung	saignement	pendarahan
+중독	poison	中毒	中毒	中毒	veneno	veneno	Gift	poison	racun
+화상	burn	火傷	灼烧	灼燒	quemadura	queimadura	Verbrennung	brûlure	terbakar
+넘어짐	knockdown	転倒	击倒	擊倒	derribo	derrubada	Niederwurf	renversement	terjatuh
+넉백	knockback	ノックバック	击退	擊退	retroceso	repulsão	Rückstoß	recul	terpental
+장판	area	範囲攻撃	区域	區域	área	área	Zone	zone	area
+광폭화	enrage	狂暴化	狂暴	狂暴	furia	fúria	Raserei	enragé	mengamuk
+# Jobs
+전사	Warrior	戦士	战士	戰士	Guerrero	Guerreiro	Krieger	Guerrier	Prajurit
+궁수	Archer	弓使い	弓箭手	弓箭手	Arquero	Arqueiro	Bogenschütze	Archer	Pemanah
+마법사	Mage	魔法使い	法师	法師	Mago	Mago	Magier	Mage	Penyihir
+성직자	Cleric	聖職者	牧师	牧師	Clérigo	Clérigo	Kleriker	Clerc	Ulama
+도적	Rogue	盗賊	盗贼	盜賊	Pícaro	Ladino	Schurke	Voleur	Penyamun
+암살자	Assassin	アサシン	刺客	刺客	Asesino	Assassino	Assassine	Assassin	Pembunuh
+창기사	Lancer	槍騎士	枪骑士	槍騎士	Lancero	Lanceiro	Lanzenritter	Lancier	Ksatria Tombak
+사령술사	Necromancer	ネクロマンサー	死灵法师	死靈法師	Nigromante	Necromante	Totenbeschwörer	Nécromancien	Nekromanser
+성기사	Paladin	聖騎士	圣骑士	聖騎士	Paladín	Paladino	Paladin	Paladin	Paladin
+마검사	Spellblade	魔剣士	魔剑士	魔劍士	Espadachín arcano	Espadachim arcano	Zauberklinge	Lame-sort	Pendekar Sihir
+용기사	Dragoon	竜騎士	龙骑士	龍騎士	Dragontino	Dragoon	Dragoner	Dragon	Ksatria Naga
+영혼술사	Soulbinder	魂術師	灵魂术士	靈魂術士	Atalmas	Atador de Almas	Seelenbinder	Lieur d'âmes	Pengikat Jiwa
+빙결마법사	Frost Mage	氷結魔法使い	冰霜法师	冰霜法師	Mago de escarcha	Mago do gelo	Frostmagier	Mage de givre	Penyihir Es
+저주술사	Hexer	呪術師	咒术师	咒術師	Hechicero	Feiticeiro	Hexer	Envoûteur	Penyihir Kutukan
+소환사	Summoner	召喚士	召唤师	召喚師	Invocador	Invocador	Beschwörer	Invocateur	Pemanggil
+# Races
+인간	Human	人間	人类	人類	Humano	Humano	Mensch	Humain	Manusia
+엘프	Elf	エルフ	精灵	精靈	Elfo	Elfo	Elf	Elfe	Elf
+드워프	Dwarf	ドワーフ	矮人	矮人	Enano	Anão	Zwerg	Nain	Kurcaci
+수인	Beastkin	獣人	兽人	獸人	Bestial	Bestial	Tiermensch	Homme-bête	Manusia Buas
+흡혈귀	Vampire	吸血鬼	吸血鬼	吸血鬼	Vampiro	Vampiro	Vampir	Vampire	Vampir
+# Style rules
+# - Korean '용병' titles/UI labels use Title Case in English UI labels, sentence case in sentences.
+# - Proper nouns (mercenary names) live in names.tsv: English romanization; Latin languages fall back to English.
+# - Keep {0} {1} placeholders, <color> <size> <b> tags, numbers, symbols (· — × ▲ ▼ ★) exactly.
+# - Lv.N stays Lv.N in every language.

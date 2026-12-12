@@ -58,6 +58,11 @@ namespace SoulMercenaries
         public const int MaxExpeditions = 6;
         // Fixed step for parties nobody watches; how far one may fall behind the clock (dungeon seconds).
         public const float Step = .05f, MaxBacklog = 10f;
+        // The party watched: at least one tick a frame, more only while the frame has spent less than WatchBudgetMs on
+        // it; what is left over carries to the next frame up to MaxWatchBacklog (dungeon seconds), the rest is let go.
+        // A heavy fight then plays a little slower instead of each long frame asking for more ticks the next (the
+        // spiral a big wave on a phone fell into).
+        public const float WatchBudgetMs = 10f, MaxWatchBacklog = .25f;
 
         public float Clock = SoulClock.Start;
         public readonly List<SoulExpedition> Away = new List<SoulExpedition>();
@@ -165,7 +170,7 @@ namespace SoulMercenaries
         }
 
         // The party goes down with its provisions from owned stock and its soul stones. The
-        // church's blessing goes with the first party that leaves. challenge: through the boss portal instead (`day`:
+        // church's blessing goes with every party that leaves that day (Launch). challenge: through the boss portal instead (`day`:
         // the halls it shares with the parties that went in with it).
         public SoulExpedition Depart(SoulParty party, int seed, SoulDungeonData dungeon = null, bool challenge = false, SoulDungeonDay day = null)
         {
@@ -173,9 +178,6 @@ namespace SoulMercenaries
             if (party == null || IsAway(party) || party.Members.Count == 0 || dungeon == null) return null;
             if (challenge && ChallengeBlock(party) != null) return null;
             DoseElixirs(party); // 연금술 공방: each member drinks the party's elixirs on the way down
-            foreach (var hero in party.Members)
-                if (Blessing != null) hero.Buffs[BlessingKey] = BlessingBonuses(Blessing);
-            Blessing = null; // spent on this party
             var expedition = Launch(party, party.Members, seed, dungeon, challenge, null, day ?? (challenge ? new SoulDungeonDay() : Today ?? (Today = new SoulDungeonDay())));
             Changed(challenge ? $"{expedition.Name} 보스 훈련소 도전! — {SoulClock.HourMinute(expedition.ReturnAt)} 귀환"
                 : $"{expedition.Name} 출정! — 목표 {party.TargetFloor}층 {SoulParty.ModeName(party.TargetMode)} · 던전 시간 {SoulClock.DungeonHoursLeft(Clock, expedition.ReturnAt):0}시간, {SoulClock.HourMinute(expedition.ReturnAt)} 귀환");
@@ -187,8 +189,11 @@ namespace SoulMercenaries
         SoulExpedition Launch(SoulParty party, List<SoulMercenary> members, int seed, SoulDungeonData dungeon, bool challenge, SoulWavePlan wave, SoulDungeonDay day)
         {
             if (dungeon == null || members.Count == 0) return null;
+            SoulCareer.Apply(members, Rules); // 경력 재능: what each member's career gives the whole party
             foreach (var hero in members)
             {
+                // the church's blessing: on everyone who leaves on the day it was given, dungeon, portal or wave (user 2026-12-12)
+                if (Blessing != null) hero.Buffs[BlessingKey] = BlessingBonuses(Blessing);
                 hero.Rebuild(Rules);
                 if (hero.Wounds > 0) SoulFatigue.Add(hero, SoulFatigue.PerWound * hero.Wounds);
             }
@@ -199,7 +204,9 @@ namespace SoulMercenaries
             };
             expedition.Party.AddRange(members);
             foreach (var hero in members) expedition.Start[hero] = SoulTripStart.Of(hero);
-            var session = new SoulDungeonSession(dungeon, Rules, expedition.Party, seed + 101, wave?.Number ?? 1, 0, day, challenge, wave)
+            // the company's first trip: the hand-drawn floor the dungeon tour walks (SoulFirstMap), the player at the controls
+            bool firstMap = wave == null && !challenge && SoulFirstMap.Wanted(this);
+            var session = new SoulDungeonSession(dungeon, Rules, expedition.Party, seed + 101, wave?.Number ?? 1, 0, day, challenge, wave, firstMap ? SoulFirstMap.Build(dungeon) : null)
             {
                 Orders = party.Orders,
                 ChallengeLimit = challenge ? ChallengeFloorLimit : FinalFloor,
@@ -212,7 +219,7 @@ namespace SoulMercenaries
             if (challenge)
                 for (int floor = 1; floor <= ChallengeFloorLimit; floor++) if (!ChallengeCleared.Contains(floor)) session.ChallengeFirsts.Add(floor);
             expedition.Session = session;
-            if (wave == null) session.AutoExplore = BattleSettingsData.AutoExplore;
+            if (wave == null) session.AutoExplore = !firstMap && BattleSettingsData.AutoExplore;
             session.Perks = ExpeditionPerks();
             Away.Add(expedition);
             Pack(party, session);
@@ -289,8 +296,12 @@ namespace SoulMercenaries
         {
             var session = trip.Session;
             session.Unattended = !watched;
+            session.AskOnWipe = watched;
             trip.Backlog = trip.Over ? 0 : Mathf.Min(trip.Backlog + seconds, MaxBacklog);
-            while (!trip.Over && trip.Backlog > (watched ? 0 : Step - 1e-4f) && (watched || budget.Elapsed.TotalMilliseconds < budgetMs))
+            double watchFrom = budget.Elapsed.TotalMilliseconds;
+            int ticks = 0;
+            while (!trip.Over && trip.Backlog > (watched ? 0 : Step - 1e-4f)
+                && (watched ? ticks++ == 0 || budget.Elapsed.TotalMilliseconds - watchFrom < WatchBudgetMs : budget.Elapsed.TotalMilliseconds < budgetMs))
             {
                 if (session.MeetBoss() is SoulMonster met && watched)
                 {
@@ -304,6 +315,7 @@ namespace SoulMercenaries
                 if (!session.Wave) TodayResult.DungeonMinutes += session.DungeonMinutes - explored;
                 trip.Backlog -= dt;
             }
+            if (watched && trip.Backlog > MaxWatchBacklog) trip.Backlog = MaxWatchBacklog;
             // Under automatic control the party goes down by itself (it only reaches the exit when fit to fight).
             // A retreating party goes home through the portal it reached instead of down.
             if (trip.Wave > 0) { if (trip.Over) Settle(trip); return; } // a wave: over when the fight is, or it has run from it
@@ -404,6 +416,7 @@ namespace SoulMercenaries
             trip.Settled = true;
             Expeditions++;
             var tripReport = MakeReport(trip);
+            Today?.ForgetFirstMap(); // (the tutorial's floor is never seen again)
             TodayResult.Trips++;
             TodayResult.Gear += session.Tally.Items.Count;
             TodayResult.Souls += session.Vault.Count + session.Tally.Absorbed.Count + session.Stash.FindAll(drop => drop.Preserved).Count;
@@ -436,8 +449,10 @@ namespace SoulMercenaries
             bool fled = trip.Wave > 0 && session.Recalled;
             foreach (var hero in trip.Party)
             {
+                hero.ForgetFloor(); // (home: the floor and its sessions can go)
                 FloorsCleared = Mathf.Max(FloorsCleared, hero.HighestFloorCleared);
                 ClearElixirs(hero); // out of the dungeon: the elixirs wear off
+                SoulCareer.Clear(hero); // and the party's careers with them (rebuilt below)
                 if (trip.Wave > 0) SoulCondition.SpendWave(hero, ConditionSpendScale);
                 if (session.Mercenaries.Contains(hero) && hero.Alive)
                 {

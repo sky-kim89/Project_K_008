@@ -20,6 +20,7 @@ MonoBehaviour:
   SoulId: savage_bite
   Trigger: 3
   Grade: 1
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 2210b8a9bb14a134ea7d7a3bacbb0442, type: 2}
   TalentTier: 1
   Weapons: []
@@ -39,10 +40,10 @@ MonoBehaviour:
   DamageSchool: 0
   DamageKind: 2
   Damage:
-    Flat: 4
+    Flat: 5.2
     Terms:
     - Stat: 16
-      Factor: 0.8
+      Factor: 1.04
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -213,3 +214,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

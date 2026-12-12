@@ -19,6 +19,7 @@ MonoBehaviour:
   SoulId: spb_element_burst
   Trigger: 3
   Grade: 2
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: f64af054b1b6fe04b88d12e2405f4b5c, type: 2}
   TalentTier: 1
   Weapons:
@@ -39,10 +40,10 @@ MonoBehaviour:
   DamageSchool: 1
   DamageKind: 5
   Damage:
-    Flat: 8
+    Flat: 10.4
     Terms:
     - Stat: 19
-      Factor: 1.1
+      Factor: 1.43
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -87,6 +87,7 @@ namespace SoulMercenaries
         {
             get
             {
+                if (SoulGear.NamesAfter) { SoulGear.NameAfter(this, out string core, out string specials); return PlusPrefix + core + specials; }
                 string prefix = "";
                 foreach (string id in Specials) { var special = SoulItemRules.Special(id); if (special != null) prefix += special.Prefix + " "; }
                 return PlusPrefix + prefix + (Data.Unique ? Data.Name : GradeName + " " + BaseName);
@@ -129,8 +130,9 @@ namespace SoulMercenaries
         public float BaseScale => (Data.Unique ? 1f : SoulItemRules.GradeScale(Grade) * SoulItemRules.Material(Material).Base) * PlusScale(Plus);
 
         // 강화: the base options grow more the higher it goes (user 2026-12-07; +4% a step read as nothing) — +10, +12, +15,
-        // +18, +22, +26, +30, +35, +40%: ×1.37 at +3, ×2.03 at +6, ×3.08 at +9 (material traits and rolled options stay as they came).
-        static readonly float[] PlusTotals = { 0, .10f, .22f, .37f, .55f, .77f, 1.03f, 1.33f, 1.68f, 2.08f };
+        // +18, +22, +26, +30, +35, +40, +45%: ×1.37 at +3, ×2.03 at +6, ×3.08 at +9, ×3.53 at +10 (material traits and
+        // rolled options stay as they came).
+        static readonly float[] PlusTotals = { 0, .10f, .22f, .37f, .55f, .77f, 1.03f, 1.33f, 1.68f, 2.08f, 2.53f };
         public static float PlusScale(int plus) => 1 + PlusTotals[Mathf.Clamp(plus, 0, PlusTotals.Length - 1)];
         public string PlusPrefix => Plus > 0 ? $"+{Plus} " : "";
 
@@ -165,6 +167,7 @@ namespace SoulMercenaries
         public static readonly Color SpecialColor = new Color(.85f, .55f, 1f);
 
         static int G(int grade) => Mathf.Clamp(grade, 1, MaxGrade) - 1;
+        public static int GradeIndex(int grade) => G(grade); // 0 조잡한 … 5 전설의 (GearAfter.Grade0…5)
         public static string GradeName(int grade) => gradeNames[G(grade)];
         public static float GradeScale(int grade) => gradeScale[G(grade)];
         public static float PriceScale(int grade) => priceScale[G(grade)];

@@ -1,0 +1,120 @@
+영혼	Soul	魂	灵魂	靈魂	Alma	Alma	Seele	Âme	Jiwa
+의뢰 수락: [{0}] {1}	Quest accepted: [{0}] {1}	依頼受諾：[{0}] {1}	接受委托：[{0}] {1}	接受委託：[{0}] {1}	Encargo aceptado: [{0}] {1}	Missão aceita: [{0}] {1}	Auftrag angenommen: [{0}] {1}	Contrat accepté : [{0}] {1}	Misi diterima: [{0}] {1}
+ · 평판 Lv.{0}	 · Reputation Lv.{0}	 · 評判 Lv.{0}	 · 声望 Lv.{0}	 · 聲望 Lv.{0}	 · Reputación Lv.{0}	 · Reputação Lv.{0}	 · Ansehen Lv.{0}	 · Réputation Lv.{0}	 · Reputasi Lv.{0}
+의뢰 완료: [{0}] {1} (+{2} 금화	Quest complete: [{0}] {1} (+{2} gold	依頼完了：[{0}] {1}（+{2} 金貨	委托完成：[{0}] {1}（+{2} 金币	委託完成：[{0}] {1}（+{2} 金幣	Encargo completado: [{0}] {1} (+{2} de oro	Missão concluída: [{0}] {1} (+{2} de ouro	Auftrag erledigt: [{0}] {1} (+{2} Gold	Contrat terminé : [{0}] {1} (+{2} or	Misi selesai: [{0}] {1} (+{2} emas
+의뢰 포기: [{0}] {1}	Quest abandoned: [{0}] {1}	依頼放棄：[{0}] {1}	放弃委托：[{0}] {1}	放棄委託：[{0}] {1}	Encargo abandonado: [{0}] {1}	Missão abandonada: [{0}] {1}	Auftrag aufgegeben: [{0}] {1}	Contrat abandonné : [{0}] {1}	Misi dibatalkan: [{0}] {1}
+던전 탐사	Dungeon survey	ダンジョン探査	地下城探查	地下城探查	Reconocimiento de mazmorra	Reconhecimento da masmorra	Dungeon-Erkundung	Reconnaissance du donjon	Survei dungeon
+의뢰 '{0}' {1}/{2}	Quest '{0}' {1}/{2}	依頼「{0}」{1}/{2}	委托“{0}”{1}/{2}	委託「{0}」{1}/{2}	Encargo «{0}» {1}/{2}	Missão "{0}" {1}/{2}	Auftrag „{0}“ {1}/{2}	Contrat « {0} » {1}/{2}	Misi '{0}' {1}/{2}
+ — 게시판에서 보상 수령	 — claim the reward at the Quest Board	 — 掲示板で報酬を受け取る	 — 前往告示板领取奖励	 — 前往告示板領取獎勵	 — reclama la recompensa en el Tablón	 — receba a recompensa no Mural	 — Belohnung am Anschlagbrett abholen	 — récupérez la récompense au Tableau	 — ambil hadiah di Papan Misi
+게시판 의뢰를 새로 받았습니다 (-{0})	New quests posted on the board (-{0})	掲示板の依頼を新しく受け取りました（-{0}）	告示板上有了新委托（-{0}）	告示板上有了新委託（-{0}）	Nuevos encargos en el tablón (-{0})	Novas missões no mural (-{0})	Neue Aufträge am Anschlagbrett (-{0})	Nouveaux contrats au tableau (-{0})	Misi baru di papan (-{0})
+게시판 의뢰를 새로 받았습니다	New quests posted on the board	掲示板の依頼を新しく受け取りました	告示板上有了新委托	告示板上有了新委託	Nuevos encargos en el tablón	Novas missões no mural	Neue Aufträge am Anschlagbrett	Nouveaux contrats au tableau	Misi baru di papan
+순례자의 깃발	Pilgrim's Flag	巡礼者の旗	朝圣者之旗	朝聖者之旗	Estandarte del peregrino	Estandarte do peregrino	Banner des Pilgers	Étendard du pèlerin	Panji Peziarah
+떠돌이 상인	Wandering Merchant	行商人	流浪商人	流浪商人	Mercader ambulante	Mercador ambulante	Wanderhändler	Marchand ambulant	Pedagang Keliling
+현자의 깃발	Sage's Flag	賢者の旗	贤者之旗	賢者之旗	Estandarte del sabio	Estandarte do sábio	Banner des Weisen	Étendard du sage	Panji Orang Bijak
+대상단의 깃발	Grand Caravan's Flag	大商団の旗	大商队之旗	大商隊之旗	Estandarte de la gran caravana	Estandarte da grande caravana	Banner der großen Karawane	Étendard de la grande caravane	Panji Kafilah Besar
+용병왕의 깃발	Mercenary King's Flag	傭兵王の旗	佣兵王之旗	傭兵王之旗	Estandarte del rey mercenario	Estandarte do rei mercenário	Banner des Söldnerkönigs	Étendard du roi mercenaire	Panji Raja Tentara Bayaran
+검투사의 깃발	Gladiator's Flag	剣闘士の旗	角斗士之旗	角鬥士之旗	Estandarte del gladiador	Estandarte do gladiador	Banner des Gladiators	Étendard du gladiateur	Panji Gladiator
+토너먼트 상점	Tournament Shop	トーナメントショップ	锦标赛商店	錦標賽商店	Tienda del torneo	Loja do torneio	Turnierladen	Boutique du tournoi	Toko Turnamen
+불굴의 깃발	Indomitable Flag	不屈の旗	不屈之旗	不屈之旗	Estandarte indomable	Estandarte indomável	Banner der Unbeugsamkeit	Étendard indomptable	Panji Pantang Menyerah
+왕실 후원의 깃발	Royal Patronage Flag	王室後援の旗	王室赞助之旗	王室贊助之旗	Estandarte del patrocinio real	Estandarte do patrocínio real	Banner der königlichen Förderung	Étendard du mécénat royal	Panji Dukungan Kerajaan
+모든 주요 능력치 +{0}	All main stats +{0}	すべての主要能力値 +{0}	所有主要属性 +{0}	所有主要屬性 +{0}	Todas las estadísticas principales +{0}	Todos os atributos principais +{0}	Alle Hauptwerte +{0}	Toutes les caractéristiques principales +{0}	Semua atribut utama +{0}
+공격 반응 확률 +{0}%	Reaction chance against attacks +{0}%	攻撃への反応確率 +{0}%	对攻击的反应概率 +{0}%	對攻擊的反應機率 +{0}%	Prob. de reacción ante ataques +{0}%	Chance de reação a ataques +{0}%	Reaktionschance gegen Angriffe +{0}%	Chance de réaction aux attaques +{0}%	Peluang reaksi terhadap serangan +{0}%
+던전 피로 누적 −{0}%	Dungeon fatigue buildup −{0}%	ダンジョンでの疲労蓄積 −{0}%	地下城疲劳累积 −{0}%	地下城疲勞累積 −{0}%	Acumulación de fatiga en mazmorra −{0}%	Acúmulo de fadiga na masmorra −{0}%	Erschöpfungsaufbau im Dungeon −{0}%	Accumulation de fatigue au donjon −{0}%	Penumpukan kelelahan di dungeon −{0}%
+탐험 중 컨디션 소모 −{0}%	Condition loss while exploring −{0}%	探索中のコンディション消耗 −{0}%	探索时状态消耗 −{0}%	探索時狀態消耗 −{0}%	Pérdida de condición al explorar −{0}%	Perda de condição ao explorar −{0}%	Verfassungsverlust beim Erkunden −{0}%	Perte de forme en exploration −{0}%	Penurunan kondisi saat eksplorasi −{0}%
+토큰 {0}	{0} tokens	トークン {0}	代币 {0}	代幣 {0}	{0} fichas	{0} fichas	{0} Marken	{0} jetons	{0} token
+{0} 금화	{0} gold	{0} 金貨	{0} 金币	{0} 金幣	{0} de oro	{0} de ouro	{0} Gold	{0} or	{0} emas
+아직 얻지 못한 깃발입니다	You don't have this flag yet	まだ手に入れていない旗です	尚未获得这面旗帜	尚未獲得這面旗幟	Aún no tienes este estandarte	Você ainda não tem este estandarte	Dieses Banner hast du noch nicht	Vous n'avez pas encore cet étendard	Panji ini belum didapat
+이미 세운 깃발입니다	This flag is already raised	すでに掲げた旗です	这面旗帜已经立起	這面旗幟已經立起	Este estandarte ya está izado	Este estandarte já está erguido	Dieses Banner weht bereits	Cet étendard est déjà hissé	Panji ini sudah dikibarkan
+열린 칸이 없습니다	No open slots	空いている枠がありません	没有空位	沒有空位	No hay espacios libres	Não há espaços livres	Keine freien Plätze	Aucun emplacement libre	Tidak ada slot terbuka
+{0}을 세웠습니다	Raised the {0}	{0}を掲げました	立起了{0}	立起了{0}	Izaste el {0}	Ergueu o {0}	{0} gehisst	{0} hissé	{0} dikibarkan
+{0} 획득 ({1})	Obtained {0} ({1})	{0}を獲得（{1}）	获得{0}（{1}）	獲得{0}（{1}）	Obtuviste {0} ({1})	Obteve {0} ({1})	{0} erhalten ({1})	{0} obtenu ({1})	Mendapat {0} ({1})
+동	Bronze	銅	铜	銅	Bronce	Bronze	Bronze	Bronze	Perunggu
+은	Silver	銀	银	銀	Plata	Prata	Silber	Argent	Perak
+금	Gold	金	金	金	Oro	Ouro	Gold	Or	Emas
+전설	Legendary	伝説	传说	傳說	Legendario	Lendário	Legendär	Légendaire	Legendaris
+결정의 깃발	Crystal Flag	結晶の旗	结晶之旗	結晶之旗	Estandarte de cristal	Estandarte de cristal	Kristallbanner	Étendard de cristal	Panji Kristal
+1층 보스 결정 골렘 처치	Defeat the floor 1 boss, the Crystal Golem	1階層のボス、結晶ゴーレムを撃破	击败第1层首领结晶魔像	擊敗第1層首領結晶魔像	Derrota al jefe del piso 1, el Gólem de cristal	Derrote o chefe do andar 1, o Golem de cristal	Besiege den Boss der Ebene 1, den Kristallgolem	Vainquez le boss de l'étage 1, le Golem de cristal	Kalahkan bos lantai 1, Golem Kristal
+늪의 깃발	Swamp Flag	沼の旗	沼泽之旗	沼澤之旗	Estandarte del pantano	Estandarte do pântano	Sumpfbanner	Étendard du marais	Panji Rawa
+2층 보스 늪의 군주 처치	Defeat the floor 2 boss, the Swamp Lord	2階層のボス、沼の君主を撃破	击败第2层首领沼泽君主	擊敗第2層首領沼澤君主	Derrota al jefe del piso 2, el Señor del pantano	Derrote o chefe do andar 2, o Senhor do pântano	Besiege den Boss der Ebene 2, den Sumpffürsten	Vainquez le boss de l'étage 2, le Seigneur du marais	Kalahkan bos lantai 2, Penguasa Rawa
+수호자의 깃발	Guardian's Flag	守護者の旗	守护者之旗	守護者之旗	Estandarte del guardián	Estandarte do guardião	Banner des Wächters	Étendard du gardien	Panji Penjaga
+3층 보스 유적 수호자 처치	Defeat the floor 3 boss, the Ruin Guardian	3階層のボス、遺跡の守護者を撃破	击败第3层首领遗迹守护者	擊敗第3層首領遺跡守護者	Derrota al jefe del piso 3, el Guardián de las ruinas	Derrote o chefe do andar 3, o Guardião das ruínas	Besiege den Boss der Ebene 3, den Ruinenwächter	Vainquez le boss de l'étage 3, le Gardien des ruines	Kalahkan bos lantai 3, Penjaga Reruntuhan
+물결의 깃발	Wave Flag	波の旗	波涛之旗	波濤之旗	Estandarte de las olas	Estandarte das ondas	Wellenbanner	Étendard des flots	Panji Ombak
+4층 보스 호수의 주인 처치	Defeat the floor 4 boss, the Lord of the Lake	4階層のボス、湖の主を撃破	击败第4层首领湖之主	擊敗第4層首領湖之主	Derrota al jefe del piso 4, el Señor del lago	Derrote o chefe do andar 4, o Senhor do lago	Besiege den Boss der Ebene 4, den Herrn des Sees	Vainquez le boss de l'étage 4, le Maître du lac	Kalahkan bos lantai 4, Penguasa Danau
+불꽃의 깃발	Flame Flag	炎の旗	烈焰之旗	烈焰之旗	Estandarte de las llamas	Estandarte das chamas	Flammenbanner	Étendard des flammes	Panji Api
+5층 보스 화구의 아귀 처치	Defeat the floor 5 boss, the Caldera Maw	5階層のボス、火口の大口を撃破	击败第5层首领火口巨口	擊敗第5層首領火口巨口	Derrota al jefe del piso 5, las Fauces del cráter	Derrote o chefe do andar 5, a Bocarra da cratera	Besiege den Boss der Ebene 5, den Kraterschlund	Vainquez le boss de l'étage 5, la Gueule du cratère	Kalahkan bos lantai 5, Rahang Kawah
+뼈의 깃발	Bone Flag	骨の旗	白骨之旗	白骨之旗	Estandarte de hueso	Estandarte de osso	Knochenbanner	Étendard d'os	Panji Tulang
+6층 보스 납골 거신 처치	Defeat the floor 6 boss, the Ossuary Colossus	6階層のボス、納骨の巨神を撃破	击败第6层首领纳骨巨神	擊敗第6層首領納骨巨神	Derrota al jefe del piso 6, el Coloso del osario	Derrote o chefe do andar 6, o Colosso do ossuário	Besiege den Boss der Ebene 6, den Beinhauskoloss	Vainquez le boss de l'étage 6, le Colosse de l'ossuaire	Kalahkan bos lantai 6, Raksasa Osuarium
+포식의 깃발	Devourer's Flag	捕食の旗	吞噬之旗	吞噬之旗	Estandarte del devorador	Estandarte do devorador	Banner des Verschlingers	Étendard du dévoreur	Panji Pemangsa
+7층 보스 성환의 포식자 처치	Defeat the floor 7 boss, the Halo Devourer	7階層のボス、聖環の捕食者を撃破	击败第7层首领圣环吞噬者	擊敗第7層首領聖環吞噬者	Derrota al jefe del piso 7, el Devorador del halo	Derrote o chefe do andar 7, o Devorador do halo	Besiege den Boss der Ebene 7, den Heiligenschein-Verschlinger	Vainquez le boss de l'étage 7, le Dévoreur de l'auréole	Kalahkan bos lantai 7, Pemangsa Lingkaran Suci
+고룡의 깃발	Elder Dragon's Flag	古竜の旗	古龙之旗	古龍之旗	Estandarte del dragón antiguo	Estandarte do dragão ancestral	Banner des Altdrachen	Étendard du dragon ancien	Panji Naga Purba
+8층 보스 심연의 고룡 처치	Defeat the floor 8 boss, the Abyssal Elder Dragon	8階層のボス、深淵の古竜を撃破	击败第8层首领深渊古龙	擊敗第8層首領深淵古龍	Derrota al jefe del piso 8, el Dragón antiguo del abismo	Derrote o chefe do andar 8, o Dragão ancestral do abismo	Besiege den Boss der Ebene 8, den Altdrachen des Abgrunds	Vainquez le boss de l'étage 8, le Dragon ancien des abysses	Kalahkan bos lantai 8, Naga Purba Jurang
+사공의 깃발	Ferryman's Flag	渡し守の旗	船夫之旗	船夫之旗	Estandarte del barquero	Estandarte do barqueiro	Banner des Fährmanns	Étendard du passeur	Panji Tukang Perahu
+9층 보스 망각의 사공 처치	Defeat the floor 9 boss, the Ferryman of Oblivion	9階層のボス、忘却の渡し守を撃破	击败第9层首领遗忘船夫	擊敗第9層首領遺忘船夫	Derrota al jefe del piso 9, el Barquero del olvido	Derrote o chefe do andar 9, o Barqueiro do esquecimento	Besiege den Boss der Ebene 9, den Fährmann des Vergessens	Vainquez le boss de l'étage 9, le Passeur de l'oubli	Kalahkan bos lantai 9, Tukang Perahu Kelupaan
+칠흑의 왕관	Pitch-Black Crown	漆黒の王冠	漆黑王冠	漆黑王冠	Corona azabache	Coroa de breu	Pechschwarze Krone	Couronne de jais	Mahkota Hitam Pekat
+10층 보스 칠흑의 제왕 처치	Defeat the floor 10 boss, the Pitch-Black Emperor	10階層のボス、漆黒の帝王を撃破	击败第10层首领漆黑帝王	擊敗第10層首領漆黑帝王	Derrota al jefe del piso 10, el Emperador azabache	Derrote o chefe do andar 10, o Imperador de breu	Besiege den Boss der Ebene 10, den pechschwarzen Kaiser	Vainquez le boss de l'étage 10, l'Empereur de jais	Kalahkan bos lantai 10, Kaisar Hitam Pekat
+수비대의 깃발	Garrison Flag	守備隊の旗	守备队之旗	守備隊之旗	Estandarte de la guarnición	Estandarte da guarnição	Garnisonsbanner	Étendard de la garnison	Panji Garnisun
+첫 웨이브 격퇴	Repel the first wave	最初のウェーブを撃退	击退第一波	擊退第一波	Repele la primera oleada	Repila a primeira onda	Schlage die erste Welle zurück	Repoussez la première vague	Pukul mundur gelombang pertama
+성벽의 깃발	Rampart Flag	城壁の旗	城墙之旗	城牆之旗	Estandarte de la muralla	Estandarte da muralha	Wallbanner	Étendard du rempart	Panji Benteng
+웨이브 절반 격퇴	Repel half of the waves	ウェーブの半分を撃退	击退一半的波次	擊退一半的波次	Repele la mitad de las oleadas	Repila metade das ondas	Schlage die Hälfte der Wellen zurück	Repoussez la moitié des vagues	Pukul mundur separuh gelombang
+결투의 깃발	Duel Flag	決闘の旗	决斗之旗	決鬥之旗	Estandarte del duelo	Estandarte do duelo	Duellbanner	Étendard du duel	Panji Duel
+실버 리그 우승	Win the Silver League	シルバーリーグ優勝	赢得白银联赛	贏得白銀聯賽	Gana la Liga de Plata	Vença a Liga Prata	Gewinne die Silberliga	Remportez la Ligue d'argent	Juarai Liga Perak
+투기장의 깃발	Arena Flag	闘技場の旗	竞技场之旗	競技場之旗	Estandarte de la arena	Estandarte da arena	Arenabanner	Étendard de l'arène	Panji Arena
+골드 리그 우승	Win the Gold League	ゴールドリーグ優勝	赢得黄金联赛	贏得黃金聯賽	Gana la Liga de Oro	Vença a Liga Ouro	Gewinne die Goldliga	Remportez la Ligue d'or	Juarai Liga Emas
+영웅의 깃발	Hero's Flag	英雄の旗	英雄之旗	英雄之旗	Estandarte del héroe	Estandarte do herói	Heldenbanner	Étendard du héros	Panji Pahlawan
+마스터 리그 우승	Win the Master League	マスターリーグ優勝	赢得大师联赛	贏得大師聯賽	Gana la Liga Maestra	Vença a Liga Mestre	Gewinne die Meisterliga	Remportez la Ligue des maîtres	Juarai Liga Master
+챔피언의 깃발	Champion's Flag	チャンピオンの旗	冠军之旗	冠軍之旗	Estandarte del campeón	Estandarte do campeão	Banner des Champions	Étendard du champion	Panji Juara
+챔피언 리그 우승	Win the Champion League	チャンピオンリーグ優勝	赢得冠军联赛	贏得冠軍聯賽	Gana la Liga de Campeones	Vença a Liga dos Campeões	Gewinne die Championsliga	Remportez la Ligue des champions	Juarai Liga Juara
+사냥꾼의 깃발	Hunter's Flag	狩人の旗	猎人之旗	獵人之旗	Estandarte del cazador	Estandarte do caçador	Banner des Jägers	Étendard du chasseur	Panji Pemburu
+몬스터 2,000마리 처치	Defeat 2,000 monsters	モンスターを2,000体撃破	击败2,000只怪物	擊敗2,000隻怪物	Derrota a 2,000 monstruos	Derrote 2.000 monstros	Besiege 2.000 Monster	Vainquez 2 000 monstres	Kalahkan 2.000 monster
+정예 사냥의 깃발	Elite Hunt Flag	精鋭狩りの旗	精英狩猎之旗	精英狩獵之旗	Estandarte de caza de élite	Estandarte da caça de elite	Banner der Elitejagd	Étendard de chasse d'élite	Panji Perburuan Elit
+정예 몬스터 50마리 처치	Defeat 50 elite monsters	精鋭モンスターを50体撃破	击败50只精英怪物	擊敗50隻精英怪物	Derrota a 50 monstruos de élite	Derrote 50 monstros de elite	Besiege 50 Elitemonster	Vainquez 50 monstres d'élite	Kalahkan 50 monster elit
+일격의 깃발	Single Blow Flag	一撃の旗	一击之旗	一擊之旗	Estandarte del golpe único	Estandarte do golpe único	Banner des einen Schlags	Étendard du coup unique	Panji Satu Serangan
+한 번에 피해 5,000	Deal 5,000 damage in one hit	一撃で5,000ダメージ	单次造成5,000伤害	單次造成5,000傷害	Inflige 5,000 de daño de un golpe	Cause 5.000 de dano de uma vez	Verursache 5.000 Schaden mit einem Treffer	Infligez 5 000 dégâts en un coup	Berikan 5.000 kerusakan sekali serang
+무혈의 깃발	Bloodless Flag	無血の旗	无血之旗	無血之旗	Estandarte sin sangre	Estandarte sem sangue	Banner ohne Blutvergießen	Étendard sans effusion de sang	Panji Tanpa Darah
+5층 이상에서 아무도 쓰러지지 않고 3번 귀환	Return 3 times from floor 5 or deeper without anyone falling	5階層以上から誰も倒れずに3回帰還	在第5层及更深处无人倒下返回3次	在第5層及更深處無人倒下返回3次	Regresa 3 veces desde el piso 5 o más sin que nadie caiga	Retorne 3 vezes do andar 5 ou mais fundo sem ninguém cair	Kehre 3-mal ab Ebene 5 zurück, ohne dass jemand fällt	Revenez 3 fois depuis l'étage 5 ou plus sans que personne ne tombe	Kembali 3 kali dari lantai 5 atau lebih tanpa ada yang tumbang
+영혼의 깃발	Soul Flag	魂の旗	灵魂之旗	靈魂之旗	Estandarte de las almas	Estandarte das almas	Seelenbanner	Étendard des âmes	Panji Jiwa
+영혼 50개 획득	Obtain 50 souls	魂を50個獲得	获得50个灵魂	獲得50個靈魂	Obtén 50 almas	Obtenha 50 almas	Erhalte 50 Seelen	Obtenez 50 âmes	Dapatkan 50 jiwa
+보물의 깃발	Treasure Flag	宝の旗	宝藏之旗	寶藏之旗	Estandarte del tesoro	Estandarte do tesouro	Schatzbanner	Étendard du trésor	Panji Harta
+전설 등급 장비 발견	Find Legendary gear	伝説等級の装備を発見	发现传说级装备	發現傳說級裝備	Encuentra equipo Legendario	Encontre um equipamento Lendário	Finde legendäre Ausrüstung	Trouvez un équipement Légendaire	Temukan perlengkapan Legendaris
+비밀의 깃발	Secret Flag	秘密の旗	秘密之旗	秘密之旗	Estandarte de los secretos	Estandarte dos segredos	Banner der Geheimnisse	Étendard des secrets	Panji Rahasia
+숨은 스테이지 10곳 발견	Discover 10 hidden stages	隠しステージを10か所発見	发现10个隐藏关卡	發現10個隱藏關卡	Descubre 10 escenarios ocultos	Descubra 10 fases ocultas	Entdecke 10 verborgene Orte	Découvrez 10 lieux cachés	Temukan 10 tahap tersembunyi
+추모의 깃발	Remembrance Flag	追悼の旗	追忆之旗	追憶之旗	Estandarte del recuerdo	Estandarte da lembrança	Banner des Gedenkens	Étendard du souvenir	Panji Kenangan
+동료가 처음으로 쓰러짐	A companion falls for the first time	仲間が初めて倒れる	同伴首次倒下	同伴首次倒下	Un compañero cae por primera vez	Um companheiro cai pela primeira vez	Ein Gefährte fällt zum ersten Mal	Un compagnon tombe pour la première fois	Rekan tumbang untuk pertama kalinya
+형제의 깃발	Brotherhood Flag	兄弟の旗	兄弟之旗	兄弟之旗	Estandarte de la hermandad	Estandarte da irmandade	Banner der Bruderschaft	Étendard de la fraternité	Panji Persaudaraan
+한 파티 전원 Lv.15	Every member of one party at Lv.15	1つのパーティー全員がLv.15	一个小队全员 Lv.15	一個小隊全員 Lv.15	Todos los miembros de un grupo en Lv.15	Todos de um grupo no Lv.15	Alle Mitglieder einer Gruppe auf Lv.15	Tous les membres d'un groupe au Lv.15	Semua anggota satu party Lv.15
+길드 문장 깃발	Guild Crest Flag	ギルド紋章の旗	公会纹章之旗	公會紋章之旗	Estandarte del emblema del gremio	Estandarte do brasão da guilda	Gildenwappenbanner	Étendard du blason de guilde	Panji Lambang Guild
+길드 Lv.10 달성	Reach guild Lv.10	ギルドLv.10達成	公会达到 Lv.10	公會達到 Lv.10	Alcanza el gremio Lv.10	Alcance a guilda Lv.10	Erreiche Gilde Lv.10	Atteignez la guilde Lv.10	Capai guild Lv.10
+전설의 용병단 깃발	Legendary Company Flag	伝説の傭兵団の旗	传说佣兵团之旗	傳說傭兵團之旗	Estandarte de la compañía legendaria	Estandarte da companhia lendária	Banner des legendären Söldnertrupps	Étendard de la compagnie légendaire	Panji Kelompok Legendaris
+길드 Lv.20 달성	Reach guild Lv.20	ギルドLv.20達成	公会达到 Lv.20	公會達到 Lv.20	Alcanza el gremio Lv.20	Alcance a guilda Lv.20	Erreiche Gilde Lv.20	Atteignez la guilde Lv.20	Capai guild Lv.20
+무기고가 가득 차 안 쓰는 장비 {0}개를 버렸습니다	The Armory is full — discarded {0} unused gear	武器庫がいっぱいで、使わない装備を{0}個捨てました	武器库已满，丢弃了 {0} 件闲置装备	武器庫已滿，丟棄了 {0} 件閒置裝備	La Armería está llena: se descartaron {0} [0:equipo|equipos] sin usar	O Arsenal está cheio: {0} [0:equipamento|equipamentos] sem uso foram descartados	Die Waffenkammer ist voll — {0} [0:ungenutztes Teil|ungenutzte Teile] weggeworfen	L'Armurerie est pleine : {0} [0:équipement|équipements] [0:inutilisé|inutilisés] jetés	Gudang Senjata penuh — {0} perlengkapan tak terpakai dibuang
+새 옵션	New option	新しいオプション	新词条	新詞條	Nueva propiedad	Nova propriedade	Neue Eigenschaft	Nouvelle propriété	Opsi baru
+옵션 전부 등급 +1	All options grade +1	全オプション等級 +1	所有词条等级 +1	所有詞條等級 +1	Todas las propiedades +1 de grado	Todas as propriedades +1 de grau	Alle Eigenschaften Rang +1	Toutes les propriétés rang +1	Semua opsi naik 1 tingkat
+최상급 옵션	Top-grade option	最上級オプション	顶级词条	頂級詞條	Propiedad de grado máximo	Propriedade de grau máximo	Eigenschaft höchsten Rangs	Propriété de rang maximal	Opsi tingkat tertinggi
+장비를 고르세요	Choose gear	装備を選んでください	请选择装备	請選擇裝備	Elige un equipo	Escolha um equipamento	Wähle Ausrüstung	Choisissez un équipement	Pilih perlengkapan
+최대 강화	Max upgrade	最大強化	最高强化	最高強化	Mejora máxima	Melhoria máxima	Maximal verbessert	Amélioration max.	Peningkatan maks.
+무기고 Lv.{0} 필요	Requires Armory Lv.{0}	武器庫Lv.{0}が必要	需要武器库 Lv.{0}	需要武器庫 Lv.{0}	Requiere Armería Lv.{0}	Requer Arsenal Lv.{0}	Benötigt Waffenkammer Lv.{0}	Nécessite Armurerie Lv.{0}	Butuh Gudang Senjata Lv.{0}
+강화 대성공	Upgrade: great success	強化大成功	强化大成功	強化大成功	Mejora: gran éxito	Melhoria: grande sucesso	Verbesserung: großer Erfolg	Amélioration : grand succès	Peningkatan: sukses besar
+강화 성공	Upgrade succeeded	強化成功	强化成功	強化成功	Mejora exitosa	Melhoria bem-sucedida	Verbesserung erfolgreich	Amélioration réussie	Peningkatan berhasil
+강화 실패 — {0}	Upgrade failed — {0}	強化失敗 — {0}	强化失败 — {0}	強化失敗 — {0}	Mejora fallida — {0}	Melhoria falhou — {0}	Verbesserung fehlgeschlagen — {0}	Amélioration ratée — {0}	Peningkatan gagal — {0}
+무기고가 가득 차 안 쓰는 장비 {0}개 자동 판매 — {1} 금화	The Armory is full — auto-sold {0} unused gear for {1} gold	武器庫がいっぱいで、使わない装備{0}個を自動売却 — {1} 金貨	武器库已满，自动出售 {0} 件闲置装备 — {1} 金币	武器庫已滿，自動出售 {0} 件閒置裝備 — {1} 金幣	La Armería está llena: {0} [0:equipo|equipos] sin usar vendidos por {1} de oro	O Arsenal está cheio: {0} [0:equipamento|equipamentos] sem uso vendidos por {1} de ouro	Die Waffenkammer ist voll — {0} [0:ungenutztes Teil|ungenutzte Teile] für {1} Gold verkauft	L'Armurerie est pleine : {0} [0:équipement|équipements] [0:inutilisé|inutilisés] vendus pour {1} or	Gudang Senjata penuh — {0} perlengkapan tak terpakai dijual seharga {1} emas
+황혼의	Twilight	黄昏の	黄昏	黃昏	Crepuscular	Crepuscular	Dämmernder	Crépusculaire	Senja
+새벽의	Dawn	夜明けの	黎明	黎明	Alba	Aurora	Morgendlicher	Aube	Fajar
+붉은	Red	赤き	赤红	赤紅	Rojo	Rubro	Roter	Rouge	Merah
+푸른	Blue	蒼き	苍蓝	蒼藍	Azul	Azul	Blauer	Bleu	Biru
+검은	Black	黒き	漆黑	漆黑	Negro	Negro	Schwarzer	Noir	Hitam
+하얀	White	白き	纯白	純白	Blanco	Branco	Weißer	Blanc	Putih
+은빛	Silver	銀色の	银色	銀色	Plateado	Prateado	Silberner	Argenté	Perak
+황금빛	Golden	黄金の	金色	金色	Dorado	Dourado	Goldener	Doré	Keemasan
+잿빛	Ashen	灰色の	灰烬	灰燼	Ceniciento	Cinzento	Aschgrauer	Cendré	Kelabu
+서리의	Frost	霜の	霜	霜	Escarcha	Geada	Frostiger	Givre	Embun Beku
+폭풍의	Storm	嵐の	风暴	風暴	Tormenta	Tempestade	Stürmischer	Tempête	Badai
+달빛	Moonlit	月光の	月光	月光	Lunar	Lunar	Mondheller	Lunaire	Cahaya Bulan
+별빛	Starlit	星明かりの	星光	星光	Estelar	Estelar	Sternheller	Stellaire	Cahaya Bintang
+고요한	Silent	静かなる	寂静	寂靜	Sereno	Sereno	Stiller	Paisible	Hening
+불꽃의	Blazing	炎の	烈焰	烈焰	Llameante	Flamejante	Flammender	Ardent	Berapi
+바람의	Wind	風の	疾风	疾風	Viento	Vento	Windiger	Vent	Angin
+강철의	Steel	鋼の	钢铁	鋼鐵	Acero	Aço	Stählerner	Acier	Baja
+영원한	Eternal	永遠の	永恒	永恆	Eterno	Eterno	Ewiger	Éternel	Abadi
+잊혀진	Forgotten	忘れられた	被遗忘	被遺忘	Olvidado	Esquecido	Vergessener	Oublié	Terlupakan
+떠도는	Wandering	さすらいの	流浪	流浪	Errante	Errante	Wandernder	Errant	Pengembara
+깊은	Deep	深き	深渊	深淵	Profundo	Profundo	Tiefer	Profond	Dalam

@@ -20,6 +20,7 @@ MonoBehaviour:
   SoulId: throat_cut
   Trigger: 3
   Grade: 1
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: f6a8e5f30179a064dac6620a16e5efe1, type: 2}
   TalentTier: 1
   Weapons:
@@ -40,10 +41,10 @@ MonoBehaviour:
   DamageSchool: 0
   DamageKind: 0
   Damage:
-    Flat: 4
+    Flat: 5.2
     Terms:
     - Stat: 18
-      Factor: 0.7
+      Factor: 0.91
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:
@@ -214,3 +215,6 @@ MonoBehaviour:
   OncePerFloor: 0
   LeapToTarget: 0
   WeightThreshold: 0
+  AirTime: 0
+  SharedJobs: []
+  Untouchable: 0

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace SoulMercenaries
@@ -211,7 +211,7 @@ namespace SoulMercenaries
                 {
                     kind = roll < stat + talent ? 1 : 2;
                     var pool = kind == 1 ? talents : skills;
-                    int at = random.Next(pool.Count);
+                    int at = kind == 1 ? random.Next(pool.Count) : PickSkillCard(pool, random);
                     card = pool[at];
                     pool.RemoveAt(at);
                 }
@@ -219,6 +219,18 @@ namespace SoulMercenaries
                 hero.LevelOffer.Add(card);
                 weights[kind] *= .5f;
             }
+        }
+
+        // Within the skill cards a passive weighs less than a new skill or a skill's level.
+        public const float PassiveCardWeight = .6f;
+        static int PickSkillCard(List<SoulLevelOption> pool, System.Random random)
+        {
+            float total = 0;
+            foreach (var option in pool) total += option.Kind == SoulLevelPick.Passive ? PassiveCardWeight : 1;
+            double roll = random.NextDouble() * total;
+            for (int i = 0; i < pool.Count; i++)
+                if ((roll -= pool[i].Kind == SoulLevelPick.Passive ? PassiveCardWeight : 1) < 0) return i;
+            return pool.Count - 1;
         }
     }
 
@@ -236,7 +248,7 @@ namespace SoulMercenaries
             => hero.Condition >= SlumpFrom ? 0 : Mathf.Lerp(1, SlumpStart, Mathf.Clamp01(hero.Condition / SlumpFrom));
 
         static readonly string[] names = { "최악", "나쁨", "보통", "좋음", "최상" };
-        public static string Name(float condition) => names[Mathf.Clamp(Mathf.FloorToInt(condition / 20), 0, names.Length - 1)];
+        public static string Name(float condition) => SoulAptitude.Best(names[Mathf.Clamp(Mathf.FloorToInt(condition / 20), 0, names.Length - 1)]);
         public static bool Slumping(SoulMercenary hero) => hero.Condition < SlumpFrom;
 
         public static void Explore(SoulMercenary hero, float dungeonMinutes, float scale = 1)
@@ -262,7 +274,9 @@ namespace SoulMercenaries
         static readonly string[] kinds = { "부상", "피로", "성장성" };
 
         public static string KindName(SoulAptitudeKind kind) => kinds[(int)kind];
-        public static string GradeName(SoulMercenary hero, SoulAptitudeKind kind) => grades[hero.Aptitude[(int)kind]];
+        public static string GradeName(SoulMercenary hero, SoulAptitudeKind kind) => Best(grades[hero.Aptitude[(int)kind]]);
+        // 최상 is also the hardest difficulty's name; its own key lets the translations differ (Excellent / Extreme).
+        public static string Best(string word) => word == "최상" ? LocalizationManager.Instance.Get("Grade.Excellent") : word;
 
         static float Better(SoulMercenary hero, SoulAptitudeKind kind) => 1 + Step * (hero.Aptitude[(int)kind] - Middle);
         static float Worse(SoulMercenary hero, SoulAptitudeKind kind) => 1 - Step * (hero.Aptitude[(int)kind] - Middle);

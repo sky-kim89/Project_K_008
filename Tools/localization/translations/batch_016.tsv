@@ -1,0 +1,120 @@
+웨이브 {0}	Wave {0}	ウェーブ {0}	波次 {0}	波次 {0}	Oleada {0}	Onda {0}	Welle {0}	Vague {0}	Gelombang {0}
+웨이브 {0}회	{0} [0:wave|waves]	ウェーブ{0}回	{0}波	{0}波	{0} [0:oleada|oleadas]	{0} [0:onda|ondas]	{0} [0:Welle|Wellen]	{0} [0:vague|vagues]	{0} gelombang
+영구 사망	Permadeath	永久死亡	永久死亡	永久死亡	Muerte permanente	Morte permanente	Permanenter Tod	Mort permanente	Mati Permanen
+쓰러지면 부상	Falling means injury	倒れると負傷	倒下即负伤	倒下即負傷	Caer causa heridas	Cair causa ferimentos	Fallen bedeutet Verletzung	Tomber blesse	Tumbang berarti cedera
+던전에서 쓰러진 용병은 돌아오지 않습니다	Mercenaries who fall in the dungeon don't come back	ダンジョンで倒れた傭兵は戻りません	在地下城倒下的佣兵不会回来	在地下城倒下的傭兵不會回來	Los mercenarios que caen en la mazmorra no vuelven	Mercenários que caem na masmorra não voltam	Im Dungeon gefallene Söldner kehren nicht zurück	Les mercenaires tombés au donjon ne reviennent pas	Tentara bayaran yang tumbang di dungeon tidak akan kembali
+던전에서 쓰러진 용병은 부상 {0}로 마을에 돌아옵니다	Mercenaries who fall in the dungeon return to the village with injury {0}	ダンジョンで倒れた傭兵は負傷{0}で村に戻ります	在地下城倒下的佣兵会带着负伤{0}返回村庄	在地下城倒下的傭兵會帶著負傷{0}返回村莊	Los mercenarios que caen en la mazmorra vuelven a la aldea con heridas {0}	Mercenários que caem na masmorra voltam à vila com ferimentos {0}	Im Dungeon gefallene Söldner kehren mit Verletzung {0} ins Dorf zurück	Les mercenaires tombés au donjon reviennent au village avec blessure {0}	Tentara bayaran yang tumbang di dungeon kembali ke desa dengan cedera {0}
+시작	Start	開始	开始	開始	Empezar	Começar	Start	Commencer	Mulai
+파티 설정 · {0}	Party Setup · {0}	パーティー設定 · {0}	队伍设置 · {0}	隊伍設定 · {0}	Configurar grupo · {0}	Configurar grupo · {0}	Gruppeneinstellungen · {0}	Réglages du groupe · {0}	Atur Party · {0}
+출정 가능 <b>{0}파티</b>	Ready <b>{0} [0:party|parties]</b>	出撃可能 <b>{0}パーティー</b>	可出征 <b>{0}支队伍</b>	可出征 <b>{0}支隊伍</b>	Listos <b>{0} [0:grupo|grupos]</b>	Prontos <b>{0} [0:grupo|grupos]</b>	Bereit <b>{0} [0:Gruppe|Gruppen]</b>	Prêts <b>{0} [0:groupe|groupes]</b>	Siap <b>{0} party</b>
+원정 중 <b>{0}파티</b>	Away <b>{0} [0:party|parties]</b>	遠征中 <b>{0}パーティー</b>	远征中 <b>{0}支队伍</b>	遠征中 <b>{0}支隊伍</b>	En expedición <b>{0} [0:grupo|grupos]</b>	Em expedição <b>{0} [0:grupo|grupos]</b>	Unterwegs <b>{0} [0:Gruppe|Gruppen]</b>	En expédition <b>{0} [0:groupe|groupes]</b>	Dalam ekspedisi <b>{0} party</b>
+도전 {0}파티	Challenge {0} [0:party|parties]	挑戦 {0}パーティー	挑战 {0}支队伍	挑戰 {0}支隊伍	Desafío {0} [0:grupo|grupos]	Desafio {0} [0:grupo|grupos]	Herausforderung {0} [0:Gruppe|Gruppen]	Défi {0} [0:groupe|groupes]	Tantangan {0} party
+전체 출정 {0}	Send All {0}	全体出撃 {0}	全体出征 {0}	全體出征 {0}	Enviar a todos {0}	Enviar todos {0}	Alle aufbrechen {0}	Tout envoyer {0}	Berangkatkan Semua {0}
+1차 웨이브 격퇴 후 해금됩니다	Unlocks after repelling wave 1	第1ウェーブ撃退後に解放されます	击退第1波后解锁	擊退第1波後解鎖	Se desbloquea tras repeler la oleada 1	Desbloqueia após repelir a onda 1	Wird nach Abwehr von Welle 1 freigeschaltet	Se débloque après avoir repoussé la vague 1	Terbuka setelah memukul mundur gelombang 1
+1–{0}층 · 보스 ×{1} · 특수 장비 최초 확정/이후 {2}% · 영혼 ×{3}	Floors 1–{0} · Bosses ×{1} · special gear guaranteed first time, then {2}% · Souls ×{3}	1–{0}階 · ボス ×{1} · 特殊装備 初回確定/以降{2}% · 魂 ×{3}	第1–{0}层 · 首领 ×{1} · 特殊装备首次必得/之后{2}% · 灵魂 ×{3}	第1–{0}層 · 首領 ×{1} · 特殊裝備首次必得/之後{2}% · 靈魂 ×{3}	Pisos 1–{0} · Jefes ×{1} · equipo especial asegurado la primera vez, luego {2}% · Almas ×{3}	Andares 1–{0} · Chefes ×{1} · equipamento especial garantido na primeira vez, depois {2}% · Almas ×{3}	Ebenen 1–{0} · Bosse ×{1} · Spezialausrüstung beim ersten Mal sicher, danach {2}% · Seelen ×{3}	Étages 1–{0} · Boss ×{1} · équipement spécial garanti la 1re fois, puis {2}% · Âmes ×{3}	Lantai 1–{0} · Bos ×{1} · perlengkapan khusus pasti pertama kali, lalu {2}% · Jiwa ×{3}
+{0} · {1} 귀환 · 탐험 1시간당 컨디션 −{2} (던전 시간)	{0} · returns {1} · condition −{2} per hour of exploration (dungeon time)	{0} · {1}帰還 · 探索1時間ごとにコンディション −{2}（ダンジョン時間）	{0} · {1}返回 · 每探索1小时状态 −{2}（地下城时间）	{0} · {1}返回 · 每探索1小時狀態 −{2}（地下城時間）	{0} · regresa {1} · condición −{2} por hora de exploración (tiempo de mazmorra)	{0} · volta {1} · condição −{2} por hora de exploração (tempo de masmorra)	{0} · Rückkehr {1} · Verfassung −{2} pro Erkundungsstunde (Dungeonzeit)	{0} · retour {1} · forme −{2} par heure d'exploration (temps de donjon)	{0} · kembali {1} · kondisi −{2} per jam penjelajahan (waktu dungeon)
+결과 확인 전	Results not checked	結果確認前	尚未查看结果	尚未查看結果	Resultados sin ver	Resultados não vistos	Ergebnis noch offen	Résultats non consultés	Hasil belum dilihat
+ 불가	 unavailable	 不可	 不可	 不可	 no disponible	 indisponível	 nicht möglich	 impossible	 tidak bisa
+결과 확인	View Results	結果確認	查看结果	查看結果	Ver resultados	Ver resultados	Ergebnis ansehen	Voir les résultats	Lihat Hasil
+선택됨	Selected	選択済み	已选择	已選擇	Seleccionado	Selecionado	Ausgewählt	Sélectionné	Terpilih
+선택	Select	選択	选择	選擇	Seleccionar	Selecionar	Auswählen	Sélectionner	Pilih
+즉시 치료 {0}	Treat now {0}	即時治療 {0}	立即治疗 {0}	立即治療 {0}	Curar ya {0}	Tratar agora {0}	Sofort behandeln {0}	Soigner maintenant {0}	Rawat sekarang {0}
+{0}을(를) 즉시 치료하시겠습니까?\n<size=24>{1} 금화</size>	Treat {0} right away?\n<size=24>{1} gold</size>	{0}をすぐに治療しますか？\n<size=24>{1} 金貨</size>	要立即治疗{0}吗？\n<size=24>{1} 金币</size>	要立即治療{0}嗎？\n<size=24>{1} 金幣</size>	¿Curar a {0} de inmediato?\n<size=24>{1} de oro</size>	Tratar {0} agora?\n<size=24>{1} de ouro</size>	{0} sofort behandeln?\n<size=24>{1} Gold</size>	Soigner {0} immédiatement ?\n<size=24>{1} or</size>	Rawat {0} sekarang?\n<size=24>{1} emas</size>
+빈 파티	Empty party	空のパーティー	空队伍	空隊伍	Grupo vacío	Grupo vazio	Leere Gruppe	Groupe vide	Party kosong
+전투력 {0}	Power {0}	戦闘力 {0}	战斗力 {0}	戰鬥力 {0}	Poder {0}	Poder {0}	Kampfkraft {0}	Puissance {0}	Kekuatan {0}
+{0}층 {1} · 전투력 {2}	Floor {0} {1} · Power {2}	{0}階 {1} · 戦闘力 {2}	第{0}层 {1} · 战斗力 {2}	第{0}層 {1} · 戰鬥力 {2}	Piso {0} {1} · Poder {2}	Andar {0} {1} · Poder {2}	Ebene {0} {1} · Kampfkraft {2}	Étage {0} {1} · Puissance {2}	Lantai {0} {1} · Kekuatan {2}
+부상 {0}명	{0} injured	負傷 {0}人	负伤 {0}人	負傷 {0}人	{0} [0:herido|heridos]	{0} [0:ferido|feridos]	{0} verletzt	{0} [0:blessé|blessés]	{0} cedera
+컨디션 나쁨 {0}명	{0} in poor condition	コンディション不良 {0}人	状态不佳 {0}人	狀態不佳 {0}人	{0} en mala condición	{0} em má condição	{0} in schlechter Verfassung	{0} en petite forme	{0} kondisi buruk
+준비물 · {0}	Supplies · {0}	準備品 · {0}	准备物品 · {0}	準備物品 · {0}	Suministros · {0}	Suprimentos · {0}	Vorräte · {0}	Provisions · {0}	Perbekalan · {0}
+{0}/{1}종 고정 · 보유/설정 수량	{0}/{1} [1:type|types] set · owned/set amount	{0}/{1}種固定 · 所持/設定数量	已固定{0}/{1}种 · 持有/设定数量	已固定{0}/{1}種 · 持有/設定數量	{0}/{1} [1:tipo|tipos] [1:fijado|fijados] · cantidad tenida/fijada	{0}/{1} [1:tipo|tipos] [1:definido|definidos] · quantidade possuída/definida	{0}/{1} [1:Art|Arten] festgelegt · vorhandene/eingestellte Menge	{0}/{1} [1:type|types] [1:fixé|fixés] · quantité possédée/réglée	{0}/{1} jenis ditetapkan · jumlah dimiliki/diatur
+영약 · {0}	Elixir · {0}	霊薬 · {0}	灵药 · {0}	靈藥 · {0}	Elixir · {0}	Elixir · {0}	Elixier · {0}	Élixir · {0}	Eliksir · {0}
+1병 = 파티 전원	1 bottle = whole party	1本 = パーティー全員	1瓶 = 全队	1瓶 = 全隊	1 frasco = todo el grupo	1 frasco = grupo inteiro	1 Flasche = ganze Gruppe	1 fiole = tout le groupe	1 botol = seluruh party
+해제	Remove	解除	解除	解除	Quitar	Remover	Entfernen	Retirer	Lepas
+출정	Sortie	出撃	出征	出征	Expedición	Expedição	Aufbruch	Expédition	Berangkat
+파티 설정	Party Setup	パーティー設定	队伍设置	隊伍設定	Configurar grupo	Configurar grupo	Gruppeneinstellungen	Réglages du groupe	Atur Party
+전투 통계	Combat Stats	戦闘統計	战斗统计	戰鬥統計	Estadísticas de combate	Estatísticas de combate	Kampfstatistik	Statistiques de combat	Statistik Tempur
+전체 출정	Send All	全体出撃	全体出征	全體出征	Enviar a todos	Enviar todos	Alle aufbrechen	Tout envoyer	Berangkatkan Semua
+는									
+이									
+가									
+마을 수호 완료	Village Defended	村の守護完了	村庄守护完成	村莊守護完成	Aldea defendida	Vila defendida	Dorf verteidigt	Village défendu	Desa Terlindungi
+{0} · {1}층 정복 · {2}차 웨이브 격퇴	{0} · {1} [1:floor|floors] conquered · wave {2} repelled	{0} · {1}階制覇 · 第{2}ウェーブ撃退	{0} · 征服{1}层 · 击退第{2}波	{0} · 征服{1}層 · 擊退第{2}波	{0} · {1} [1:piso|pisos] [1:conquistado|conquistados] · oleada {2} repelida	{0} · {1} [1:andar|andares] [1:conquistado|conquistados] · onda {2} repelida	{0} · {1} [1:Ebene|Ebenen] erobert · Welle {2} abgewehrt	{0} · {1} [1:étage|étages] conquis · vague {2} repoussée	{0} · {1} lantai ditaklukkan · gelombang {2} dipukul mundur
+걸린 날	Days taken	かかった日数	耗时天数	耗時天數	Días empleados	Dias levados	Benötigte Tage	Jours écoulés	Hari yang dibutuhkan
+흡수한 영혼	Souls absorbed	吸収した魂	吸收的灵魂	吸收的靈魂	Almas absorbidas	Almas absorvidas	Absorbierte Seelen	Âmes absorbées	Jiwa terserap
+잠든 동료	Fallen comrades	眠る仲間	长眠的同伴	長眠的同伴	Compañeros caídos	Companheiros caídos	Gefallene Gefährten	Compagnons tombés	Rekan yang Gugur
+주역	Heroes	主役	主角	主角	Protagonistas	Protagonistas	Helden	Héros	Pemeran Utama
+영혼 {0}	Souls {0}	魂 {0}	灵魂 {0}	靈魂 {0}	Almas {0}	Almas {0}	Seelen {0}	Âmes {0}	Jiwa {0}
+계속 하기	Continue	続ける	继续	繼續	Continuar	Continuar	Weiter	Continuer	Lanjutkan
+처음으로	To Title	タイトルへ	返回标题	返回標題	Al inicio	Ao início	Zum Titel	Retour au titre	Ke Judul
+{0}차 군단이 무너지고, 심연에서 올라오던 울음이 그쳤다.	The legion of wave {0} crumbled, and the wailing rising from the abyss fell silent.	第{0}軍団が崩れ、深淵から湧き上がっていた叫びが止んだ。	第{0}军团崩溃，自深渊传来的哀嚎终于平息。	第{0}軍團崩潰，自深淵傳來的哀嚎終於平息。	La {0}.ª legión se desmoronó y el lamento que subía del abismo cesó.	A {0}.ª legião ruiu, e o lamento que subia do abismo cessou.	Die {0}. Legion zerbrach, und das Heulen aus dem Abgrund verstummte.	La légion de la vague {0} s'effondra, et les plaintes montant de l'abîme se turent.	Legiun ke-{0} runtuh, dan ratapan yang naik dari jurang pun terhenti.
+{0}{1} 던전의 맨 밑바닥, {2}층까지 내려갔다가 돌아왔다.	{0}{1} went down to the very bottom of the dungeon, floor {2}, and came back.	{0}{1}ダンジョンの最下層、{2}階まで降りて戻ってきた。	{0}{1}深入地下城的最底层，第{2}层，然后归来。	{0}{1}深入地下城的最底層，第{2}層，然後歸來。	{0}{1} bajó hasta el fondo de la mazmorra, el piso {2}, y regresó.	{0}{1} desceu até o fundo da masmorra, o andar {2}, e voltou.	{0}{1} stieg bis zum tiefsten Grund des Dungeons hinab, Ebene {2}, und kehrte zurück.	{0}{1} descendit tout au fond du donjon, à l'étage {2}, et en revint.	{0}{1} turun ke dasar dungeon, lantai {2}, lalu kembali.
+돌아오지 못한 {0}명의 이름은 기념비에 새겨졌다.	The names of the {0} who never returned were carved on the memorial.	戻れなかった{0}人の名は記念碑に刻まれた。	未能归来的{0}人之名被刻在了纪念碑上。	未能歸來的{0}人之名被刻在了紀念碑上。	Los nombres de los {0} que no regresaron se grabaron en el monumento.	Os nomes dos {0} que não voltaram foram gravados no memorial.	Die Namen der {0}, die nicht zurückkehrten, wurden in das Denkmal gemeißelt.	Les noms des {0} qui ne revinrent pas furent gravés sur le mémorial.	Nama {0} orang yang tak kembali diukir di monumen.
+단 한 명의 동료도 잃지 않은 채였다.	And without losing a single comrade.	一人の仲間も失わないままだった。	没有失去任何一位同伴。	沒有失去任何一位同伴。	Y sin perder a un solo compañero.	E sem perder um único companheiro.	Und das, ohne einen einzigen Gefährten zu verlieren.	Et cela sans perdre un seul compagnon.	Tanpa kehilangan satu rekan pun.
+이제 이 마을의 밤을 위협하는 것은 없다.	Now nothing threatens this village's nights.	もうこの村の夜を脅かすものはない。	如今再无任何东西威胁这座村庄的夜晚。	如今再無任何東西威脅這座村莊的夜晚。	Ahora nada amenaza las noches de esta aldea.	Agora nada ameaça as noites desta vila.	Nun bedroht nichts mehr die Nächte dieses Dorfes.	Désormais, plus rien ne menace les nuits de ce village.	Kini tak ada lagi yang mengancam malam desa ini.
+왕좌 밑 {0}층까지 내려간 용병단은 {1}{2} 처음이었다.	{1}{2} was the first company to descend to floor {0}, below the throne.	玉座の下、{0}階まで降りた傭兵団は{1}{2}初めてだった。	深入王座之下第{0}层的佣兵团，{1}{2}是第一个。	深入王座之下第{0}層的傭兵團，{1}{2}是第一個。	{1}{2} fue la primera compañía en descender al piso {0}, bajo el trono.	{1}{2} foi a primeira companhia a descer ao andar {0}, sob o trono.	{1}{2} war der erste Söldnertrupp, der bis Ebene {0} unter dem Thron hinabstieg.	{1}{2} fut la première compagnie à descendre jusqu'à l'étage {0}, sous le trône.	{1}{2} adalah kelompok pertama yang turun ke lantai {0}, di bawah takhta.
+그곳에서 가져온 영혼들은 오래도록 마을의 이야깃거리가 되었다.	The souls brought back from there became the village's talk for a long time.	そこから持ち帰った魂は、長く村の語り草になった。	从那里带回的灵魂，成为村里长久的谈资。	從那裡帶回的靈魂，成為村裡長久的談資。	Las almas traídas de allí dieron que hablar en la aldea durante mucho tiempo.	As almas trazidas de lá viraram assunto na vila por muito tempo.	Die von dort mitgebrachten Seelen waren noch lange Gesprächsstoff im Dorf.	Les âmes rapportées de là-bas alimentèrent longtemps les conversations du village.	Jiwa-jiwa yang dibawa dari sana lama menjadi buah bibir desa.
+그러나 더 깊은 곳에서, 무언가가 아직 숨 쉬고 있다.	Yet deeper down, something still breathes.	だがさらに深い場所で、何かがまだ息をしている。	然而在更深之处，仍有某种东西在呼吸。	然而在更深之處，仍有某種東西在呼吸。	Pero aún más abajo, algo sigue respirando.	Mas ainda mais fundo, algo continua respirando.	Doch noch tiefer atmet etwas weiter.	Pourtant, plus profond encore, quelque chose respire toujours.	Namun di tempat yang lebih dalam, sesuatu masih bernapas.
+{0}{1} 심연의 왕좌에서 고룡을 쓰러뜨리고 돌아왔다.	{0}{1} felled the ancient dragon on the Throne of the Abyss and came back.	{0}{1}深淵の玉座で古竜を倒して戻ってきた。	{0}{1}在深渊王座击倒古龙后归来。	{0}{1}在深淵王座擊倒古龍後歸來。	{0}{1} derribó al dragón antiguo en el Trono del abismo y regresó.	{0}{1} derrubou o dragão ancestral no Trono do abismo e voltou.	{0}{1} bezwang den Urdrachen auf dem Thron des Abgrunds und kehrte zurück.	{0}{1} abattit le dragon ancien sur le Trône des abysses et en revint.	{0}{1} merobohkan naga purba di Takhta Jurang lalu kembali.
+마을은 오랜만에 경보 없는 밤을 맞았다.	For the first time in ages, the village had a night without alarms.	村は久しぶりに警報のない夜を迎えた。	村庄迎来了久违的、没有警报的夜晚。	村莊迎來了久違的、沒有警報的夜晚。	Por primera vez en mucho tiempo, la aldea tuvo una noche sin alarmas.	Pela primeira vez em muito tempo, a vila teve uma noite sem alarmes.	Zum ersten Mal seit Langem erlebte das Dorf eine Nacht ohne Alarm.	Pour la première fois depuis longtemps, le village connut une nuit sans alerte.	Untuk pertama kalinya setelah sekian lama, desa menyambut malam tanpa tanda bahaya.
+하지만 왕좌 아래로, 아직 아무도 내려가 보지 못한 길이 남아 있다.	But below the throne, there remains a path no one has yet descended.	だが玉座の下には、まだ誰も降りたことのない道が残っている。	但在王座之下，仍有一条无人走过的路。	但在王座之下，仍有一條無人走過的路。	Pero bajo el trono queda un camino que nadie ha recorrido aún.	Mas sob o trono resta um caminho que ninguém percorreu ainda.	Doch unter dem Thron bleibt ein Weg, den noch niemand hinabgestiegen ist.	Mais sous le trône subsiste un chemin que personne n'a encore emprunté.	Namun di bawah takhta, masih ada jalan yang belum pernah dituruni siapa pun.
+{0}에서만 판매	Sold only at {0}	{0}でのみ販売	仅在{0}出售	僅在{0}出售	Solo a la venta en {0}	Vendido só em {0}	Nur bei {0} erhältlich	Vendu uniquement à {0}	Hanya dijual di {0}
+{0} 깃발	{0} Flag	{0}の旗	{0}旗帜	{0}旗幟	Estandarte de {0}	Estandarte de {0}	{0}-Banner	Étendard {0}	Panji {0}
+빈 자리	Empty slot	空き枠	空位	空位	Espacio vacío	Espaço vazio	Freier Platz	Emplacement vide	Slot kosong
+길드 Lv.{0}	Guild Lv.{0}	ギルド Lv.{0}	公会 Lv.{0}	公會 Lv.{0}	Gremio Nv.{0}	Guilda Nv.{0}	Gilde Stufe {0}	Guilde Nv {0}	Guild Lv.{0}
+전체 깃발	All Flags	すべての旗	全部旗帜	全部旗幟	Todos los estandartes	Todos os estandartes	Alle Banner	Tous les étendards	Semua Panji
+깃발대	Flag Stand	旗台	旗台	旗台	Asta de estandartes	Mastro de estandartes	Bannerständer	Mât des étendards	Tiang Panji
+깃발 도감	Flag Collection	旗図鑑	旗帜图鉴	旗幟圖鑑	Colección de estandartes	Coleção de estandartes	Bannersammlung	Collection d'étendards	Koleksi Panji
+{0}번 칸에 세움	Raised in slot {0}	{0}番枠に掲揚	已立于第{0}格	已立於第{0}格	Izada en el espacio {0}	Hasteada no espaço {0}	Auf Platz {0} gehisst	Hissé à l'emplacement {0}	Dikibarkan di slot {0}
+미획득	Not obtained	未獲得	未获得	未獲得	Sin obtener	Não obtida	Nicht erhalten	Non obtenu	Belum didapat
+용병 전체 적용	Applies to all mercenaries	傭兵全員に適用	对全体佣兵生效	對全體傭兵生效	Se aplica a todos los mercenarios	Aplica-se a todos os mercenários	Gilt für alle Söldner	S'applique à tous les mercenaires	Berlaku untuk semua tentara bayaran
+내리기	Lower	降ろす	降下	降下	Arriar	Baixar	Einholen	Abaisser	Turunkan
+세우기	Raise	掲げる	升起	升起	Izar	Hastear	Hissen	Hisser	Kibarkan
+{0}번 칸과 교체	Swap with slot {0}	{0}番枠と交換	与第{0}格交换	與第{0}格交換	Cambiar con el espacio {0}	Trocar com o espaço {0}	Mit Platz {0} tauschen	Échanger avec l'emplacement {0}	Tukar dengan slot {0}
+{0}번 칸에 세우기	Raise in slot {0}	{0}番枠に掲げる	立于第{0}格	立於第{0}格	Izar en el espacio {0}	Hastear no espaço {0}	Auf Platz {0} hissen	Hisser à l'emplacement {0}	Kibarkan di slot {0}
+{0}번 칸	Slot {0}	{0}番枠	第{0}格	第{0}格	Espacio {0}	Espaço {0}	Platz {0}	Emplacement {0}	Slot {0}
+잠김	Locked	ロック中	已锁定	已鎖定	Bloqueado	Bloqueado	Gesperrt	Verrouillé	Terkunci
+깃발대 Lv.{0}	Flag Stand Lv.{0}	旗台 Lv.{0}	旗台 Lv.{0}	旗台 Lv.{0}	Asta de estandartes Nv.{0}	Mastro de estandartes Nv.{0}	Bannerständer Stufe {0}	Mât des étendards Nv {0}	Tiang Panji Lv.{0}
+보유 깃발	Owned Flags	所持している旗	拥有的旗帜	擁有的旗幟	Estandartes obtenidos	Estandartes obtidos	Vorhandene Banner	Étendards possédés	Panji Dimiliki
+{0}번	No. {0}	{0}番	{0}号	{0}號	N.º {0}	N.º {0}	Nr. {0}	N° {0}	No. {0}
+길드 이름	Guild Name	ギルド名	公会名称	公會名稱	Nombre del gremio	Nome da guilda	Gildenname	Nom de la guilde	Nama Guild
+창단	Found	創設	创建	創建	Fundar	Fundar	Gründen	Fonder	Dirikan
+이전	Back	戻る	上一步	上一步	Atrás	Voltar	Zurück	Retour	Kembali
+용병 선택	Choose Mercenaries	傭兵選択	选择佣兵	選擇傭兵	Elegir mercenarios	Escolher mercenários	Söldner wählen	Choisir les mercenaires	Pilih Tentara Bayaran
+교체	Swap	交換	更换	更換	Cambiar	Trocar	Tauschen	Échanger	Tukar
+결정	Confirm	決定	确定	確定	Confirmar	Confirmar	Bestätigen	Confirmer	Tetapkan
+용병 명부	Roster	傭兵名簿	佣兵名册	傭兵名冊	Plantilla	Elenco	Söldnerliste	Effectif	Daftar Anggota
+용병 고용	Hire	傭兵雇用	招募佣兵	招募傭兵	Contratar	Contratar	Anwerben	Recruter	Rekrut
+길드 관리	Guild	ギルド管理	公会管理	公會管理	Gremio	Guilda	Gilde	Guilde	Kelola Guild
+{0}/{1} · {2}층	{0}/{1} · Floor {2}	{0}/{1} · {2}階	{0}/{1} · 第{2}层	{0}/{1} · 第{2}層	{0}/{1} · Piso {2}	{0}/{1} · Andar {2}	{0}/{1} · Ebene {2}	{0}/{1} · Étage {2}	{0}/{1} · Lantai {2}
+{0}층 · {1}	Floor {0} · {1}	{0}階 · {1}	第{0}层 · {1}	第{0}層 · {1}	Piso {0} · {1}	Andar {0} · {1}	Ebene {0} · {1}	Étage {0} · {1}	Lantai {0} · {1}
+{0}/{1}   ·   전투력 {2}   ·   {3}	{0}/{1}   ·   Power {2}   ·   {3}	{0}/{1}   ·   戦闘力 {2}   ·   {3}	{0}/{1}   ·   战斗力 {2}   ·   {3}	{0}/{1}   ·   戰鬥力 {2}   ·   {3}	{0}/{1}   ·   Poder {2}   ·   {3}	{0}/{1}   ·   Poder {2}   ·   {3}	{0}/{1}   ·   Kampfkraft {2}   ·   {3}	{0}/{1}   ·   Puissance {2}   ·   {3}	{0}/{1}   ·   Kekuatan {2}   ·   {3}
+{0}에서 빼기	Remove from {0}	{0}から外す	从{0}移除	從{0}移除	Quitar de {0}	Remover de {0}	Aus {0} entfernen	Retirer de {0}	Keluarkan dari {0}
+{0} 인원 초과	{0} is full	{0}の人数超過	{0}人数已满	{0}人數已滿	{0} está completo	{0} está cheio	{0} ist voll	{0} est complet	{0} penuh
+{0}에 편성	Assign to {0}	{0}に編成	编入{0}	編入{0}	Asignar a {0}	Designar para {0}	{0} zuweisen	Affecter à {0}	Masukkan ke {0}
+{0}/{1}명 · 전투력 {2}	{0}/{1} · Power {2}	{0}/{1}人 · 戦闘力 {2}	{0}/{1}人 · 战斗力 {2}	{0}/{1}人 · 戰鬥力 {2}	{0}/{1} · Poder {2}	{0}/{1} · Poder {2}	{0}/{1} · Kampfkraft {2}	{0}/{1} · Puissance {2}	{0}/{1} orang · Kekuatan {2}
+미건설	Not built	未建設	未建造	未建造	Sin construir	Não construído	Nicht gebaut	Non construit	Belum dibangun
+현재	Current	現在	当前	目前	Actual	Atual	Aktuell	Actuel	Saat ini
+다음	Next	次	下一级	下一級	Siguiente	Próximo	Nächste	Suivant	Berikutnya
+배우기	Learn	習得	学习	學習	Aprender	Aprender	Lernen	Apprendre	Pelajari
+원정 중 · {0}	Away · {0}	遠征中 · {0}	远征中 · {0}	遠征中 · {0}	En expedición · {0}	Em expedição · {0}	Unterwegs · {0}	En expédition · {0}	Dalam ekspedisi · {0}
+용병단 {0}/{1}	Company {0}/{1}	傭兵団 {0}/{1}	佣兵团 {0}/{1}	傭兵團 {0}/{1}	Compañía {0}/{1}	Companhia {0}/{1}	Söldnertrupp {0}/{1}	Compagnie {0}/{1}	Kelompok {0}/{1}
+레벨업 {0}	Level up {0}	レベルアップ {0}	升级 {0}	升級 {0}	Subir de nivel {0}	Subir de nível {0}	Stufenaufstieg {0}	Monter de niveau {0}	Naik level {0}
+경험치 {0}%	EXP {0}%	経験値 {0}%	经验值 {0}%	經驗值 {0}%	EXP {0}%	EXP {0}%	EP {0}%	EXP {0}%	EXP {0}%
+<b>고용 후보</b>  <color=#{0}>{1}</color>	<b>Candidates</b>  <color=#{0}>{1}</color>	<b>雇用候補</b>  <color=#{0}>{1}</color>	<b>招募候选</b>  <color=#{0}>{1}</color>	<b>招募候選</b>  <color=#{0}>{1}</color>	<b>Candidatos</b>  <color=#{0}>{1}</color>	<b>Candidatos</b>  <color=#{0}>{1}</color>	<b>Kandidaten</b>  <color=#{0}>{1}</color>	<b>Candidats</b>  <color=#{0}>{1}</color>	<b>Kandidat</b>  <color=#{0}>{1}</color>
+최고 능력	Best stat	最高能力	最高能力	最高能力	Mejor atributo	Melhor atributo	Bester Wert	Meilleure stat	Stat tertinggi
+새 직업	New job	新しい職業	新职业	新職業	Nueva clase	Nova classe	Neue Klasse	Nouvelle classe	Kelas baru
+미편성	Unassigned	未編成	未编入	未編入	Sin asignar	Sem grupo	Nicht zugewiesen	Non affecté	Belum masuk party
+정말 고용하시겠습니까?\n<size=24>{0} · {1} 금화</size>	Really hire?\n<size=24>{0} · {1} gold</size>	本当に雇用しますか？\n<size=24>{0} · {1} 金貨</size>	确定要招募吗？\n<size=24>{0} · {1} 金币</size>	確定要招募嗎？\n<size=24>{0} · {1} 金幣</size>	¿Seguro que quieres contratar?\n<size=24>{0} · {1} de oro</size>	Tem certeza de que quer contratar?\n<size=24>{0} · {1} de ouro</size>	Wirklich anwerben?\n<size=24>{0} · {1} Gold</size>	Vraiment recruter ?\n<size=24>{0} · {1} or</size>	Yakin ingin merekrut?\n<size=24>{0} · {1} emas</size>
+고용할 수 없습니다	Can't hire	雇用できません	无法招募	無法招募	No se puede contratar	Não é possível contratar	Anwerben nicht möglich	Recrutement impossible	Tidak bisa merekrut
+<b>고용</b>	<b>Hire</b>	<b>雇用</b>	<b>招募</b>	<b>招募</b>	<b>Contratar</b>	<b>Contratar</b>	<b>Anwerben</b>	<b>Recruter</b>	<b>Rekrut</b>
+정원 초과	Roster full	定員超過	人数已满	人數已滿	Plantilla completa	Elenco cheio	Liste voll	Effectif complet	Penuh
+세부 스탯	Detailed Stats	詳細ステータス	详细属性	詳細屬性	Atributos detallados	Atributos detalhados	Detailwerte	Stats détaillées	Stat Rinci
+주요 스탯	Main Stats	主要ステータス	主要属性	主要屬性	Atributos principales	Atributos principais	Hauptwerte	Stats principales	Stat Utama
+장비 {0}	Gear {0}	装備 {0}	装备 {0}	裝備 {0}	Equipo {0}	Equipamento {0}	Ausrüstung {0}	Équipement {0}	Perlengkapan {0}
+{0}일차	Day {0}	{0}日目	第{0}天	第{0}天	Día {0}	Dia {0}	Tag {0}	Jour {0}	Hari {0}
+{0} · {1}일차	{0} · Day {1}	{0} · {1}日目	{0} · 第{1}天	{0} · 第{1}天	{0} · Día {1}	{0} · Dia {1}	{0} · Tag {1}	{0} · Jour {1}	{0} · Hari {1}
+달성	Achieved	達成	已达成	已達成	Conseguido	Conquistado	Erreicht	Accompli	Tercapai
+{0} · {1} · {2}일차	{0} · {1} · Day {2}	{0} · {1} · {2}日目	{0} · {1} · 第{2}天	{0} · {1} · 第{2}天	{0} · {1} · Día {2}	{0} · {1} · Dia {2}	{0} · {1} · Tag {2}	{0} · {1} · Jour {2}	{0} · {1} · Hari {2}
+{0} · {1} · {2}일차 ({3})	{0} · {1} · Day {2} ({3})	{0} · {1} · {2}日目（{3}）	{0} · {1} · 第{2}天（{3}）	{0} · {1} · 第{2}天（{3}）	{0} · {1} · Día {2} ({3})	{0} · {1} · Dia {2} ({3})	{0} · {1} · Tag {2} ({3})	{0} · {1} · Jour {2} ({3})	{0} · {1} · Hari {2} ({3})
+ · {0}층	 · Floor {0}	 · {0}階	 · 第{0}层	 · 第{0}層	 · Piso {0}	 · Andar {0}	 · Ebene {0}	 · Étage {0}	 · Lantai {0}
+{0}층 원정	Floor {0} expedition	{0}階遠征	第{0}层远征	第{0}層遠征	Expedición al piso {0}	Expedição ao andar {0}	Expedition Ebene {0}	Expédition étage {0}	Ekspedisi lantai {0}

@@ -5,20 +5,40 @@ namespace SoulMercenaries
 {
     public sealed partial class SoulDungeonSession
     {
-        // 기여도: a boss whose patterns carry a Worth does not go through its list in order. Each time it is free to
-        // start one, it weighs every pattern against every mercenary it could aim at, by where the party stands now:
-        //   Worth × (share of the party its actual areas would catch + its Favor, 0–1) + ChoiceIdle × patterns since it was
-        //   last used (a finishing blow: + twice each mercenary on the ground it would catch),
-        //   halved for the last two used; the very last one is never repeated.
+        // No boss goes through its list in order (user 2026-12-10: "행동에 따른 기여도와 아군 병사의 거리 같은걸 참고해서").
+        // Each time it is free to start one, it weighs every pattern against every mercenary it could aim at, by where
+        // the party stands now and by what each one has done to it:
+        //   Worth × (share of the party its actual areas would catch + its Favor, 0–1
+        //            + ChoiceContribution × the aimed one's share of its 위협도 — damage dealt, heals and blows kept off, 0–1)
+        //   + ChoiceIdle × g × (1 + g / kinds), g = patterns since it was last used — the longer unused, the faster it rises
+        //   (a finishing blow: + twice each mercenary on the ground it would catch), halved for the last two used; the very
+        //   last one is never repeated.
+        // No pattern is left out (user 2026-12-10): one not used for its MaxGap — by default as many patterns as the list
+        // has kinds — comes first as soon as it can catch someone; a Worth of 0 still weighs ChoiceMinWorth.
+        // A list with no Worth at all weighs every pattern 1; a pattern with no Favor is judged by its reach (close
+        // or far, ChoiceShortReach / ChoiceFar) against where the party stands.
         // The list's first pattern still opens when it can reach (the fight, and again at 광폭화), a pattern with a MaxGap comes at the
         // latest after that many others, and a pattern that would catch nobody is not cast — the boss closes in instead.
         public const float ChoiceClose = 4.5f, ChoiceFar = 7f, ChoiceSpread = 6f, ChoiceIdle = .25f, ChoiceRecent = .5f, ChoiceJitter = .05f;
+        public const float ChoiceContribution = .6f, ChoiceShortReach = 3.5f, ChoiceMinWorth = .3f;
+
+        // How many patterns may pass before this one must come.
+        static int MaxGap(SoulTelegraphData[] list, SoulTelegraphData pattern) => pattern.MaxGap > 0 ? pattern.MaxGap : Mathf.Max(1, Distinct(list));
         const int ChoiceMemory = 16;
 
-        static bool Chooses(SoulTelegraphData[] list)
+        // Whether the list carries Worths of its own (else every pattern weighs 1).
+        static bool Weighted(SoulTelegraphData[] list)
         {
             foreach (var pattern in list) if (pattern != null && pattern.Worth > 0) return true;
             return false;
+        }
+
+        // The aimed one's share of the boss's 위협도 (0–1: the top contributor 1).
+        static float Contribution(SoulMonster caster, SoulCombatant hero)
+        {
+            float top = 0;
+            foreach (var pair in caster.Hate) top = Mathf.Max(top, pair.Value);
+            return top > 0 && caster.Hate.TryGetValue(hero, out float earned) ? earned / top : 0;
         }
 
         // turn: patterns started since the fight (or 광폭화) began. Null: nothing worth casting now.
@@ -32,8 +52,8 @@ namespace SoulMercenaries
             SoulTelegraphData overdue = null; SoulCombatant overdueTarget = null; int most = 0;
             foreach (var pattern in list)
             {
-                if (pattern == null || pattern.MaxGap <= 0) continue;
-                int late = Gap(caster, pattern) - pattern.MaxGap;
+                if (pattern == null) continue;
+                int late = Gap(caster, pattern) - MaxGap(list, pattern);
                 var aim = target;
                 if (late > most && Aimed(caster, pattern, ref aim)) { overdue = pattern; overdueTarget = aim; most = late; }
             }
@@ -42,21 +62,26 @@ namespace SoulMercenaries
             SoulCombatant bestTarget = null;
             float bestScore = 0, totalScore = 0;
             var last = history.Count > 0 ? history[history.Count - 1] : null;
+            bool weighted = Weighted(list);
+            int kinds = Mathf.Max(1, Distinct(list));
             int alive = 0;
             foreach (var hero in Shared.Heroes) if (hero.Alive) alive++;
             foreach (var pattern in list)
             {
-                if (pattern == null || pattern.Worth <= 0 || pattern == last && Distinct(list) > 1) continue;
+                if (pattern == null || pattern == last && kinds > 1) continue;
+                float worth = weighted ? Mathf.Max(ChoiceMinWorth, pattern.Worth) : 1;
                 bool recent = history.Count > 1 && history[history.Count - 2] == pattern;
-                // waiting raises it without bound: a pattern that can catch someone always comes in the end
-                float favor = Favor(caster, pattern), idle = ChoiceIdle * Gap(caster, pattern);
+                // waiting raises it faster and faster (and past its MaxGap it comes first, above): none is left out
+                int gap = Mathf.Min(Gap(caster, pattern), 4 * kinds); // (never used: counts as long unused, not without bound)
+                float favor = Favor(caster, pattern), idle = ChoiceIdle * gap * (1 + (float)gap / kinds);
                 foreach (var hero in Shared.Heroes)
                 {
                     if (!InReach(caster, hero, pattern)) continue;
                     int caught = Catch(caster, hero, pattern);
                     if (caught == 0) continue;
                     // on one scale: the share of the party it would catch, and how well the situation suits it (each 0–1)
-                    float score = pattern.Worth * ((float)caught / Mathf.Max(1, alive) + (pattern.Favor == SoulPatternFavor.Downed ? 2 * caughtDown : favor)) + idle;
+                    float score = worth * ((float)caught / Mathf.Max(1, alive) + (pattern.Favor == SoulPatternFavor.Downed ? 2 * caughtDown : favor)
+                        + ChoiceContribution * Contribution(caster, hero)) + idle;
                     if (recent) score *= ChoiceRecent;
                     score += (float)random.NextDouble() * ChoiceJitter;
                     if (PracticeRandomBossPatterns)
@@ -113,7 +138,11 @@ namespace SoulMercenaries
             int count = 0, alive = 0;
             foreach (var hero in Shared.Heroes) if (hero.Alive) alive++;
             if (alive == 0) return 0;
-            switch (pattern.Favor)
+            var favor = pattern.Favor;
+            // no Favor of its own: its reach says what it is for — a short one for those hugging it, a long one for those away
+            if (favor == SoulPatternFavor.None)
+                favor = pattern.TriggerRange <= ChoiceShortReach ? SoulPatternFavor.Close : pattern.TriggerRange >= ChoiceFar ? SoulPatternFavor.Far : SoulPatternFavor.None;
+            switch (favor)
             {
                 case SoulPatternFavor.Close:
                     foreach (var hero in Shared.Heroes)

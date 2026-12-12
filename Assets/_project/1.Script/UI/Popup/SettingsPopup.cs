@@ -116,12 +116,19 @@ public sealed class SettingsPopup : PopupBase
 
     void BuildGame()
     {
-        Section("난이도");
-        Slide("보스 속도", BattleSettingsData.MinBossTempo, BattleSettingsData.MaxBossTempo, .1f,
-            () => BattleSettingsData.BossTempo, value => BattleSettingsData.Change(s => s.SetBossTempo(value)), Percent);
         Section("확인 창");
         Act("다시 묻지 않기로 한 확인 창", "다시 묻기", () => Settings != null && Settings.SkipsAnyConfirm,
             () => BattleSettingsData.Change(s => s.ResetSkipConfirm()));
+        // Every tour unseen again: 새 게임 asks about the tutorial again, building tours play on their next first open.
+        // In a running company the manager marks the tours it has already passed as seen (by the company's state).
+        Section("튜토리얼");
+        Act("튜토리얼 기록", "초기화", () => TutorialSeen,
+            () => ConfirmPopup.AskAlways("튜토리얼과 건물 안내를 처음부터 다시 봅니다.\n초기화하시겠습니까?", () =>
+            {
+                Tutorial.ResetAll();
+                UserDataManager.Instance.RequestSave();
+                Refresh();
+            }));
         if (SoulCampaign.Current == null) return; // (the title: nothing to wipe yet)
         Section("용병단");
         Act("저장된 용병단 삭제", "새로 시작", () => SoulCampaign.Current != null,
@@ -231,6 +238,19 @@ public sealed class SettingsPopup : PopupBase
         : $"https://funfungamesstudio.com/en/{page}.html";
 
     static BattleSettingsData Settings => UserDataManager.Instance != null ? UserDataManager.Instance.Get<BattleSettingsData>() : null;
+    static TutorialData Tutorial => UserDataManager.Instance != null ? UserDataManager.Instance.Get<TutorialData>() : null;
+
+    static bool TutorialSeen
+    {
+        get
+        {
+            var tutorial = Tutorial;
+            if (tutorial == null) return false;
+            foreach (TutorialId id in Enum.GetValues(typeof(TutorialId)))
+                if (tutorial.IsCompleted(id)) return true;
+            return false;
+        }
+    }
     static string Percent(float value) => $"{Mathf.RoundToInt(value * 100f)}%";
 
     // ── rows ─────────────────────────────────────────────────

@@ -1,0 +1,572 @@
+번역 수정 내역 — 2026-12-09 (한국 시간)
+
+수정 범위
+- 원문 22개, 언어별 번역 134개 수정.
+- 번역 원본 TSV 15개와 게임용 LocalizationTable.txt에 반영.
+- 게임용 번역표 5476개 항목의 키·한국어 원문·순서 유지.
+- 기존 번역 빌더로 번역표 재생성. 일반 문구 4942/4942, 이름 344/344, 미사용 번역 0개.
+- 자리표시자·서식 태그·열 수·한글 잔존 여부 검사 통과. 효과 설명의 수치 유지.
+- 기존 이름의 영어 대체 표기용 빈 칸과 의도적인 연결 문구 공백 유지.
+- 게임 플레이와 각 언어의 실제 화면 줄바꿈·잘림은 확인하지 않음.
+- 이번 기록은 이 요청에서 바꾼 문구만 포함하며, 기존 다른 작업의 변경분은 포함하지 않음.
+
+수정 항목 요약
+1. 역순 조종 — 조종(弔鐘)을 인형 조작으로 오역. 종소리 공격의 진행 순서가 반대인 기술로 바로잡음.
+2. 광날 단검 — 광(廣)을 빛(光)으로 오역. 넓은 칼날의 단검으로 수정.
+3. 광검 — 광(廣)을 빛(光)으로 오역. 넓은 칼날의 검으로 수정.
+4. 돌격 창 — 기관단총을 뜻하는 冲锋枪/衝鋒槍을 창으로 돌진하는 기술명으로 수정.
+5. 가장 많이 버틴 원정 — 시간 기록으로 오역된 항목을 한 원정에서 받은 피해량 기록으로 수정.
+6. 쓰러짐 방지 (층당 1회) — 낙상·넘어짐 방지와 혼동되는 표현을 치명적 피해를 버티는 효과로 수정.
+7. 맞붙기 — 잡기·씨름을 뜻하는 번역을 적에게 붙어서 계속 공격하는 교전 방식으로 수정.
+8. 4칸 안의 동료 HP 재생이 3 오르고, MP를 쓰는 스킬의 효과가 15% 오르며, 동료에게 거는 강화의 지속 시간이 30% 늘어납니다. — 검은 정원: 주변 아군은 HP 재생, 보유자는 마법 효과·자신이 거는 강화 지속시간 보너스를 받도록 대상 구분.
+9. 4칸 안의 동료 HP 재생이 3 오르고, 부상이 20% 느리게 쌓입니다. — 생명의 노래: 부상 누적 감소는 주변 아군에게 부여하는 효과가 아니라 보유자 자신의 효과임을 명시.
+10. 4칸 안의 동료 HP 재생이 2 오르고 공포 내성이 30% 오릅니다. — 등불: 공포 내성은 주변 아군이 아니라 보유자 자신의 효과임을 명시.
+11. 4칸 안의 동료 HP 재생이 1.5 오르고 준 피해의 5%를 흡혈합니다. — 전투 기도: 흡혈 효과의 주체와 HP 회복 대상을 보유자로 명시.
+12. 4칸 안의 동료 HP 재생이 2 오르고 동료에게 거는 강화의 지속 시간이 20% 늘어납니다. — 정령의 숨결: 모든 아군 강화의 지속시간이 아니라 보유자가 거는 강화의 지속시간임을 명시.
+13. 4칸 안의 동료(자신 포함) HP 재생이 2 오르고, 거는 버프가 25% 오래갑니다. — 축복의 손길: 버프 지속시간 보너스의 주체를 보유자로 명시.
+14. 명궁 — 인물 칭호가 활(名弓) 자체를 뜻하지 않도록 명사수(名射手)로 수정.
+15. 냉기 내성 — 행동을 멈추는 빙결(冰冻)과 속도를 늦추는 냉기(寒气) 상태이상을 구분.
+16. 냉기  {0}% — 냉기 상태 표시를 빙결 표시와 구분.
+17. 성당 — 같은 건물이 화면에 따라 Cathedral/Church 등 다른 이름으로 표시되지 않도록 기존 용어집의 성당 번역으로 통일.
+18. 몰입 — 같은 시스템의 일반 문구(Immersion 등)를 기존 강조·상세 문구(Focus 등)와 통일.
+19. 불사의 분노 {0}초 — 시간이 붙은 상태 표시와 능력치 목록의 효과 이름을 통일.
+20. 탐험 일지 — 창 제목과 용어집에서 사용하는 Exploration Log로 통일.
+21. 1당 {0} 확률로 냉기를 걸어 {1}초 동안 행동과 이동이 느려집니다. — 냉기를 빙결로 잘못 옮긴 속성 설명도 상태 이름과 함께 수정.
+22. 냉기 확률 {0} · {1}초 — 냉기 발동 확률을 빙결 발동 확률과 구분.
+
+
+언어별 수정 전·후 상세
+
+1. 역순 조종
+원본 위치: Tools/localization/translations/batch_040.tsv:33
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:4395
+이유: 조종(弔鐘)을 인형 조작으로 오역. 종소리 공격의 진행 순서가 반대인 기술로 바로잡음.
+확인 근거: Assets/_project/1.Script/Editor/SoulMercenariesOssuary.cs:107-115
+  [영어]
+  전: Reverse Puppetry
+  후: Reversed Death Knell
+  [일본어]
+  전: 逆順操り
+  후: 逆順の弔鐘
+  [중국어 간체]
+  전: 逆序操纵
+  후: 逆序丧钟
+  [중국어 번체]
+  전: 逆序操縱
+  후: 逆序喪鐘
+  [스페인어(중남미)]
+  전: Marioneta inversa
+  후: Toque de difuntos invertido
+  [포르투갈어(브라질)]
+  전: Marionete reversa
+  후: Dobre fúnebre invertido
+  [독일어]
+  전: Umgekehrtes Puppenspiel
+  후: Umgekehrtes Totengeläut
+  [프랑스어]
+  전: Marionnette inversée
+  후: Glas inversé
+  [인도네시아어]
+  전: Kendali Terbalik
+  후: Dentang Kematian Terbalik
+
+2. 광날 단검
+원본 위치: Tools/localization/translations/batch_003.tsv:88
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:479
+이유: 광(廣)을 빛(光)으로 오역. 넓은 칼날의 단검으로 수정.
+확인 근거: Assets/_project/1.Script/InGame/SoulMercenaries/SoulGear.cs:16 (WideDagger)
+  [영어]
+  전: Gleamblade Dagger
+  후: Broad-bladed Dagger
+  [일본어]
+  전: 光刃の短剣
+  후: 幅広の短剣
+  [중국어 간체]
+  전: 光刃短剑
+  후: 宽刃匕首
+  [중국어 번체]
+  전: 光刃短劍
+  후: 寬刃匕首
+  [스페인어(중남미)]
+  전: Daga de hoja brillante
+  후: Daga de hoja ancha
+  [포르투갈어(브라질)]
+  전: Adaga de lâmina reluzente
+  후: Adaga de lâmina larga
+  [독일어]
+  전: Glanzklingendolch
+  후: Breitklingendolch
+  [프랑스어]
+  전: Dague à lame luisante
+  후: Dague à lame large
+  [인도네시아어]
+  전: Belati Bilah Kilau
+  후: Belati Berbilah Lebar
+
+3. 광검
+원본 위치: Tools/localization/translations/batch_003.tsv:100
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:487
+이유: 광(廣)을 빛(光)으로 오역. 넓은 칼날의 검으로 수정.
+확인 근거: Assets/_project/1.Script/InGame/SoulMercenaries/SoulGear.cs:18 (BlackBroadsword)
+  [영어]
+  전: Radiant Sword
+  후: Broadsword
+  [일본어]
+  전: 光剣
+  후: 幅広の大剣
+  [중국어 간체]
+  전: 光剑
+  후: 阔刃大剑
+  [중국어 번체]
+  전: 光劍
+  후: 闊刃大劍
+  [스페인어(중남미)]
+  전: Espada radiante
+  후: Espada de hoja ancha
+  [포르투갈어(브라질)]
+  전: Espada radiante
+  후: Espada de lâmina larga
+  [독일어]
+  전: Strahlenschwert
+  후: Breitschwert
+  [프랑스어]
+  전: Épée radieuse
+  후: Épée à lame large
+  [인도네시아어]
+  전: Pedang Bercahaya
+  후: Pedang Berbilah Lebar
+
+4. 돌격 창
+원본 위치: Tools/localization/translations/batch_036.tsv:62
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:3945
+이유: 기관단총을 뜻하는 冲锋枪/衝鋒槍을 창으로 돌진하는 기술명으로 수정.
+확인 근거: Assets/_project/1.Script/Editor/SoulMercenariesWeaponJobs.cs:60-63
+  [중국어 간체]
+  전: 冲锋枪
+  후: 长枪冲锋
+  [중국어 번체]
+  전: 衝鋒槍
+  후: 長槍衝鋒
+
+5. 가장 많이 버틴 원정
+원본 위치: Tools/localization/translations/batch_005.tsv:98
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:828
+이유: 시간 기록으로 오역된 항목을 한 원정에서 받은 피해량 기록으로 수정.
+확인 근거: Assets/_project/1.Script/InGame/SoulMercenaries/SoulHall.cs:333 (member.Meter.Taken)
+  [영어]
+  전: Longest Expedition
+  후: Most Damage Taken in One Expedition
+  [일본어]
+  전: 最も長く耐えた遠征
+  후: 1回の遠征での最多被ダメージ
+  [중국어 간체]
+  전: 坚持最久的远征
+  후: 单次远征最高承受伤害
+  [중국어 번체]
+  전: 堅持最久的遠征
+  후: 單次遠征最高承受傷害
+  [스페인어(중남미)]
+  전: Expedición más larga
+  후: Mayor daño recibido en una expedición
+  [포르투갈어(브라질)]
+  전: Expedição mais longa
+  후: Maior dano recebido em uma expedição
+  [독일어]
+  전: Längste Expedition
+  후: Höchster erlittener Schaden in einer Expedition
+  [프랑스어]
+  전: Expédition la plus longue
+  후: Maximum de dégâts subis en une expédition
+  [인도네시아어]
+  전: Ekspedisi Terlama
+  후: Kerusakan Terbanyak yang Diterima dalam Satu Ekspedisi
+
+6. 쓰러짐 방지 (층당 1회)
+원본 위치: Tools/localization/translations/batch_010.tsv:28
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:1424
+이유: 낙상·넘어짐 방지와 혼동되는 표현을 치명적 피해를 버티는 효과로 수정.
+확인 근거: Assets/_project/1.Script/InGame/SoulMercenaries/SoulCombat.cs:767-771 (DeathDefy, Hp = 1)
+  [영어]
+  전: Fall Prevention (once per floor)
+  후: Survive a lethal hit (once per floor)
+  [일본어]
+  전: 倒れ防止（階ごとに1回）
+  후: 致命傷に耐える（1階につき1回）
+  [중국어 간체]
+  전: 防止倒下（每层1次）
+  후: 承受致命伤害不倒下（每层1次）
+  [중국어 번체]
+  전: 防止倒下（每層1次）
+  후: 承受致命傷害不倒下（每層1次）
+  [스페인어(중남미)]
+  전: Evitar caída (una vez por piso)
+  후: Sobrevive a un golpe mortal (una vez por piso)
+  [포르투갈어(브라질)]
+  전: Evitar queda (uma vez por andar)
+  후: Sobrevive a um golpe fatal (uma vez por andar)
+  [독일어]
+  전: Fallschutz (einmal pro Ebene)
+  후: Überlebt einen tödlichen Treffer (einmal pro Ebene)
+  [프랑스어]
+  전: Anti-chute (une fois par étage)
+  후: Survit à un coup fatal (une fois par étage)
+  [인도네시아어]
+  전: Cegah Tumbang (sekali per lantai)
+  후: Bertahan dari serangan mematikan (sekali per lantai)
+
+7. 맞붙기
+원본 위치: Tools/localization/translations/batch_011.tsv:7
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:1519
+이유: 잡기·씨름을 뜻하는 번역을 적에게 붙어서 계속 공격하는 교전 방식으로 수정.
+확인 근거: Assets/_project/1.Script/InGame/SoulMercenaries/SoulTemper.cs:16
+  [영어]
+  전: Grapple
+  후: Stand and Fight
+  [일본어]
+  전: 組み合い
+  후: 張り付いて攻撃
+  [인도네시아어]
+  전: Bergulat
+  후: Bertahan dan Menyerang
+
+8. 4칸 안의 동료 HP 재생이 3 오르고, MP를 쓰는 스킬의 효과가 15% 오르며, 동료에게 거는 강화의 지속 시간이 30% 늘어납니다.
+원본 위치: Tools/localization/translations/batch_027.tsv:8
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:3427
+이유: 검은 정원: 주변 아군은 HP 재생, 보유자는 마법 효과·자신이 거는 강화 지속시간 보너스를 받도록 대상 구분.
+확인 근거: Assets/_project/1.Script/Editor/SoulMercenariesRosterExpansion.cs:535-536
+  [영어]
+  전: Allies within 4 tiles get HP regen +3, MP skill effects +15%, and buffs on allies last 30% longer.
+  후: Allies within 4 tiles: HP regen +3. Self: MP skill effects +15%; buffs you apply to allies last 30% longer.
+  [일본어]
+  전: 4マス以内の仲間のHP再生が3上がり、MPを使うスキルの効果が15%上がり、仲間にかける強化の持続時間が30%延びます。
+  후: 4マス以内の仲間のHP再生+3。自身のMPを使うスキルの効果+15%、自身が仲間にかける強化の持続時間+30%。
+  [중국어 간체]
+  전: 4格内同伴的HP再生提升3，消耗MP的技能效果提升15%，对同伴施加的增益持续时间延长30%。
+  후: 4格内同伴的HP再生+3。自身消耗MP的技能效果+15%，自身对同伴施加的增益持续时间+30%。
+  [중국어 번체]
+  전: 4格內同伴的HP再生提升3，消耗MP的技能效果提升15%，對同伴施加的增益持續時間延長30%。
+  후: 4格內同伴的HP再生+3。自身消耗MP的技能效果+15%，自身對同伴施加的增益持續時間+30%。
+  [스페인어(중남미)]
+  전: Los aliados a 4 casillas ganan +3 de regeneración de PV, efecto de habilidades con PM +15% y las mejoras en aliados duran un 30% más.
+  후: Aliados a 4 casillas o menos: regeneración de PV +3. Tus habilidades con PM tienen un 15% más de efecto y las mejoras que aplicas a aliados duran un 30% más.
+  [포르투갈어(브라질)]
+  전: Aliados a até 4 casas ganham +3 de regeneração de PV, efeito de habilidades com PM +15% e bônus em aliados duram 30% mais.
+  후: Aliados em até 4 casas: regeneração de PV +3. Suas habilidades que usam PM têm efeito +15%, e os bônus que você aplica a aliados duram 30% mais.
+  [독일어]
+  전: Verbündete in 4 Feldern erhalten LP-Regeneration +3, Wirkung von MP-Fertigkeiten +15%, Stärkungen auf Verbündeten halten 30% länger.
+  후: Verbündete im Umkreis von 4 Feldern: LP-Regeneration +3. Eigene MP-Fertigkeiten wirken 15% stärker und eigene Stärkungen auf Verbündeten halten 30% länger.
+  [프랑스어]
+  전: Les alliés à 4 cases gagnent +3 de régénération de PV, effets des compétences à PM +15 %, et bonus sur les alliés +30 % de durée.
+  후: Les alliés à 4 cases ou moins gagnent +3 de régénération de PV. Vos compétences à PM ont +15 % d’effet et vos bonus appliqués aux alliés durent 30 % plus longtemps.
+  [인도네시아어]
+  전: Sekutu dalam 4 petak regen HP +3, efek skill MP +15%, dan buff pada sekutu bertahan 30% lebih lama.
+  후: Sekutu dalam 4 petak: regen HP +3. Diri sendiri: efek skill MP +15%; buff yang diberikan pada sekutu bertahan 30% lebih lama.
+
+9. 4칸 안의 동료 HP 재생이 3 오르고, 부상이 20% 느리게 쌓입니다.
+원본 위치: Tools/localization/translations/batch_026.tsv:97
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:3396
+이유: 생명의 노래: 부상 누적 감소는 주변 아군에게 부여하는 효과가 아니라 보유자 자신의 효과임을 명시.
+확인 근거: Assets/_project/1.Script/Editor/SoulMercenariesContentCreator.cs:2838
+  [영어]
+  전: Allies within 4 tiles get HP regen +3, and injuries build up 20% slower.
+  후: Allies within 4 tiles: HP regen +3. Self: injuries build up 20% slower.
+  [일본어]
+  전: 4マス以内の仲間のHP再生が3上がり、負傷が20%遅くたまります。
+  후: 4マス以内の仲間のHP再生+3。自身の負傷の蓄積速度-20%。
+  [중국어 간체]
+  전: 4格内同伴的HP再生提升3，负伤累积减慢20%。
+  후: 4格内同伴的HP再生+3。自身负伤累积速度-20%。
+  [중국어 번체]
+  전: 4格內同伴的HP再生提升3，負傷累積減慢20%。
+  후: 4格內同伴的HP再生+3。自身負傷累積速度-20%。
+  [스페인어(중남미)]
+  전: Los aliados a 4 casillas ganan +3 de regeneración de PV y las heridas se acumulan un 20% más despacio.
+  후: Aliados a 4 casillas o menos: regeneración de PV +3. Tus heridas se acumulan un 20% más despacio.
+  [포르투갈어(브라질)]
+  전: Aliados a até 4 casas ganham +3 de regeneração de PV e ferimentos acumulam 20% mais devagar.
+  후: Aliados em até 4 casas: regeneração de PV +3. Seus ferimentos se acumulam 20% mais devagar.
+  [독일어]
+  전: Verbündete in 4 Feldern erhalten LP-Regeneration +3, Verletzungen bauen sich 20% langsamer auf.
+  후: Verbündete im Umkreis von 4 Feldern: LP-Regeneration +3. Eigene Verletzungen sammeln sich 20% langsamer an.
+  [프랑스어]
+  전: Les alliés à 4 cases gagnent +3 de régénération de PV et les blessures s'accumulent 20% plus lentement.
+  후: Les alliés à 4 cases ou moins gagnent +3 de régénération de PV. Vos blessures s’accumulent 20 % plus lentement.
+  [인도네시아어]
+  전: Sekutu dalam 4 petak regen HP +3, dan cedera menumpuk 20% lebih lambat.
+  후: Sekutu dalam 4 petak: regen HP +3. Cedera diri sendiri menumpuk 20% lebih lambat.
+
+10. 4칸 안의 동료 HP 재생이 2 오르고 공포 내성이 30% 오릅니다.
+원본 위치: Tools/localization/translations/batch_029.tsv:47
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:3706
+이유: 등불: 공포 내성은 주변 아군이 아니라 보유자 자신의 효과임을 명시.
+확인 근거: Assets/_project/1.Script/Editor/SoulMercenariesRosterExpansion.cs:329
+  [영어]
+  전: Allies within 4 tiles get HP regen +2, and fear tolerance +30%.
+  후: Allies within 4 tiles: HP regen +2. Self: Fear Tolerance +30%.
+  [일본어]
+  전: 4マス以内の仲間のHP再生が2上がり、恐怖耐性が30%上がります。
+  후: 4マス以内の仲間のHP再生+2。自身の恐怖耐性+30%。
+  [중국어 간체]
+  전: 4格内同伴的HP再生提升2，恐惧耐性提升30%。
+  후: 4格内同伴的HP再生+2。自身恐惧耐性+30%。
+  [중국어 번체]
+  전: 4格內同伴的HP再生提升2，恐懼耐性提升30%。
+  후: 4格內同伴的HP再生+2。自身恐懼耐性+30%。
+  [스페인어(중남미)]
+  전: Los aliados a 4 casillas ganan +2 de regeneración de PV y tolerancia al miedo +30%.
+  후: Aliados a 4 casillas o menos: regeneración de PV +2. Tu tolerancia al miedo +30%.
+  [포르투갈어(브라질)]
+  전: Aliados a até 4 casas ganham +2 de regeneração de PV e tolerância a medo +30%.
+  후: Aliados em até 4 casas: regeneração de PV +2. Sua tolerância ao medo +30%.
+  [독일어]
+  전: Verbündete in 4 Feldern erhalten LP-Regeneration +2, Furchttoleranz +30%.
+  후: Verbündete im Umkreis von 4 Feldern: LP-Regeneration +2. Eigene Furchttoleranz +30%.
+  [프랑스어]
+  전: Les alliés à 4 cases gagnent +2 de régénération de PV, et tolérance à la peur +30 %.
+  후: Les alliés à 4 cases ou moins gagnent +2 de régénération de PV. Votre tolérance à la peur augmente de 30 %.
+  [인도네시아어]
+  전: Sekutu dalam 4 petak regen HP +2, dan toleransi takut +30%.
+  후: Sekutu dalam 4 petak: regen HP +2. Diri sendiri: toleransi takut +30%.
+
+11. 4칸 안의 동료 HP 재생이 1.5 오르고 준 피해의 5%를 흡혈합니다.
+원본 위치: Tools/localization/translations/batch_029.tsv:30
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:3689
+이유: 전투 기도: 흡혈 효과의 주체와 HP 회복 대상을 보유자로 명시.
+확인 근거: Assets/_project/1.Script/Editor/SoulMercenariesContentCreator.cs:2820
+  [영어]
+  전: Allies within 4 tiles get HP regen +1.5, and drains 5% of damage dealt.
+  후: Allies within 4 tiles: HP regen +1.5. Self: heals HP equal to 5% of damage dealt.
+  [일본어]
+  전: 4マス以内の仲間のHP再生が1.5上がり、与えたダメージの5%を吸血します。
+  후: 4マス以内の仲間のHP再生+1.5。自身が与えたダメージの5%分、自身のHPを回復。
+  [중국어 간체]
+  전: 4格内同伴的HP再生提升1.5，吸取造成伤害的5%。
+  후: 4格内同伴的HP再生+1.5。自身恢复造成伤害5%的HP。
+  [중국어 번체]
+  전: 4格內同伴的HP再生提升1.5，吸取造成傷害的5%。
+  후: 4格內同伴的HP再生+1.5。自身恢復造成傷害5%的HP。
+  [스페인어(중남미)]
+  전: Los aliados a 4 casillas ganan +1.5 de regeneración de PV y absorbe el 5% del daño infligido.
+  후: Aliados a 4 casillas o menos: regeneración de PV +1.5. Recuperas PV equivalentes al 5% del daño que infliges.
+  [포르투갈어(브라질)]
+  전: Aliados a até 4 casas ganham +1.5 de regeneração de PV e drena 5% do dano causado.
+  후: Aliados em até 4 casas: regeneração de PV +1.5. Você recupera PV equivalentes a 5% do dano que causa.
+  [독일어]
+  전: Verbündete in 4 Feldern erhalten LP-Regeneration +1.5, entzieht 5% des Schadens.
+  후: Verbündete im Umkreis von 4 Feldern: LP-Regeneration +1.5. Selbstheilung in Höhe von 5% des selbst verursachten Schadens.
+  [프랑스어]
+  전: Les alliés à 4 cases gagnent +1.5 de régénération de PV, et draine 5 % des dégâts infligés.
+  후: Les alliés à 4 cases ou moins gagnent +1.5 de régénération de PV. Vous récupérez des PV égaux à 5 % des dégâts que vous infligez.
+  [인도네시아어]
+  전: Sekutu dalam 4 petak regen HP +1.5, dan menyerap 5% damage.
+  후: Sekutu dalam 4 petak: regen HP +1.5. Diri sendiri: pulihkan HP sebesar 5% dari damage yang diberikan.
+
+12. 4칸 안의 동료 HP 재생이 2 오르고 동료에게 거는 강화의 지속 시간이 20% 늘어납니다.
+원본 위치: Tools/localization/translations/batch_027.tsv:48
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:3467
+이유: 정령의 숨결: 모든 아군 강화의 지속시간이 아니라 보유자가 거는 강화의 지속시간임을 명시.
+확인 근거: Assets/_project/1.Script/Editor/SoulMercenariesRosterExpansion.cs:276
+  [영어]
+  전: Allies within 4 tiles get HP regen +2, and buffs on allies last 20% longer.
+  후: Allies within 4 tiles: HP regen +2. Buffs you apply to allies last 20% longer.
+  [일본어]
+  전: 4マス以内の仲間のHP再生が2上がり、仲間にかける強化の持続時間が20%延びます。
+  후: 4マス以内の仲間のHP再生+2。自身が仲間にかける強化の持続時間+20%。
+  [중국어 간체]
+  전: 4格内同伴的HP再生提升2，对同伴施加的增益持续时间延长20%。
+  후: 4格内同伴的HP再生+2。自身对同伴施加的增益持续时间+20%。
+  [중국어 번체]
+  전: 4格內同伴的HP再生提升2，對同伴施加的增益持續時間延長20%。
+  후: 4格內同伴的HP再生+2。自身對同伴施加的增益持續時間+20%。
+  [스페인어(중남미)]
+  전: Los aliados a 4 casillas ganan +2 de regeneración de PV y las mejoras en aliados duran un 20% más.
+  후: Aliados a 4 casillas o menos: regeneración de PV +2. Las mejoras que aplicas a aliados duran un 20% más.
+  [포르투갈어(브라질)]
+  전: Aliados a até 4 casas ganham +2 de regeneração de PV e bônus em aliados duram 20% mais.
+  후: Aliados em até 4 casas: regeneração de PV +2. Os bônus que você aplica a aliados duram 20% mais.
+  [독일어]
+  전: Verbündete in 4 Feldern erhalten LP-Regeneration +2, Stärkungen auf Verbündeten halten 20% länger.
+  후: Verbündete im Umkreis von 4 Feldern: LP-Regeneration +2. Eigene Stärkungen auf Verbündeten halten 20% länger.
+  [프랑스어]
+  전: Les alliés à 4 cases gagnent +2 de régénération de PV, et bonus sur les alliés +20 % de durée.
+  후: Les alliés à 4 cases ou moins gagnent +2 de régénération de PV. Vos bonus appliqués aux alliés durent 20 % plus longtemps.
+  [인도네시아어]
+  전: Sekutu dalam 4 petak regen HP +2, dan buff pada sekutu bertahan 20% lebih lama.
+  후: Sekutu dalam 4 petak: regen HP +2. Buff yang kamu berikan pada sekutu bertahan 20% lebih lama.
+
+13. 4칸 안의 동료(자신 포함) HP 재생이 2 오르고, 거는 버프가 25% 오래갑니다.
+원본 위치: Tools/localization/translations/batch_026.tsv:37
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:3336
+이유: 축복의 손길: 버프 지속시간 보너스의 주체를 보유자로 명시.
+확인 근거: Assets/_project/1.Script/Editor/SoulMercenariesContentCreator.cs (축복의 손길, RegenAura/BuffDuration)
+  [영어]
+  전: Allies within 4 tiles (self included) get HP regen +2, and its buffs last 25% longer.
+  후: Allies within 4 tiles (self included): HP regen +2. Buffs you apply last 25% longer.
+  [일본어]
+  전: 4マス以内の仲間（自分を含む）のHP再生が2上がり、かけるバフが25%長持ちします。
+  후: 4マス以内の仲間（自身を含む）のHP再生+2。自身がかけるバフの持続時間+25%。
+  [중국어 간체]
+  전: 4格内的同伴（含自身）HP再生提升2，施加的增益持续时间延长25%。
+  후: 4格内同伴（含自身）的HP再生+2。自身施加的增益持续时间+25%。
+  [중국어 번체]
+  전: 4格內的同伴（含自身）HP再生提升2，施加的增益持續時間延長25%。
+  후: 4格內同伴（含自身）的HP再生+2。自身施加的增益持續時間+25%。
+  [스페인어(중남미)]
+  전: Los aliados a 4 casillas (incluido él) ganan +2 de regeneración de PV, y sus mejoras duran un 25% más.
+  후: Aliados a 4 casillas o menos (incluido tú): regeneración de PV +2. Las mejoras que aplicas duran un 25% más.
+  [포르투갈어(브라질)]
+  전: Aliados a até 4 casas (incluindo ele) ganham +2 de regeneração de PV, e seus bônus duram 25% mais.
+  후: Aliados em até 4 casas (incluindo você): regeneração de PV +2. Os bônus que você aplica duram 25% mais.
+  [독일어]
+  전: Verbündete in 4 Feldern (inkl. selbst) erhalten LP-Regeneration +2, und seine Stärkungen halten 25% länger.
+  후: Verbündete im Umkreis von 4 Feldern (einschließlich dir selbst): LP-Regeneration +2. Eigene Stärkungen halten 25% länger.
+  [프랑스어]
+  전: Les alliés à 4 cases (lui compris) gagnent +2 de régénération de PV, et ses bonus durent 25% plus longtemps.
+  후: Les alliés à 4 cases ou moins (vous compris) gagnent +2 de régénération de PV. Les bonus que vous appliquez durent 25 % plus longtemps.
+  [인도네시아어]
+  전: Sekutu dalam 4 petak (termasuk diri) regen HP +2, dan buff yang diberikan bertahan 25% lebih lama.
+  후: Sekutu dalam 4 petak (termasuk diri sendiri): regen HP +2. Buff yang kamu berikan bertahan 25% lebih lama.
+
+14. 명궁
+원본 위치: Tools/localization/translations/batch_033.tsv:110
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:5102
+이유: 인물 칭호가 활(名弓) 자체를 뜻하지 않도록 명사수(名射手)로 수정.
+확인 근거: 번역 원문: 레이나의 칭호 및 궁술 대회 우승자 소개
+  [일본어]
+  전: 名弓
+  후: 名射手
+
+15. 냉기 내성
+원본 위치: Tools/localization/translations/batch_007.tsv:34
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:906
+이유: 행동을 멈추는 빙결(冰冻)과 속도를 늦추는 냉기(寒气) 상태이상을 구분.
+확인 근거: Assets/_project/1.Script/InGame/SoulMercenaries/SoulStatus.cs; 냉기/빙결 번역 키
+  [중국어 간체]
+  전: 冰冻耐受
+  후: 寒气耐受
+  [중국어 번체]
+  전: 冰凍耐受
+  후: 寒氣耐受
+
+16. 냉기  {0}%
+원본 위치: Tools/localization/translations/batch_015.tsv:51
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:1930
+이유: 냉기 상태 표시를 빙결 표시와 구분.
+확인 근거: 냉기/빙결 번역 키
+  [중국어 간체]
+  전: 冰冻  {0}%
+  후: 寒气  {0}%
+  [중국어 번체]
+  전: 冰凍  {0}%
+  후: 寒氣  {0}%
+
+17. 성당
+원본 위치: Tools/localization/translations/batch_040.tsv:82
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:4452
+이유: 같은 건물이 화면에 따라 Cathedral/Church 등 다른 이름으로 표시되지 않도록 기존 용어집의 성당 번역으로 통일.
+확인 근거: Tools/localization/glossary.tsv: 성당
+  [영어]
+  전: Cathedral
+  후: Church
+  [일본어]
+  전: 大聖堂
+  후: 聖堂
+  [중국어 간체]
+  전: 大教堂
+  후: 圣堂
+  [중국어 번체]
+  전: 大教堂
+  후: 聖堂
+  [스페인어(중남미)]
+  전: Catedral
+  후: Iglesia
+  [포르투갈어(브라질)]
+  전: Catedral
+  후: Igreja
+  [독일어]
+  전: Kathedrale
+  후: Kirche
+  [프랑스어]
+  전: Cathédrale
+  후: Église
+  [인도네시아어]
+  전: Katedral
+  후: Gereja
+
+18. 몰입
+원본 위치: Tools/localization/translations/extra_runtime.tsv:33
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:5348
+이유: 같은 시스템의 일반 문구(Immersion 등)를 기존 강조·상세 문구(Focus 등)와 통일.
+확인 근거: batch_012.tsv:111; batch_015.tsv:23-24
+  [영어]
+  전: Immersion
+  후: Focus
+  [중국어 간체]
+  전: 沉浸
+  후: 专注
+  [중국어 번체]
+  전: 沉浸
+  후: 專注
+  [스페인어(중남미)]
+  전: Inmersión
+  후: Concentración
+  [포르투갈어(브라질)]
+  전: Imersão
+  후: Foco
+  [독일어]
+  전: Hingabe
+  후: Fokus
+  [프랑스어]
+  전: Immersion
+  후: Concentration
+  [인도네시아어]
+  전: Fokus Penuh
+  후: Fokus
+
+19. 불사의 분노 {0}초
+원본 위치: Tools/localization/translations/batch_000.tsv:91
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:124
+이유: 시간이 붙은 상태 표시와 능력치 목록의 효과 이름을 통일.
+확인 근거: batch_010.tsv:50 (불사의 분노)
+  [영어]
+  전: Undying Fury {0}s
+  후: Undying Rage {0}s
+  [독일어]
+  전: Unsterbliche Wut {0} s
+  후: Unsterblicher Zorn {0} s
+  [프랑스어]
+  전: Fureur immortelle {0} s
+  후: Rage immortelle {0} s
+
+20. 탐험 일지
+원본 위치: Tools/localization/translations/extra_runtime.tsv:120
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:5435
+이유: 창 제목과 용어집에서 사용하는 Exploration Log로 통일.
+확인 근거: batch_013.tsv:27; Tools/localization/glossary.tsv: 탐험 일지
+  [영어]
+  전: Exploration Journal
+  후: Exploration Log
+
+21. 1당 {0} 확률로 냉기를 걸어 {1}초 동안 행동과 이동이 느려집니다.
+원본 위치: Tools/localization/translations/batch_014.tsv:84
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:1843
+이유: 냉기를 빙결로 잘못 옮긴 속성 설명도 상태 이름과 함께 수정.
+확인 근거: 냉기 확률 및 상태 설명; 냉기/빙결 번역 키
+  [중국어 간체]
+  전: 每1点有{0}概率施加冰冻，{1}秒内行动和移动变慢。
+  후: 每1点有{0}概率施加寒气，{1}秒内行动和移动变慢。
+  [중국어 번체]
+  전: 每1點有{0}機率施加冰凍，{1}秒內行動和移動變慢。
+  후: 每1點有{0}機率施加寒氣，{1}秒內行動和移動變慢。
+
+22. 냉기 확률 {0} · {1}초
+원본 위치: Tools/localization/translations/batch_014.tsv:97
+게임용 위치: Assets/Resources/Localization/LocalizationTable.txt:1856
+이유: 냉기 발동 확률을 빙결 발동 확률과 구분.
+확인 근거: 냉기/빙결 번역 키
+  [중국어 간체]
+  전: 冰冻概率 {0} · {1}秒
+  후: 寒气概率 {0} · {1}秒
+  [중국어 번체]
+  전: 冰凍機率 {0} · {1}秒
+  후: 寒氣機率 {0} · {1}秒

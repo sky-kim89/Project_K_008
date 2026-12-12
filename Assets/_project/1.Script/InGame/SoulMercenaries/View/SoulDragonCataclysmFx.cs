@@ -124,6 +124,8 @@ namespace SoulMercenaries
 
         public static Sprite Fractures(float inner)
         {
+            // 1 MB a sprite, kept for good: the ring's inside in 2-pixel steps (129 at most), not one per exact ratio
+            inner = Mathf.Round(Mathf.Clamp01(inner) * 128) / 128f;
             if (fractures.TryGetValue(inner, out var cached)) return cached;
             var sprite = Paint(512, 512, new Vector2(.5f, .5f), (x, y) => {
                 var point = new Vector2(x - 255.5f, y - 255.5f) / 256;

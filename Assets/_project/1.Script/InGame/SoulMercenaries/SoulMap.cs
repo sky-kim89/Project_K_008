@@ -42,7 +42,42 @@ namespace SoulMercenaries
             discovered = new bool[Width * Height];
             open = new bool[Width * Height];
             for (int y = 0; y < Height; y++) for (int x = 0; x < Width; x++) open[y * Width + x] = rows[y][x] == '.';
+            opaqueSum = Prefix((x, y) => !Transparent(x, y)); // the tiles never change what blocks sight
             nav = new NavGrid(this);
+        }
+
+        // Summed-area tables of the cells that block sight / normal movement: a box without one is clear at once, so
+        // Sight and Straight skip their 0.1-cell walk on open ground (the wave's field is all open). The blocked-walk
+        // table follows Discover (Revision).
+        readonly int[] opaqueSum;
+        int[] closedSum;
+        int closedRevision = -1;
+
+        int[] Prefix(Func<int, int, bool> blocked)
+        {
+            int stride = Width + 1;
+            var sum = new int[stride * (Height + 1)];
+            for (int y = 0; y < Height; y++)
+                for (int x = 0; x < Width; x++)
+                    sum[(y + 1) * stride + x + 1] = (blocked(x, y) ? 1 : 0) + sum[y * stride + x + 1] + sum[(y + 1) * stride + x] - sum[y * stride + x];
+            return sum;
+        }
+
+        // No blocking cell in the box of cells x0..x1, y0..y1 (inclusive)? A box reaching off the map is never "free".
+        bool BoxFree(int[] sum, int x0, int y0, int x1, int y1)
+        {
+            if (x0 < 0 || y0 < 0 || x1 >= Width || y1 >= Height) return false;
+            int stride = Width + 1;
+            return sum[(y1 + 1) * stride + x1 + 1] - sum[y0 * stride + x1 + 1] - sum[(y1 + 1) * stride + x0] + sum[y0 * stride + x0] == 0;
+        }
+
+        int[] ClosedSum
+        {
+            get
+            {
+                if (closedSum == null || closedRevision != Revision) { closedSum = Prefix((x, y) => !open[y * Width + x]); closedRevision = Revision; }
+                return closedSum;
+            }
         }
 
         bool Inside(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
@@ -89,6 +124,9 @@ namespace SoulMercenaries
         // Line of sight between two points: every cell the ray crosses must be transparent.
         public bool Sight(Vector2 from, Vector2 to)
         {
+            // every sample below lies in the segment's box: nothing in the box blocks, nothing on the way does
+            if (BoxFree(opaqueSum, Mathf.FloorToInt(Mathf.Min(from.x, to.x)), Mathf.FloorToInt(Mathf.Min(from.y, to.y)),
+                    Mathf.FloorToInt(Mathf.Max(from.x, to.x)), Mathf.FloorToInt(Mathf.Max(from.y, to.y)))) return true;
             float distance = Vector2.Distance(from, to);
             int steps = Mathf.Max(1, Mathf.CeilToInt(distance / .1f));
             for (int i = 0; i <= steps; i++)
@@ -119,6 +157,10 @@ namespace SoulMercenaries
 
         public bool Straight(Vector2 from, Vector2 to, float radius)
         {
+            // Clear only ever fails on a closed cell within the radius of a sample: none in the widened box, none at all
+            float r = Mathf.Max(0, radius);
+            if (BoxFree(ClosedSum, Mathf.FloorToInt(Mathf.Min(from.x, to.x) - r), Mathf.FloorToInt(Mathf.Min(from.y, to.y) - r),
+                    Mathf.FloorToInt(Mathf.Max(from.x, to.x) + r), Mathf.FloorToInt(Mathf.Max(from.y, to.y) + r))) return true;
             float distance = Vector2.Distance(from, to);
             // 0.1-cell samples: coarser steps let a diagonal graze a wall corner between samples.
             int steps = Mathf.Max(1, Mathf.CeilToInt(distance / .1f));

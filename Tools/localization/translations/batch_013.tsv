@@ -1,0 +1,120 @@
+컨디션 {0} {1}	Condition {0} {1}	コンディション {0} {1}	状态 {0} {1}	狀態 {0} {1}	Condición {0} {1}	Condição {0} {1}	Verfassung {0} {1}	Forme {0} {1}	Kondisi {0} {1}
+자동 장착	Auto Equip	自動装備	自动装备	自動裝備	Equipar automáticamente	Equipar automaticamente	Automatisch ausrüsten	Équiper auto	Pasang Otomatis
+무기고에서 더 나은 장비를 장착할까요?\n<size=24><color=#{0}>{1}</color> · 교체되는 장비는 무기고로 돌아갑니다</size>	Equip better gear from the Armory?\n<size=24><color=#{0}>{1}</color> · replaced gear goes back to the Armory</size>	武器庫からより良い装備を装着しますか？\n<size=24><color=#{0}>{1}</color> · 交換された装備は武器庫に戻ります</size>	要从武器库装备更好的装备吗？\n<size=24><color=#{0}>{1}</color> · 被替换的装备将返回武器库</size>	要從武器庫裝備更好的裝備嗎？\n<size=24><color=#{0}>{1}</color> · 被替換的裝備將返回武器庫</size>	¿Equipar mejor equipo de la Armería?\n<size=24><color=#{0}>{1}</color> · el equipo reemplazado vuelve a la Armería</size>	Equipar equipamento melhor do Arsenal?\n<size=24><color=#{0}>{1}</color> · o equipamento substituído volta ao Arsenal</size>	Bessere Ausrüstung aus der Waffenkammer anlegen?\n<size=24><color=#{0}>{1}</color> · ersetzte Ausrüstung kehrt in die Waffenkammer zurück</size>	Équiper un meilleur équipement de l'Armurerie ?\n<size=24><color=#{0}>{1}</color> · l'équipement remplacé retourne à l'Armurerie</size>	Pasang perlengkapan lebih baik dari Gudang Senjata?\n<size=24><color=#{0}>{1}</color> · perlengkapan yang diganti kembali ke Gudang Senjata</size>
+더 나은 장비가 없습니다	No better gear	より良い装備がありません	没有更好的装备	沒有更好的裝備	No hay mejor equipo	Não há equipamento melhor	Keine bessere Ausrüstung	Aucun meilleur équipement	Tidak ada perlengkapan yang lebih baik
+받음	Received	受けた	已接受	已接受	Recibido	Recebido	Erhalten	Reçu	Diterima
+성당 Lv.{0}	Church Lv.{0}	聖堂 Lv.{0}	圣堂 Lv.{0}	聖堂 Lv.{0}	Iglesia Nv.{0}	Igreja Nv.{0}	Kirche Stufe {0}	Église Nv {0}	Gereja Lv.{0}
+축복	Blessing	祝福	祝福	祝福	Bendición	Bênção	Segen	Bénédiction	Berkah
+부상 {0} · 컨디션 {1}	Injury {0} · Condition {1}	負傷 {0} · コンディション {1}	负伤 {0} · 状态 {1}	負傷 {0} · 狀態 {1}	Heridas {0} · Condición {1}	Ferimentos {0} · Condição {1}	Verletzung {0} · Verfassung {1}	Blessures {0} · Forme {1}	Cedera {0} · Kondisi {1}
+모두 치료 ({0}명) — {1} 금화	Treat all ({0}) — {1} gold	全員治療（{0}人） — {1} 金貨	全部治疗（{0}人） — {1} 金币	全部治療（{0}人） — {1} 金幣	Curar a todos ({0}) — {1} de oro	Tratar todos ({0}) — {1} de ouro	Alle behandeln ({0}) — {1} Gold	Tout soigner ({0}) — {1} or	Rawat semua ({0}) — {1} emas
+부상당한 용병 {0}명을 모두 치료하시겠습니까?\n<size=24>{1} 금화</size>	[0:Treat the injured mercenary|Treat all {0} injured mercenaries]?\n<size=24>{1} gold</size>	負傷した傭兵{0}人をすべて治療しますか？\n<size=24>{1} 金貨</size>	要治疗全部{0}名负伤的佣兵吗？\n<size=24>{1} 金币</size>	要治療全部{0}名負傷的傭兵嗎？\n<size=24>{1} 金幣</size>	¿[0:Curar al mercenario herido|Curar a los {0} mercenarios heridos]?\n<size=24>{1} de oro</size>	[0:Tratar o mercenário ferido|Tratar os {0} mercenários feridos]?\n<size=24>{1} de ouro</size>	[0:Den verletzten Söldner behandeln|Alle {0} verletzten Söldner behandeln]?\n<size=24>{1} Gold</size>	[0:Soigner le mercenaire blessé|Soigner les {0} mercenaires blessés] ?\n<size=24>{1} or</size>	Rawat semua {0} tentara bayaran yang cedera?\n<size=24>{1} emas</size>
+컨디션 모두 회복 ({0}명) — {1} 금화	Restore all condition ({0}) — {1} gold	コンディション全回復（{0}人） — {1} 金貨	全部恢复状态（{0}人） — {1} 金币	全部恢復狀態（{0}人） — {1} 金幣	Recuperar la condición de todos ({0}) — {1} de oro	Recuperar a condição de todos ({0}) — {1} de ouro	Verfassung aller wiederherstellen ({0}) — {1} Gold	Remettre tout le monde en forme ({0}) — {1} or	Pulihkan kondisi semua ({0}) — {1} emas
+용병 {0}명의 컨디션을 모두 회복하시겠습니까?\n<size=24>{1} 금화</size>	[0:Restore the mercenary's condition|Restore the condition of all {0} mercenaries]?\n<size=24>{1} gold</size>	傭兵{0}人のコンディションをすべて回復しますか？\n<size=24>{1} 金貨</size>	要恢复全部{0}名佣兵的状态吗？\n<size=24>{1} 金币</size>	要恢復全部{0}名傭兵的狀態嗎？\n<size=24>{1} 金幣</size>	¿[0:Recuperar la condición del mercenario|Recuperar la condición de los {0} mercenarios]?\n<size=24>{1} de oro</size>	[0:Recuperar a condição do mercenário|Recuperar a condição dos {0} mercenários]?\n<size=24>{1} de ouro</size>	[0:Verfassung des Söldners wiederherstellen|Verfassung aller {0} Söldner wiederherstellen]?\n<size=24>{1} Gold</size>	[0:Remettre en forme le mercenaire|Remettre en forme les {0} mercenaires] ?\n<size=24>{1} or</size>	Pulihkan kondisi semua {0} tentara bayaran?\n<size=24>{1} emas</size>
+컨디션 {0}	Condition {0}	コンディション {0}	状态 {0}	狀態 {0}	Condición {0}	Condição {0}	Verfassung {0}	Forme {0}	Kondisi {0}
+치료 {0} — {1} 금화	Treat {0} — {1} gold	治療 {0} — {1} 金貨	治疗 {0} — {1} 金币	治療 {0} — {1} 金幣	Curar {0} — {1} de oro	Tratar {0} — {1} de ouro	Behandeln {0} — {1} Gold	Soigner {0} — {1} or	Rawat {0} — {1} emas
+치료 중 {0}	In treatment {0}	治療中 {0}	治疗中 {0}	治療中 {0}	En tratamiento {0}	Em tratamento {0}	In Behandlung {0}	En soins {0}	Dirawat {0}
+컨디션 회복 — {0} 금화	Restore condition — {0} gold	コンディション回復 — {0} 金貨	恢复状态 — {0} 金币	恢復狀態 — {0} 金幣	Recuperar condición — {0} de oro	Recuperar condição — {0} de ouro	Verfassung wiederherstellen — {0} Gold	Remise en forme — {0} or	Pulihkan kondisi — {0} emas
+즉시 완료 — {0} 금화	Finish now — {0} gold	即時完了 — {0} 金貨	立即完成 — {0} 金币	立即完成 — {0} 金幣	Terminar ya — {0} de oro	Concluir agora — {0} de ouro	Sofort abschließen — {0} Gold	Terminer maintenant — {0} or	Selesaikan sekarang — {0} emas
+치료를 바로 끝낼까요?\n<size=24><color=#{0}>{1}</color> · {2} 금화</size>	Finish the treatment now?\n<size=24><color=#{0}>{1}</color> · {2} gold</size>	治療をすぐに終えますか？\n<size=24><color=#{0}>{1}</color> · {2} 金貨</size>	要立即结束治疗吗？\n<size=24><color=#{0}>{1}</color> · {2} 金币</size>	要立即結束治療嗎？\n<size=24><color=#{0}>{1}</color> · {2} 金幣</size>	¿Terminar el tratamiento ya?\n<size=24><color=#{0}>{1}</color> · {2} de oro</size>	Concluir o tratamento agora?\n<size=24><color=#{0}>{1}</color> · {2} de ouro</size>	Behandlung sofort abschließen?\n<size=24><color=#{0}>{1}</color> · {2} Gold</size>	Terminer les soins maintenant ?\n<size=24><color=#{0}>{1}</color> · {2} or</size>	Selesaikan perawatan sekarang?\n<size=24><color=#{0}>{1}</color> · {2} emas</size>
+{0}시간	{0}h	{0}時間	{0}小时	{0}小時	{0} h	{0} h	{0} Std.	{0} h	{0} jam
+몬스터	Monsters	モンスター	怪物	怪物	Monstruos	Monstros	Monster	Monstres	Monster
+{0}명	{0}	{0}人	{0}人	{0}人	{0}	{0}	{0}	{0}	{0} orang
+{0}명 · {1}	{0} · {1}	{0}人 · {1}	{0}人 · {1}	{0}人 · {1}	{0} · {1}	{0} · {1}	{0} · {1}	{0} · {1}	{0} orang · {1}
+스킬 {0} · 패시브 {1}	Skills {0} · Passives {1}	スキル {0} · パッシブ {1}	技能 {0} · 被动 {1}	技能 {0} · 被動 {1}	Habilidades {0} · Pasivas {1}	Habilidades {0} · Passivas {1}	Fertigkeiten {0} · Passive {1}	Compétences {0} · Passifs {1}	Skill {0} · Pasif {1}
+훈련소	Training Ground	訓練所	训练场	訓練場	Campo de entrenamiento	Campo de treino	Übungsplatz	Terrain d'entraînement	Tempat Latihan
+보스 훈련소	Boss Training Ground	ボス訓練所	首领训练场	首領訓練場	Campo de entrenamiento de jefes	Campo de treino de chefes	Boss-Übungsplatz	Terrain d'entraînement de boss	Tempat Latihan Bos
+{0}종	{0} [0:kind|kinds]	{0}種	{0}种	{0}種	{0} [0:tipo|tipos]	{0} [0:tipo|tipos]	{0} [0:Art|Arten]	{0} [0:type|types]	{0} jenis
+탐험 일지  ·  	Exploration Log  ·  	探索日誌  ·  	探索日志  ·  	探索日誌  ·  	Diario de exploración  ·  	Diário de exploração  ·  	Erkundungstagebuch  ·  	Journal d'exploration  ·  	Jurnal Penjelajahan  ·  
+던전	Dungeon	ダンジョン	地下城	地下城	Mazmorra	Masmorra	Dungeon	Donjon	Dungeon
+언데드	Undead	アンデッド	亡灵	亡靈	No muerto	Morto-vivo	Untot	Mort-vivant	Mayat Hidup
+몸을 피한다	Dodges	身をかわす	会闪避	會閃避	Esquiva	Esquiva	Weicht aus	Esquive	Menghindar
+궁지에 몰리면 광폭해진다	Enrages when cornered	追い詰められると狂暴化する	陷入绝境时会狂暴	陷入絕境時會狂暴	Se enfurece cuando está acorralado	Fica furioso quando encurralado	Gerät in Raserei, wenn er in die Enge getrieben wird	S'enrage quand il est acculé	Mengamuk saat terdesak
+쓰러뜨린 수  <b>{0}</b>	Defeated  <b>{0}</b>	倒した数  <b>{0}</b>	击倒数  <b>{0}</b>	擊倒數  <b>{0}</b>	Derrotados  <b>{0}</b>	Derrotados  <b>{0}</b>	Besiegt  <b>{0}</b>	Vaincus  <b>{0}</b>	Dikalahkan  <b>{0}</b>
+기술	Techniques	技	招式	招式	Técnicas	Técnicas	Techniken	Techniques	Teknik
+광폭	Enraged	狂暴	狂暴	狂暴	Furia	Fúria	Raserei	Rage	Amukan
+08:00 · 하루 시작	08:00 · A new day	08:00 · 一日の始まり	08:00 · 一天开始	08:00 · 一天開始	08:00 · Comienza el día	08:00 · Começa o dia	08:00 · Ein neuer Tag	08:00 · Nouvelle journée	08:00 · Hari dimulai
+{0}일차 정산	Day {0} Summary	{0}日目の精算	第{0}天结算	第{0}天結算	Resumen del día {0}	Resumo do dia {0}	Bilanz Tag {0}	Bilan du jour {0}	Rekap Hari {0}
+{0}일차 08:00 · 모든 용병 컨디션 100 회복	Day {0} 08:00 · all mercenaries' condition restored to 100	{0}日目 08:00 · 全傭兵のコンディション100回復	第{0}天 08:00 · 所有佣兵状态恢复至100	第{0}天 08:00 · 所有傭兵狀態恢復至100	Día {0} 08:00 · condición de todos los mercenarios restaurada a 100	Dia {0} 08:00 · condição de todos os mercenários restaurada para 100	Tag {0} 08:00 · Verfassung aller Söldner auf 100	Jour {0} 08:00 · forme de tous les mercenaires remise à 100	Hari {0} 08:00 · kondisi semua tentara bayaran pulih ke 100
+금화 증감	Gold change	金貨の増減	金币增减	金幣增減	Cambio de oro	Variação de ouro	Goldbilanz	Variation d'or	Perubahan emas
+귀환한 원정	Expeditions returned	帰還した遠征	已返回的远征	已返回的遠征	Expediciones regresadas	Expedições retornadas	Zurückgekehrte Expeditionen	Expéditions revenues	Ekspedisi yang kembali
+몬스터 처치	Monsters defeated	モンスター討伐	击杀怪物	擊殺怪物	Monstruos derrotados	Monstros derrotados	Besiegte Monster	Monstres vaincus	Monster dikalahkan
+획득 장비	Gear obtained	獲得装備	获得装备	獲得裝備	Equipo obtenido	Equipamento obtido	Erhaltene Ausrüstung	Équipement obtenu	Perlengkapan didapat
+{0}개	{0}	{0}個	{0}个	{0}個	{0}	{0}	{0}	{0}	{0}
+확보한 영혼	Souls secured	確保した魂	获得的灵魂	獲得的靈魂	Almas obtenidas	Almas obtidas	Gesicherte Seelen	Âmes obtenues	Jiwa diamankan
+누적 파티 탐험 시간	Total party exploration time	累計パーティー探索時間	队伍累计探索时间	隊伍累計探索時間	Tiempo total de exploración de grupos	Tempo total de exploração dos grupos	Gesamte Erkundungszeit der Gruppen	Temps d'exploration cumulé des groupes	Total waktu penjelajahan party
+웨이브 진도 {0} → {1}층 · 보스 훈련소 {2}층까지 도전 가능	Wave progress {0} → floor {1} · Boss Training Ground open up to floor {2}	ウェーブ進度 {0} → {1}階 · ボス訓練所{2}階まで挑戦可能	波次进度 {0} → 第{1}层 · 首领训练场可挑战至第{2}层	波次進度 {0} → 第{1}層 · 首領訓練場可挑戰至第{2}層	Progreso de oleadas {0} → piso {1} · Campo de entrenamiento de jefes disponible hasta el piso {2}	Progresso das ondas {0} → andar {1} · Campo de treino de chefes disponível até o andar {2}	Wellenfortschritt {0} → Ebene {1} · Boss-Übungsplatz bis Ebene {2} offen	Progression des vagues {0} → étage {1} · Terrain d'entraînement de boss jusqu'à l'étage {2}	Progres gelombang {0} → lantai {1} · Tempat Latihan Bos bisa ditantang sampai lantai {2}
+새로운 하루가 시작되었습니다.	A new day has begun.	新しい一日が始まりました。	新的一天开始了。	新的一天開始了。	Ha comenzado un nuevo día.	Um novo dia começou.	Ein neuer Tag hat begonnen.	Une nouvelle journée commence.	Hari baru telah dimulai.
+장판 직선 {0}칸	Ground line {0} [0:tile|tiles]	床直線 {0}マス	地面直线 {0}格	地面直線 {0}格	Línea en el suelo de {0} [0:casilla|casillas]	Linha no chão de {0} [0:casa|casas]	Bodenlinie {0} [0:Feld|Felder]	Ligne au sol de {0} [0:case|cases]	Garis area {0} petak
+장판 반경 {0}칸	Ground radius {0} [0:tile|tiles]	床半径 {0}マス	地面半径 {0}格	地面半徑 {0}格	Radio en el suelo de {0} [0:casilla|casillas]	Raio no chão de {0} [0:casa|casas]	Bodenradius {0} [0:Feld|Felder]	Rayon au sol de {0} [0:case|cases]	Radius area {0} petak
+주변 반경 {0}칸	Surrounding radius {0} [0:tile|tiles]	周囲半径 {0}マス	周围半径 {0}格	周圍半徑 {0}格	Radio alrededor de {0} [0:casilla|casillas]	Raio ao redor de {0} [0:casa|casas]	Umkreis {0} [0:Feld|Felder]	Rayon alentour de {0} [0:case|cases]	Radius sekitar {0} petak
+관통 직선 {0}칸	Piercing line {0} [0:tile|tiles]	貫通直線 {0}マス	贯穿直线 {0}格	貫穿直線 {0}格	Línea perforante de {0} [0:casilla|casillas]	Linha perfurante de {0} [0:casa|casas]	Durchschlagslinie {0} [0:Feld|Felder]	Ligne perforante de {0} [0:case|cases]	Garis tembus {0} petak
+연쇄 {0}회	Chains {0} [0:time|times]	連鎖 {0}回	连锁 {0}次	連鎖 {0}次	Encadena {0} [0:vez|veces]	Encadeia {0} [0:vez|vezes]	Springt {0}-mal über	Rebondit {0} fois	Berantai {0} kali
+대상 지점	Target spot	対象地点	目标地点	目標地點	Punto objetivo	Ponto-alvo	Zielpunkt	Point ciblé	Titik sasaran
+주변	Around self	周囲	周围	周圍	Alrededor	Ao redor	Umgebung	Alentour	Sekitar
+ 반경 {0}칸	 radius {0} [0:tile|tiles]	 半径 {0}マス	 半径 {0}格	 半徑 {0}格	 radio de {0} [0:casilla|casillas]	 raio de {0} [0:casa|casas]	 Radius {0} [0:Feld|Felder]	 rayon de {0} [0:case|cases]	 radius {0} petak
+투사체	Projectile	投射体	投射物	投射物	Proyectil	Projétil	Geschoss	Projectile	Proyektil
+원 반경 {0}칸	Circle radius {0} [0:tile|tiles]	円半径 {0}マス	圆形半径 {0}格	圓形半徑 {0}格	Círculo de radio {0} [0:casilla|casillas]	Círculo de raio {0} [0:casa|casas]	Kreisradius {0} [0:Feld|Felder]	Cercle de rayon {0} [0:case|cases]	Lingkaran radius {0} petak
+아군 1명	1 ally	味方1人	1名友军	1名友軍	1 aliado	1 aliado	1 Verbündeter	1 allié	1 sekutu
+단일 대상{0}	Single target{0}	単体{0}	单体{0}	單體{0}	Objetivo único{0}	Alvo único{0}	Einzelziel{0}	Cible unique{0}	Target tunggal{0}
+근접 단일 대상	Melee single target	近接単体	近战单体	近戰單體	Cuerpo a cuerpo, objetivo único	Corpo a corpo, alvo único	Nahkampf-Einzelziel	Cible unique en mêlée	Target tunggal jarak dekat
+부채꼴 {0}칸	Cone {0} [0:tile|tiles]	扇形 {0}マス	扇形 {0}格	扇形 {0}格	Cono de {0} [0:casilla|casillas]	Cone de {0} [0:casa|casas]	Kegel {0} [0:Feld|Felder]	Cône de {0} [0:case|cases]	Kerucut {0} petak
+직선 {0}칸	Line {0} [0:tile|tiles]	直線 {0}マス	直线 {0}格	直線 {0}格	Línea de {0} [0:casilla|casillas]	Linha de {0} [0:casa|casas]	Linie {0} [0:Feld|Felder]	Ligne de {0} [0:case|cases]	Garis {0} petak
+ · {0}연타	 · {0} [0:hit|hits]	 · {0}連打	 · {0}连击	 · {0}連擊	 · {0} [0:golpe|golpes]	 · {0} [0:golpe|golpes]	 · {0} Treffer	 · {0} [0:coup|coups]	 · {0} pukulan
+필요 재능 {0}	Required talent {0}	必要才能 {0}	所需天赋 {0}	所需天賦 {0}	Talento necesario {0}	Talento necessário {0}	Benötigtes Talent {0}	Talent requis {0}	Bakat diperlukan {0}
+보유	Owned	所持	持有	持有	Tiene	Possui	Vorhanden	Possédé	Dimiliki
+사용 무기 	Weapons 	使用武器 	使用武器 	使用武器 	Armas 	Armas 	Waffen 	Armes 	Senjata 
+시전 속도 {0}	Cast speed {0}	詠唱速度 {0}	施法速度 {0}	施法速度 {0}	Velocidad de lanzamiento {0}	Velocidade de conjuração {0}	Zaubertempo {0}	Vitesse d'incantation {0}	Kecepatan rapal {0}
+재사용 대기 {0}	Cooldown {0}	再使用待機 {0}	冷却 {0}	冷卻 {0}	Enfriamiento {0}	Recarga {0}	Abklingzeit {0}	Recharge {0}	Cooldown {0}
+소모 {0}	Cost {0}	消費 {0}	消耗 {0}	消耗 {0}	Coste {0}	Custo {0}	Kosten {0}	Coût {0}	Biaya {0}
+사거리 {0}{1}칸	Range {0}{1} [1:tile|tiles]	射程 {0}{1}マス	射程 {0}{1}格	射程 {0}{1}格	Alcance {0}{1} [1:casilla|casillas]	Alcance {0}{1} [1:casa|casas]	Reichweite {0}{1} [1:Feld|Felder]	Portée {0}{1} [1:case|cases]	Jangkauan {0}{1} petak
+범위 {0}	Area {0}	範囲 {0}	范围 {0}	範圍 {0}	Área {0}	Área {0}	Fläche {0}	Zone {0}	Area {0}
+지속 시간 {0}	Duration {0}	持続時間 {0}	持续时间 {0}	持續時間 {0}	Duración {0}	Duração {0}	Dauer {0}	Durée {0}	Durasi {0}
+넉백 {0}	Knockback {0}	ノックバック {0}	击退 {0}	擊退 {0}	Retroceso {0}	Repulsão {0}	Rückstoß {0}	Recul {0}	Terpental {0}
+상태이상 확률 {0}	Status chance {0}	状態異常確率 {0}	异常状态概率 {0}	異常狀態機率 {0}	Probabilidad de estado {0}	Chance de efeito {0}	Zustandschance {0}	Chance d'altération {0}	Peluang status {0}
+치유·강화 효과 {0}	Healing & buff effect {0}	治癒・強化効果 {0}	治疗·强化效果 {0}	治療·強化效果 {0}	Efecto de curación y mejora {0}	Efeito de cura e bônus {0}	Heil- & Stärkungswirkung {0}	Effet de soin et de renfort {0}	Efek penyembuhan & penguatan {0}
+던전의 축복	Dungeon's Grace	ダンジョンの祝福	地下城的祝福	地下城的祝福	Gracia de la mazmorra	Graça da masmorra	Gnade des Dungeons	Grâce du donjon	Anugerah Dungeon
+{0} 스킬	{0} skills	{0}スキル	{0}技能	{0}技能	Habilidades de {0}	Habilidades de {0}	{0}-Fertigkeiten	Compétences {0}	Skill {0}
+모든 스킬	All skills	すべてのスキル	所有技能	所有技能	Todas las habilidades	Todas as habilidades	Alle Fertigkeiten	Toutes les compétences	Semua skill
+무기 	Weapon 	武器 	武器 	武器 	Arma 	Arma 	Waffe 	Arme 	Senjata 
+장비·영혼 효과 포함	Includes gear & soul effects	装備・魂の効果を含む	包含装备·灵魂效果	包含裝備·靈魂效果	Incluye efectos de equipo y almas	Inclui efeitos de equipamento e almas	Inklusive Ausrüstungs- & Seeleneffekte	Effets d'équipement et d'âmes inclus	Termasuk efek perlengkapan & jiwa
+지팡이 아님	Not a staff	杖ではない	非法杖	非法杖	No es un bastón	Não é cajado	Kein Stab	Pas un bâton	Bukan tongkat
+지팡이 외 무기	Non-staff weapon	杖以外の武器	法杖以外的武器	法杖以外的武器	Arma que no es bastón	Arma que não é cajado	Waffe außer Stab	Arme autre qu'un bâton	Senjata selain tongkat
+{0}: 마법 위력 −{1}%	{0}: Spell Power −{1}%	{0}：魔法威力 −{1}%	{0}：魔法威力 −{1}%	{0}：魔法威力 −{1}%	{0}: Poder mágico −{1}%	{0}: Poder mágico −{1}%	{0}: Zauberkraft −{1}%	{0} : Pouvoir magique −{1}%	{0}: Kekuatan Sihir −{1}%
+마스터 · {0}	Master · {0}	マスター · {0}	大师 · {0}	大師 · {0}	Maestría · {0}	Maestria · {0}	Meisterschaft · {0}	Maîtrise · {0}	Master · {0}
+{0} Lv.{1} · 확률 {2}% · {3}초	{0} Lv.{1} · {2}% chance · {3}s	{0} Lv.{1} · 確率 {2}% · {3}秒	{0} Lv.{1} · 概率 {2}% · {3}秒	{0} Lv.{1} · 機率 {2}% · {3}秒	{0} Nv.{1} · {2}% de prob. · {3} s	{0} Nv.{1} · {2}% de chance · {3} s	{0} Stufe {1} · {2}% Chance · {3} Sek.	{0} Nv {1} · {2}% de chance · {3} s	{0} Lv.{1} · peluang {2}% · {3} dtk
+ · 초당 피해 {0}	 · {0} damage per second	 · 毎秒ダメージ {0}	 · 每秒伤害 {0}	 · 每秒傷害 {0}	 · {0} de daño por segundo	 · {0} de dano por segundo	 · {0} Schaden pro Sekunde	 · {0} dégâts par seconde	 · {0} damage per detik
+모든 능력치 -{0}%	All stats -{0}%	全能力値 -{0}%	全属性 -{0}%	全屬性 -{0}%	Todos los atributos -{0}%	Todos os atributos -{0}%	Alle Werte -{0}%	Toutes les stats -{0}%	Semua stat -{0}%
+스킬 사용 불가	Can't use skills	スキル使用不可	无法使用技能	無法使用技能	No puede usar habilidades	Não pode usar habilidades	Keine Fertigkeiten möglich	Compétences inutilisables	Tak bisa memakai skill
+행동의 {0}%가 헛손질	{0}% of actions miss	行動の{0}%が空振り	{0}%的行动会挥空	{0}%的行動會揮空	El {0}% de las acciones fallan	{0}% das ações falham	{0}% der Aktionen gehen ins Leere	{0}% des actions ratent	{0}% aksi meleset
+초당 최대 HP의 {0}%	{0}% of max HP per second	毎秒最大HPの{0}%	每秒最大HP的{0}%	每秒最大HP的{0}%	{0}% de los PV máx. por segundo	{0}% do PV máx. por segundo	{0}% der max. LP pro Sekunde	{0}% des PV max par seconde	{0}% HP maks per detik
+{0}초 넘으면 공격력·방어력 -{1}%	After {0}s, Attack & Defense -{1}%	{0}秒を超えると攻撃力・防御力 -{1}%	超过{0}秒后攻击力·防御力 -{1}%	超過{0}秒後攻擊力·防禦力 -{1}%	Pasados {0} s, Ataque y Defensa -{1}%	Após {0} s, Ataque e Defesa -{1}%	Nach {0} Sek. Angriff & Verteidigung -{1}%	Après {0} s, Attaque et Défense -{1}%	Setelah {0} dtk, Serangan & Pertahanan -{1}%
+{0}초 넘으면 HP 재생 정지·스태미나 재생 -50%	After {0}s, HP regen stops · stamina regen -50%	{0}秒を超えるとHP再生停止・スタミナ再生 -50%	超过{0}秒后HP再生停止·耐力再生 -50%	超過{0}秒後HP再生停止·耐力再生 -50%	Pasados {0} s, se detiene la regeneración de PV · regeneración de aguante -50%	Após {0} s, a regeneração de PV para · regeneração de vigor -50%	Nach {0} Sek. stoppt LP-Regeneration · Ausdauerregeneration -50%	Après {0} s, régénération de PV stoppée · régénération d'endurance -50%	Setelah {0} dtk, regen HP berhenti · regen stamina -50%
+지속 피해 ×{0} · 최대 {1}중첩	Damage over time ×{0} · up to {1} [1:stack|stacks]	持続ダメージ ×{0} · 最大{1}重複	持续伤害 ×{0} · 最多{1}层	持續傷害 ×{0} · 最多{1}層	Daño continuo ×{0} · hasta {1} [1:acumulación|acumulaciones]	Dano contínuo ×{0} · até {1} [1:acúmulo|acúmulos]	Schaden über Zeit ×{0} · bis zu {1} Stapel	Dégâts sur la durée ×{0} · jusqu'à {1} [1:cumul|cumuls]	Damage berkelanjutan ×{0} · hingga {1} tumpukan
+지속 피해 ×{0}	Damage over time ×{0}	持続ダメージ ×{0}	持续伤害 ×{0}	持續傷害 ×{0}	Daño continuo ×{0}	Dano contínuo ×{0}	Schaden über Zeit ×{0}	Dégâts sur la durée ×{0}	Damage berkelanjutan ×{0}
+행동·이동 속도 ×{0}	Action & move speed ×{0}	行動・移動速度 ×{0}	行动·移动速度 ×{0}	行動·移動速度 ×{0}	Velocidad de acción y movimiento ×{0}	Velocidade de ação e movimento ×{0}	Aktions- & Lauftempo ×{0}	Vitesse d'action et de déplacement ×{0}	Kecepatan aksi & gerak ×{0}
+행동 불가	Can't act	行動不能	无法行动	無法行動	No puede actuar	Não pode agir	Handlungsunfähig	Ne peut pas agir	Tak bisa bertindak
+중독된 지 {0}초	Poisoned for {0}s	中毒して{0}秒	中毒{0}秒	中毒{0}秒	Envenenado durante {0} s	Envenenado há {0} s	Seit {0} Sek. vergiftet	Empoisonné depuis {0} s	Teracuni selama {0} dtk
+{0}중첩	{0} [0:stack|stacks]	{0}重複	{0}层	{0}層	{0} [0:acumulación|acumulaciones]	{0} [0:acúmulo|acúmulos]	{0} Stapel	{0} [0:cumul|cumuls]	{0} tumpukan
+{0}이 높을수록 확률·시간·레벨이 줄어듭니다.	Higher {0} lowers the chance, duration and level.	{0}が高いほど確率・時間・レベルが下がります。	{0}越高，概率·时间·等级越低。	{0}越高，機率·時間·等級越低。	Cuanto más {0}, menor probabilidad, duración y nivel.	Quanto mais {0}, menor a chance, a duração e o nível.	Je höher {0}, desto geringer Chance, Dauer und Stufe.	Plus {0} est élevé, plus la chance, la durée et le niveau baissent.	Makin tinggi {0}, makin rendah peluang, durasi, dan level.
+관통	Pierce	貫通	贯穿	貫穿	Perforación	Perfuração	Durchschlag	Perforation	Tembus
+연쇄 {0}	Chain {0}	連鎖 {0}	连锁 {0}	連鎖 {0}	Cadena {0}	Cadeia {0}	Kette {0}	Chaîne {0}	Rantai {0}
+덫	Trap	罠	陷阱	陷阱	Trampa	Armadilha	Falle	Piège	Jebakan
+성역	Sanctuary	聖域	圣域	聖域	Santuario	Santuário	Heiliger Boden	Sanctuaire	Wilayah Suci
+오라	Aura	オーラ	光环	光環	Aura	Aura	Aura	Aura	Aura
+정화	Cleanse	浄化	净化	淨化	Purificar	Purificar	Reinigung	Purification	Penyucian
+지름길	Shortcut	近道	捷径	捷徑	Atajo	Atalho	Abkürzung	Raccourci	Jalan Pintas
+{0} 피해 {1}	{0} damage {1}	{0}ダメージ {1}	{0}伤害 {1}	{0}傷害 {1}	Daño de {0} {1}	Dano de {0} {1}	{0}-Schaden {1}	Dégâts de {0} {1}	Damage {0} {1}
+ (범위)	 (area)	（範囲）	（范围）	（範圍）	 (área)	 (área)	 (Fläche)	 (zone)	 (area)
+넉백	Knockback	ノックバック	击退	擊退	Retroceso	Repulsão	Rückstoß	Recul	Terpental
+넘어뜨림 {0}%	Knockdown {0}%	転倒 {0}%	击倒 {0}%	擊倒 {0}%	Derribo {0}%	Derrubada {0}%	Niederwurf {0}%	Renversement {0}%	Menjatuhkan {0}%
+HP 회복 {0}	Restores {0} HP	HP回復 {0}	恢复HP {0}	恢復HP {0}	Recupera {0} PV	Recupera {0} PV	Stellt {0} LP wieder her	Rend {0} PV	Pulihkan {0} HP
+ 같은 대상에게 {0}번째마다 발동합니다.	 Triggers [0:on every hit|once every {0} hits] on the same target.	 同じ対象に{0}回ごとに発動します。	 对同一目标每第{0}次触发。	 對同一目標每第{0}次觸發。	 Se activa [0:con cada golpe|cada {0} golpes] al mismo objetivo.	 Ativa [0:a cada golpe|a cada {0} golpes] no mesmo alvo.	 Löst [0:bei jedem Treffer|bei jedem {0}. Treffer] auf dasselbe Ziel aus.	 Se déclenche [0:à chaque coup|tous les {0} coups] sur la même cible.	 Aktif setiap serangan ke-{0} pada target yang sama.
+지팡이 외 무기 장착 시	When wielding a non-staff weapon	杖以外の武器装備時	装备法杖以外的武器时	裝備法杖以外的武器時	Con un arma que no sea bastón	Com uma arma que não seja cajado	Mit einer Waffe außer Stab	Avec une arme autre qu'un bâton	Saat memakai senjata selain tongkat
+항상 적용됩니다.	Always active.	常に適用されます。	始终生效。	始終生效。	Siempre activo.	Sempre ativo.	Immer aktiv.	Toujours actif.	Selalu aktif.
+공격이 명중하면 발동합니다.	Triggers when an attack hits.	攻撃が命中すると発動します。	攻击命中时触发。	攻擊命中時觸發。	Se activa al acertar un ataque.	Ativa quando um ataque acerta.	Löst aus, wenn ein Angriff trifft.	Se déclenche quand une attaque touche.	Aktif saat serangan mengenai.
+공격하면 발동합니다.	Triggers on attack.	攻撃すると発動します。	攻击时触发。	攻擊時觸發。	Se activa al atacar.	Ativa ao atacar.	Löst beim Angriff aus.	Se déclenche en attaquant.	Aktif saat menyerang.
+공격을 받으면 발동합니다.	Triggers when hit.	攻撃を受けると発動します。	受到攻击时触发。	受到攻擊時觸發。	Se activa al recibir un ataque.	Ativa ao ser atacado.	Löst aus, wenn getroffen.	Se déclenche quand il est touché.	Aktif saat terkena serangan.
+적을 처치하면 발동합니다.	Triggers on a kill.	敵を倒すと発動します。	击杀敌人时触发。	擊殺敵人時觸發。	Se activa al derrotar a un enemigo.	Ativa ao derrotar um inimigo.	Löst bei einer Besiegung aus.	Se déclenche en éliminant un ennemi.	Aktif saat membasmi musuh.
+ 발동합니다.	 triggers.	 発動します。	 时触发。	 時觸發。	 se activa.	 ativa.	 löst aus.	 se déclenche.	 aktif.
+벽 너머 시야 (탐색만)	Sight through walls (searching only)	壁越しの視界（探索のみ）	穿墙视野（仅探索）	穿牆視野（僅探索）	Visión a través de muros (solo búsqueda)	Visão através de paredes (só busca)	Sicht durch Wände (nur Suche)	Vision à travers les murs (recherche seulement)	Pandangan tembus dinding (hanya pencarian)
+출구 위치 표시	Shows the exit location	出口の位置を表示	显示出口位置	顯示出口位置	Muestra la ubicación de la salida	Mostra a localização da saída	Zeigt den Ausgang	Affiche l'emplacement de la sortie	Menampilkan lokasi pintu keluar

@@ -1,0 +1,120 @@
+토큰 부족	Not enough tokens	トークン不足	代币不足	代幣不足	Faltan fichas	Fichas insuficientes	Zu wenige Marken	Jetons insuffisants	Token kurang
+길드를 지어야 합니다	You must build the guild	ギルドを建てる必要があります	需要建造公会	需要建造公會	Debes construir el gremio	É preciso construir a guilda	Die Gilde muss gebaut werden	Vous devez construire la guilde	Guild harus dibangun
+용병단 정원이 찼습니다	The company is full	傭兵団の定員がいっぱいです	佣兵团人数已满	傭兵團人數已滿	La compañía está completa	A companhia está cheia	Der Söldnertrupp ist voll	La compagnie est au complet	Kelompok sudah penuh
+뽑기	Draw	ガチャ	抽取	抽取	Sorteo	Sorteio	Ziehung	Tirage	Undian
+용병	Mercenary	傭兵	佣兵	傭兵	Mercenario	Mercenário	Söldner	Mercenaire	Tentara Bayaran
+장비	Gear	装備	装备	裝備	Equipo	Equipamento	Ausrüstung	Équipement	Perlengkapan
+장비 뽑기	Gear Draw	装備ガチャ	装备抽取	裝備抽取	Sorteo de equipo	Sorteio de equipamento	Ausrüstungsziehung	Tirage d'équipement	Undian Perlengkapan
+주문 스킬 뽑기	Spell Skill Draw	呪文スキルガチャ	咒语技能抽取	咒語技能抽取	Sorteo de hechizos	Sorteio de magias	Zauberziehung	Tirage de sorts	Undian Skill Mantra
+무작위 영혼석	Random Soulstone	ランダム魂石	随机灵魂石	隨機靈魂石	Piedra de alma aleatoria	Pedra da alma aleatória	Zufälliger Seelenstein	Pierre d'âme aléatoire	Batu Jiwa Acak
+토너먼트 상점의 물건이 바뀌었습니다	The tournament shop's stock has changed	トーナメントショップの品物が入れ替わりました	锦标赛商店的商品已更新	錦標賽商店的商品已更新	La tienda del torneo ha cambiado sus artículos	A loja do torneio mudou seus itens	Das Turniersortiment hat gewechselt	Le stock de la boutique du tournoi a changé	Barang di toko turnamen telah berganti
+{0}파티 · {1}차 웨이브	Party {0} · Wave {1}	{0}パーティー · 第{1}ウェーブ	{0}队 · 第{1}波	{0}隊 · 第{1}波	Grupo {0} · Oleada {1}	Grupo {0} · Onda {1}	Gruppe {0} · Welle {1}	Groupe {0} · Vague {1}	Party {0} · Gelombang {1}
+{0}파티 · {1}일차	Party {0} · Day {1}	{0}パーティー · {1}日目	{0}队 · 第{1}天	{0}隊 · 第{1}天	Grupo {0} · Día {1}	Grupo {0} · Dia {1}	Gruppe {0} · Tag {1}	Groupe {0} · Jour {1}	Party {0} · Hari {1}
+기타	Other	その他	其他	其他	Otros	Outros	Sonstiges	Autre	Lainnya
+업적 달성	Achievement unlocked	実績達成	达成成就	達成成就	Logro conseguido	Conquista desbloqueada	Erfolg errungen	Succès débloqué	Pencapaian tercapai
+새 영약 만들기	Brew a New Elixir	新しい霊薬を作る	制作新灵药	製作新靈藥	Preparar un nuevo elixir	Preparar um novo elixir	Neues Elixier brauen	Préparer un nouvel élixir	Racik Eliksir Baru
+완성!	Complete!	完成！	完成！	完成！	¡Completado!	Concluído!	Fertig!	Terminé !	Selesai!
+완성	Finish	完成	完成	完成	Terminar	Concluir	Fertigstellen	Terminer	Selesaikan
+버리기	Discard	捨てる	丢弃	丟棄	Desechar	Descartar	Verwerfen	Jeter	Buang
+만들던 영약을 버리시겠습니까?	Discard the elixir in progress?	作りかけの霊薬を捨てますか？	要丢弃正在制作的灵药吗？	要丟棄正在製作的靈藥嗎？	¿Desechar el elixir en preparación?	Descartar o elixir em preparo?	Das angefangene Elixier verwerfen?	Jeter l'élixir en cours ?	Buang eliksir yang sedang diracik?
+새 영약	New Elixir	新しい霊薬	新灵药	新靈藥	Nuevo elixir	Novo elixir	Neues Elixier	Nouvel élixir	Eliksir Baru
+시도 {0}/{1}	Attempts {0}/{1}	試行 {0}/{1}	尝试 {0}/{1}	嘗試 {0}/{1}	Intentos {0}/{1}	Tentativas {0}/{1}	Versuche {0}/{1}	Essais {0}/{1}	Percobaan {0}/{1}
+시도 최대 {0}회	Up to {0} [0:attempt|attempts]	試行最大{0}回	最多尝试{0}次	最多嘗試{0}次	Hasta {0} [0:intento|intentos]	Até {0} [0:tentativa|tentativas]	Bis zu {0} [0:Versuch|Versuche]	Jusqu'à {0} [0:essai|essais]	Maks {0} percobaan
+1병	1 bottle	1本	1瓶	1瓶	1 frasco	1 frasco	1 Flasche	1 fiole	1 botol
+영약	Elixir	霊薬	灵药	靈藥	Elixir	Elixir	Elixier	Élixir	Eliksir
+{0}병	{0} [0:bottle|bottles]	{0}本	{0}瓶	{0}瓶	{0} [0:frasco|frascos]	{0} [0:frasco|frascos]	{0} [0:Flasche|Flaschen]	{0} [0:fiole|fioles]	{0} botol
+{0} · 보유 {1}병	{0} · {1} [1:bottle|bottles] owned	{0} · 所持{1}本	{0} · 持有{1}瓶	{0} · 持有{1}瓶	{0} · {1} [1:frasco|frascos]	{0} · {1} [1:frasco|frascos]	{0} · {1} [1:Flasche|Flaschen] vorhanden	{0} · {1} [1:fiole|fioles] [1:possédée|possédées]	{0} · punya {1} botol
+효과	Effect	効果	效果	效果	Efecto	Efeito	Wirkung	Effet	Efek
+파티 전원	Whole party	パーティー全員	全队	全隊	Todo el grupo	Grupo inteiro	Ganze Gruppe	Tout le groupe	Seluruh party
+등급 보너스	Grade Bonus	等級ボーナス	等级奖励	等級獎勵	Bonificación de grado	Bônus de grau	Gradbonus	Bonus de grade	Bonus Tingkat
+제조 기록	Brewing Log	製造記録	制作记录	製作記錄	Registro de preparación	Registro de preparo	Braulog	Journal de préparation	Catatan Racikan
+제조	Brew	製造	制作	製作	Preparar	Preparar	Brauen	Préparer	Racik
+{0}병 제조	Brew {0} [0:bottle|bottles]	{0}本製造	制作{0}瓶	製作{0}瓶	Preparar {0} [0:frasco|frascos]	Preparar {0} [0:frasco|frascos]	{0} [0:Flasche|Flaschen] brauen	Préparer {0} [0:fiole|fioles]	Racik {0} botol
+영약을 제조하시겠습니까?\n<size=24>{0} ×{1} · {2} 금화</size>	Brew the elixir?\n<size=24>{0} ×{1} · {2} gold</size>	霊薬を製造しますか？\n<size=24>{0} ×{1} · {2} 金貨</size>	要制作灵药吗？\n<size=24>{0} ×{1} · {2} 金币</size>	要製作靈藥嗎？\n<size=24>{0} ×{1} · {2} 金幣</size>	¿Preparar el elixir?\n<size=24>{0} ×{1} · {2} de oro</size>	Preparar o elixir?\n<size=24>{0} ×{1} · {2} de ouro</size>	Elixier brauen?\n<size=24>{0} ×{1} · {2} Gold</size>	Préparer l'élixir ?\n<size=24>{0} ×{1} · {2} or</size>	Racik eliksir?\n<size=24>{0} ×{1} · {2} emas</size>
+ · 보유 {0}병도 사라집니다	 · [0:the bottle owned|the {0} bottles owned] will also be lost	 · 所持{0}本も消えます	 · 持有的{0}瓶也会消失	 · 持有的{0}瓶也會消失	 · también se [0:perderá el frasco|perderán los {0} frascos]	 · [0:o frasco também será perdido|os {0} frascos também serão perdidos]	 · auch {0} vorhandene [0:Flasche geht|Flaschen gehen] verloren	 · [0:la fiole possédée disparaîtra aussi|les {0} fioles possédées disparaîtront aussi]	 · {0} botol yang dimiliki juga akan hilang
+영약을 버리시겠습니까?\n<size=24>{0}{1}</size>	Discard the elixir?\n<size=24>{0}{1}</size>	霊薬を捨てますか？\n<size=24>{0}{1}</size>	要丢弃灵药吗？\n<size=24>{0}{1}</size>	要丟棄靈藥嗎？\n<size=24>{0}{1}</size>	¿Desechar el elixir?\n<size=24>{0}{1}</size>	Descartar o elixir?\n<size=24>{0}{1}</size>	Elixier verwerfen?\n<size=24>{0}{1}</size>	Jeter l'élixir ?\n<size=24>{0}{1}</size>	Buang eliksir?\n<size=24>{0}{1}</size>
+보유 {0}병	{0} [0:bottle|bottles] owned	所持{0}本	持有{0}瓶	持有{0}瓶	{0} [0:frasco|frascos]	{0} [0:frasco|frascos]	{0} [0:Flasche|Flaschen] vorhanden	{0} [0:fiole|fioles] [0:possédée|possédées]	Punya {0} botol
+효과 · 파티 전원	Effect · Whole party	効果 · パーティー全員	效果 · 全队	效果 · 全隊	Efecto · Todo el grupo	Efeito · Grupo inteiro	Wirkung · Ganze Gruppe	Effet · Tout le groupe	Efek · Seluruh party
+등급 보너스 · {0}	Grade Bonus · {0}	等級ボーナス · {0}	等级奖励 · {0}	等級獎勵 · {0}	Bonificación de grado · {0}	Bônus de grau · {0}	Gradbonus · {0}	Bonus de grade · {0}	Bonus Tingkat · {0}
+시도 {0}회 · {1} · {2} · {3}	{0} [0:attempt|attempts] · {1} · {2} · {3}	試行{0}回 · {1} · {2} · {3}	尝试{0}次 · {1} · {2} · {3}	嘗試{0}次 · {1} · {2} · {3}	{0} [0:intento|intentos] · {1} · {2} · {3}	{0} [0:tentativa|tentativas] · {1} · {2} · {3}	{0} [0:Versuch|Versuche] · {1} · {2} · {3}	{0} [0:essai|essais] · {1} · {2} · {3}	{0} percobaan · {1} · {2} · {3}
+출정할 때 1병 · 귀환하면 사라짐	1 bottle per sortie · gone on return	出撃時に1本 · 帰還すると消える	出征时1瓶 · 返回后消失	出征時1瓶 · 返回後消失	1 frasco por expedición · desaparece al volver	1 frasco por expedição · some ao voltar	1 Flasche pro Aufbruch · verschwindet bei Rückkehr	1 fiole par expédition · disparaît au retour	1 botol per keberangkatan · hilang saat kembali
+★ 전설 옵션	★ Legendary Option	★ 伝説オプション	★ 传说词条	★ 傳說詞條	★ Propiedad legendaria	★ Propriedade lendária	★ Legendäre Eigenschaft	★ Propriété légendaire	★ Opsi Legendaris
+옵션 수치 ×{0}	Option values ×{0}	オプション数値 ×{0}	词条数值 ×{0}	詞條數值 ×{0}	Valores de propiedades ×{0}	Valores das propriedades ×{0}	Eigenschaftswerte ×{0}	Valeurs des propriétés ×{0}	Nilai opsi ×{0}
+최대 Lv.{0}	Max Lv.{0}	最大 Lv.{0}	最高 Lv.{0}	最高 Lv.{0}	Nv. máx. {0}	Nv. máx. {0}	Max. Stufe {0}	Nv max {0}	Lv. Maks {0}
+{0}등급 · {1}	Grade {0} · {1}	{0}等級 · {1}	{0}级 · {1}	{0}級 · {1}	Grado {0} · {1}	Grau {0} · {1}	Grad {0} · {1}	Grade {0} · {1}	Tingkat {0} · {1}
+{0}: 영혼 Lv.{1} → {2}	{0}: Soul Lv.{1} → {2}	{0}：魂 Lv.{1} → {2}	{0}：灵魂 Lv.{1} → {2}	{0}：靈魂 Lv.{1} → {2}	{0}: Alma Nv.{1} → {2}	{0}: Alma Nv.{1} → {2}	{0}: Seele Stufe {1} → {2}	{0} : Âme Nv {1} → {2}	{0}: Jiwa Lv.{1} → {2}
+{0}에게 흡수	Absorb into {0}	{0}に吸収	由{0}吸收	由{0}吸收	Absorber en {0}	Absorver em {0}	Von {0} absorbieren	Absorber par {0}	Serap ke {0}
+포식 (+{0})	Devour (+{0})	捕食（+{0}）	捕食（+{0}）	捕食（+{0}）	Devorar (+{0})	Devorar (+{0})	Verschlingen (+{0})	Dévorer (+{0})	Melahap (+{0})
+<b>{0}의 영혼</b>  <size=75%>{1}</size>	<b>{0}'s Soul</b>  <size=75%>{1}</size>	<b>{0}の魂</b>  <size=75%>{1}</size>	<b>{0}的灵魂</b>  <size=75%>{1}</size>	<b>{0}的靈魂</b>  <size=75%>{1}</size>	<b>Alma de {0}</b>  <size=75%>{1}</size>	<b>Alma de {0}</b>  <size=75%>{1}</size>	<b>Seele von {0}</b>  <size=75%>{1}</size>	<b>Âme de {0}</b>  <size=75%>{1}</size>	<b>Jiwa {0}</b>  <size=75%>{1}</size>
+보관한 영혼	Stored Souls	保管した魂	存放的灵魂	存放的靈魂	Almas guardadas	Almas guardadas	Verwahrte Seelen	Âmes conservées	Jiwa Tersimpan
+자세히 보기	Details	詳しく見る	查看详情	查看詳情	Ver detalles	Ver detalhes	Details	Détails	Lihat Detail
+영혼 슬롯	Soul Slots	魂スロット	灵魂槽	靈魂槽	Espacios de alma	Espaços de alma	Seelenplätze	Emplacements d'âme	Slot Jiwa
+{0}등급 · Lv.{1}/{2}	Grade {0} · Lv.{1}/{2}	{0}等級 · Lv.{1}/{2}	{0}级 · Lv.{1}/{2}	{0}級 · Lv.{1}/{2}	Grado {0} · Nv.{1}/{2}	Grau {0} · Nv.{1}/{2}	Grad {0} · Stufe {1}/{2}	Grade {0} · Nv {1}/{2}	Tingkat {0} · Lv.{1}/{2}
+ — {0} 금화	 — {0} gold	 — {0} 金貨	 — {0} 金币	 — {0} 金幣	 — {0} de oro	 — {0} de ouro	 — {0} Gold	 — {0} or	 — {0} emas
+분리 (영혼 {0}개)	Separate ({0} [0:soul|souls])	分離（魂{0}個）	分离（灵魂{0}个）	分離（靈魂{0}個）	Separar ({0} [0:alma|almas])	Separar ({0} [0:alma|almas])	Trennen ({0} [0:Seele|Seelen])	Séparer ({0} [0:âme|âmes])	Pisahkan ({0} jiwa)
+분리	Separate	分離	分离	分離	Separar	Separar	Trennen	Séparer	Pisahkan
+의뢰	Quests	依頼	委托	委託	Encargos	Missões	Aufträge	Contrats	Misi
+수락	Accept	受諾	接受	接受	Aceptar	Aceitar	Annehmen	Accepter	Terima
+보상 받기	Claim Reward	報酬を受け取る	领取奖励	領取獎勵	Recoger recompensa	Receber recompensa	Belohnung abholen	Récupérer la récompense	Klaim Hadiah
+포기	Abandon	放棄	放弃	放棄	Abandonar	Abandonar	Aufgeben	Abandonner	Batalkan
+'{0}' 의뢰를 포기할까요?	Abandon the quest '{0}'?	「{0}」の依頼を放棄しますか？	要放弃委托"{0}"吗？	要放棄委託「{0}」嗎？	¿Abandonar el encargo «{0}»?	Abandonar a missão "{0}"?	Auftrag „{0}" aufgeben?	Abandonner le contrat « {0} » ?	Batalkan misi '{0}'?
+긴급 · 오늘까지	Urgent · Due today	緊急 · 今日まで	紧急 · 今天截止	緊急 · 今天截止	Urgente · Vence hoy	Urgente · Vence hoje	Dringend · Bis heute	Urgent · Avant ce soir	Mendesak · Sampai hari ini
+긴급 · 내일까지	Urgent · Due tomorrow	緊急 · 明日まで	紧急 · 明天截止	緊急 · 明天截止	Urgente · Vence mañana	Urgente · Vence amanhã	Dringend · Bis morgen	Urgent · Avant demain	Mendesak · Sampai besok
+평판 +{0}	Reputation +{0}	評判 +{0}	声望 +{0}	聲望 +{0}	Reputación +{0}	Reputação +{0}	Ansehen +{0}	Réputation +{0}	Reputasi +{0}
+완료	Done	完了	完成	完成	Hecho	Concluído	Erledigt	Terminé	Selesai
+게시판	Quest Board	掲示板	告示板	告示板	Tablón	Mural	Anschlagbrett	Tableau	Papan Misi
+새로고침  {0}	Refresh  {0}	更新  {0}	刷新  {0}	刷新  {0}	Actualizar  {0}	Atualizar  {0}	Erneuern  {0}	Actualiser  {0}	Muat Ulang  {0}
+새로고침	Refresh	更新	刷新	刷新	Actualizar	Atualizar	Erneuern	Actualiser	Muat Ulang
+금화가 부족합니다	Not enough gold	金貨が足りません	金币不足	金幣不足	No tienes suficiente oro	Ouro insuficiente	Nicht genug Gold	Pas assez d'or	Emas tidak cukup
+평판 Lv.{0}	Reputation Lv.{0}	評判 Lv.{0}	声望 Lv.{0}	聲望 Lv.{0}	Reputación Nv.{0}	Reputação Nv.{0}	Ansehen Stufe {0}	Réputation Nv {0}	Reputasi Lv.{0}
+최고	Max	最高	最高	最高	Máx.	Máx.	Max.	Max	Maks
+보수 {0}{1}%	Pay {0}{1}%	報酬 {0}{1}%	报酬 {0}{1}%	報酬 {0}{1}%	Pago {0}{1}%	Pagamento {0}{1}%	Lohn {0}{1}%	Paie {0}{1}%	Bayaran {0}{1}%
+평판 Lv.{0}  {1}	Reputation Lv.{0}  {1}	評判 Lv.{0}  {1}	声望 Lv.{0}  {1}	聲望 Lv.{0}  {1}	Reputación Nv.{0}  {1}	Reputação Nv.{0}  {1}	Ansehen Stufe {0}  {1}	Réputation Nv {0}  {1}	Reputasi Lv.{0}  {1}
+게시판 Lv.{0}  {1}	Quest Board Lv.{0}  {1}	掲示板 Lv.{0}  {1}	告示板 Lv.{0}  {1}	告示板 Lv.{0}  {1}	Tablón Nv.{0}  {1}	Mural Nv.{0}  {1}	Anschlagbrett Stufe {0}  {1}	Tableau Nv {0}  {1}	Papan Misi Lv.{0}  {1}
+전멸  −30%	Wiped out  −30%	全滅  −30%	全灭  −30%	全滅  −30%	Aniquilados  −30%	Aniquilados  −30%	Vernichtet  −30%	Anéantis  −30%	Musnah  −30%
+{0}층 보스	Floor {0} Boss	{0}階ボス	第{0}层首领	第{0}層首領	Jefe del piso {0}	Chefe do andar {0}	Boss der Ebene {0}	Boss de l'étage {0}	Bos Lantai {0}
+전투 시작!	Fight!	戦闘開始！	战斗开始！	戰鬥開始！	¡A luchar!	Lutem!	Kampf!	Combat !	Bertarung!
+부상 {0}/{1}	Injury {0}/{1}	負傷 {0}/{1}	负伤 {0}/{1}	負傷 {0}/{1}	Heridas {0}/{1}	Ferimentos {0}/{1}	Verletzung {0}/{1}	Blessures {0}/{1}	Cedera {0}/{1}
+스태미나·MP 소모 +{0}%	Stamina & MP cost +{0}%	スタミナ・MP消費 +{0}%	耐力·MP消耗 +{0}%	耐力·MP消耗 +{0}%	Coste de aguante y PM +{0}%	Custo de vigor e PM +{0}%	Ausdauer- & MP-Kosten +{0}%	Coût d'endurance et PM +{0}%	Biaya stamina & MP +{0}%
+행동 실패 확률 {0}% (부상 {1}부터)	Action failure chance {0}% (from injury {1})	行動失敗確率 {0}%（負傷{1}から）	行动失败概率 {0}%（负伤{1}起）	行動失敗機率 {0}%（負傷{1}起）	Probabilidad de fallar acciones {0}% (desde heridas {1})	Chance de falhar ações {0}% (a partir de ferimentos {1})	Fehlschlagchance {0}% (ab Verletzung {1})	Chance d'échec d'action {0}% (dès blessure {1})	Peluang gagal bertindak {0}% (mulai cedera {1})
+출정 시 피로 +{0}	Fatigue +{0} per sortie	出撃時疲労 +{0}	出征时疲劳 +{0}	出征時疲勞 +{0}	Fatiga +{0} por expedición	Fadiga +{0} por expedição	Erschöpfung +{0} pro Aufbruch	Fatigue +{0} par expédition	Kelelahan +{0} per keberangkatan
+휴식으로는 낫지 않습니다. 치유 마법·회복 포션·성당에서만 회복됩니다.	Rest won't heal it. Only healing magic, Healing Potions or the Church can.	休息では治りません。治癒魔法・回復ポーション・聖堂でのみ回復します。	休息无法痊愈。只能通过治疗魔法、恢复药水或圣堂恢复。	休息無法痊癒。只能透過治療魔法、恢復藥水或聖堂恢復。	El descanso no lo cura. Solo la magia curativa, las pociones de curación o la Iglesia.	O descanso não cura. Só magia de cura, poções de cura ou a Igreja.	Rast heilt das nicht. Nur Heilmagie, Heiltränke oder die Kirche.	Le repos ne la soigne pas. Seuls la magie de soin, les potions de soins ou l'Église le peuvent.	Istirahat tidak menyembuhkannya. Hanya sihir penyembuh, Ramuan Pemulih, atau Gereja.
+나가기	Exit	出る	离开	離開	Salir	Sair	Verlassen	Quitter	Keluar
+강화	Upgrade	強化	强化	強化	Mejorar	Melhorar	Ausbauen	Améliorer	Tingkatkan
+{0}  <size=70%><color=#{1}>건설 전</color></size>	{0}  <size=70%><color=#{1}>Not built</color></size>	{0}  <size=70%><color=#{1}>建設前</color></size>	{0}  <size=70%><color=#{1}>未建造</color></size>	{0}  <size=70%><color=#{1}>未建造</color></size>	{0}  <size=70%><color=#{1}>Sin construir</color></size>	{0}  <size=70%><color=#{1}>Não construído</color></size>	{0}  <size=70%><color=#{1}>Nicht gebaut</color></size>	{0}  <size=70%><color=#{1}>Non construit</color></size>	{0}  <size=70%><color=#{1}>Belum dibangun</color></size>
+다음 Lv.{0}	Next Lv.{0}	次 Lv.{0}	下一级 Lv.{0}	下一級 Lv.{0}	Siguiente Nv.{0}	Próximo Nv.{0}	Nächste Stufe {0}	Nv suivant {0}	Lv. Berikutnya {0}
+Lv.{0} 강화	Upgrade to Lv.{0}	Lv.{0} 強化	强化至 Lv.{0}	強化至 Lv.{0}	Mejorar a Nv.{0}	Melhorar para Nv.{0}	Auf Stufe {0} ausbauen	Améliorer au Nv {0}	Tingkatkan ke Lv.{0}
+건설	Build	建設	建造	建造	Construir	Construir	Bauen	Construire	Bangun
+무게 {0}/{1}kg · {2}	Weight {0}/{1}kg · {2}	重量 {0}/{1}kg · {2}	重量 {0}/{1}kg · {2}	重量 {0}/{1}kg · {2}	Peso {0}/{1} kg · {2}	Peso {0}/{1} kg · {2}	Gewicht {0}/{1} kg · {2}	Poids {0}/{1} kg · {2}	Berat {0}/{1}kg · {2}
+양손	Two-handed	両手	双手	雙手	A dos manos	Duas mãos	Zweihändig	Deux mains	Dua tangan
+투구 외형: 보임	Helmet look: shown	兜の外見：表示	头盔外观：显示	頭盔外觀：顯示	Aspecto del yelmo: visible	Visual do elmo: visível	Helmoptik: sichtbar	Apparence du casque : visible	Tampilan helm: terlihat
+투구 외형: 숨김	Helmet look: hidden	兜の外見：非表示	头盔外观：隐藏	頭盔外觀：隱藏	Aspecto del yelmo: oculto	Visual do elmo: oculto	Helmoptik: verborgen	Apparence du casque : masquée	Tampilan helm: tersembunyi
+누르면 투구 외형을 보이거나 숨깁니다. 능력치는 그대로입니다.	Tap to show or hide the helmet look. Stats stay the same.	押すと兜の外見を表示・非表示にします。能力値はそのままです。	点击可显示或隐藏头盔外观。属性不变。	點擊可顯示或隱藏頭盔外觀。屬性不變。	Toca para mostrar u ocultar el yelmo. Los atributos no cambian.	Toque para mostrar ou ocultar o elmo. Os atributos não mudam.	Tippen, um den Helm ein- oder auszublenden. Die Werte bleiben gleich.	Touchez pour afficher ou masquer le casque. Les stats restent les mêmes.	Ketuk untuk menampilkan atau menyembunyikan helm. Stat tetap sama.
+부상 {0}	Injury {0}	負傷 {0}	负伤 {0}	負傷 {0}	Heridas {0}	Ferimentos {0}	Verletzung {0}	Blessures {0}	Cedera {0}
+정말 구매하시겠습니까?\n<size=24>{0} · {1} 금화</size>	Really buy this?\n<size=24>{0} · {1} gold</size>	本当に購入しますか？\n<size=24>{0} · {1} 金貨</size>	确定要购买吗？\n<size=24>{0} · {1} 金币</size>	確定要購買嗎？\n<size=24>{0} · {1} 金幣</size>	¿Seguro que quieres comprarlo?\n<size=24>{0} · {1} de oro</size>	Tem certeza de que quer comprar?\n<size=24>{0} · {1} de ouro</size>	Wirklich kaufen?\n<size=24>{0} · {1} Gold</size>	Vraiment acheter ?\n<size=24>{0} · {1} or</size>	Yakin ingin membeli?\n<size=24>{0} · {1} emas</size>
+{0}등급 · Lv.{1}	Grade {0} · Lv.{1}	{0}等級 · Lv.{1}	{0}级 · Lv.{1}	{0}級 · Lv.{1}	Grado {0} · Nv.{1}	Grau {0} · Nv.{1}	Grad {0} · Stufe {1}	Grade {0} · Nv {1}	Tingkat {0} · Lv.{1}
+{0}등급	Grade {0}	{0}等級	{0}级	{0}級	Grado {0}	Grau {0}	Grad {0}	Grade {0}	Tingkat {0}
+재능 {0} Lv.{1}	Talent {0} Lv.{1}	才能 {0} Lv.{1}	天赋 {0} Lv.{1}	天賦 {0} Lv.{1}	Talento {0} Nv.{1}	Talento {0} Nv.{1}	Talent {0} Stufe {1}	Talent {0} Nv {1}	Bakat {0} Lv.{1}
+스킬 {0}	Skill {0}	スキル {0}	技能 {0}	技能 {0}	Habilidad {0}	Habilidade {0}	Fertigkeit {0}	Compétence {0}	Skill {0}
+패시브 {0}	Passive {0}	パッシブ {0}	被动 {0}	被動 {0}	Pasiva {0}	Passiva {0}	Passiv {0}	Passif {0}	Pasif {0}
+능력치	Stats	能力値	属性	屬性	Atributos	Atributos	Werte	Stats	Stat
+재능 {0}	Talent {0}	才能 {0}	天赋 {0}	天賦 {0}	Talento {0}	Talento {0}	Talent {0}	Talent {0}	Bakat {0}
+배운 스킬이 없습니다 — 서고에서 배웁니다	No skills learned — learn them at the Library	習得したスキルがありません — 書庫で習得します	没有学会的技能 — 在书库学习	沒有學會的技能 — 在書庫學習	No ha aprendido habilidades — se aprenden en la Biblioteca	Nenhuma habilidade aprendida — aprenda na Biblioteca	Keine Fertigkeiten gelernt — in der Bibliothek lernen	Aucune compétence apprise — à apprendre à la Bibliothèque	Belum ada skill yang dipelajari — pelajari di Perpustakaan
+영혼 {0}/{1}	Souls {0}/{1}	魂 {0}/{1}	灵魂 {0}/{1}	靈魂 {0}/{1}	Almas {0}/{1}	Almas {0}/{1}	Seelen {0}/{1}	Âmes {0}/{1}	Jiwa {0}/{1}
+{0}의 영혼  <size=24>Lv.{1} · {2}등급</size>	{0}'s Soul  <size=24>Lv.{1} · Grade {2}</size>	{0}の魂  <size=24>Lv.{1} · {2}等級</size>	{0}的灵魂  <size=24>Lv.{1} · {2}级</size>	{0}的靈魂  <size=24>Lv.{1} · {2}級</size>	Alma de {0}  <size=24>Nv.{1} · Grado {2}</size>	Alma de {0}  <size=24>Nv.{1} · Grau {2}</size>	Seele von {0}  <size=24>Stufe {1} · Grad {2}</size>	Âme de {0}  <size=24>Nv {1} · Grade {2}</size>	Jiwa {0}  <size=24>Lv.{1} · Tingkat {2}</size>
+소모품	Consumables	消耗品	消耗品	消耗品	Consumibles	Consumíveis	Verbrauchsgüter	Consommables	Barang Habis Pakai
+{0}급 스킬북	{0}-grade Skill Book	{0}級スキルブック	{0}级技能书	{0}級技能書	Libro de habilidad de grado {0}	Livro de habilidade de grau {0}	Fertigkeitsbuch Grad {0}	Livre de compétence de grade {0}	Buku Skill Tingkat {0}
+{0}등급 영혼 · 보관 {1}	Grade {0} Soul · Stored {1}	{0}等級の魂 · 保管 {1}	{0}级灵魂 · 存放 {1}	{0}級靈魂 · 存放 {1}	Alma de grado {0} · Guardadas {1}	Alma de grau {0} · Guardadas {1}	Seele Grad {0} · Verwahrt {1}	Âme de grade {0} · Conservées {1}	Jiwa Tingkat {0} · Tersimpan {1}
+보유 {0}	Owned {0}	所持 {0}	持有 {0}	持有 {0}	Tienes {0}	Possui {0}	Vorhanden {0}	Possédé {0}	Dimiliki {0}
+구매 — {0} 금화	Buy — {0} gold	購入 — {0} 金貨	购买 — {0} 金币	購買 — {0} 金幣	Comprar — {0} de oro	Comprar — {0} de ouro	Kaufen — {0} Gold	Acheter — {0} or	Beli — {0} emas
+포션 ({0})	Potions ({0})	ポーション（{0}）	药水（{0}）	藥水（{0}）	Pociones ({0})	Poções ({0})	Tränke ({0})	Potions ({0})	Ramuan ({0})
+<b>몰입</b>	<b>Flow</b>	<b>没入</b>	<b>心流</b>	<b>心流</b>	<b>Inmersión</b>	<b>Imersão</b>	<b>Flow</b>	<b>Immersion</b>	<b>Imersi</b>
+추천	Recommended	おすすめ	推荐	推薦	Recomendado	Recomendado	Empfohlen	Recommandé	Disarankan
+선호	Preferred	好み	偏好	偏好	Preferido	Preferido	Bevorzugt	Préféré	Disukai
+재능	Talents	才能	天赋	天賦	Talentos	Talentos	Talente	Talents	Bakat
+스킬	Skills	スキル	技能	技能	Habilidades	Habilidades	Fertigkeiten	Compétences	Skill
+패시브	Passives	パッシブ	被动	被動	Pasivas	Passivas	Passive	Passifs	Pasif
+{0} <size=24>Lv.{1} · {2}등급</size>	{0} <size=24>Lv.{1} · Grade {2}</size>	{0} <size=24>Lv.{1} · {2}等級</size>	{0} <size=24>Lv.{1} · {2}级</size>	{0} <size=24>Lv.{1} · {2}級</size>	{0} <size=24>Nv.{1} · Grado {2}</size>	{0} <size=24>Nv.{1} · Grau {2}</size>	{0} <size=24>Stufe {1} · Grad {2}</size>	{0} <size=24>Nv {1} · Grade {2}</size>	{0} <size=24>Lv.{1} · Tingkat {2}</size>
+  ·  경험치 {0}/{1}	  ·  EXP {0}/{1}	  ·  経験値 {0}/{1}	  ·  经验值 {0}/{1}	  ·  經驗值 {0}/{1}	  ·  EXP {0}/{1}	  ·  EXP {0}/{1}	  ·  EP {0}/{1}	  ·  EXP {0}/{1}	  ·  EXP {0}/{1}
+  ·  피로 {0}	  ·  Fatigue {0}	  ·  疲労 {0}	  ·  疲劳 {0}	  ·  疲勞 {0}	  ·  Fatiga {0}	  ·  Fadiga {0}	  ·  Erschöpfung {0}	  ·  Fatigue {0}	  ·  Kelelahan {0}
+성향 · 	Temper · 	気質 · 	性情 · 	性情 · 	Temperamento · 	Temperamento · 	Wesen · 	Tempérament · 	Watak · 

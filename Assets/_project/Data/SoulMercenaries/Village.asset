@@ -587,6 +587,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e8f6b351d7a02c24ea7f2f8693bde3e7, type: 2}
   - {fileID: 11400000, guid: 1000c691844af80408f297508bd24a2f, type: 2}
   - {fileID: 11400000, guid: 2210b8a9bb14a134ea7d7a3bacbb0442, type: 2}
+  - {fileID: 11400000, guid: 1f393dfa7079e22499d5cc6839585efa, type: 2}
+  - {fileID: 11400000, guid: ad988601eafe2e34f80818413a5f6fc3, type: 2}
+  - {fileID: 11400000, guid: 08fa7be58a987c04795e530aeaa2a0cb, type: 2}
+  - {fileID: 11400000, guid: 051c06d236158ed48843fb6f01ec0064, type: 2}
+  - {fileID: 11400000, guid: 605e14810a6b02c4dad91a803d0b09e0, type: 2}
+  - {fileID: 11400000, guid: 17698c68c8b893542975388e929bd0fb, type: 2}
+  - {fileID: 11400000, guid: 1d97586b46fa41147abbaf372a255070, type: 2}
+  - {fileID: 11400000, guid: 17c09f41f3131164082a501b3db02f01, type: 2}
   - {fileID: 11400000, guid: f6a8e5f30179a064dac6620a16e5efe1, type: 2}
   - {fileID: 11400000, guid: 0260eafbde2840f4f8cec2c58bc7a79e, type: 2}
   - {fileID: 11400000, guid: cebfa9997228f814daeb8c8d3c662cb1, type: 2}
@@ -1193,6 +1201,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 14230fa77c4033e469edd9ea1f2d9d36, type: 2}
   - {fileID: 11400000, guid: 191235535d121e9498b0777cc7c431bb, type: 2}
   - {fileID: 11400000, guid: 261874c71df2e294bb10cef7e4854ba7, type: 2}
+  - {fileID: 11400000, guid: 8c6cfbc1e05bd264da8c8f6f767c722e, type: 2}
+  - {fileID: 11400000, guid: 5031bbeac0828d642b4bbe09cb6a7a2c, type: 2}
+  - {fileID: 11400000, guid: 07907bc5b57a3314d85c9252de9b201f, type: 2}
+  - {fileID: 11400000, guid: cf532eb77306caf4999849b4c6a7fc9c, type: 2}
   - {fileID: 11400000, guid: 7aa07e11aba6b69489bfdc32e3e36fbf, type: 2}
   - {fileID: 11400000, guid: 95518c04a76fad642bd1e3a991ab322d, type: 2}
   - {fileID: 11400000, guid: b1df14dd935a75a4f82d10eb494cfe8d, type: 2}
@@ -1203,6 +1215,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3948e9bbe2cce7243884412e7d7cb513, type: 2}
   - {fileID: 11400000, guid: d1cb117c6b3baf6439055e8d3784e07a, type: 2}
   - {fileID: 11400000, guid: c47245674b4fd68419182d4b3a489d23, type: 2}
+  - {fileID: 11400000, guid: 598195be8ca001e41b5ad176b2f09113, type: 2}
+  - {fileID: 11400000, guid: 73c48a7c2042f5442b0047d58bf2bcf7, type: 2}
+  - {fileID: 11400000, guid: a915fec2c50dd4c43b4f378b457741c6, type: 2}
+  - {fileID: 11400000, guid: 21cd7a0af5239c54ab240649bbfc5abc, type: 2}
   - {fileID: 11400000, guid: 4a6f028b296e2b3499e627ad65db5e7c, type: 2}
   - {fileID: 11400000, guid: 4a1ab7a77e84dd046a6370245666ab04, type: 2}
   - {fileID: 11400000, guid: e566b6bd1c0e8b149aec3e2cd70d3f41, type: 2}
@@ -1626,14 +1642,18 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 7dd23269ed237d64f9c5a8a6abf3bd1d, type: 3}
     - {fileID: 21300000, guid: d9aefb15721a8f341a113e236c54d394, type: 3}
     LevelNotes:
-    - "\uc624\ub298\uc758 \ubb3c\uac74 4\uce78 \u00b7 \uae30\ubcf8 \ubb3c\uc57d\uacfc \ub450\ub8e8\ub9c8\ub9ac"
-    - "\uc624\ub298\uc758 \ubb3c\uac74 6\uce78 \u00b7 \uc785\uace0 \ub4f1\uae09 +1 \u00b7 \ub9c8\ub098 \ubb3c\uc57d\u00b7\uc9c8\ud48d/\uc228\uacb0\uc758 \ub450\ub8e8\ub9c8\ub9ac"
-    - "\uc624\ub298\uc758 \ubb3c\uac74 8\uce78 \u00b7 \uc785\uace0 \ub4f1\uae09 +2 \u00b7 \uc0c1\uae09 \ubb3c\uc57d\u00b7\ub9cc\ub2a5\uc57d\u00b7\uc815\ud654\uc758 \ub450\ub8e8\ub9c8\ub9ac"
+    - "\uC624\uB298\uC758 \uBB3C\uAC74 4\uCE78 \xB7 \uAE30\uBCF8 \uBB3C\uC57D\uACFC
+      \uB450\uB8E8\uB9C8\uB9AC"
+    - "\uC624\uB298\uC758 \uBB3C\uAC74 6\uCE78 \xB7 \uC785\uACE0 \uB4F1\uAE09 +1
+      \xB7 \uB9C8\uB098 \uBB3C\uC57D\xB7\uC9C8\uD48D/\uC228\uACB0\uC758 \uB450\uB8E8\uB9C8\uB9AC"
+    - "\uC624\uB298\uC758 \uBB3C\uAC74 8\uCE78 \xB7 \uC785\uACE0 \uB4F1\uAE09 +2
+      \xB7 \uC0C1\uAE09 \uBB3C\uC57D\xB7\uB9CC\uB2A5\uC57D\xB7\uC815\uD654\uC758
+      \uB450\uB8E8\uB9C8\uB9AC"
     Interior: {fileID: 21300000, guid: e384700614621b248b449658b5e333af, type: 3}
   - Kind: 2
     Name: "\uC131\uB2F9"
     Description: "\uBD80\uC0C1\uC744 \uCE58\uB8CC\uD558\uACE0, \uAE08\uD654\uB97C
-      \uBC14\uCCD0 \uB2E4\uC74C \uCD9C\uC815\uC5D0 \uCD95\uBCF5\uC744 \uBC1B\uC2B5\uB2C8\uB2E4."
+      \uBC14\uCCD0 \uD558\uB8E8 \uB3D9\uC548 \uCD95\uBCF5\uC744 \uBC1B\uC2B5\uB2C8\uB2E4."
     Cell: {x: 25, y: 8}
     Size: {x: 4, y: 5}
     StartLevel: 1
@@ -1644,9 +1664,11 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 389c794ea86e0e74e9c061f4cd4d45ee, type: 3}
     - {fileID: 21300000, guid: da1f5b806a5b56141829ee3858b1f9d4, type: 3}
     LevelNotes:
-    - "\ubd80\uc0c1 \uce58\ub8cc \u00b7 \uc0dd\uba85\uc758 \uac00\ud638"
-    - "\uce58\ub8cc \uc2dc\uac04 \u221225% \u00b7 \uac00\ud638 \ud6a8\uacfc +25% \u00b7 \uc228\uacb0\uc758 \uac00\ud638"
-    - "\uce58\ub8cc \uc2dc\uac04 \u221250% \u00b7 \uac00\ud638 \ud6a8\uacfc +50% \u00b7 \uc6a9\uae30\uc758 \uac00\ud638"
+    - "\uBD80\uC0C1 \uCE58\uB8CC \xB7 \uC0DD\uBA85\uC758 \uAC00\uD638"
+    - "\uCE58\uB8CC \uC2DC\uAC04 \u221225% \xB7 \uAC00\uD638 \uD6A8\uACFC +25% \xB7
+      \uC228\uACB0\xB7\uC2E0\uC18D\uC758 \uAC00\uD638"
+    - "\uCE58\uB8CC \uC2DC\uAC04 \u221250% \xB7 \uAC00\uD638 \uD6A8\uACFC +50% \xB7
+      \uC6A9\uAE30\uC758 \uAC00\uD638"
     Interior: {fileID: 21300000, guid: e2bc5f97ba84b5e41896a5b20a360635, type: 3}
   - Kind: 3
     Name: "\uD6C8\uB828\uC18C"
@@ -1682,9 +1704,9 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 228ffb724a42da44bb1c48176c8131cf, type: 3}
     - {fileID: 21300000, guid: 66c7b92ca879d214da52c207df923120, type: 3}
     LevelNotes:
-    - "\uc7a5\ube44 60\uac1c \ubcf4\uad00 \u00b7 \uac15\ud654 +3\uae4c\uc9c0"
-    - "\uc7a5\ube44 120\uac1c \ubcf4\uad00 \u00b7 \uac15\ud654 +6\uae4c\uc9c0"
-    - "\uc7a5\ube44 180\uac1c \ubcf4\uad00 \u00b7 \uac15\ud654 +9\uae4c\uc9c0"
+    - "\uC7A5\uBE44 60\uAC1C \uBCF4\uAD00"
+    - "\uC7A5\uBE44 120\uAC1C \uBCF4\uAD00 \xB7 \uAC15\uD654 +5\uAE4C\uC9C0"
+    - "\uC7A5\uBE44 180\uAC1C \uBCF4\uAD00 \xB7 \uAC15\uD654 +10\uAE4C\uC9C0"
     Interior: {fileID: 21300000, guid: 38990f468a6702b45bbea957b5ddd99c, type: 3}
   - Kind: 6
     Name: "\uC11C\uACE0"
@@ -1701,13 +1723,14 @@ MonoBehaviour:
     - {fileID: 21300000, guid: fe13ea265e0185d428d37d030187516c, type: 3}
     - {fileID: 21300000, guid: 883dda39fe0eee243a6162ff5c18705d, type: 3}
     LevelNotes:
-    - "\uC2A4\uD0AC \uB4F1\uB85D\xB7\uBC30\uC6B0\uAE30 (\uC2A4\uD0AC Lv.1\uAE4C\uC9C0)"
-    - "\uAC19\uC740 \uCC45\uC73C\uB85C \uC2A4\uD0AC Lv.2\uAE4C\uC9C0"
-    - "\uC2A4\uD0AC Lv.3 \uC774\uC0C1 (\uB9C8\uC2A4\uD130 \uB808\uBCA8\uAE4C\uC9C0)"
+    - "\uC2A4\uD0AC\uBD81\uC73C\uB85C \uC2A4\uD0AC \uBC30\uC6B0\uAE30 (Lv.1\uAE4C\uC9C0)"
+    - "\uC2A4\uD0AC\uBD81\uC73C\uB85C Lv.2\uAE4C\uC9C0 \xB7 \uACF5\uD1B5 \uAE30\uCD08 \uC2A4\uD0AC \uBC30\uC6B0\uAE30 (\uAE08\uD654)"
+    - "\uC2A4\uD0AC\uBD81\uC73C\uB85C \uB9C8\uC2A4\uD130 \uB808\uBCA8\uAE4C\uC9C0 \xB7 \uC9C1\uC5C5 \uCD08\uAE09 \uC2A4\uD0AC \uBC30\uC6B0\uAE30 (\uAE08\uD654)"
     Interior: {fileID: 21300000, guid: 96ba82501a2f8854b95b0724b313f06d, type: 3}
   - Kind: 7
-    Name: "\uae30\ub150\ube44"
-    Description: "\uc6a9\ubcd1\ub2e8\uacfc \ud568\uaed8\ud55c \ubaa8\ub4e0 \uc6a9\ubcd1\uc758 \uae30\ub85d\uacfc \uc5f0\ub300\uae30."
+    Name: "\uAE30\uB150\uBE44"
+    Description: "\uC6A9\uBCD1\uB2E8\uACFC \uD568\uAED8\uD55C \uBAA8\uB4E0 \uC6A9\uBCD1\uC758
+      \uAE30\uB85D\uACFC \uC5F0\uB300\uAE30."
     Cell: {x: 7, y: 10}
     Size: {x: 3, y: 3}
     StartLevel: 1
@@ -1733,9 +1756,9 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 071b41c028f934649b00dd4ee293b77a, type: 3}
     - {fileID: 21300000, guid: 6b71be8caea7b454c9f637468f46f6f8, type: 3}
     LevelNotes:
-    - "\uc601\ud63c \ud761\uc218\u00b7\ubd84\ub9ac \u00b7 \uc601\ud63c Lv.1\uae4c\uc9c0"
-    - "\uc601\ud63c Lv.3\uae4c\uc9c0"
-    - "\uc601\ud63c Lv.5\uae4c\uc9c0"
+    - "\uC601\uD63C \uD761\uC218\xB7\uBD84\uB9AC \xB7 \uC601\uD63C Lv.1\uAE4C\uC9C0"
+    - "\uC601\uD63C Lv.3\uAE4C\uC9C0"
+    - "\uC601\uD63C Lv.5\uAE4C\uC9C0"
     Interior: {fileID: 21300000, guid: 81296d941d5a8594aa04535d63f5f974, type: 3}
   - Kind: 9
     Name: "\uB5A0\uB3CC\uC774 \uC0C1\uC778"
@@ -1775,7 +1798,10 @@ MonoBehaviour:
     Interior: {fileID: 21300000, guid: 9b708a7e89984fc7987a8623f21807c3, type: 3}
   - Kind: 11
     Name: "\uC5F0\uAE08\uC220 \uACF5\uBC29"
-    Description: "\uC6B4\uC5D0 \uB9E1\uACA8 \uC601\uC57D\uC744 \uAC15\uD654\uD558\uACE0, \uC644\uC131\uD55C \uC601\uC57D\uC744 \uBE5A\uC5B4 \uCD9C\uC815\uD560 \uB54C \uD30C\uD2F0 \uC804\uC6D0\uC774 \uB9C8\uC2ED\uB2C8\uB2E4. \uB9C8\uC744\uB85C \uB3CC\uC544\uC624\uBA74 \uD6A8\uACFC\uAC00 \uD480\uB9BD\uB2C8\uB2E4."
+    Description: "\uC6B4\uC5D0 \uB9E1\uACA8 \uC601\uC57D\uC744 \uAC15\uD654\uD558\uACE0,
+      \uC644\uC131\uD55C \uC601\uC57D\uC744 \uBE5A\uC5B4 \uCD9C\uC815\uD560 \uB54C
+      \uD30C\uD2F0 \uC804\uC6D0\uC774 \uB9C8\uC2ED\uB2C8\uB2E4. \uB9C8\uC744\uB85C
+      \uB3CC\uC544\uC624\uBA74 \uD6A8\uACFC\uAC00 \uD480\uB9BD\uB2C8\uB2E4."
     Cell: {x: 27, y: 3}
     Size: {x: 3, y: 3}
     StartLevel: 0
@@ -1792,7 +1818,9 @@ MonoBehaviour:
     Interior: {fileID: 21300000, guid: 15b59b4081a94cbea70f7ece5f7d132b, type: 3}
   - Kind: 12
     Name: "\uAE43\uBC1C\uB300"
-    Description: "\uC6A9\uBCD1\uB2E8\uC774 \uC5BB\uC740 \uAE43\uBC1C\uC744 \uC138\uC6C1\uB2C8\uB2E4. \uC138\uC6B4 \uAE43\uBC1C\uC758 \uD6A8\uACFC\uB294 \uBAA8\uB4E0 \uC6A9\uBCD1\uC5D0\uAC8C \uC801\uC6A9\uB429\uB2C8\uB2E4."
+    Description: "\uC6A9\uBCD1\uB2E8\uC774 \uC5BB\uC740 \uAE43\uBC1C\uC744 \uC138\uC6C1\uB2C8\uB2E4.
+      \uC138\uC6B4 \uAE43\uBC1C\uC758 \uD6A8\uACFC\uB294 \uBAA8\uB4E0 \uC6A9\uBCD1\uC5D0\uAC8C
+      \uC801\uC6A9\uB429\uB2C8\uB2E4."
     Cell: {x: 12, y: 0}
     Size: {x: 5, y: 3}
     StartLevel: 1

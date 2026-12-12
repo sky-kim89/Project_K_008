@@ -14,10 +14,10 @@ namespace SoulMercenaries
     public sealed class SoulVillageView : MonoBehaviour
     {
         public SoulVillageData Data;
-        const float Cell = 64, TopBar = 96;
+        const float Cell = 64, TopBar = 96, TipStrip = 40; // TipStrip: the tips sliding by under the top bar (SoulTipTicker)
 
         RectTransform map;
-        TextMeshProUGUI goldText, storageText, partyText, eventText, clockText, portalLabel, guildText;
+        TextMeshProUGUI goldText, storageText, partyText, eventText, clockText, portalLabel, bossLabel, guildText;
         RectTransform guildFill;
         RectTransform portal, bossPortal, wavePortal, tournamentPortal, tripPanel, tripRows;
         Button foldButton;
@@ -29,6 +29,7 @@ namespace SoulMercenaries
         readonly Dictionary<SoulBuildingKind, (Image picture, TextMeshProUGUI label)> buildings = new Dictionary<SoulBuildingKind, (Image, TextMeshProUGUI)>();
         readonly Dictionary<SoulBuildingKind, (GameObject root, TextMeshProUGUI text)> badges = new Dictionary<SoulBuildingKind, (GameObject, TextMeshProUGUI)>();
         int shownRevision = -1, shownPortraits = -1;
+        Image blessingIcon; // the church's blessing of the day, on the left of its name plate
 
         SoulCampaign Campaign => SoulCampaign.Current;
 
@@ -47,6 +48,26 @@ namespace SoulMercenaries
         public static event System.Action OnShown, OnHidden;
         public RectTransform Portal => portal;
         public SoulDispatchPanel Dispatch => dispatch;
+        // A building's picture on the map (the tutorials point at it; null: not built).
+        public RectTransform BuildingRect(SoulBuildingKind kind) => buildings.TryGetValue(kind, out var shown) ? shown.picture.rectTransform : null;
+        // …and the name plate under it (the tutorials light both, so the player sees what is being pointed at).
+        public RectTransform BuildingPlate(SoulBuildingKind kind) => buildings.TryGetValue(kind, out var shown) ? shown.label.transform.parent as RectTransform : null;
+        // The trip summary over the village (its first showing gets a tutorial).
+        public SoulReturnPanel ReturnPanel => returned;
+        public RectTransform BossPortal => bossPortal;
+        public RectTransform BossPortalPlate => bossLabel != null ? bossLabel.transform.parent as RectTransform : null;
+        public RectTransform WavePortal => wavePortal;
+        public RectTransform WavePortalPlate => waveLabel != null ? waveLabel.transform.parent as RectTransform : null;
+        public SoulWavePanel WavePanel => wavePanel;
+        public RectTransform PortalPlate => portalLabel != null ? portalLabel.transform.parent as RectTransform : null;
+
+        // Nothing over the village (the tutorials start only then): no panel, popup, cover, ending or level-up waiting —
+        // a trip just back shows its summary and its level-ups first.
+        public bool Quiet => started && founding == null && ending == null && !entering && Campaign != null
+            && !dispatch.Visible && !reports.Visible && !returned.Visible && !waveResult.Visible && !wavePanel.Visible && !tournament.Visible
+            && levelQueue.Count == 0 && Campaign.ReturnResultPending == 0 && Campaign.WaveResultPending == 0 && Campaign.DayResultPending == null
+            && !SoulDoorTransition.Busy && !SoulLoading.Busy && !SoulTournamentVerdict.Showing
+            && (PopupManager.Instance == null || !PopupManager.Instance.HasAnyOpen);
 
         void Start()
         {
@@ -101,18 +122,21 @@ namespace SoulMercenaries
             var canvas = SoulUi.OverlayCanvas("Village", 10, transform);
             var root = SoulUi.SafeRoot(canvas);
             uiRoot = root;
-            SoulUi.Stretch(SoulUi.Panel("Backdrop", root, new Color(.16f, .22f, .13f)).rectTransform);
+            var backdrop = SoulUi.Panel("Backdrop", root, new Color(.16f, .22f, .13f));
+            SoulUi.Stretch(backdrop.rectTransform);
 
             // ── map: fitted into what the top bar leaves (FitMap), the grass running on past its edges ──
             var rows = (Data.GroundRows ?? "").Replace("\r", "").Split('\n');
             int height = rows.Length, width = 0;
             foreach (var row in rows) width = Mathf.Max(width, row.Length);
             mapArea = SoulUi.Rect("MapArea", root);
-            SoulUi.Place(mapArea, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -TopBar));
+            SoulUi.Place(mapArea, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -TopBar - TipStrip));
             map = SoulUi.Rect("Map", mapArea);
             map.anchorMin = map.anchorMax = map.pivot = new Vector2(.5f, .5f);
             map.sizeDelta = new Vector2(width * Cell, height * Cell);
             map.anchoredPosition = Vector2.zero;
+            lights = new SoulVillageLights(map);
+            lights.Tint(backdrop);
             BuildField(canvas);
             var ground = SoulUi.Rect("Ground", map);
             SoulUi.Stretch(ground);
@@ -122,8 +146,10 @@ namespace SoulMercenaries
                     char key = x < rows[y].Length ? rows[y][x] : '.';
                     var tile = SoulUi.Icon(ground, Data.Tile(key) ?? Data.Tile('.'), Cell, "Tile");
                     tile.preserveAspect = false;
+                    lights.Tint(tile);
                     Place(tile.rectTransform, x, y, 1, 1);
                 }
+            lights.MistLayer();
             walkerRoot = SoulUi.Rect("Walkers", map);
             SoulUi.Stretch(walkerRoot);
             walkSpots = WalkSpots(rows, width, height);
@@ -131,14 +157,18 @@ namespace SoulMercenaries
             // the gates round the square: dungeon and boss on it, the tournament above, the waves below
             portal = Gate("Portal", DungeonCell, Data.DungeonGate, DungeonTint, PortalClicked, out portalGate, out portalLabel);
             portalLabel.text = "던전 포탈";
-            bossPortal = Gate("BossPortal", BossPortalCell, Data.BossGate, BossTint, BossPortalClicked, out bossGate, out var bossLabel);
+            bossPortal = Gate("BossPortal", BossPortalCell, Data.BossGate, BossTint, BossPortalClicked, out bossGate, out bossLabel);
             bossLabel.text = "보스 훈련소";
             wavePortal = Gate("WavePortal", WavePortalCell, Data.WaveGate, WaveTint, WaveClicked, out waveGate, out waveLabel);
             tournamentPortal = Gate("TournamentGate", TournamentCell, Data.TournamentGate, TournamentTint, TournamentClicked, out tournamentGate, out tournamentLabel);
+            lights.AirLayer();
+            if (buildings.TryGetValue(SoulBuildingKind.Alchemy, out var alchemy))
+                lights.AddChimney((RectTransform)alchemy.picture.transform.parent, alchemy.picture, AlchemyChimney);
             // the league's badge on the gate (top right), its name nowhere in text
             tournamentTier = SoulUi.Icon(tournamentPortal, SoulTournamentPanel.TierSprite(0), 56, "Tier");
             SoulUi.Place(tournamentTier.rectTransform, Vector2.one, Vector2.one, new Vector2(-44, -44), new Vector2(12, 12));
             BuildTopBar(root);
+            SoulTipTicker.Attach(root, TopBar, TipStrip, () => Campaign);
             BuildTrips(root);
             dispatch = new SoulDispatchPanel(root, Sent, OpenReports, OpenResult, Watch);
             wavePanel = new SoulWavePanel(root, BeginWave);
@@ -147,6 +177,10 @@ namespace SoulMercenaries
             reports = new SoulReportPanel(root);
             tournament = new SoulTournamentPanel(root, Watch);
         }
+
+        // The light of the hour over the map (SoulVillageLights).
+        SoulVillageLights lights;
+        static readonly Vector2 AlchemyChimney = new Vector2(.71f, .19f); // the chimney's top in the workshop's picture (from its top-left)
 
         // Grass all round the map: one tiled image reaching whole cells past its edges, so the tiles line up with the ground's.
         void BuildField(Canvas canvas)
@@ -158,6 +192,7 @@ namespace SoulMercenaries
             field.type = Image.Type.Tiled;
             field.pixelsPerUnitMultiplier = grass.rect.width * canvas.referencePixelsPerUnit / (Cell * grass.pixelsPerUnit);
             field.raycastTarget = false;
+            lights.Tint(field);
             SoulUi.Place(field.rectTransform, Vector2.zero, Vector2.one, new Vector2(-24 * Cell, -12 * Cell), new Vector2(24 * Cell, 12 * Cell));
         }
 
@@ -255,7 +290,7 @@ namespace SoulMercenaries
 
         // A plate just under a building or gate (on the road in front of its door, the picture left whole), its border in
         // the place's colour.
-        static TextMeshProUGUI Plate(RectTransform holder, float width, Color border)
+        static TextMeshProUGUI Plate(RectTransform holder, float width, Color border, float max = SoulPlateFit.MaxWidth)
         {
             var plate = SoulUi.Framed("Plate", holder, PlateBg, border);
             plate.GetComponent<Image>().raycastTarget = false;
@@ -263,7 +298,19 @@ namespace SoulMercenaries
             var label = SoulUi.Text(plate, "", 18, Color.white, TextAlignmentOptions.Center);
             SoulUi.FitLine(label, 16);
             SoulUi.Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(10, 0), new Vector2(-10, 0));
+            var fit = plate.gameObject.AddComponent<SoulPlateFit>();
+            fit.Label = label;
+            fit.Width = width;
+            fit.Max = max;
             return label;
+        }
+
+        // A plate taken for what it names: tapping it does what tapping the building or gate does.
+        static void Tappable(TextMeshProUGUI label, UnityEngine.Events.UnityAction onClick)
+        {
+            var plate = label.transform.parent.gameObject;
+            plate.GetComponent<Image>().raycastTarget = true;
+            SoulUi.Clickable(plate).onClick.AddListener(onClick);
         }
 
         // ── the gates (2 × 2 cells), all four round the square: dungeon and boss side by side on it, the tournament
@@ -286,6 +333,8 @@ namespace SoulMercenaries
             public bool Tinted;
         }
 
+        // the dungeon and boss gates stand 4 cells apart: their plates stay inside that, a longer name going to two lines
+        const float GatePlateMax = 4 * Cell - 16;
         static readonly Color GateShut = new Color(.5f, .5f, .55f);
         const float SwirlSpeed = 70; // degrees a second
 
@@ -309,8 +358,10 @@ namespace SoulMercenaries
             SoulUi.Stretch(gate.Frame.rectTransform);
             gate.Frame.raycastTarget = true;
             SoulUi.Clickable(gate.Frame.gameObject).onClick.AddListener(onClick);
-            label = Plate(holder, 200, tint);
+            lights.AddGate(holder, gate.Frame, tint);
+            label = Plate(holder, 200, tint, GatePlateMax);
             label.color = tint;
+            Tappable(label, onClick);
             return holder;
         }
 
@@ -499,7 +550,12 @@ namespace SoulMercenaries
             for (int i = walkers.Count - 1; i >= 0; i--)
                 if (walkers[i] == null || !Campaign.Roster.Contains(walkers[i].Hero)) { if (walkers[i] != null) Destroy(walkers[i].gameObject); walkers.RemoveAt(i); }
             foreach (var hero in Campaign.Roster)
-                if (!walkers.Exists(w => w.Hero == hero)) walkers.Add(SoulVillageWalker.Create(walkerRoot, hero, walkSpots, Cell));
+                if (!walkers.Exists(w => w.Hero == hero))
+                {
+                    var walker = SoulVillageWalker.Create(walkerRoot, hero, walkSpots, Cell);
+                    lights.AddWalker(walker);
+                    walkers.Add(walker);
+                }
             foreach (var walker in walkers) walker.Post = TrainingPost(walker.Hero);
             // nearer the bottom is in front
             walkers.Sort((a, b) => ((RectTransform)b.transform).anchoredPosition.y.CompareTo(((RectTransform)a.transform).anchoredPosition.y));
@@ -536,6 +592,7 @@ namespace SoulMercenaries
             picture.preserveAspect = false;
             SoulUi.Stretch(picture.rectTransform);
             picture.raycastTarget = true;
+            lights.AddBuilding(def.Kind, holder, picture);
             var button = SoulUi.Clickable(picture.gameObject);
             var colors = button.colors;
             colors.highlightedColor = new Color(1.12f, 1.12f, 1.05f);
@@ -545,6 +602,7 @@ namespace SoulMercenaries
             button.onClick.AddListener(() => Enter(kind, holder));
 
             var label = Plate(holder, Mathf.Clamp(def.Size.x * Cell, 180, 260), PlateBorder);
+            Tappable(label, () => Enter(kind, holder));
             buildings[kind] = (picture, label);
             // something waiting inside (books to register, wounds to heal, a reward to claim …): a red tag on the plate
             var badge = SoulUi.Panel("Badge", holder, new Color(.80f, .25f, .23f, .97f), true);
@@ -555,6 +613,32 @@ namespace SoulMercenaries
             SoulUi.FitLine(badgeText, 14);
             SoulUi.Place(badgeText.rectTransform, Vector2.zero, Vector2.one, new Vector2(8, 0), new Vector2(-8, 0));
             badges[kind] = (badge.gameObject, badgeText);
+            if (kind == SoulBuildingKind.Church) BuildBlessingIcon(label.transform.parent as RectTransform);
+        }
+
+        // A round chip hanging on the church plate's left end while a blessing is in force today: its stat's icon, as on the
+        // church's blessing card.
+        void BuildBlessingIcon(RectTransform plate)
+        {
+            var chip = SoulUi.Framed("Blessing", plate, SoulKit.CardBg, SoulUi.Good, 2);
+            chip.GetComponent<Image>().raycastTarget = false;
+            chip.anchorMin = chip.anchorMax = new Vector2(0, .5f);
+            chip.sizeDelta = new Vector2(44, 44);
+            chip.anchoredPosition = new Vector2(-26, 0);
+            blessingIcon = SoulUi.Icon(chip, null, 34);
+            blessingIcon.raycastTarget = false;
+            chip.gameObject.SetActive(false);
+        }
+
+        void ShowBlessingIcon()
+        {
+            if (blessingIcon == null) return;
+            var blessing = Campaign.Level(SoulBuildingKind.Church) > 0 ? Campaign.Blessing : null;
+            var chip = blessingIcon.transform.parent.gameObject;
+            chip.SetActive(blessing != null);
+            if (blessing == null) return;
+            blessingIcon.sprite = SoulIconSet.Stat(blessing.Bonuses[0].Stat);
+            blessingIcon.enabled = blessingIcon.sprite != null;
         }
 
         // The flags raised on the 깃발대, each on its pole (SoulFlagArt.Poles), swaying. Redrawn only when they change.
@@ -799,6 +883,7 @@ namespace SoulMercenaries
         {
             FitMap();
             if (Campaign == null) return;
+            lights.Tick(SoulClock.TimeOfDay(Campaign.Clock));
             Campaign.WonNow = false;
             if (Campaign.Victory && !Campaign.EndingSeen && ending == null && Campaign.WaveResultPending == 0 && !waveResult.Visible && !returned.Visible
                 && !SoulDoorTransition.Busy && !SoulLoading.Busy && (PopupManager.Instance == null || !PopupManager.Instance.HasAnyOpen))
@@ -892,6 +977,8 @@ namespace SoulMercenaries
                 if (def.Kind == SoulBuildingKind.Merchant) view.picture.transform.parent.gameObject.SetActive(Campaign.MerchantHere);
                 // the alchemy workshop: not even open ground until it opens (a built one stays)
                 if (def.Kind == SoulBuildingKind.Alchemy) view.picture.transform.parent.gameObject.SetActive(Campaign.AlchemyShown);
+                // the 깃발대: nothing there until the first wave is held
+                if (def.Kind == SoulBuildingKind.FlagStand) view.picture.transform.parent.gameObject.SetActive(Campaign.FlagStandShown);
                 int level = Campaign.Level(def.Kind);
                 view.picture.sprite = def.Sprites != null && level < def.Sprites.Length ? def.Sprites[level] : null;
                 view.picture.enabled = true; // created without a sprite (SoulUi.Icon disables it then)
@@ -917,6 +1004,53 @@ namespace SoulMercenaries
                 entry.Value.root.SetActive(note != null);
                 if (note != null) entry.Value.text.text = note;
             }
+            ShowBlessingIcon();
+        }
+    }
+
+    // A name plate wide enough for its name as shown at its smallest size (a translation can be twice the Korean): at
+    //   least the width it was made with, at most Max (a name still too long goes to two lines); kept inside the map.
+    public sealed class SoulPlateFit : MonoBehaviour
+    {
+        public const float MaxWidth = 330;
+        public TextMeshProUGUI Label;
+        public float Width, Max = MaxWidth;
+        string measured;
+        float half, shift;
+        static readonly Vector3[] Corners = new Vector3[4];
+
+        void LateUpdate()
+        {
+            if (Label == null) return;
+            var rect = (RectTransform)transform;
+            if (Label.text != measured)
+            {
+                measured = Label.text;
+                // the name shrinks first (its FitLine floor); only what still does not fit at the smallest size widens the plate,
+                //   so neighbouring plates keep apart
+                float smallest = Label.enableAutoSizing ? Label.fontSizeMin : Label.fontSize;
+                float need = Mathf.Ceil(Label.GetPreferredValues(SoulUi.Shown(measured)).x * smallest / Mathf.Max(1, Label.fontSize)) + 24;
+                float width = Mathf.Clamp(need, Width, Mathf.Max(Width, Max));
+                bool two = need > width + 1;
+                Label.textWrappingMode = two ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+                Label.maxVisibleLines = two ? 2 : 1;
+                Label.lineSpacing = two ? -22 : 0;
+                half = width / 2;
+                shift = 0;
+            }
+            // inside the map: a plate at the edge moves in rather than running off it
+            var map = rect.parent != null ? rect.parent.parent as RectTransform : null;
+            if (map == null) return;
+            ((RectTransform)rect.parent).GetWorldCorners(Corners);
+            float centre = map.InverseTransformPoint((Corners[0] + Corners[2]) / 2).x;
+            var room = map.rect;
+            float want = 0;
+            if (centre + half > room.xMax) want = room.xMax - (centre + half);
+            else if (centre - half < room.xMin) want = room.xMin - (centre - half);
+            if (Mathf.Abs(want - shift) < .5f && Mathf.Abs(rect.offsetMax.x - (half + shift)) < .5f) return;
+            shift = want;
+            rect.offsetMin = new Vector2(-half + shift, rect.offsetMin.y);
+            rect.offsetMax = new Vector2(half + shift, rect.offsetMax.y);
         }
     }
 }

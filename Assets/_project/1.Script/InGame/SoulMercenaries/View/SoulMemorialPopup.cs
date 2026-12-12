@@ -250,7 +250,7 @@ namespace SoulMercenaries
             var label = Label(pill.transform, $"<b>{text}</b>", 20, Color.black, TextAlignmentOptions.Center);
             label.textWrappingMode = TextWrappingModes.NoWrap;
             SoulUi.Stretch(label.rectTransform);
-            SoulUi.Layout(pill.gameObject, Mathf.Ceil(label.GetPreferredValues(label.text).x) + 28, 38);
+            SoulUi.Layout(pill.gameObject, Mathf.Ceil(label.GetPreferredValues(SoulUi.Shown(label.text)).x) + 28, 38); // as shown (translated)
         }
 
         // Text at exactly this size (SoulUi.Text lifts small text to a phone's reading size).

@@ -33,6 +33,10 @@ namespace SoulMercenaries
         TextMeshProUGUI title, notes, message, goldText;
         Button upgrade;
         readonly List<Button> tabButtons = new List<Button>();
+        readonly List<Image> tabDots = new List<Image>();
+
+        // A tab with something to do in it now: a red dot on its corner.
+        protected virtual bool TabDot(int index) => false;
 
         public static void Open(SoulBuildingKind kind)
         {
@@ -62,6 +66,26 @@ namespace SoulMercenaries
         }
 
         protected override void OnAfterClose() => SoulTooltip.Hide();
+
+        // A building's window just opened (its first time: its tour, TutorialManager → SoulBuildingTour).
+        public static event System.Action<SoulBuildingKind> Opened;
+
+        protected override void OnAfterOpen()
+        {
+            base.OnAfterOpen();
+            if (HasHelp && Campaign != null) Opened?.Invoke(Kind);
+        }
+
+        // The i in the header: this building's tour again (SoulBuildingTour). Windows over a building have none.
+        bool HasHelp => !Windowed && SoulBuildingTour.Has(Kind);
+        const float HelpSize = 96, HelpRoom = HelpSize + 12;
+
+        Button HelpButton(Transform header)
+        {
+            var icon = SoulIconSet.Ui("info");
+            var help = SoulUi.Button(header, icon == null ? "?" : "", SoulUi.TabInactive, () => TutorialManager.Ensure().Replay(SoulBuildingTour.IdOf(Kind)), 36, icon);
+            return SoulTutorialTargets.Mark($"{Kind}.help", help);
+        }
 
         protected void Refresh() => dirty = true;
 
@@ -128,24 +152,34 @@ namespace SoulMercenaries
             SoulUi.Place(box, new Vector2(0, .5f), new Vector2(0, .5f), new Vector2(12, -54), new Vector2(156, 54));
             picture = SoulUi.Icon(box, null, 10);
             SoulUi.Stretch(picture.rectTransform, 6);
-            const float right = 168 + 12 + 340 + 12 + 250 + 16; // 나가기 · 강화 · gold
+            float help = HasHelp ? HelpRoom : 0;
+            float right = 168 + 12 + help + 340 + 12 + 250 + 16; // 나가기 · i · 강화 · gold
             title = SoulUi.Text(header, "", 40, Color.white, TextAlignmentOptions.BottomLeft);
             title.fontStyle = FontStyles.Bold;
             SoulUi.FitLine(title, 28);
             SoulUi.Place(title.rectTransform, new Vector2(0, .5f), Vector2.one, new Vector2(176, 4), new Vector2(-right, -8));
             notes = SoulUi.Text(header, "", 22, SoulUi.SubText, TextAlignmentOptions.TopLeft);
-            SoulUi.FitLine(notes, 18);
+            // what the next level brings: up to two lines (a long translation), smaller if it must, "…" as the last resort
+            notes.fontSizeMax = notes.fontSize;
+            notes.fontSizeMin = 16;
+            notes.enableAutoSizing = true;
+            notes.maxVisibleLines = 2;
+            notes.lineSpacing = -14;
             notes.overflowMode = TextOverflowModes.Ellipsis;
-            SoulUi.Place(notes.rectTransform, Vector2.zero, new Vector2(1, .5f), new Vector2(176, 8), new Vector2(-right, -6));
+            SoulUi.Place(notes.rectTransform, Vector2.zero, new Vector2(1, .5f), new Vector2(176, 4), new Vector2(-right, -2));
 
             var close = SoulUi.Button(header, "나가기", SoulUi.TabInactive, () => Close(), 24, SoulIconSet.Ui("close"));
             SoulUi.Place((RectTransform)close.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-16 - 168, -48), new Vector2(-16, 48));
+            SoulTutorialTargets.Mark($"{Kind}.close", close);
+            SoulTutorialTargets.Mark($"{Kind}.header", header);
+            if (help > 0) SoulUi.Place((RectTransform)HelpButton(header).transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-16 - 168 - 12 - HelpSize, -48), new Vector2(-16 - 168 - 12, 48));
             upgrade = SoulUi.Button(header, "강화", SoulUi.TabActive, () =>
             {
                 Message = Campaign.UpgradeBlock(Kind) ?? (Campaign.Upgrade(Kind) ? null : "금화가 부족합니다");
                 Refresh();
             }, 22, SoulIconSet.Ui("level"));
-            SoulUi.Place((RectTransform)upgrade.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-16 - 168 - 12 - 340, -48), new Vector2(-16 - 168 - 12, 48));
+            SoulUi.Place((RectTransform)upgrade.transform, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-16 - 168 - 12 - help - 340, -48), new Vector2(-16 - 168 - 12 - help, 48));
+            SoulTutorialTargets.Mark($"{Kind}.upgrade", upgrade);
             wallet = SoulUi.Framed("Gold", header, SoulUi.Inset, new Color(SoulUi.Accent.r * .5f, SoulUi.Accent.g * .5f, SoulUi.Accent.b * .5f), 2);
             SoulUi.Place(wallet, new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-right + 16, -32), new Vector2(-right + 16 + 250, 32));
             var coin = SoulUi.Icon(wallet, SoulIconSet.Ui("gold"), 40);
@@ -167,7 +201,9 @@ namespace SoulMercenaries
                 int index = i;
                 var button = SoulUi.Button(tabRow, names[i], SoulUi.TabInactive, () => { tab = index; Message = null; TabChosen(index); Refresh(); }, 24);
                 SoulUi.Layout(button.gameObject, 240, TabsHeight);
+                SoulTutorialTargets.Mark($"{Kind}.tab.{i}", button);
                 tabButtons.Add(button);
+                tabDots.Add(SoulKit.NoticeDot((RectTransform)button.transform, 20, 8));
             }
 
             // the work area: a dark glass pane over the interior, so the room shows around it
@@ -176,6 +212,7 @@ namespace SoulMercenaries
             SoulUi.Place(pane, Vector2.zero, Vector2.one, new Vector2(Margin, 16), new Vector2(-Margin, -below - (tabbed ? TabsHeight + Gap : 0)));
             body = SoulUi.Rect("Body", pane);
             SoulUi.Place(body, Vector2.zero, Vector2.one, new Vector2(16, 12), new Vector2(-16, -12));
+            SoulTutorialTargets.Mark($"{Kind}.body", pane);
             foot = SoulUi.Panel("Message", frame, new Color(.24f, .08f, .09f, .95f), true).rectTransform;
             SoulUi.Place(foot, Vector2.zero, new Vector2(1, 0), new Vector2(Margin, 16), new Vector2(-Margin, 64));
             message = SoulUi.Text(foot, "", 22, SoulUi.Bad, TextAlignmentOptions.MidlineLeft);
@@ -190,7 +227,8 @@ namespace SoulMercenaries
             title.fontStyle = FontStyles.Bold;
             SoulUi.Place(title.rectTransform, Vector2.zero, new Vector2(0, 1), new Vector2(20, 8), new Vector2(260, -8));
             tabRow = SoulUi.Rect("Tabs", header);
-            SoulUi.Place(tabRow, Vector2.zero, Vector2.one, new Vector2(280, 8), new Vector2(-180, -8));
+            float help = HasHelp ? HelpRoom : 0;
+            SoulUi.Place(tabRow, Vector2.zero, Vector2.one, new Vector2(280, 8), new Vector2(-180 - help, -8));
             SoulUi.Horizontal(tabRow.gameObject, 10).childForceExpandWidth = true;
             var names = Tabs ?? new string[0];
             for (int i = 0; i < names.Length; i++)
@@ -199,12 +237,18 @@ namespace SoulMercenaries
                 var button = SoulUi.Button(tabRow, names[i], SoulUi.TabInactive,
                     () => { tab = index; Message = null; TabChosen(index); Restart(); }, 26);
                 SoulUi.Layout(button.gameObject, -1, 80, 1);
+                SoulTutorialTargets.Mark($"{Kind}.tab.{i}", button);
                 tabButtons.Add(button);
+                tabDots.Add(SoulKit.NoticeDot((RectTransform)button.transform, 20, 8));
             }
             var close = SoulUi.Button(header, "나가기", SoulUi.TabInactive, () => Close(), 26, SoulIconSet.Ui("close"));
             SoulUi.Place((RectTransform)close.transform, new Vector2(1, 0), Vector2.one, new Vector2(-168, 8), new Vector2(-12, -8));
+            SoulTutorialTargets.Mark($"{Kind}.close", close);
+            SoulTutorialTargets.Mark($"{Kind}.header", header);
+            if (help > 0) SoulUi.Place((RectTransform)HelpButton(header).transform, new Vector2(1, 0), Vector2.one, new Vector2(-168 - 12 - HelpSize, 8), new Vector2(-168 - 12, -8));
             var pane = SoulUi.Panel("Pane", frame, SoulKit.PaneDark, true).rectTransform;
             SoulUi.Place(pane, Vector2.zero, Vector2.one, new Vector2(12, 12), new Vector2(-12, -104));
+            SoulTutorialTargets.Mark($"{Kind}.body", pane);
             body = SoulUi.Rect("Body", pane);
             SoulUi.Stretch(body, 8);
             foot = SoulUi.Panel("Message", frame, SoulUi.PanelBg, true).rectTransform;
@@ -260,9 +304,11 @@ namespace SoulMercenaries
                 goldText.text = $"{Campaign.Gold:N0}";
                 int cost = Campaign.UpgradeCost(Kind);
                 upgrade.gameObject.SetActive(cost >= 0 && level > 0); // (an empty plot: its own 건설 in the middle)
-                float goldRight = upgrade.gameObject.activeSelf ? -16 - 168 - 12 - 340 - 16 : -16 - 168 - 16; // no 강화: the gold beside 나가기
+                float help = HasHelp ? HelpRoom : 0;
+                float goldRight = upgrade.gameObject.activeSelf ? -16 - 168 - help - 12 - 340 - 16 : -16 - 168 - help - 16; // no 강화: the gold beside i · 나가기
                 wallet.offsetMin = new Vector2(goldRight - 250, -32);
                 wallet.offsetMax = new Vector2(goldRight, 32);
+                notes.rectTransform.offsetMax = new Vector2(goldRight - 250 - 16, notes.rectTransform.offsetMax.y); // stops short of the gold
                 string block = Campaign.UpgradeBlock(Kind);
                 if (cost >= 0) UpgradeLabel(upgrade, $"Lv.{level + 1} 강화", block, cost);
                 upgrade.interactable = cost >= 0 && Campaign.Gold >= cost && block == null;
@@ -277,6 +323,7 @@ namespace SoulMercenaries
             interior.color = level == 0 ? new Color(.35f, .35f, .4f) : new Color(.82f, .82f, .85f);
             tabRow.gameObject.SetActive((CompactHeader || level > 0) && Tabs != null && Tabs.Length > 1);
             for (int i = 0; i < tabButtons.Count; i++) tabButtons[i].GetComponent<Image>().color = i == tab ? SoulUi.TabActive : SoulUi.TabInactive;
+            for (int i = 0; i < tabDots.Count; i++) tabDots[i].gameObject.SetActive(TabDot(i));
             message.text = Message ?? "";
             message.color = SoulUi.Bad;
             foot.gameObject.SetActive(!string.IsNullOrEmpty(Message));
@@ -700,9 +747,12 @@ namespace SoulMercenaries
             {
                 var pill = SoulUi.Panel("Tag", card, tagColor ?? SoulUi.Good, true);
                 pill.raycastTarget = false;
-                SoulUi.Place(pill.rectTransform, Vector2.one, Vector2.one, new Vector2(-20 - tag.Length * 19, -40), new Vector2(-4, -4));
                 var text = SoulUi.Text(pill.transform, tag, 14, Color.black, TextAlignmentOptions.Center);
+                text.fontSize = 20; // a corner tag, smaller than the name under it
                 text.fontStyle = FontStyles.Bold;
+                // measured as shown, never wider than the card (a longer translation shrinks): neighbours' tags stay apart
+                float pillWidth = SoulUi.PillWidth(text, tag, 16, 16 + tag.Length * 19 > HeroCardWidth - 8 ? 0 : 16 + tag.Length * 19, HeroCardWidth - 8);
+                SoulUi.Place(pill.rectTransform, Vector2.one, Vector2.one, new Vector2(-4 - pillWidth, -40), new Vector2(-4, -4));
                 text.textWrappingMode = TextWrappingModes.NoWrap;
                 SoulUi.Stretch(text.rectTransform);
             }
@@ -895,7 +945,7 @@ namespace SoulMercenaries
             if (story && recruit != null && !string.IsNullOrEmpty(recruit.Concept))
             {
                 var concept = SoulUi.Text(side, recruit.Concept, 17, SoulUi.SubText);
-                SoulUi.Layout(concept.gameObject, -1, 26);
+                concept.textWrappingMode = TextWrappingModes.Normal; // a translation may take two lines: the column makes room
                 concept.transform.SetSiblingIndex(++at);
             }
             if (story && recruit != null && !string.IsNullOrEmpty(recruit.Synopsis))

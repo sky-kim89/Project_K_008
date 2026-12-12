@@ -19,6 +19,7 @@ MonoBehaviour:
   SoulId: pal_holy_strike
   Trigger: 3
   Grade: 1
+  Ultimate: 0
   RequiredTalent: {fileID: 11400000, guid: 3ba6df930fe17b2449aa3e08bfb707c4, type: 2}
   TalentTier: 1
   Weapons: []
@@ -38,12 +39,12 @@ MonoBehaviour:
   DamageSchool: 0
   DamageKind: 1
   Damage:
-    Flat: 4
+    Flat: 5.6
     Terms:
     - Stat: 16
-      Factor: 0.5
+      Factor: 0.7
     - Stat: 20
-      Factor: 0.5
+      Factor: 0.7
     Minimum: -1e+9
     Maximum: 1e+9
   Heal:

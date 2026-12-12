@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -29,33 +29,54 @@ namespace SoulMercenaries
             tile.anchoredPosition = Vector2.zero;
             tile.sizeDelta = new Vector2(OfferPicture, OfferPicture);
 
-            OfferTag(card, OfferKindName(offer), OfferFrame(offer), new Vector2(0, 1), new Vector2(8, -8));
-            if (tag != null && !offer.Sold) OfferTag(card, tag, SoulUi.Good, new Vector2(1, 1), new Vector2(-8, -8));
+            // two tags share the card's top: each keeps to its half; one alone may take the whole width
+            bool both = tag != null && !offer.Sold;
+            float width = CardWidth(grid);
+            float room = both ? (width - 24) / 2 : width - 16;
+            OfferTag(card, OfferKindName(offer), OfferFrame(offer), new Vector2(0, 1), new Vector2(8, -8), room);
+            if (both) OfferTag(card, tag, SoulUi.Good, new Vector2(1, 1), new Vector2(-8, -8), room);
 
             var name = SoulUi.Text(card, OfferTitle(offer), 22, offer.Sold ? SoulUi.SubText : Color.white, TextAlignmentOptions.Center);
             SoulUi.FitLine(name, 16);
+            // a long gear name ("Armure de chevalier bleu de bronze de belle facture") takes two smaller lines, not "…"
+            name.textWrappingMode = TextWrappingModes.Normal;
+            name.maxVisibleLines = 2;
+            name.lineSpacing = -24;
+            name.fontSizeMin = 13;
             name.overflowMode = TextOverflowModes.Ellipsis;
-            SoulUi.Place(name.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(8, 58), new Vector2(-8, 96));
+            SoulUi.Place(name.rectTransform, Vector2.zero, new Vector2(1, 0), new Vector2(6, 56), new Vector2(-6, 100));
             OfferPrice(card, offer, price);
 
             if (offer.Sold) SoulKit.SoldStamp(card);
             SoulTooltip.Attach(card, OfferIcon(offer), offer.Name, () => OfferLines(offer));
         }
 
+        // A card's width before layout has run: the grid's host width shared by its columns (OfferWidth when unknown).
+        static float CardWidth(Transform grid)
+        {
+            var fit = grid.GetComponent<SoulFitGrid>();
+            var host = grid.parent as RectTransform;
+            if (fit == null || host == null || host.rect.width < 10) return OfferWidth;
+            float space = host.rect.width - 16 - 8, gap = fit.spacing.x; // the list's padding, and a little slack
+            int columns = fit.Columns > 0 ? fit.Columns : Mathf.Max(1, Mathf.FloorToInt((space + gap) / (fit.MinWidth + gap)));
+            return Mathf.Max(OfferWidth, (space - gap * (columns - 1)) / columns);
+        }
+
         // A small dark tag in a corner (the kind top-left, 특가 top-right).
-        static void OfferTag(RectTransform card, string text, Color color, Vector2 corner, Vector2 at)
+        static void OfferTag(RectTransform card, string text, Color color, Vector2 corner, Vector2 at, float room)
         {
             var tag = SoulUi.Panel("Tag", card, new Color(0, 0, 0, .72f), true);
             tag.raycastTarget = false;
             var rect = tag.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = corner;
             rect.anchoredPosition = at;
-            rect.sizeDelta = new Vector2(text.Length > 4 ? 104 : 76, 30);
             var label = SoulUi.Text(tag.transform, text, 18, color, TextAlignmentOptions.Center);
             label.fontSize = 18;
             label.fontStyle = FontStyles.Bold;
             label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.margin = new Vector4(6, 0, 6, 0);
             SoulUi.Stretch(label.rectTransform);
+            rect.sizeDelta = new Vector2(SoulUi.PillWidth(label, text, 20, 60, room), 30);
         }
 
         // The price on a dark pill: the coin and what it costs today (red when the company has too little); the list

@@ -50,14 +50,23 @@ namespace SoulMercenaries
         }
 
         // One combat event into the meters (`of`: a mercenary's meter, null when it is not counted). Damage counts
-        // against monsters only (a confused blow on a friend is no share of the fight).
+        // against monsters only (a confused blow on a friend is no share of the fight). A raised skeleton's blows are
+        // its master's damage, and the blows it takes in the party's place its master's 탱 (user 2026-12-13), both
+        // under the skill that raised it.
         public static void Count(SoulCombatEvent evt, Func<SoulMercenary, SoulMeter> of)
         {
             switch (evt.Kind)
             {
                 case SoulEventKind.Hit:
                 case SoulEventKind.Damage:
-                    if (evt.Actor is SoulMercenary dealer && evt.Target is SoulMonster) of(dealer)?.Add(SoulMeterKind.Damage, evt.Label, evt.Amount);
+                    if (evt.Target is SoulMonster foe && !foe.Allied)
+                    {
+                        if (evt.Actor is SoulMercenary dealer) of(dealer)?.Add(SoulMeterKind.Damage, evt.Label, evt.Amount);
+                        else if (evt.Actor is SoulMonster raised && raised.Master is SoulMercenary master)
+                            of(master)?.Add(SoulMeterKind.Damage, raised.RaisedBy != null ? raised.RaisedBy.SkillName : evt.Label, evt.Amount);
+                    }
+                    else if (evt.Target is SoulMonster shield && shield.Master is SoulMercenary owner && !(evt.Actor is SoulMercenary))
+                        of(owner)?.Add(SoulMeterKind.Prevent, shield.RaisedBy != null ? shield.RaisedBy.SkillName : evt.Label, evt.Amount);
                     if (evt.Target is SoulMercenary hurt) { var meter = of(hurt); if (meter != null) meter.Taken += evt.Amount; }
                     break;
                 case SoulEventKind.Heal:
