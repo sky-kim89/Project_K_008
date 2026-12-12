@@ -1,0 +1,94 @@
+using Vessel.Core.Content;
+using Vessel.Core.Sim;
+using Vessel.Core.Util;
+
+namespace Vessel.Core.Bot
+{
+    /// <summary>
+    /// M1 자동 플레이 봇: 가장 가까운 적 5마리의 반대쪽으로, 가까운 구슬이 있고 적이 멀면 구슬 쪽으로.
+    /// 가장자리·기둥은 피하고, 적이 아주 가까우면 구르기. 할당 없음.
+    /// </summary>
+    public sealed class SimpleBot
+    {
+        const int Watch = 5;
+        readonly int[] nearIdx = new int[Watch];
+        readonly float[] nearDist = new float[Watch];
+
+        public InputFrame Decide(RunState s)
+        {
+            Player pl = s.Player;
+            int found = 0;
+            for (int i = 0; i < s.Enemies.Count; i++)
+            {
+                Enemy e = s.Enemies[i];
+                if (!e.Alive) continue;
+                float d = Vec2.DistanceSq(e.Pos, pl.Pos);
+                if (found < Watch) { Insert(found, i, d); found++; }
+                else if (d < nearDist[Watch - 1]) Insert(Watch - 1, i, d);
+            }
+
+            Vec2 flee = Vec2.Zero;
+            float closest = float.MaxValue;
+            for (int k = 0; k < found; k++)
+            {
+                Enemy e = s.Enemies[nearIdx[k]];
+                Vec2 away = pl.Pos - e.Pos;
+                float dist = MathX.Sqrt(nearDist[k]);
+                if (dist < closest) closest = dist;
+                float w = 1f / MathX.Max(dist, 0.5f);
+                flee = flee + away.Normalized * w;
+            }
+
+            // 가장자리 피하기
+            const float edge = 8f;
+            Vec2 wall = Vec2.Zero;
+            if (pl.Pos.X < edge) wall.X += (edge - pl.Pos.X) / edge;
+            if (pl.Pos.X > Balance.MapSize - edge) wall.X -= (pl.Pos.X - (Balance.MapSize - edge)) / edge;
+            if (pl.Pos.Y < edge) wall.Y += (edge - pl.Pos.Y) / edge;
+            if (pl.Pos.Y > Balance.MapSize - edge) wall.Y -= (pl.Pos.Y - (Balance.MapSize - edge)) / edge;
+
+            // 기둥 피하기
+            for (int i = 0; i < s.Pillars.Length; i++)
+            {
+                Vec2 d = pl.Pos - s.Pillars[i].Pos;
+                float gap = d.Length - s.Pillars[i].Radius - pl.Radius;
+                if (gap < 1.5f) wall = wall + d.Normalized * ((1.5f - gap) / 1.5f);
+            }
+
+            Vec2 dir = flee + wall * 1.5f;
+
+            // 가까운 구슬 (적이 3칸보다 멀 때만)
+            if (closest > 3f)
+            {
+                int best = -1;
+                float bestSq = 25f;
+                for (int i = 0; i < s.Pickups.Count; i++)
+                {
+                    float d = Vec2.DistanceSq(s.Pickups[i].Pos, pl.Pos);
+                    if (d < bestSq) { bestSq = d; best = i; }
+                }
+                if (best >= 0) dir = (s.Pickups[best].Pos - pl.Pos).Normalized * 1.2f + dir * 0.5f;
+            }
+
+            if (found == 0 && dir.LengthSq < 1e-4f)
+                dir = new Vec2(Balance.MapSize * 0.5f, Balance.MapSize * 0.5f) - pl.Pos;
+
+            bool dodge = closest < 1.2f && pl.DodgeCooldown <= 0f;
+            return new InputFrame(dir.LengthSq > 1e-4f ? dir.Normalized : Vec2.Zero, dodge);
+        }
+
+        void Insert(int slot, int idx, float d)
+        {
+            // slot 자리에 넣고 거리순 유지(삽입 정렬)
+            int k = slot;
+            while (k > 0 && nearDist[k - 1] > d)
+            {
+                nearDist[k] = nearDist[k - 1];
+                nearIdx[k] = nearIdx[k - 1];
+                k--;
+            }
+            nearDist[k] = d;
+            nearIdx[k] = idx;
+        }
+    }
+}

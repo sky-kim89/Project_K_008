@@ -6,4 +6,6 @@
 - 원작 파일(`Assets/_project` 등)은 고치지 않는다. 계획: 작업 폴더의 `2026-12-13-vessel-survivor-plan.md`.
 
 ## 유니티에서 처음 열 때 할 일
-(M1에서 채움)
+1. 메뉴 `Tools/Vessel/장면 만들기` 실행 → `Assets/_vessel/Scenes/Vessel.unity`와 `Assets/_vessel/Data/VesselAssets.asset`이 생김 (Build Settings는 안 건드림).
+2. 그 장면을 열고 재생. WASD/방향키 이동, Space 구르기, R 다시 시작(시드+1), F3 틱 시간·개수 표시.
+3. 확인할 것: 컴파일 오류(원문), 장면이 열리나, 움직이나, 원들이 몰려와 노란 탄에 죽나, 구슬을 줍나, F3 틱 시간. 새로 생긴 `.meta`·장면·카탈로그는 하늘이 커밋.
