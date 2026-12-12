@@ -288,7 +288,9 @@ namespace Vessel.Core.Tests
         {
             var shown = new SortedSet<string>();
             var m = MetaState.NewGame();
-            var sim = new RunSim(Rewards.MakeConfig(m, "swordsman", 1, 9));
+            var cfg = Rewards.MakeConfig(m, "swordsman", 1, 9);
+            cfg.GodMode = true; // 말풍선 차례만 봄 — 밸런스와 떼어 놓음(M7b: 적이 단단해져 이 시드의 간단한 봇이 2:49에 죽음)
+            var sim = new RunSim(cfg);
             var bot = new SimpleBot(9) { Policy = CardPolicy.FocusBasic };
             var seen = new List<string>();
             var seenAt = new Dictionary<string, float>();

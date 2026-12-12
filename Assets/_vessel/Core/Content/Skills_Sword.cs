@@ -24,7 +24,8 @@ namespace Vessel.Core.Content
                 "A: 사방(앞·뒤·왼·오른)을 벰", "B: 벤 자리에 베인 자국 1.5초(닿으면 피해)",
                 "A: 베기마다 작은 검기가 날아감(4방향)", "B: 베기 끝에 큰 검기가 앞으로(전부 관통)",
             });
-            var l1 = L1(p => { p.Emit = Emit.Arc; p.ArcDeg = 120f; p.Radius = 2.2f; p.Damage = 12f; p.Cooldown = 1.0f; p.Knockback = 0.5f; p.FxKey = "slash"; });
+            // M7b: 피해 12 → 13 — 0분 초록 슬라임(25)을 두 방에(12면 세 방)
+            var l1 = L1(p => { p.Emit = Emit.Arc; p.ArcDeg = 120f; p.Radius = 2.2f; p.Damage = 13f; p.Cooldown = 1.0f; p.Knockback = 0.5f; p.FxKey = "slash"; });
             d.L1 = l1;
             d.L2 = Next(l1, l1, 2, p => { p.Radius = 3.0f; });
             d.L3A = Next(l1, d.L2, 3, p => { p.SwingDirs = 2; p.SwingGap = 0.12f; });

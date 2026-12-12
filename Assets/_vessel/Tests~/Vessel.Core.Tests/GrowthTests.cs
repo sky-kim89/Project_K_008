@@ -380,7 +380,7 @@ namespace Vessel.Core.Tests
             var sim = Lab("swordsman");
             var s = sim.State;
             var elite = Elites.Spawn(s, 1, s.Player.Pos + new Vec2(1.2f, 0f));
-            Check.Near(10 * 30, elite.MaxHp, 1e-3, "정예 체력 ×30 (0분)");
+            Check.Near(10 * Balance.EliteHpMul, elite.MaxHp, 1e-3, "정예 체력 = 10 × EliteHpMul (0분)");
             Combat.DamageEnemy(s, elite, 1e6f, Vec2.Zero, 0f, -1);
             int souls = 0, embers = 0, orbs = 0;
             for (int i = 0; i < s.Pickups.Count; i++)

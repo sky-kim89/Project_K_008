@@ -83,12 +83,13 @@ namespace Vessel.Core.Tests
         public static int Main(string[] args)
         {
             string filter = null;
-            bool bot = false, meta = false;
+            bool bot = false, meta = false, hits = false;
             int botMinutes = 3, botSeeds = 10, metaRuns = 50, metaSeed = 1;
             string metaPolicy = "FocusBasic";
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "--filter" && i + 1 < args.Length) filter = args[++i];
+                else if (args[i] == "--hits") hits = true;
                 else if (args[i] == "--bot")
                 {
                     bot = true;
@@ -103,6 +104,8 @@ namespace Vessel.Core.Tests
                     if (i + 1 < args.Length && !args[i + 1].StartsWith("--")) { metaPolicy = args[i + 1]; i++; }
                 }
             }
+
+            if (hits) return HitsReport.Run(); // 밸런스 표 (가): 분별 적 종류별 기본 스킬 Lv.1 / Lv.5 몇 방
 
             if (meta) return MetaReport.Run(metaRuns, (ulong)metaSeed, metaPolicy); // M4: 판 → 보상 → 각인 → 다음 판
 

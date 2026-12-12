@@ -6,6 +6,9 @@ namespace Vessel.Core.Content
     /// M6 숫자 맞추기(봇 `--meta 50 1 All`)로 기획서 값에서 바꾼 것: 적 체력 m² 계수 0.02 → 0.14, 초당 스폰 분당 0.45 → 0.6,
     /// 구슬 분당 0.25 → 0.05, 필요 경험치 L² 0.4 → 0.5, 일반 영혼 0.4% → 0.2%. 정예 체력은 기획서 곡선 그대로(EliteHpScale).
     /// 이유와 전후 숫자는 README "M6에서 정한 것".
+    /// M7b(하늘 2026-12-13 06:15 "피해를 높여서 어렵게 하는 게 아닌 적 체력을 높여서 어렵게 해야지. 처음부터 1방에 적을 죽이면 어째"):
+    /// 접촉 피해 ×1.5 → ×1.0, 잡몹 체력 ×2.5(Enemies) + 분당 0.25 → 0.3, 스폰 시작 1.0 → 0.8, 구슬 1 → 2, 필요 경험치 L² 0.5 → 0.75,
+    /// 일반 영혼 0.2% → 0.3%, 정예 ×30 → ×40, 보스 16,000 → 20,000. 전후 숫자는 README "M7b 밸런스".
     /// </summary>
     public static class Balance
     {
@@ -58,17 +61,17 @@ namespace Vessel.Core.Content
         // ---------- 접촉 피해 (계획 1.4) ----------
         public const float ContactInterval = 0.5f;        // 한 적이 다시 때리기까지
         public const float PlayerHitIFrames = 0.5f;       // 맞은 뒤 무적
-        public const float ContactDamageMul = 1.5f;       // M7a: 공격 준비(닿자마자 안 때림)로 줄어든 접촉 피해를 메움 — 봇 첫 판 생존 M6 7:16 → 준비만 넣으면 9:16 → ×1.5로 약 7분대(README 표)
+        public const float ContactDamageMul = 1.0f;       // M7a ×1.5 → M7b ×1.0: 난이도는 피해가 아니라 적 체력으로(하늘 2026-12-13 06:15)
         public const float AfterChoiceIFrames = 1f;       // M7a: 카드·영혼·합성 창이 닫힌 직후 무적(하늘 2026-12-13 "카드 선택하고 잠깐 무적")
 
         // ---------- 적 성장 (기획서 8.2·8.3) ----------
-        public const float EnemyHpPerMinute = 0.25f;
-        public const float EnemyHpPerMinuteSq = 0.14f;    // 기획서 0.02 → M6 0.14 (12분 ×6.9 → ×24, 후반만 단단하게)
+        public const float EnemyHpPerMinute = 0.3f;      // M7b 0.25 → 0.3. 잡몹 기본 체력도 ×2.5(Enemies)라 분당 느는 체력은 초록 슬라임 +2.5 → +7.5
+        public const float EnemyHpPerMinuteSq = 0.14f;    // 기획서 0.02 → M6 0.14 (12분 ×6.9 → ×24, 후반만 단단하게). M7b: 12분 초록 슬라임 242 → 619
         public const float ZoneMultiplier = 1.35f;        // 구역 배율 ×1.35^(구역−1) [정함]
         public const float BasicEnemySpeedShare = 0.7f;   // 기본 적 속도 = 플레이어의 70%
 
         // ---------- 스폰 (기획서 8.2, 12.9) ----------
-        public const float SpawnBasePerSecond = 1.0f;
+        public const float SpawnBasePerSecond = 0.8f;     // M7b 1.0 → 0.8: 적이 2~3방이라 시작 무리를 조금 줄임(12분은 8.2 → 8.0마리/초로 거의 그대로)
         public const float SpawnPerSecondPerMinute = 0.6f; // 기획서 0.45 → M6 0.6 (12분 6.4 → 8.2마리/초)
         public const float SpawnRingMin = 2f;             // 화면 밖 2~4칸
         public const float SpawnRingMax = 4f;
@@ -77,8 +80,8 @@ namespace Vessel.Core.Content
         // ---------- 경험치 (기획서 8.1) ----------
         public const float XpBase = 5f;                   // 필요 경험치 = round(5 + 3L + k·L²)
         public const float XpPerLevel = 3f;
-        public const float XpPerLevelSq = 0.5f;           // 기획서 0.4 → 0.5 (M6: 12분 레벨 약 40 → 30 목표)
-        public const float OrbBaseValue = 1f;
+        public const float XpPerLevelSq = 0.75f;          // 기획서 0.4 → M6 0.5 → M7b 0.75 (구슬 값을 올려서 12분 레벨 약 30에 다시 맞춤)
+        public const float OrbBaseValue = 2f;             // M7b 1 → 2: 적이 2~3방이라 한 마리 값을 올림(초반 레벨 속도는 M7a와 비슷)
         public const float OrbValuePerMinute = 0.05f;     // 기획서 0.25 → M6 0.05 (스폰이 늘어 후반 경험치가 넘쳐서, 12분 레벨 약 40 → 31)
         public const float EliteOrbMul = 40f;
         public const int PickupMergeThreshold = 400;      // 넘으면 같은 칸끼리 합침 (기획서 12.9)
@@ -149,7 +152,7 @@ namespace Vessel.Core.Content
         public const int SoulSlots = 3;
         public const int MaxSouls = 5;
         public const int SoulMaxLevel = 5;
-        public const float SoulDropNormal = 0.002f;       // 일반 0.2% (정예는 100%). 기획서 0.4% → M6: 처치가 늘어 판당 영혼 약 12에 맞춤
+        public const float SoulDropNormal = 0.003f;       // 일반 0.3% (정예는 100%). 기획서 0.4% → M6 0.2% → M7b 0.3%: 처치가 줄어 판당 영혼 약 12에 다시 맞춤
         public const float SoulBurnXpShare = 0.5f;        // 태우면 지금 레벨 필요 경험치의 50% (정함)
         public const float SoulPickupRadiusMul = 3f;      // 영혼·불씨는 흡수 반경 ×3에서 끌려옴 (정함: 놓치지 않게)
         public const int PendingQueue = 16;
@@ -160,7 +163,7 @@ namespace Vessel.Core.Content
         public const int DeathBurstQueue = 128;
 
         // ---------- M3: 정예 (기획서 3.2·7.2, 계획 M3) ----------
-        public const float EliteHpMul = 30f;              // 체력 ×30 (곡선은 EliteHpScale — 기획서 8.2 그대로)
+        public const float EliteHpMul = 40f;              // 체력 ×40 (M7b ×30 → ×40, 곡선은 EliteHpScale — 기획서 8.2 그대로). 더 올리면 정예를 못 잡아 합성이 줆
         public const float EliteHpPerMinute = 0.25f;      // M6: 잡몹 곡선을 가파르게 바꾸면서 정예는 기획서 곡선(1 + 0.25m + 0.02m²)에 남김
         public const float EliteHpPerMinuteSq = 0.02f;    //     — 정예가 너무 단단해 불씨(합성)가 안 나와서
         public const float EliteTelegraph = 1.2f;         // 붉은 장판 예고 1.2초
@@ -202,7 +205,7 @@ namespace Vessel.Core.Content
         public const float BossIntroSeconds = 1.5f;       // S12 이름 띠 동안 판이 멈춤
         public const float BossTimeLimit = 180f;          // 제한 3분, 넘기면 광폭 2단 (기획서 3.2)
         public const float BossHardLimit = 360f;          // 보스 등장 뒤 6분이면 판 끝(패배, 시간 초과) — 봇·무한 판 막기 (정함)
-        public const float BossHp = 16000f;               // 1구역 기준(× 구역 배율). 봇 처치 시간 궁수·화염 약 0:40, 검사 약 1:30~2:40 (정함)
+        public const float BossHp = 20000f;               // 1구역 기준(× 구역 배율). M7b 16,000 → 20,000: 봇 처치 시간 궁수·화염 약 0:35~1:05, 검사 약 2:15~3:45 (정함)
         public const float BossSpeedShare = 0.5f;         // 플레이어 속도의 50%
         public const float BossRadius = 1.4f;             // GridMaxEnemyRadius(1.5) 안
         public const float BossWeight = 30f;              // 거의 안 밀림

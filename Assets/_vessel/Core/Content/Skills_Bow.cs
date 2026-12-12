@@ -15,7 +15,8 @@ namespace Vessel.Core.Content
                 "A: 5발", "B: 6발 + 뒤로 갈수록 화살이 굵어짐",
                 "A: 7발 + 뒤쪽으로도 3발", "B: 마지막 발이 적 사이를 3번 튐",
             });
-            var l1 = L1(p => { p.Emit = Emit.Nearest; p.Count = 1; p.Damage = 14f; p.Cooldown = 1.0f; p.Range = 10f; p.Speed = 14f; p.Size = 0.2f; p.Pierce = 0; p.Knockback = 0.2f; p.FxKey = "arrow"; });
+            // M6: 피해 10 → 14. M7b: 재사용 1.0 → 0.8초 — 적이 두 방이 되면서 한 발씩 쏘는 궁수만 초반에 크게 밀려서
+            var l1 = L1(p => { p.Emit = Emit.Nearest; p.Count = 1; p.Damage = 14f; p.Cooldown = 0.8f; p.Range = 10f; p.Speed = 14f; p.Size = 0.2f; p.Pierce = 0; p.Knockback = 0.2f; p.FxKey = "arrow"; });
             d.L1 = l1;
             d.L2 = Next(l1, l1, 2, p => { p.BurstCount = 2; p.BurstGap = 0.12f; });
             d.L3A = Next(l1, d.L2, 3, p => { p.Emit = Emit.Fan; p.Count = 3; p.SpreadDeg = 30f; p.BurstCount = 1; });
