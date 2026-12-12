@@ -4,7 +4,7 @@ namespace Vessel.View
 
     /// <summary>
     /// 보스 등장 (기획서 12.3 S12): 화면이 어두워지고 보스 이름 띠 1.5초 → 보스 체력 막대(HudView). BGM Boss.
-    /// 코어에 보스가 아직 없음(M6) — BossSpawned 사건이 오면 뜨도록 자리만 만들어 둠(△).
+    /// M6: 코어 Sim.Boss가 12:00에 BossSpawned를 내면 뜸. 그동안 코어는 Phase = BossIntro로 판을 멈춤(같은 1.5초).
     /// </summary>
     public sealed class BossIntro
     {

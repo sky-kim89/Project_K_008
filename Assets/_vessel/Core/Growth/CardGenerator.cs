@@ -14,7 +14,7 @@ namespace Vessel.Core.Growth
     /// - Lv.20부터 필살기 카드 보장(받을 때까지) · 낼 카드가 모자랄 때만 스탯 카드
     /// - 재능 카드 안에서는 Talents.Candidates의 가중치(직업 1 · 그릇 1 · 계승 0.5 × 등급)
     /// - 보류한 카드는 다음 카드 맨 앞에 다시 · 봉인한 대상은 이번 판에 다시 안 나옴
-    /// - 합성 짝이면 FusionPair 표시
+    /// - 합성 짝이면 FusionPair 표시. 같은 종류 안에서 고를 때 합성 재료는 ×3, 짝을 가졌으면 ×8 (M6, FusionRules.MaterialWeight)
     /// 할당 없음(카드 객체·후보 배열 재사용) — 레벨업은 Step 안에서 일어남.
     /// </summary>
     public static class CardGenerator
@@ -100,7 +100,10 @@ namespace Vessel.Core.Growth
                 float r = rng.Float01() * sum;
                 if (r < a)
                 {
-                    int k = rng.Range(0, nUp);
+                    float[] pw = s.PickWeights;
+                    for (int i = 0; i < nUp; i++) pw[i] = FusionRules.MaterialWeight(s, s.Slots[up[i]].Def.Id);
+                    int k = rng.PickWeighted(pw, nUp);
+                    if (k < 0) k = 0;
                     if (TakeUpgrade(s, up, ref nUp, k, choices)) wUp *= 0.5f;
                 }
                 else if (r < a + b)
@@ -119,7 +122,10 @@ namespace Vessel.Core.Growth
                 }
                 else
                 {
-                    int k = rng.Range(0, nPas);
+                    float[] pw = s.PickWeights;
+                    for (int i = 0; i < nPas; i++) pw[i] = FusionRules.MaterialWeight(s, pas[i].Id);
+                    int k = rng.PickWeighted(pw, nPas);
+                    if (k < 0) k = 0;
                     PassiveDef p = pas[k];
                     pas[k] = pas[--nPas];
                     Add(s).SetPassive(p, PassiveRules.LevelOf(s, p));
@@ -156,7 +162,10 @@ namespace Vessel.Core.Growth
 
         static void TakeNew(RunState s, Rng rng, SkillDef[] fresh, ref int nNew)
         {
-            int k = rng.Range(0, nNew);
+            float[] pw = s.PickWeights;
+            for (int i = 0; i < nNew; i++) pw[i] = FusionRules.MaterialWeight(s, fresh[i].Id);
+            int k = rng.PickWeighted(pw, nNew);
+            if (k < 0) k = 0;
             SkillDef d = fresh[k];
             fresh[k] = fresh[--nNew];
             Add(s).Set(CardKind.NewSkill, d, -1, 0, 1, Branch.None, false, null, d.L1);

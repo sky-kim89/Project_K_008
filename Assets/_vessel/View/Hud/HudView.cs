@@ -203,6 +203,11 @@ namespace Vessel.View
             GuiKit.Bar(r, boss.Hp / Mathf.Max(1f, boss.MaxHp), new Color(0f, 0f, 0f, 0.7f), new Color(0.85f, 0.2f, 0.25f));
             GuiKit.Frame(r, new Color(1f, 1f, 1f, 0.6f), 2f * sc);
             GuiKit.Shadowed(new Rect(r.x, r.y - 30 * sc, r.width, 28 * sc), Names.Boss(s.Config.ZoneIndex), CenterSmall());
+            // M6: 제한 3분 남은 시간 · 광폭 단계 (기획서 3.2 "제한 3분, 넘기면 광폭")
+            float left = s.BossSpawnTime + Balance.BossTimeLimit - s.TimeSeconds;
+            string under = s.BossEnrage >= 2 ? "<color=#ff8a7a>광폭 2단 · 제한 시간 넘김</color>"
+                : (s.BossEnrage == 1 ? "<color=#ffb07a>광폭</color> · " : "") + "광폭까지 " + Mathf.Max(0, Mathf.CeilToInt(left)) / 60 + ":" + (Mathf.Max(0, Mathf.CeilToInt(left)) % 60).ToString("00");
+            GuiKit.Shadowed(new Rect(r.x, r.yMax + 2 * sc, r.width, 26 * sc), under, CenterSmall());
         }
 
         static GUIStyle centerSmall, rightSmall;

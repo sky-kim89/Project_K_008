@@ -21,7 +21,8 @@ namespace Vessel.Core.Sim
         public string JobId = "swordsman";
         public int ZoneIndex = 1;
         public MetaBonuses MetaBonuses;
-        public float DurationSeconds = Balance.RunDurationSeconds;
+        /// <summary>판의 마지막 한계(이때 끝나면 TimeUp = 패배). 기본 = 12:00 보스 + 6분. 테스트·리포트에서 짧게 잘라 씀.</summary>
+        public float DurationSeconds = Balance.BossSpawnSeconds + Balance.BossHardLimit;
 
         /// <summary>동시 적 상한. 기본은 첫 플레이어블 150. 테스트·성능 측정에서만 바꿈.</summary>
         public int EnemyCap = Balance.EnemyCap;
@@ -41,7 +42,7 @@ namespace Vessel.Core.Sim
         /// <summary>false면 공터 오브젝트(샘·제단)를 안 놓음(테스트용).</summary>
         public bool MapObjects = true;
 
-        /// <summary>false면 정예·포위 물결 시간표를 안 돌림(테스트용). AutoSpawn이 false여도 안 돎.</summary>
+        /// <summary>false면 정예·포위 물결·최종 물결·보스 시간표를 안 돌림(테스트용). AutoSpawn이 false여도 안 돎.</summary>
         public bool Events = true;
 
         /// <summary>판 밖에서 연 그릇 재능 해금 id (TalentDef.UnlockId). M4 MetaState가 채움.</summary>

@@ -38,6 +38,7 @@ namespace Vessel.Core.Sim
         public float SlowShare;        // 0~1
         public float SlowTime;
         public bool IsElite;
+        public bool IsBoss;            // M6: 구역 보스(정예·잡몹 규칙에서 빠짐 — 멀어져도 안 옮김, 죽으면 승리)
         // ---- M3: 역할별 행동 ----
         public EnemyRole Role;
         public int State;              // 역할별 상태(돌격: 0 접근 1 준비 2 돌진, 정예: 0 접근 1 예고 중)
@@ -157,6 +158,7 @@ namespace Vessel.Core.Sim
         public Vec2 Dir;               // 부채꼴 방향
         public float HalfAngleDeg;     // 부채꼴 반각(0 = 원)
         public int OwnerId;            // 깐 적 id
+        public int OwnerType;          // 깐 적 종류(피격 사건용, M6)
     }
 
     public enum CloneKind { Dash, Leap }

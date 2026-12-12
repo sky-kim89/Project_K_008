@@ -1,7 +1,7 @@
 namespace Vessel.Core.Sim
 {
     /// <summary>적 역할 (기획서 7.2). 행동은 EnemyBehaviors(M3).</summary>
-    public enum EnemyRole { Swarm, Chase, Charge, Ranged, Split, Tank, Elite }
+    public enum EnemyRole { Swarm, Chase, Charge, Ranged, Split, Tank, Elite, Boss }
 
     /// <summary>적 종류 하나의 기본값. 평범한 데이터 클래스(메서드 없음).</summary>
     public sealed class EnemyDef

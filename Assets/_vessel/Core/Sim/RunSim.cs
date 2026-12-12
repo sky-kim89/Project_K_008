@@ -7,9 +7,10 @@ namespace Vessel.Core.Sim
 {
     /// <summary>
     /// 판 하나를 돌리는 진입점. Step 한 번 = 1/30초.
-    /// 순서: 입력 → 플레이어 이동 → 정예·포위 물결 → 스폰 → 격자 → 적 이동(역할별 행동) → 스킬 → 발사체 → 분신 → 장판(+붉은 장판)
+    /// 순서: 입력 → 플레이어 이동 → 정예·포위 물결·보스(M6) → 스폰 → 격자 → 적 이동(역할별 행동) → 스킬 → 발사체 → 분신 → 장판(+붉은 장판)
     /// → 재 터짐 → 접촉 → 구슬(영혼·불씨) → 오브젝트 → 사망 정리 → 종료 판정 → 레벨업 카드 → 영혼 → 합성
-    /// (선택 창이 뜨면 Phase가 바뀌고 고를 때까지 Step은 멈춤).
+    /// (선택 창이 뜨면 Phase가 바뀌고 고를 때까지 Step은 멈춤). 12:00 보스 등장 때 Phase = BossIntro 1.5초 — 그동안 Step은
+    /// 남은 틱만 세고 판 시간·엔티티는 안 움직임(S12 이름 띠).
     /// </summary>
     public sealed class RunSim
     {
@@ -58,6 +59,22 @@ namespace Vessel.Core.Sim
             End(State, RunEndReason.GaveUp);
         }
 
+        /// <summary>
+        /// 개발용 시간 건너뛰기(기획서 12.9 치트, M6: 보스를 바로 보려고). seconds 직전으로 판 시간을 옮김 — 그 사이 정예·포위 물결은
+        /// 건너뜀(한꺼번에 안 나오게). 판 중(Playing)에만, 앞으로만. 옮겼으면 true.
+        /// </summary>
+        public bool DebugSkipTo(float seconds)
+        {
+            RunState s = State;
+            int tick = (int)(seconds * Balance.TicksPerSecond) - 1;
+            if (s.Phase != RunPhase.Playing || tick <= s.Tick) return false;
+            s.Tick = tick;
+            s.TimeSeconds = tick / (float)Balance.TicksPerSecond;
+            while (s.EliteWave < Elites.Times.Length && Elites.Times[s.EliteWave] < seconds) s.EliteWave++;
+            while (s.WaveIndex < EnemyBehaviors.WaveTimes.Length && EnemyBehaviors.WaveTimes[s.WaveIndex] < seconds) s.WaveIndex++;
+            return true;
+        }
+
         // ---------- 카드 (계획 M2: Choose/Reroll/Skip) ----------
         public bool Choose(int index) { return Leveling.Choose(State, index); }
         public bool Reroll() { return Leveling.Reroll(State); }
@@ -88,6 +105,11 @@ namespace Vessel.Core.Sim
         {
             RunState s = State;
             s.Events.Clear();
+            if (s.Phase == RunPhase.BossIntro)
+            {
+                if (--s.BossIntroTicks <= 0) { s.BossIntroTicks = 0; s.Phase = RunPhase.Playing; }
+                return;
+            }
             if (s.Phase != RunPhase.Playing) return;
 
             s.Tick++;
@@ -99,6 +121,7 @@ namespace Vessel.Core.Sim
             {
                 Elites.Update(s);              // 3:00 · 6:00 · 9:00 정예
                 EnemyBehaviors.UpdateWaves(s); // 4:30 · 7:30 포위 물결
+                Boss.Update(s);                // 12:00 구역 보스 (M6) — 나오면 Phase = BossIntro
             }
             Spawner.Update(s);
             s.Grid.Rebuild(s.Enemies);
@@ -116,7 +139,7 @@ namespace Vessel.Core.Sim
             Combat.RemoveDead(s);
             s.Grid.Rebuild(s.Enemies);        // 다음 틱 전까지 바깥(봇·View)이 질의해도 맞게
             CheckEnd(s);
-            if (s.Phase == RunPhase.Playing) Leveling.Check(s);
+            if (s.Phase == RunPhase.Playing) Leveling.Check(s); // 보스 등장 틱(BossIntro)엔 미룸 → 띠가 끝난 다음 틱
             if (s.Phase == RunPhase.Playing) Pending.Resume(s); // 주운 영혼·불씨 → 선택 창
         }
 
@@ -131,7 +154,8 @@ namespace Vessel.Core.Sim
 
         static void CheckEnd(RunState s)
         {
-            if (s.Player.Hp <= 0f) End(s, RunEndReason.Died);
+            if (s.BossKilled) End(s, RunEndReason.Won);   // 같은 틱에 쓰러져도 보스를 잡았으면 승리
+            else if (s.Player.Hp <= 0f) End(s, RunEndReason.Died);
             else if (s.TimeSeconds >= s.Config.DurationSeconds) End(s, RunEndReason.TimeUp);
         }
 

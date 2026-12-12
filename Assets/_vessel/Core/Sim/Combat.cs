@@ -368,6 +368,7 @@ namespace Vessel.Core.Sim
             s.Events.Add(SimEventType.EnemyDied, e.Id, e.Pos, value, e.TypeIndex);
             Pickups.Drop(s, e.Pos, value);
             if (e.IsElite) s.EliteKills++;
+            if (e.IsBoss && !s.BossKilled) { s.BossKilled = true; s.BossKillTime = s.TimeSeconds; } // 승리 (RunSim.CheckEnd)
             if (e.TypeIndex >= 0 && e.TypeIndex < s.KillsByType.Length) s.KillsByType[e.TypeIndex]++;
             if (rt != null && rt.Def != null && rt.Def.IsMovement) s.CloneKills++;
             if (s.KillHeal > 0f && s.Player.Hp > 0f) s.Player.Hp = MathX.Min(s.Player.MaxHp, s.Player.Hp + s.KillHeal);

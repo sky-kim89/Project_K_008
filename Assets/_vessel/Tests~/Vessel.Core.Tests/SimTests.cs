@@ -88,7 +88,7 @@ namespace Vessel.Core.Tests
         [Test]
         public static void Spawn_CountMatchesFormula()
         {
-            // 상한이 안 걸리게 넉넉히 두고 3분 동안의 누적 스폰 = ∫(1 + 0.45m) = 180 + 121.5
+            // 상한이 안 걸리게 넉넉히 두고 3분 동안의 누적 스폰 = ∫(1 + k·m) = 180 + k/60·180²/2 (k = SpawnPerSecondPerMinute, M6에서 0.45 → 0.6)
             var sim = new RunSim(new RunConfig { Seed = 7, GodMode = true, EnemyCap = Balance.MaxEnemies });
             var bot = new SimpleBot();
             int checkedCount = 0;
@@ -97,7 +97,7 @@ namespace Vessel.Core.Tests
                 Advance(sim, bot, bot.Decide(sim.State));
                 CheckSpawnPositions(sim.State, ref checkedCount);
             }
-            double expected = 180.0 + 0.45 / 60.0 * 180.0 * 180.0 / 2.0;
+            double expected = 180.0 + Balance.SpawnPerSecondPerMinute / 60.0 * 180.0 * 180.0 / 2.0;
             Log.Info("3분 누적 스폰 " + sim.State.TotalSpawned + " (식 " + expected + "), 최대 동시 " + sim.State.Enemies.Count);
             Check.Near(expected, sim.State.TotalSpawned, expected * 0.05, "누적 스폰 ±5%");
             Check.Equal(sim.State.TotalSpawned, checkedCount, "스폰 사건 수");
@@ -278,12 +278,14 @@ namespace Vessel.Core.Tests
             for (int i = 0; i < 600; i++) sim.Step(new InputFrame(Vec2.Zero)); // 20초 = 1/3분
             var e = Spawner.SpawnEnemy(s, Enemies.SlimeGreen, new Vec2(5f, 5f));
             float m = s.TimeSeconds / 60f;
-            double want = 10.0 * (1 + 0.25 * m + 0.02 * m * m) * 1.35 * 1.35;
+            double want = 10.0 * (1 + Balance.EnemyHpPerMinute * m + Balance.EnemyHpPerMinuteSq * m * m) * 1.35 * 1.35; // M6: 0.02 → 0.14
             Check.Near(want, e.MaxHp, 1e-3, "체력 식");
             Check.Near(5 * 1.35 * 1.35, e.ContactDamage, 1e-4, "접촉 피해 구역 배율");
-            Check.Equal(8, Balance.XpToNext(1), "필요 경험치 L1");
-            Check.Equal(30, Balance.XpToNext(5), "필요 경험치 L5");
-            Check.Equal(455, Balance.XpToNext(30), "필요 경험치 L30");
+            // 기획서 0.4L²이면 8 · 30 · 455. M6에서 0.5L² → 9 · 33 · 545
+            Check.Equal(9, Balance.XpToNext(1), "필요 경험치 L1");
+            Check.Equal(33, Balance.XpToNext(5), "필요 경험치 L5");
+            Check.Equal(545, Balance.XpToNext(30), "필요 경험치 L30");
+            Check.Near(10.0 * (1 + 0.25 * 9 + 0.02 * 81) * 30, Enemies.Get(Enemies.Elite).Hp * Balance.EliteHpScale(9f) * Balance.EliteHpMul, 1e-2, "정예는 기획서 곡선 그대로(9분)");
         }
 
         // ---------- 접촉 ----------

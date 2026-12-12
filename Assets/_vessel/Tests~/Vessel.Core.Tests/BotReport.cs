@@ -8,7 +8,7 @@ namespace Vessel.Core.Tests
 {
     /// <summary>
     /// `-- --bot [분] [시드 수]`: 직업 3 × 시드 N 자동 판 요약 표 (M2 완료 기준).
-    /// 기본 스킬 Lv.3·Lv.5 도달 시각, 도달 레벨, 생존, 처치, 틱 시간. 보스가 아직 없어 12분이면 그냥 끝.
+    /// 기본 스킬 Lv.3·Lv.5 도달 시각, 도달 레벨, 생존, 처치, 틱 시간. `--bot 12`는 12:00에서 끊음(보스전 없이 잡몹 구간만) — 보스까지는 `--meta`.
     /// </summary>
     public static class BotReport
     {

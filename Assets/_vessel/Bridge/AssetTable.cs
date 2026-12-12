@@ -112,12 +112,25 @@ namespace Vessel.Bridge
             "boar",           // 4 멧돼지
             "frost_slime",    // 5 파랑 슬라임
             "night_beast",    // 6 정예 고블린 광전사
+            BossSheet,        // 7 보스 결정 골렘(M6) — 원작 보스 시트, 칸 이름 walk_a_0~3·walk_b_0~3·idle_0~3 (확인: Base.png.meta)
         };
 
+        /// <summary>M6: 결정 골렘 본체 시트(원작 Bosses/CrystalGolem/Base.png). 걷기 칸은 소문자 walk_ — 메뉴가 Run_ 대신 씀.</summary>
+        public const string BossSheet = "Assets/_project/3.Textures/Bosses/CrystalGolem/Base.png";
+
+        /// <summary>시트 경로. 표의 값이 .png로 끝나면 그 경로 그대로(보스), 아니면 MonsterSheets/이름/SpriteSheet.png.</summary>
         public static string MonsterSheet(int type)
         {
-            return type >= 0 && type < MonsterSheets.Length ? MonsterFolder + MonsterSheets[type] + "/SpriteSheet.png" : null;
+            if (type < 0 || type >= MonsterSheets.Length) return null;
+            string n = MonsterSheets[type];
+            return n.EndsWith(".png") ? n : MonsterFolder + n + "/SpriteSheet.png";
         }
+
+        /// <summary>시트 칸 이름이 걷기(달리기) 프레임인가: 몬스터 Run_n, 보스 walk_a_n·walk_b_n.</summary>
+        public static bool IsRunFrame(string spriteName) { return spriteName.StartsWith("Run_") || spriteName.StartsWith("walk_"); }
+
+        /// <summary>시트 칸 이름이 서 있기 프레임인가: Idle_n · idle_n.</summary>
+        public static bool IsIdleFrame(string spriteName) { return spriteName.StartsWith("Idle_") || spriteName.StartsWith("idle_"); }
 
         // ------------------------------------------------------------------ 캐릭터 (PixelHeroes)
         /// <summary>원작 유닛 프리팹(확인: Editor/SoulBossPracticeSceneCreator.cs 38행), 없으면 PixelHeroes 데모 프리팹.</summary>
@@ -171,6 +184,8 @@ namespace Vessel.Bridge
             { "kill", "ATK_Shield" },            // 적이 죽음(작게)
             { "elite_kill", "SKILL_Shockwave" }, // 정예·보스 처치(큰 소리)
             { "telegraph", "SKILL_BossCharge" }, // 붉은 장판 예고(정예)
+            { "boss_enrage", "SKILL_BossEnrage" }, // 보스 광폭(M6)
+            { "victory", "SKILL_BattleCry" },    // 보스 처치·구역 돌파(M6, 새로 필요 — 임시)
             { "SKILL_Flame", "SKILL_PoisonZone" }, // 불꽃 두르기: 원작에 SKILL_Flame 없음
         };
 

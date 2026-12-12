@@ -48,6 +48,7 @@ namespace Vessel.Core.Sim
             f.Dir = new Vec2(1f, 0f);
             f.HalfAngleDeg = 0f;
             f.OwnerId = ownerId;
+            f.OwnerType = Enemies.Elite;
             s.Events.Add(SimEventType.TelegraphStart, f.Id, pos, radius, arg);
             return f;
         }
@@ -73,6 +74,15 @@ namespace Vessel.Core.Sim
             if (f == null) return null;
             f.Kind = FieldKind.Line;
             f.B = b;
+            return f;
+        }
+
+        /// <summary>피해가 있는 직선 장판(보스 수정 창·일제사·육방 파쇄 줄). width = 반폭.</summary>
+        public static Field LineHit(RunState s, Vec2 a, Vec2 b, float width, float delay, float damage, int ownerId)
+        {
+            Field f = Line(s, a, b, width, delay, ownerId);
+            if (f == null) return null;
+            f.ImpactDamage = damage;
             return f;
         }
 
@@ -111,7 +121,7 @@ namespace Vessel.Core.Sim
                 f.Delay = 0f;
                 f.Triggered = true;
                 if (f.ImpactDamage > 0f && Contains(f, s.Player.Pos, s.Player.Radius))
-                    Combat.HurtPlayer(s, f.ImpactDamage, f.OwnerId, Enemies.Elite);
+                    Combat.HurtPlayer(s, f.ImpactDamage, f.OwnerId, f.OwnerType);
                 s.Events.Add(SimEventType.TelegraphHit, f.Id, f.Pos, f.Radius, f.SkillIndex);
                 return;
             }

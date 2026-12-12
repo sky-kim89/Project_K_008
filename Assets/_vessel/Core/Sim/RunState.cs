@@ -8,7 +8,8 @@ namespace Vessel.Core.Sim
 {
     public enum RunPhase { Playing, ChoosingCard, ChoosingSoul, ChoosingFusion, BossIntro, Ended }
 
-    public enum RunEndReason { None, Died, TimeUp, GaveUp }
+    /// <summary>판 끝 이유. Won = 구역 보스 처치(승리, M6). TimeUp = 시간 제한(보스를 못 잡음 — 패배).</summary>
+    public enum RunEndReason { None, Died, TimeUp, GaveUp, Won }
 
     /// <summary>판 하나의 상태 전부 (계획 1.2).</summary>
     public sealed class RunState
@@ -83,6 +84,12 @@ namespace Vessel.Core.Sim
         public int SpecialPickups;                      // 땅에 있는 영혼·불씨 수
         public readonly int[] KillsByType = new int[Content.Enemies.Count]; // 도감·결과용(M4)
         public int RevivesLeft;
+        // ---- M6: 구역 보스 ----
+        public int BossId;                              // 0 = 아직 안 나옴
+        public bool BossKilled;
+        public float BossSpawnTime = -1f, BossKillTime = -1f;
+        public int BossEnrage;                          // 0 · 1(체력 50%) · 2(제한 3분 넘김)
+        public int BossIntroTicks;                      // Phase = BossIntro 남은 틱
         public readonly MapObject[] Objects = new MapObject[Balance.MaxMapObjects];
         public int ObjectCount;
         // 잿불 심장: 이 틱에 죽은 적의 재 터짐 대기열(중첩 폭발 대신 틱 안에서 차례로)
@@ -118,6 +125,7 @@ namespace Vessel.Core.Sim
         public readonly bool[] OrbitScratch = new bool[16];
         public readonly int[] UpgradeCandidates = new int[Balance.MaxSlots];
         public readonly SkillDef[] NewSkillCandidates = new SkillDef[16];
+        public readonly float[] PickWeights = new float[16];              // 카드 종류 안 후보 가중치(합성 재료 우대, M6)
 
         int nextId = 1;
 

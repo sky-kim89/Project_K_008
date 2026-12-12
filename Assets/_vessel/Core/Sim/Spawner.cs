@@ -12,7 +12,11 @@ namespace Vessel.Core.Sim
         public static void Update(RunState s)
         {
             if (!s.Config.AutoSpawn) return;
-            s.SpawnAccumulator += Balance.SpawnPerSecond(s.Minutes) * Balance.Dt;
+            if (s.BossId != 0 || s.BossKilled) return; // 12:00 보스부터 잡몹 스폰 멈춤 (기획서 3.2)
+            float rate = Balance.SpawnPerSecond(s.Minutes);
+            if (s.Config.Events && s.TimeSeconds >= Balance.FinalWaveFrom && s.TimeSeconds < Balance.FinalWaveFrom + Balance.FinalWaveSeconds)
+                rate *= Balance.FinalWaveMul; // 10:30 최종 물결 30초
+            s.SpawnAccumulator += rate * Balance.Dt;
             while (s.SpawnAccumulator >= 1f)
             {
                 s.SpawnAccumulator -= 1f;
@@ -54,6 +58,7 @@ namespace Vessel.Core.Sim
             e.KnockTime = 0f;
             e.ContactTimer = 0f;
             e.IsElite = false;
+            e.IsBoss = false;
             e.Role = def.Role;
             e.State = 0;
             e.StateTimer = 0f;
@@ -69,7 +74,7 @@ namespace Vessel.Core.Sim
             return e;
         }
 
-        /// <summary>화면에서 너무 멀어진 잡몹을 다시 화면 밖 고리로 옮김 (기획서 12.9). 정예 제외.</summary>
+        /// <summary>화면에서 너무 멀어진 잡몹을 다시 화면 밖 고리로 옮김 (기획서 12.9). 정예·보스 제외.</summary>
         public static void RecycleFar(RunState s)
         {
             float limitSq = Balance.FarRecycleDistance * Balance.FarRecycleDistance;
@@ -77,7 +82,7 @@ namespace Vessel.Core.Sim
             for (int i = 0; i < s.Enemies.Count; i++)
             {
                 Enemy e = s.Enemies[i];
-                if (!e.Alive || e.IsElite) continue;
+                if (!e.Alive || e.IsElite || e.IsBoss) continue;
                 if (Vec2.DistanceSq(e.Pos, p) <= limitSq) continue;
                 e.Pos = RingPoint(s, s.SpawnRng);
                 e.PrevPos = e.Pos;

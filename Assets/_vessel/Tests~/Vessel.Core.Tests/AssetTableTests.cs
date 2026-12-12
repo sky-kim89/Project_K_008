@@ -64,6 +64,23 @@ namespace Vessel.Core.Tests
         }
 
         [Test]
+        public static void Boss_SheetHasWalkFrames()
+        {
+            // M6: 메뉴가 보스 시트에서 걷기 칸(walk_)을 찾아 카탈로그에 넣음 — .meta에 그 이름이 있어야 함
+            string meta = AssetTable.MonsterSheet(Enemies.Boss) + ".meta";
+            Check.True(Exists(meta), "보스 시트 .meta");
+            string text = File.ReadAllText(Path.Combine(ProjectRoot, meta.Replace('/', Path.DirectorySeparatorChar)));
+            int walk = 0;
+            foreach (var line in text.Split('\n'))
+            {
+                string t = line.Trim();
+                if (t.StartsWith("name: ") && AssetTable.IsRunFrame(t.Substring(6))) walk++;
+            }
+            Log.Info("결정 골렘 걷기 칸 이름 " + walk + "줄(.meta)");
+            Check.True(walk >= 4, "걷기 칸 4장 이상");
+        }
+
+        [Test]
         public static void Character_PrefabAndLookPartsExist()
         {
             Check.True(Exists(AssetTable.CharacterPrefab) || Exists(AssetTable.CharacterPrefabFallback), "캐릭터 프리팹");

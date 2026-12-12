@@ -15,7 +15,7 @@ namespace Vessel.Core.Content
                 "A: 5발", "B: 6발 + 뒤로 갈수록 화살이 굵어짐",
                 "A: 7발 + 뒤쪽으로도 3발", "B: 마지막 발이 적 사이를 3번 튐",
             });
-            var l1 = L1(p => { p.Emit = Emit.Nearest; p.Count = 1; p.Damage = 10f; p.Cooldown = 1.0f; p.Range = 10f; p.Speed = 14f; p.Size = 0.2f; p.Pierce = 0; p.Knockback = 0.2f; p.FxKey = "arrow"; });
+            var l1 = L1(p => { p.Emit = Emit.Nearest; p.Count = 1; p.Damage = 14f; p.Cooldown = 1.0f; p.Range = 10f; p.Speed = 14f; p.Size = 0.2f; p.Pierce = 0; p.Knockback = 0.2f; p.FxKey = "arrow"; });
             d.L1 = l1;
             d.L2 = Next(l1, l1, 2, p => { p.BurstCount = 2; p.BurstGap = 0.12f; });
             d.L3A = Next(l1, d.L2, 3, p => { p.Emit = Emit.Fan; p.Count = 3; p.SpreadDeg = 30f; p.BurstCount = 1; });

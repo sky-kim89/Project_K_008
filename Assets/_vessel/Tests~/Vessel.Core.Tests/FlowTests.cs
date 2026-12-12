@@ -319,7 +319,75 @@ namespace Vessel.Core.Tests
             Check.False(Upcoming.Warn(140f), "40초 전은 안 깜빡임");
             Check.True(Upcoming.Warn(155f), "25초 전 깜빡임");
             Check.False(Upcoming.Warn(250f), "포위 물결 앞은 안 깜빡임");
-            Check.Equal(Upcoming.Kind.None, Upcoming.Next(720f, out at), "끝");
+            Check.Equal(Upcoming.Kind.None, Upcoming.Next(720f, out at), "보스 뒤엔 없음");
+        }
+
+        [Test]
+        public static void Flow_TenRuns_FromNewSave_WithBossVictory_AndSaveRoundTrip()
+        {
+            // M6 "전체 한 바퀴": 새 저장 → 판(봇) → 결과 → 성소 → 각인 구매 → 다음 판 … 10판. 3번째 판은 보스가 나오면 바로 잡아 승리 경로까지.
+            var m = MetaState.NewGame();
+            var f = new Flow();
+            f.Booted(SaveLoadOutcome.New);
+            f.TitleStart(m);
+            int wins = 0;
+            for (int run = 1; run <= 10; run++)
+            {
+                Check.Equal(VesselScreen.Run, f.Current, run + "판: 판 화면");
+                Check.True(f.ConsumeRunStart(), run + "판 시작 요청");
+                var sim = new RunSim(Rewards.MakeConfig(m, f.Job, f.Zone, (ulong)(run * 31 + 7)));
+                var bot = new SimpleBot((ulong)run) { Policy = (CardPolicy)(run % 3) };
+                bool forceWin = run == 3;
+                if (forceWin) sim.State.Config.GodMode = true;
+                int guard = 0;
+                while (sim.State.Phase != RunPhase.Ended && guard++ < 30 * 60 * 20)
+                {
+                    Step(bot, sim);
+                    if (forceWin && sim.State.BossId != 0 && sim.State.Phase == RunPhase.Playing)
+                        for (int i = 0; i < sim.State.Enemies.Count; i++)
+                            if (sim.State.Enemies[i].IsBoss) Combat.DamageEnemy(sim.State, sim.State.Enemies[i], 1e9f, Vec2.Zero, 0f);
+                }
+                Check.True(sim.State.Phase == RunPhase.Ended, run + "판이 끝남");
+                RunResult r = RunResult.From(sim.State);
+                if (forceWin) Check.True(r.Victory && r.BossKilled, "보스 처치 = 승리");
+                if (r.Victory) wins++;
+                RewardSummary sum = f.FinishRun(m, r);
+                Check.True(sum != null && sum.Embers > 0, run + "판 혼불");
+                Check.True(f.ConsumeSave(), run + "판 결과 저장");
+                // 저장 왕복: 쓴 것을 다시 읽어도 같은 줄
+                string saved = SaveCodec.Save(m);
+                m = SaveCodec.Load(saved);
+                Check.Equal(saved, SaveCodec.Save(m), run + "판 저장 왕복");
+                if (forceWin)
+                {
+                    Check.True(m.ZonesCleared.Contains(1), "1구역 돌파 기록");
+                    Check.True(m.IsUnlocked("zone:2") && m.IsUnlocked("feature:fusion_codex"), "1구역 보스 해금: 2구역·합성 도감");
+                    Check.Equal(JobState.NotInBuild, FlowRules.StateOf(m, "fighter"), "투사: 열렸지만 이 빌드엔 없음");
+                    Check.False(FlowRules.ZoneSelectable(m, 2), "2구역은 첫 플레이어블에 없음");
+                }
+                f.ToSanctum(m);
+                Check.Equal(VesselScreen.Sanctum, f.Current, run + "판 → 성소");
+                if (f.OpenImprints(m))
+                {
+                    foreach (var def in ImprintTable.All) while (Imprints.CanBuy(m, def) && f.BuyImprint(m, def.Id)) { }
+                    f.Back(m);
+                }
+                f.Depart(m);
+                string job = run % 3 == 0 ? "swordsman" : run % 3 == 1 ? "archer" : "fire_mage";
+                f.PickJob(m, job);
+                Check.True(f.ConfirmJob(m), run + "판 그릇 확정");
+                Check.True(f.ConfirmZone(m), run + "판 출발");
+            }
+            Check.True(wins >= 1, "승리 1번 이상");
+            Check.Equal(10, m.Reincarnations, "환생 10");
+            Log.Info("10판: 승리 " + wins + " · 혼불 " + m.Embers + " · 윤회 " + m.RebirthStage + " · 각인 단계 합 " + ImprintSum(m));
+        }
+
+        static int ImprintSum(MetaState m)
+        {
+            int n = 0;
+            foreach (var kv in m.Imprints) n += kv.Value;
+            return n;
         }
 
         [Test]

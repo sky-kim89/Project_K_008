@@ -16,7 +16,7 @@ namespace Vessel.Core.Meta
 
     /// <summary>
     /// 판 결과 (계획 M4, 기획서 12.3 S13): 승패, 생존 시간, 레벨, 처치, 스킬별 피해, 영혼·합성, 구역.
-    /// 보스가 아직 없음(M6) → **승리 = 12:00 생존**으로 임시 처리, 보스 처치(BossKilled)도 승리와 같게 둠.
+    /// 승리 = 구역 보스 처치(RunEndReason.Won, M6). BossKilled = Victory.
     /// </summary>
     public sealed class RunResult
     {
@@ -24,6 +24,7 @@ namespace Vessel.Core.Meta
         public int Zone;
         public bool Victory;
         public bool BossKilled;
+        public float BossSeconds = -1f;   // 보스 등장 → 처치까지(초), 못 잡았으면 -1 (M6 리포트)
         public RunEndReason EndReason;
         public float SurvivalSeconds;
         public int Level, Kills, EliteKills, CloneKills, OrbsTaken;
@@ -42,8 +43,9 @@ namespace Vessel.Core.Meta
             r.JobId = s.Job.Id;
             r.Zone = s.Config.ZoneIndex;
             r.EndReason = s.EndReason;
-            r.Victory = s.EndReason == RunEndReason.TimeUp && s.TimeSeconds >= Balance.RunDurationSeconds - 1e-3f; // 임시: 12:00 생존
-            r.BossKilled = r.Victory;                                                                          // 임시(M6에서 보스 처치로)
+            r.Victory = s.EndReason == RunEndReason.Won;
+            r.BossKilled = s.BossKilled && r.Victory;
+            r.BossSeconds = s.BossKilled && s.BossSpawnTime >= 0f ? s.BossKillTime - s.BossSpawnTime : -1f;
             r.SurvivalSeconds = s.TimeSeconds;
             r.Level = s.Level;
             r.Kills = s.Kills;

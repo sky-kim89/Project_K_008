@@ -30,7 +30,7 @@ namespace Vessel.Core.Sim
         {
             Enemy e = Spawner.SpawnEnemy(s, Enemies.Elite, pos);
             if (e == null) return null;
-            e.MaxHp *= Balance.EliteHpMul;
+            e.MaxHp = Enemies.Get(Enemies.Elite).Hp * Balance.EliteHpScale(s.Minutes) * Balance.ZoneScale(s.Config.ZoneIndex) * Balance.EliteHpMul;
             e.Hp = e.MaxHp;
             e.IsElite = true;
             e.EliteTier = tier;

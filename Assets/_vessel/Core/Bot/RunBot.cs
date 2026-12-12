@@ -23,6 +23,8 @@ namespace Vessel.Core.Bot
         public readonly SimpleBot Inner;
         public float BasicL3 = -1f, BasicL5 = -1f;
         public int VesselTalents;
+        /// <summary>판 안 동시 적 최대(M6 밸런스 표) · 12:00에 도달한 레벨(-1 = 못 감) · 12:00 직전 동시 적 수.</summary>
+        public int PeakEnemies, Level12 = -1, Enemies12 = -1;
         public readonly List<MinuteRow> Minutes = new List<MinuteRow>();
 
         public RunBot(ulong seed, CardPolicy policy)
@@ -34,6 +36,7 @@ namespace Vessel.Core.Bot
         {
             RunState s = sim.State;
             BasicL3 = BasicL5 = -1f;
+            PeakEnemies = 0; Level12 = -1; Enemies12 = -1;
             Minutes.Clear();
             int lastKills = 0;
             float lastTaken = 0f, lastDealt = 0f;
@@ -45,6 +48,8 @@ namespace Vessel.Core.Bot
                 var basic = s.Slots[0];
                 if (BasicL3 < 0f && basic.Level >= 3) BasicL3 = s.TimeSeconds;
                 if (BasicL5 < 0f && basic.Level >= 5) BasicL5 = s.TimeSeconds;
+                if (s.Enemies.Count > PeakEnemies) PeakEnemies = s.Enemies.Count;
+                if (Level12 < 0 && s.TimeSeconds >= Content.Balance.RunDurationSeconds - 1e-3f) { Level12 = s.Level; Enemies12 = s.Enemies.Count; }
                 if (s.Tick >= nextMinuteTick || s.Phase == RunPhase.Ended)
                 {
                     Minutes.Add(new MinuteRow

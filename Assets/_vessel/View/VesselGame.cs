@@ -9,7 +9,8 @@ namespace Vessel.View
     /// 진입점(장면에 하나). 화면 전환은 코어 Flow(순수 C# 상태 기계, 테스트됨)가 정하고, 여기는
     /// 지금 화면을 그리고(IMGUI), 버튼·키를 Flow 메서드로 넘기고, Flow가 요청한 저장·새 판을 실행만 함 (계획 M5 "VesselFlow").
     /// 화면은 전부 한 장면 안의 패널(기획서 12.2): 부팅 → 타이틀 → (첫 실행: 판) / 성소 → 그릇 → 구역 → 판 → 결과 → 성소 …
-    /// 공통 키: Esc·패드 B 뒤로(판 안에서는 일시정지), 패드 Start 일시정지. 개발 키: F3 틱 표시, F5/F6/F7 그 직업으로 새 판, F9 같은 판 다시.
+    /// 공통 키: Esc·패드 B 뒤로(판 안에서는 일시정지), 패드 Start 일시정지. 개발 키: F3 틱 표시, F5/F6/F7 그 직업으로 새 판, F9 같은 판 다시,
+    /// F10 보스 직전(11:55)으로 건너뛰기(M6).
     /// 어떤 화면 코드가 예외를 내도 게임이 멈추지 않게 화면 단위로 잡아 경고 한 줄만 남김.
     /// </summary>
     public sealed class VesselGame : MonoBehaviour
@@ -176,6 +177,8 @@ namespace Vessel.View
             if (Input.GetKeyDown(KeyCode.F6)) StartDevRun("archer");
             if (Input.GetKeyDown(KeyCode.F7)) StartDevRun("fire_mage");
             if (Input.GetKeyDown(KeyCode.F9) && Flow.Current == VesselScreen.Run) StartDevRun(Flow.Job);
+            if (Input.GetKeyDown(KeyCode.F10) && Flow.Current == VesselScreen.Run && run != null && run.Sim.DebugSkipTo(Vessel.Core.Content.Balance.BossSpawnSeconds - 5f))
+                Debug.Log("[Vessel] 개발: 11:55로 건너뜀(정예·포위 물결은 건너뜀)");
 
             // 새 판 요청
             if (Flow.ConsumeRunStart())

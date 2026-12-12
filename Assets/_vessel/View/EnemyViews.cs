@@ -22,6 +22,7 @@ namespace Vessel.View
             new Color(0.6f, 0.45f, 0.3f),   // 멧돼지
             new Color(0.35f, 0.6f, 0.95f),  // 파랑 슬라임
             new Color(0.35f, 0.55f, 0.3f),  // 정예 고블린 광전사(윤곽선 색으로 구분)
+            new Color(0.55f, 0.75f, 0.95f), // 보스 결정 골렘(M6, 크기로 구분)
         };
 
         static readonly Color SpriteTint = new Color(0.72f, 0.72f, 0.78f);
@@ -53,7 +54,7 @@ namespace Vessel.View
                     float dx = e.Pos.X - e.PrevPos.X;
                     float flip = dx < -0.001f ? -1f : 1f;
                     sr.transform.localScale = new Vector3(sc * flip, sc, 1f);
-                    sr.color = e.HitFlash > 0f ? Color.white : (e.IsElite ? new Color(0.92f, 0.9f, 0.85f) : SpriteTint); // 번쩍 = 원래 밝기(어둡게 깐 것보다 밝음)
+                    sr.color = e.HitFlash > 0f ? Color.white : (e.IsElite || e.IsBoss ? new Color(0.92f, 0.9f, 0.85f) : SpriteTint); // 번쩍 = 원래 밝기(어둡게 깐 것보다 밝음)
                 }
                 else
                 {

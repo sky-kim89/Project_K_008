@@ -81,7 +81,7 @@ namespace Vessel.Core.Meta
             for (int i = 0; i < e.Length; i++) if (e[i] > t && e[i] < bestAt) { bestAt = e[i]; best = Kind.Elite; }
             float[] w = EnemyBehaviors.WaveTimes;
             for (int i = 0; i < w.Length; i++) if (w[i] > t && w[i] < bestAt) { bestAt = w[i]; best = Kind.Wave; }
-            float boss = Content.Balance.RunDurationSeconds;
+            float boss = Content.Balance.BossSpawnSeconds;
             if (boss > t && boss < bestAt) { bestAt = boss; best = Kind.Boss; }
             if (best != Kind.None) at = bestAt;
             return best;

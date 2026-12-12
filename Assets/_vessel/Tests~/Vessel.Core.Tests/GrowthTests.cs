@@ -415,7 +415,7 @@ namespace Vessel.Core.Tests
         }
 
         [Test]
-        public static void Soul_NormalDropRateAboutPointFourPercent()
+        public static void Soul_NormalDropRateMatchesBalance()
         {
             var sim = Lab("swordsman");
             var s = sim.State;
@@ -430,7 +430,7 @@ namespace Vessel.Core.Tests
                 Combat.RemoveDead(s);
                 if (s.Pickups.Count > 900) { s.Pickups.Clear(); s.SpecialPickups = 0; }
             }
-            Check.Near(0.004, drops / (double)N, 0.0015, "일반 적 영혼 0.4%");
+            Check.Near(Balance.SoulDropNormal, drops / (double)N, 0.0012, "일반 적 영혼 (기획서 0.4% → M6 0.2%)");
         }
 
         [Test]
@@ -546,14 +546,59 @@ namespace Vessel.Core.Tests
             var s = sim.State;
             s.Learn(0, SkillCatalog.Get("quick_shot"), 5, Branch.A);
             s.Learn(1, SkillCatalog.Get("arrow_rain"), 2, Branch.None);
-            s.Learn(2, SkillCatalog.Get("fire_bolt"), 5, Branch.B);
+            s.Learn(2, SkillCatalog.Get("powder_trap"), 5, Branch.B); // M6: 혼불 연사 = 속사 + 화약 덫(둘 다 궁수 풀)
             Ember(sim);
             Check.Equal(1, s.FusionOfferCount, "혼불 연사 가능");
             Check.True(sim.ChooseFusion(0), "융합");
             Check.Equal(2, s.ActiveCount, "칸 1개 반환(3 → 2)");
-            Check.True(s.Slots[2].IsEmpty, "화염탄 칸 비움");
+            Check.True(s.Slots[2].IsEmpty, "화약 덫 칸 비움");
             Check.Equal("soulfire_volley_a", s.Slots[0].Def.Id, "A 갈래 결과");
-            Check.True(s.SkillTaken(SkillCatalog.Get("fire_bolt")), "재료 B도 다시 안 나옴");
+            Check.True(s.SkillTaken(SkillCatalog.Get("powder_trap")), "재료 B도 다시 안 나옴");
+        }
+
+        [Test]
+        public static void Fusion_EveryFusionCanBeBuiltInsideOneJob()
+        {
+            // M6: 첫 플레이어블은 계승 재능이 없음 → 합성마다 재료(스킬)가 한 직업의 카드 풀 안에 다 있어야 함
+            foreach (var f in Fusions.All)
+            {
+                bool ok = false;
+                foreach (var j in Jobs.All)
+                {
+                    bool a = System.Array.IndexOf(j.SkillPool, f.SkillA) >= 0;
+                    bool b = f.Kind != FusionKind.Merge || System.Array.IndexOf(j.SkillPool, f.MaterialB) >= 0;
+                    if (a && b) ok = true;
+                }
+                Check.True(ok, f.Name + ": 한 직업 안에서 재료를 모을 수 있음");
+            }
+        }
+
+        [Test]
+        public static void Cards_FusionMaterialsWeighMore()
+        {
+            // M6: 검사가 회전 베기를 가졌으면 흡혈 본능(짝) 패시브가 다른 패시브보다 자주 나옴
+            var sim = Lab("swordsman");
+            var s = sim.State;
+            s.Learn(1, SkillCatalog.Get("whirl"), 2, Branch.None);
+            Check.Equal(Balance.CardWeightFusionPair, FusionRules.MaterialWeight(s, "vampiric"), "짝을 가졌으면 ×8");
+            Check.Equal(1f, FusionRules.MaterialWeight(s, "sharp_eye"), "재료 아님 ×1");
+            Check.Equal(1f, FusionRules.MaterialWeight(s, "deep_breath"), "다른 직업 합성 재료는 ×1(불꽃 두르기가 검사 풀에 없음)");
+            var arch = Lab("archer").State;
+            Check.Equal(Balance.CardWeightFusionMaterial, FusionRules.MaterialWeight(arch, "powder_trap"), "궁수: 화약 덫은 혼불 연사 재료 ×3");
+            int vamp = 0, sharp = 0;
+            for (int round = 0; round < 3000; round++)
+            {
+                s.Level = 9; s.PendingLevelUps = 1; s.Phase = RunPhase.ChoosingCard;
+                CardGenerator.Generate(s);
+                for (int i = 0; i < s.OfferCount; i++)
+                {
+                    if (s.Offer[i].Kind != CardKind.Passive) continue;
+                    if (s.Offer[i].Passive.Id == "vampiric") vamp++;
+                    if (s.Offer[i].Passive.Id == "sharp_eye") sharp++;
+                }
+            }
+            Log.Info("패시브 카드 3,000번: 흡혈 본능 " + vamp + " · 날카로운 눈 " + sharp);
+            Check.True(vamp > sharp * 2, "짝 패시브가 2배 넘게 자주(×8)");
         }
 
         static readonly HashSet<string> NotVisible = new HashSet<string> { "Damage", "Cooldown", "ColorTier", "FxKey", "ScreenShake" };

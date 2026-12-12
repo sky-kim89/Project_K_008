@@ -21,6 +21,9 @@ namespace Vessel.Core.Sim
         Revived,         // 질긴 혼으로 부활
         WaveStarted,     // 포위 물결: Pos = 플레이어, Value = 반경, Arg = 마릿수
         EnemyShot,       // 원거리 적이 쏨: Id = 탄 id, Pos
+        // ---- M6 ----
+        BossPattern,     // 보스가 패턴 예고 시작: Id = 보스 id, Arg = 패턴 번호(Content.CrystalGolem.Patterns), Pos = 보스
+        BossEnraged,     // 보스 광폭: Id = 보스 id, Arg = 단계(1 체력 50% · 2 제한 3분)
     }
 
     /// <summary>사건 하나: id·위치·값만.</summary>

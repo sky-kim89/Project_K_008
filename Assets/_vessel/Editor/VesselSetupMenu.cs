@@ -125,8 +125,8 @@ namespace Vessel.EditorTools
                 {
                     var sp = o as Sprite;
                     if (sp == null) continue;
-                    if (sp.name.StartsWith("Run_")) run.Add(sp);
-                    else if (sp.name.StartsWith("Idle_")) idle.Add(sp);
+                    if (AssetTable.IsRunFrame(sp.name)) run.Add(sp);       // Run_n(몬스터) · walk_a_n/walk_b_n(보스, M6)
+                    else if (AssetTable.IsIdleFrame(sp.name)) idle.Add(sp);
                 }
                 var use = run.Count > 0 ? run : idle;
                 use.Sort((a, b) => string.CompareOrdinal(a.name, b.name));

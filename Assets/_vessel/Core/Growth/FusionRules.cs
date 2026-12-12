@@ -50,6 +50,33 @@ namespace Vessel.Core.Growth
             return -1;
         }
 
+        /// <summary>
+        /// 카드 뽑기 가중치(M6): 이 직업에서 모을 수 있는 합성의 재료면 ×3(CardWeightFusionMaterial), 짝을 이미 가졌으면 ×8, 아니면 1.
+        /// 직업 풀에 없는 스킬이 재료인 합성은 안 셈(다른 직업 재료는 못 모으므로).
+        /// </summary>
+        public static float MaterialWeight(RunState s, string id)
+        {
+            if (id == null) return 1f;
+            if (IsPairMaterial(s, id)) return Balance.CardWeightFusionPair;
+            var all = Fusions.All;
+            for (int i = 0; i < all.Length; i++)
+            {
+                FusionDef f = all[i];
+                if (f.SkillA != id && f.MaterialB != id) continue;
+                if (!InPool(s, f.SkillA)) continue;
+                if (f.Kind == FusionKind.Merge && !InPool(s, f.MaterialB)) continue;
+                return Balance.CardWeightFusionMaterial;
+            }
+            return 1f;
+        }
+
+        static bool InPool(RunState s, string skillId)
+        {
+            string[] pool = s.Job.SkillPool;
+            for (int i = 0; i < pool.Length; i++) if (pool[i] == skillId) return true;
+            return false;
+        }
+
         /// <summary>카드에 "짝" 고리: 이 스킬·패시브가 어떤 합성의 재료이고, 그 짝을 이미 가졌는가.</summary>
         public static bool IsPairMaterial(RunState s, string id)
         {
@@ -133,10 +160,17 @@ namespace Vessel.Core.Growth
         }
 
         /// <summary>
-        /// 넘기기 강화 대상: 기본 칸부터 차례로 Lv.5 미만인 첫 칸. Lv.2 → 3은 갈래를 골라야 하므로 건너뜀(없으면 강화 없음, 정함).
+        /// 넘기기 강화 대상: 합성 재료(MaterialWeight > 1)인 칸을 먼저(M6: 다음 불씨에 합성이 되게), 그다음 기본 칸부터 차례로
+        /// Lv.5 미만인 첫 칸. Lv.2 → 3은 갈래를 골라야 하므로 건너뜀(없으면 강화 없음, 정함).
         /// </summary>
         public static int FallbackSlot(RunState s)
         {
+            for (int i = 0; i < s.ActiveSlotLimit; i++)
+            {
+                SkillRuntime rt = s.Slots[i];
+                if (rt.IsEmpty || rt.Def.IsFusion || rt.Level >= Balance.MaxSkillLevel || rt.Level == 2) continue;
+                if (MaterialWeight(s, rt.Def.Id) > 1f) return i;
+            }
             for (int i = 0; i < s.ActiveSlotLimit; i++)
             {
                 SkillRuntime rt = s.Slots[i];

@@ -50,6 +50,8 @@ namespace Vessel.View
         readonly FxBridge fx;
 
         float accumulator, slowLeft, slowScale = PickSlowScale, unsettledTimer, endTimer = -1f;
+        float bossFocus;                     // M6: 보스 등장 때 카메라를 보스 쪽으로 당기는 남은 시간 (기획서 12.5)
+        Vector3 bossFocusAt;
         string notice = "";
         float noticeLeft;
         bool wasPaused;
@@ -153,11 +155,13 @@ namespace Vessel.View
                 tickWatch.Stop();
                 g.Overlay.RecordTick(tickWatch.Elapsed.TotalMilliseconds, s.Events.Count);
                 Dispatch(s.Events);
+                if (s.Phase == RunPhase.BossIntro) continue; // M6: 보스 이름 띠 1.5초 — 코어가 틱만 셈(판 정지), 창 없음
                 if (s.Phase != RunPhase.Playing && s.Phase != RunPhase.Ended) { OpenPanel(s); accumulator = 0f; break; }
                 if (s.Phase == RunPhase.Ended) break;
             }
 
             Render(s.Phase == RunPhase.Playing ? accumulator / Balance.Dt : 1f);
+            if (bossFocus > 0f) bossFocus -= Time.unscaledDeltaTime;
             fx.Render(Time.deltaTime);
             FlushNumbers();
             if (s.Player.Hp > 0f && s.Player.Hp < s.Player.MaxHp * 0.3f) g.Audio.Play("heartbeat"); // 심장 박동(낮게) — 예산 0.9초 간격
@@ -178,7 +182,10 @@ namespace Vessel.View
 
         public void LateUpdate()
         {
-            if (g.Follow != null && player != null) g.Follow.Follow(player.Transform.position, Time.unscaledDeltaTime);
+            if (g.Follow == null || player == null) return;
+            Vector3 target = player.Transform.position;
+            if (bossFocus > 0.5f) target = Vector3.Lerp(target, bossFocusAt, 0.6f); // 보스 등장: 0.5초 보스 쪽으로 → 복귀 (12.5)
+            g.Follow.Follow(target, Time.unscaledDeltaTime);
         }
 
         /// <summary>선택이 끝난 뒤: 고르며 생긴 사건(강화 반짝·소리)을 배분, 다음 창이 있으면 열고, 판으로 돌아가면 1초 느려짐.</summary>
@@ -230,7 +237,15 @@ namespace Vessel.View
                         break;
                     case SimEventType.EnemyDied:
                         g.Audio.Play("kill");
-                        if (ev.Arg == Enemies.Elite)
+                        if (ev.Arg == Enemies.Boss)
+                        {
+                            slowLeft = 1f; slowScale = EliteSlowScale; // 보스 처치: 크게 느려짐 + 큰 터짐 (12.6)
+                            fx.Flash(ViewKit.ToWorld(ev.Pos), 9f, new Color(0.7f, 0.9f, 1f), 1.2f);
+                            g.Follow?.Shake(0.6f);
+                            g.Audio.Play("elite_kill");
+                            g.Audio.Play("victory");
+                        }
+                        else if (ev.Arg == Enemies.Elite)
                         {
                             slowLeft = EliteSlowSeconds; slowScale = EliteSlowScale;
                             fx.Flash(ViewKit.ToWorld(ev.Pos), 5f, Color.white, 0.5f);
@@ -287,6 +302,19 @@ namespace Vessel.View
                         hud.BossId = ev.Id;
                         bossIntro.Start(Names.Boss(s.Config.ZoneIndex));
                         g.Audio.PlayBgm("Boss");
+                        g.Audio.Play("SKILL_BossSlam");
+                        bossFocus = 1f;
+                        bossFocusAt = ViewKit.ToWorld(ev.Pos);
+                        g.Follow?.Shake(0.3f);
+                        break;
+                    case SimEventType.BossPattern:
+                        // M6: 패턴마다 원작 보스 소리(망치·융기 BossSlam, 창·일제사 BossCharge, 육방 파쇄 BossEnrage)
+                        if (ev.Arg >= 0 && ev.Arg < CrystalGolem.Patterns.Length) g.Audio.Play(CrystalGolem.Patterns[ev.Arg].SfxKey);
+                        break;
+                    case SimEventType.BossEnraged:
+                        Notice(ev.Arg >= 2 ? "결정 골렘 광폭 · 제한 시간 넘김" : "결정 골렘 광폭 · 예고가 빨라짐");
+                        g.Audio.Play("boss_enrage");
+                        g.Follow?.Shake(0.35f);
                         break;
                     case SimEventType.ObjectUsed:
                     {
@@ -300,7 +328,7 @@ namespace Vessel.View
                     case SimEventType.RunEnded:
                     {
                         var reason = (RunEndReason)ev.Arg;
-                        endTimer = reason == RunEndReason.Died ? 1.2f : 0.5f; // 죽음: 1초 느려짐 → 결과 (12.6)
+                        endTimer = reason == RunEndReason.Died ? 1.2f : reason == RunEndReason.Won ? 1.5f : 0.5f; // 죽음: 1초 느려짐 → 결과 (12.6), 승리: 보스 터짐을 보고
                         if (reason == RunEndReason.Died)
                         {
                             g.Audio.Play("death");
@@ -355,7 +383,8 @@ namespace Vessel.View
             {
                 bool died = s.EndReason == RunEndReason.Died;
                 GuiKit.Dim(0.3f * (1f - Mathf.Clamp01(endTimer)));
-                GuiKit.Shadowed(new Rect(0, Screen.height * 0.4f, Screen.width, 60 * GuiKit.Scale), died ? "그릇이 깨졌다" : s.EndReason == RunEndReason.GaveUp ? "환생" : "구역 돌파", GuiKit.Big);
+                string endText = died ? "그릇이 깨졌다" : s.EndReason == RunEndReason.GaveUp ? "환생" : s.EndReason == RunEndReason.Won ? "구역 돌파" : "시간 초과";
+                GuiKit.Shadowed(new Rect(0, Screen.height * 0.4f, Screen.width, 60 * GuiKit.Scale), endText, GuiKit.Big);
                 return;
             }
             if (g.Flow.Paused) { pause.Draw(g, s); return; }

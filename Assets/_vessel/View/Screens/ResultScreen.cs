@@ -69,7 +69,7 @@ namespace Vessel.View
                 if (g.Nav.Item(GuiKit.Centered(400, 70, 500), "성소로", true, true)) Leave(g);
                 return;
             }
-            string head = r.EndReason == Core.Sim.RunEndReason.GaveUp ? "환생" : r.Victory ? "구역 돌파" : "그릇이 깨졌다";
+            string head = r.EndReason == Core.Sim.RunEndReason.GaveUp ? "환생" : r.Victory ? "구역 돌파" : r.EndReason == Core.Sim.RunEndReason.TimeUp ? "시간 초과 — 보스를 못 잡음" : "그릇이 깨졌다";
             Color oldT = GuiKit.Title.normal.textColor;
             GuiKit.Title.normal.textColor = r.Victory ? GuiKit.Gold : new Color(0.75f, 0.85f, 1f);
             GuiKit.Shadowed(new Rect(0, 30 * sc, Screen.width, 90 * sc), head, GuiKit.Title);

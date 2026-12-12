@@ -7,7 +7,8 @@ namespace Vessel.Core.Content
     /// <summary>
     /// 첫 플레이어블 합성 4개 (기획서 4.9·10.1): 피안개 선풍 · 잿불 심장 · 혼불 연사 · 엄니 질주.
     /// 결과 = 재료 A의 Lv.5 갈래 값 + 새 성질(값은 정함). 색 단계 3 = 합성(두 원소 색 띠).
-    /// 주의: 혼불 연사(속사 + 화염탄)는 궁수·화염마법사 스킬이라 첫 플레이어블의 한 직업 풀로는 재료를 못 모음(계승 재능이 필요) — 하늘 확인 목록.
+    /// M6: 혼불 연사는 기획서의 속사 + 화염탄(두 직업 스킬 — 첫 플레이어블은 계승 재능이 없어 못 모음)을
+    /// **속사 + 화약 덫**(둘 다 궁수 풀)으로 바꿈. 결과·이름은 그대로(화약이 화살촉에 붙어 맞을 때마다 폭발). 하늘 확인 목록.
     /// </summary>
     public static class Fusions
     {
@@ -62,7 +63,7 @@ namespace Vessel.Core.Content
                 },
                 new FusionDef
                 {
-                    Id = "soulfire_volley", Name = "혼불 연사", Kind = FusionKind.Merge, SkillA = "quick_shot", MaterialB = "fire_bolt",
+                    Id = "soulfire_volley", Name = "혼불 연사", Kind = FusionKind.Merge, SkillA = "quick_shot", MaterialB = "powder_trap",
                     Text = "화살 끝에 불이 붙어 맞을 때마다 폭발 (칸 1개 반환)", FxKey = "soulfire_arrow", DamageMul = 1.5f, ExtraTags = new[] { "fire" },
                     Transform = p => { p.ExplodeOnHit = true; p.Radius = 1.4f; if (p.Pierce >= 0) p.Pierce += 1; },
                 },

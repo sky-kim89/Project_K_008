@@ -19,12 +19,16 @@ namespace Vessel.Core.Bot
         public float Survival;
         public int Level, Kills, Souls, Fusions, VesselTalents, Embers;
         public float BasicL3, BasicL5;
+        public int PeakEnemies, Level12, Enemies12;   // M6: 동시 적 최대, 12:00 레벨·적 수(-1 = 못 감)
+        public string Policy;
+        public float BossSeconds = -1f;               // 보스 등장 → 처치(초), -1 = 못 잡음
+        public bool ReachedBoss;
     }
 
     /// <summary>
     /// 밸런스 리포트 (계획 M4): 직업마다 새 저장으로 MetaBot을 N판 돌려 "판 → 보상 → 각인 구매 → 다음 판" 고리를 잼.
     /// CSV 2개(runs, minutes)와 요약 표 줄을 문자열로 만듦 — 파일 쓰기·시간 재기는 테스트 쪽(Tests~ Program).
-    /// 보스가 아직 없어 "승리" = 12:00 생존(임시).
+    /// 승리 = 12:00 보스(결정 골렘) 처치 (M6).
     /// </summary>
     public sealed class BalanceReport
     {
@@ -57,6 +61,12 @@ namespace Vessel.Core.Bot
                     row.BasicL3 = rb.BasicL3;
                     row.BasicL5 = rb.BasicL5;
                     row.VesselTalents = rb.VesselTalents;
+                    row.PeakEnemies = rb.PeakEnemies;
+                    row.Level12 = rb.Level12;
+                    row.Enemies12 = rb.Enemies12;
+                    row.Policy = policy.ToString();
+                    row.BossSeconds = r.BossSeconds;
+                    row.ReachedBoss = r.SurvivalSeconds >= Balance.BossSpawnSeconds - 1e-3f;
                     rep.Runs.Add(row);
                     for (int i = 0; i < rb.Minutes.Count; i++) rep.MinuteRows.Add(new KeyValuePair<RunRow, MinuteRow>(row, rb.Minutes[i]));
                 }
@@ -69,14 +79,14 @@ namespace Vessel.Core.Bot
         public string RunsCsv()
         {
             var sb = new StringBuilder();
-            sb.Append("job,run,rebirth_stage,imprint_levels,zone,victory,end,survival_s,level,kills,levelups_per_min,basic_l3_s,basic_l5_s,souls,fusions,vessel_talents,embers\n");
+            sb.Append("job,run,rebirth_stage,imprint_levels,zone,victory,end,survival_s,level,kills,levelups_per_min,basic_l3_s,basic_l5_s,souls,fusions,vessel_talents,embers,peak_enemies,level_12,enemies_12,policy\n");
             foreach (var r in Runs)
             {
                 float lpm = r.Survival > 0f ? (r.Level - 1) / (r.Survival / 60f) : 0f;
                 sb.Append(r.Job).Append(',').Append(r.Run).Append(',').Append(r.RebirthStageBefore).Append(',').Append(r.ImprintLevelsBefore).Append(',').Append(r.Zone).Append(',')
                   .Append(r.Victory ? 1 : 0).Append(',').Append(r.End).Append(',').Append(F(r.Survival, "0.0")).Append(',').Append(r.Level).Append(',').Append(r.Kills).Append(',')
                   .Append(F(lpm)).Append(',').Append(F(r.BasicL3, "0.0")).Append(',').Append(F(r.BasicL5, "0.0")).Append(',').Append(r.Souls).Append(',').Append(r.Fusions).Append(',')
-                  .Append(r.VesselTalents).Append(',').Append(r.Embers).Append('\n');
+                  .Append(r.VesselTalents).Append(',').Append(r.Embers).Append(',').Append(r.PeakEnemies).Append(',').Append(r.Level12).Append(',').Append(r.Enemies12).Append(',').Append(r.Policy).Append('\n');
             }
             return sb.ToString();
         }
@@ -131,8 +141,8 @@ namespace Vessel.Core.Bot
                     n++; sumEmb += r.Embers;
                     if (r.Victory) { alive++; aliveLvl += r.Level; if (first < 0) first = r.Run; }
                 }
-                lines.Add("- " + JobName(job) + ": 첫 승리(12:00 생존) " + (first > 0 ? first + "번째 판" : "없음") + " · 판당 평균 혼불 " + F(sumEmb / n, "0") +
-                          " · 12분 생존 판 평균 레벨 " + (alive > 0 ? F(aliveLvl / alive, "0.0") : "-") + " (" + alive + "판)");
+                lines.Add("- " + JobName(job) + ": 첫 승리(보스 처치) " + (first > 0 ? first + "번째 판" : "없음") + " · 판당 평균 혼불 " + F(sumEmb / n, "0") +
+                          " · 승리 판 평균 레벨 " + (alive > 0 ? F(aliveLvl / alive, "0.0") : "-") + " (" + alive + "판)");
             }
             // 분당 적 수 곡선(그 분까지 산 판의 평균)
             var sb = new StringBuilder("- 분당 동시 적 수(평균): ");
@@ -145,6 +155,71 @@ namespace Vessel.Core.Bot
             lines.Add(sb.ToString());
             return lines;
         }
+
+        /// <summary>
+        /// M6 숫자 맞추기 표 한 줄(직업 하나·정책 하나): 첫 승리 판 · 첫 판 생존 · 12분 레벨(12:00에 간 판 평균) · 동시 적 최대(판별 최대의 평균 / 전체 최대)
+        /// · 12:00 동시 적 · 기본 Lv.3/5 도달(도달한 판 평균) · 판당 합성 · 판당 영혼 · 승률.
+        /// </summary>
+        public List<string> TargetRows(string policyLabel)
+        {
+            var lines = new List<string>();
+            var jobs = new List<string>();
+            foreach (var r in Runs) if (!jobs.Contains(r.Job)) jobs.Add(r.Job);
+            foreach (var job in jobs)
+            {
+                int n = 0, wins = 0, first = -1, l12n = 0, e12n = 0, l3n = 0, l5n = 0, peakMax = 0, reached = 0, bossN = 0, n10 = 0, surv10 = 0;
+                float firstSurv = -1f, l12 = 0, e12 = 0, peak = 0, l3 = 0, l5 = 0, fus = 0, souls = 0, bossT = 0;
+                foreach (var r in Runs)
+                {
+                    if (r.Job != job) continue;
+                    n++;
+                    if (r.Run == 1) firstSurv = r.Survival;
+                    if (r.Victory) { wins++; if (first < 0) first = r.Run; }
+                    if (r.Level12 >= 0) { l12 += r.Level12; l12n++; }
+                    if (r.Enemies12 >= 0) { e12 += r.Enemies12; e12n++; }
+                    peak += r.PeakEnemies; if (r.PeakEnemies > peakMax) peakMax = r.PeakEnemies;
+                    if (r.BasicL3 >= 0f) { l3 += r.BasicL3; l3n++; }
+                    if (r.BasicL5 >= 0f) { l5 += r.BasicL5; l5n++; }
+                    fus += r.Fusions; souls += r.Souls;
+                    if (r.ReachedBoss) reached++;
+                    if (r.BossSeconds >= 0f) { bossT += r.BossSeconds; bossN++; }
+                    if (r.Run <= 10) { n10++; if (r.ReachedBoss) surv10++; }
+                }
+                if (n == 0) continue;
+                lines.Add("| " + JobName(job) + " | " + policyLabel + " | " + (first > 0 ? first + "판째" : "없음") + " | " + Clock(firstSurv) + " | " + (l12n > 0 ? F(l12 / l12n, "0.0") : "-") +
+                          " | " + F(peak / n, "0") + " / " + peakMax + " | " + (e12n > 0 ? F(e12 / e12n, "0") : "-") +
+                          " | " + (l3n > 0 ? Clock(l3 / l3n) : "-") + " / " + (l5n > 0 ? Clock(l5 / l5n) + (l5n < n ? " (" + l5n + "판)" : "") : "-") +
+                          " | " + F(fus / n, "0.0") + " | " + F(souls / n, "0.0") + " | " + wins + "/" + n + " | " + surv10 + "/" + n10 + " · " + reached + "/" + n +
+                          " | " + (bossN > 0 ? Clock(bossT / bossN) : "-") + " |");
+            }
+            return lines;
+        }
+
+        /// <summary>
+        /// 첫 판(새 저장 = 각인 0·윤회 0) 생존을 시드 n개로 평균(첫 판 한 번은 시드 운이 커서 M6 목표 "첫 판 평균 생존 4~8분"은 이걸로 봄).
+        /// 표 한 줄: 직업 · 정책 · 평균 생존 · 12:00 도달 · 보스 처치 · 판당 합성(이 판들).
+        /// </summary>
+        public static string FreshRow(string job, CardPolicy policy, int seeds, ulong seed)
+        {
+            float surv = 0f; int reached = 0, won = 0, fusions = 0;
+            for (int k = 1; k <= seeds; k++)
+            {
+                var bot = new MetaBot(MetaState.NewGame()) { PreferredJob = job, IgnoreJobLocks = true, Policy = policy };
+                RunResult r; RunBot rb;
+                bot.PlayOne(seed * 7777UL + (ulong)(k * 104723), out r, out rb);
+                surv += r.SurvivalSeconds;
+                if (r.SurvivalSeconds >= Balance.BossSpawnSeconds - 1e-3f) reached++;
+                if (r.Victory) won++;
+                fusions += r.Fusions.Count;
+            }
+            return "| " + JobName(job) + " | " + policy + " | " + Clock(surv / seeds) + " | " + reached + "/" + seeds + " | " + won + "/" + seeds + " | " + F(fusions / (float)seeds, "0.0") + " |";
+        }
+
+        public const string FreshHeader = "| 직업 | 정책 | 첫 판(각인 0) 평균 생존 (4~8분) | 12:00 도달 | 보스 처치 | 합성/판 |";
+        public const string FreshRule = "|---|---|---|---|---|---|";
+
+        public const string TargetHeader = "| 직업 | 정책 | 첫 승리 (3~6) | 첫 판 생존 (4~8분) | 12분 레벨 (28~32) | 동시 적 최대 평균/최대 (150) | 12:00 동시 적 | 기본 Lv.3 / Lv.5 (2:00 / 5:00) | 합성/판 (1~2) | 영혼/판 (약 12) | 승리 | 12분 생존 1~10판 · 전체 | 보스 처치 시간 |";
+        public const string TargetRule = "|---|---|---|---|---|---|---|---|---|---|---|---|---|";
 
         static string JobName(string id) { return Jobs.Get(id).Name; }
 

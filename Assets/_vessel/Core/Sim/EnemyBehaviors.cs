@@ -27,6 +27,7 @@ namespace Vessel.Core.Sim
                 case EnemyRole.Charge: return Charge(s, e);
                 case EnemyRole.Ranged: return Ranged(s, e);
                 case EnemyRole.Elite: return Elites.Think(s, e);
+                case EnemyRole.Boss: return Boss.Think(s, e);
             }
             return false;
         }

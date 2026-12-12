@@ -101,7 +101,7 @@ namespace Vessel.Core.Tests
             Check.True(opened.Contains("talent:splitting_soul"), "환생 3회 → 갈라지는 혼 (새로 열림 목록에)");
             Check.False(m.IsUnlocked("zone:2"), "보스 전엔 2구역 잠김");
             var win = Rewards.Apply(m, Result(720f, 2000, true));
-            Check.True(m.IsUnlocked("zone:2") && m.IsUnlocked("job:fighter") && m.IsUnlocked("talent:lasting_ground"), "1구역 보스(임시: 12:00 생존) → 2구역·직업 묶음 1·식지 않는 자리");
+            Check.True(m.IsUnlocked("zone:2") && m.IsUnlocked("job:fighter") && m.IsUnlocked("talent:lasting_ground"), "1구역 보스 처치 → 2구역·직업 묶음 1·식지 않는 자리");
             Check.Equal(1, m.Mastery("swordsman"), "숙달 +1");
             Check.False(m.IsUnlocked("feature:past_life"), "전생의 기억은 환생 5회");
             Rewards.Apply(m, Result(300f, 500, false));

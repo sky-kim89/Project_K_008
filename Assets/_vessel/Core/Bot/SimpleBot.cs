@@ -14,6 +14,7 @@ namespace Vessel.Core.Bot
     /// 가장자리·기둥은 피하고, 적이 아주 가까우면 구르기. 이동은 할당 없음.
     /// M2: 카드 고르기(정책), 갈래는 BranchPick(기본: 시드에 따라 A/B).
     /// M3: 영혼·합성 창 처리, 재능·패시브 카드 점수(합성 짝 우대), 붉은 장판·적의 탄 피하기, 영혼·불씨 줍기.
+    /// M6: 보스전 — 직선 장판은 선에서 수직으로 빠짐(장판 회피가 다른 이동보다 먼저).
     /// </summary>
     public sealed class SimpleBot
     {
@@ -91,7 +92,7 @@ namespace Vessel.Core.Bot
                 case CardKind.Stat: return 0f;
                 case CardKind.Talent: return (Policy == CardPolicy.Spread ? 40f : 35f) + (c.FusionPair ? 15f : 0f) - c.FromLevel;
                 case CardKind.Passive: return (Policy == CardPolicy.Spread ? 38f : 25f) + (c.FusionPair ? 15f : 0f) - c.FromLevel;
-                case CardKind.NewSkill: return Policy == CardPolicy.Spread ? 60f : (s.ActiveCount < 3 ? 45f : 20f);
+                case CardKind.NewSkill: return (Policy == CardPolicy.Spread ? 60f : (s.ActiveCount < 3 ? 45f : 20f)) + (c.FusionPair ? 15f : 0f); // M6: 새 스킬 카드의 "짝"도 재능·패시브처럼 우대
                 case CardKind.SkillUpgrade:
                 {
                     float score = (c.Slot == 0 && Policy == CardPolicy.FocusBasic ? 50f : 30f) + c.ToLevel + (c.FusionPair ? 10f : 0f);
@@ -160,7 +161,14 @@ namespace Vessel.Core.Bot
                 inDanger = true;
                 if (f.Delay < soonest) soonest = f.Delay;
                 Vec2 away = pl.Pos - f.Pos;
-                if (f.HalfAngleDeg > 0f)
+                if (f.Kind == FieldKind.Line)
+                {
+                    // 직선(보스 수정 창·일제사·육방 파쇄 줄, M6): 선에서 수직으로 빠짐
+                    Vec2 ab = f.B - f.Pos;
+                    Vec2 n = new Vec2(-ab.Y, ab.X);
+                    away = Vec2.Dot(pl.Pos - f.Pos, n) >= 0f ? n : n * -1f;
+                }
+                else if (f.HalfAngleDeg > 0f)
                 {
                     // 부채꼴: 옆으로 빠짐
                     Vec2 side = new Vec2(-f.Dir.Y, f.Dir.X);
