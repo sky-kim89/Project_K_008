@@ -16,6 +16,8 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <Compile Include="..\..\Core\**\*.cs" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Bridge 중 UnityEngine을 안 쓰는 표(원작 파일 이름) — 파일이 실제로 있는지 테스트 -->
+    <Compile Include="..\..\Bridge\AssetTable.cs" Link="Bridge\AssetTable.cs" />
   </ItemGroup>
 
 </Project>

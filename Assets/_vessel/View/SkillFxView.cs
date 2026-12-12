@@ -10,6 +10,11 @@ namespace Vessel.View
     /// </summary>
     public static class SkillFxView
     {
+        /// <summary>설정 "이펙트 밝기" 100/70/40% (기획서 4.5·12.3 S16): 내 스킬 그림(발사체·장판·순간 이펙트)의 불투명도에 곱함. 붉은 장판엔 안 곱함.</summary>
+        public static float Brightness = 1f;
+
+        public static Color Dimmed(Color c) { c.a *= Brightness; return c; }
+
         public static readonly Color Fire = new Color(1f, 0.58f, 0.15f);
         public static readonly Color Steel = new Color(0.9f, 0.94f, 1f);
         public static readonly Color Arrow = new Color(0.82f, 1f, 0.45f);

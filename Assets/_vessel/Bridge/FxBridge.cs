@@ -91,6 +91,9 @@ namespace Vessel.Bridge
             return SoulFxPalette.Arcane;
         }
 
+        /// <summary>퍼지는 고리 하나(레벨업 금빛 고리·처치 터짐 등, 기획서 12.6). 원작 호출 없이 도형.</summary>
+        public void Flash(Vector3 pos, float size, Color color, float life) { AddFlash(pos, size, color, life); }
+
         void AddFlash(Vector3 pos, float size, Color color, float life)
         {
             if (flashCount >= flashAge.Length) return;
@@ -117,7 +120,7 @@ namespace Vessel.Bridge
                 sr.transform.position = flashPos[i];
                 sr.transform.localScale = Vector3.one * (flashSize[i] * (0.4f + 0.6f * t));
                 Color c = Color.Lerp(Color.white, flashColor[i], t);
-                c.a = 1f - t;
+                c.a = (1f - t) * SkillFxView.Brightness;
                 sr.color = c;
             }
         }

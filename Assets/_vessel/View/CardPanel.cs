@@ -8,10 +8,11 @@ namespace Vessel.View
     using Vessel.Core.Skills;
 
     /// <summary>
-    /// 레벨업 카드 (기획서 12.3 S07, 임시 IMGUI — 원작 SoulUi·SoulKit 연결은 M5).
-    /// 카드: 종류 띠 · 아이콘 · 이름 · Lv.n → n+1 · 기획서 4.4 한 줄 · "지금 → 다음" 숫자 비교(그림 한 컷 대신) · 단계 점.
-    /// 분기 카드(A·B)는 나란히 + 사이에 "택1". 입력: ←→ + Enter, 숫자 1~3, 마우스, 패드 스틱 + A,
-    /// R/패드 X 다시 뽑기, Backspace/패드 Y 건너뛰기(체력 15%). 뜬 직후 0.4초는 입력 무시.
+    /// 레벨업 카드 (기획서 12.3 S07, IMGUI — 화면 전체가 같은 방식).
+    /// 카드: 종류 띠 · 아이콘 · 이름 · Lv.n → n+1 · 기획서 4.4 한 줄 · **"지금 → 다음" 한 컷(CardSketch: 값으로 그린 도식,
+    /// 같은 축척)** · 바뀌는 값 숫자 비교 · 단계 점. 분기 카드(A·B)는 나란히 + 사이에 "택1".
+    /// 입력(기획서 12.4): ←→ + Enter, 숫자 1~4, 마우스, 패드 스틱 + A · R/패드 X 다시 뽑기 · F/패드 Y 봉인 · H/패드 LB 보류
+    /// (봉인·보류는 재능이 있을 때만 보임) · Backspace/패드 Back 건너뛰기(체력 15%). 뜬 직후 0.4초는 입력 무시.
     /// </summary>
     public sealed class CardPanel
     {
@@ -49,9 +50,9 @@ namespace Vessel.View
                 if (Input.GetKeyDown(KeyCode.Alpha1 + k) || Input.GetKeyDown(KeyCode.Keypad1 + k)) return Choose(sim, k);
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.JoystickButton0)) return Choose(sim, selected);
             if (Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.JoystickButton2)) { if (sim.Reroll()) { Open(s); return true; } }
-            if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(KeyCode.JoystickButton3)) { sim.Skip(); AfterPick(s); return true; }
-            // 봉인 F · 보류 H/LB (재능 "봉인의 인장"·"붙드는 손"이 있을 때만, 기획서 12.4)
-            if (Input.GetKeyDown(KeyCode.F) && sim.Seal(selected)) { Open(s); return true; }
+            if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(KeyCode.JoystickButton6)) { sim.Skip(); AfterPick(s); return true; }
+            // 봉인 F/Y · 보류 H/LB (재능 "봉인의 인장"·"붙드는 손"이 있을 때만, 기획서 12.4)
+            if ((Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.JoystickButton3)) && sim.Seal(selected)) { Open(s); return true; }
             if ((Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.JoystickButton4)) && sim.Hold(selected)) { Open(s); return true; }
             return false;
         }
@@ -78,7 +79,7 @@ namespace Vessel.View
             GUI.Label(new Rect(0, 60 * sc, Screen.width, 50 * sc), "레벨 " + s.CardLevel + " — 하나를 골라", GuiKit.Big);
 
             int n = s.OfferCount;
-            float w = 400 * sc, h = 560 * sc, gap = 40 * sc;
+            float w = 400 * sc, h = 610 * sc, gap = 40 * sc;
             float total = n * w + (n - 1) * gap;
             float x0 = (Screen.width - total) * 0.5f, y0 = 150 * sc;
             bool picked = false;
@@ -151,14 +152,20 @@ namespace Vessel.View
             }
             y += 110 * sc;
             GUI.Label(new Rect(r.x + 12 * sc, y, r.width - 24 * sc, 80 * sc), c.Text, GuiKit.Label);
-            y += 90 * sc;
+            y += 84 * sc;
+            if (c.Skill != null && c.After != null)
+            {
+                // "지금 → 다음" 한 컷 (기획서 4.2: 운석 1개 → 3개) — 같은 축척이라 커진 것이 실제로 크게 보임
+                CardSketch.DrawPair(new Rect(r.x + 12 * sc, y, r.width - 24 * sc, 130 * sc), c.Kind == CardKind.NewSkill ? null : c.Before, c.After, SkillFxView.ColorOf(c.Skill.Index));
+                y += 138 * sc;
+            }
             GuiKit.Rect(new Rect(r.x + 12 * sc, y, r.width - 24 * sc, 2 * sc), new Color(1f, 1f, 1f, 0.2f));
             y += 8 * sc;
             GUI.Label(new Rect(r.x + 12 * sc, y, r.width, 26 * sc), "지금 → 다음", GuiKit.Small);
             y += 28 * sc;
             var lines = i < diffs.Length ? diffs[i] : null;
             if (lines != null)
-                for (int k = 0; k < lines.Count && k < 7; k++)
+                for (int k = 0; k < lines.Count && k < (c.Skill != null && c.After != null ? 4 : 7); k++)
                 {
                     GUI.Label(new Rect(r.x + 20 * sc, y, r.width - 30 * sc, 26 * sc), "· " + lines[k], GuiKit.Small);
                     y += 26 * sc;

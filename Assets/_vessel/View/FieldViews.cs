@@ -101,7 +101,7 @@ namespace Vessel.View
                         ViewKit.PlaceSegment(m.transform, f.Pos, f.B, f.Radius * 2f);
                         Color lc = c;
                         lc.a = f.Delay > 0f ? (Mathf.FloorToInt(now * 16f) % 2 == 0 ? 0.4f : 0.15f) : 0.3f * Mathf.Clamp01(f.TimeLeft / Mathf.Max(0.01f, f.Duration));
-                        m.color = lc;
+                        m.color = SkillFxView.Dimmed(lc);
                         break;
                     }
                     case FieldKind.Ring:
@@ -128,7 +128,7 @@ namespace Vessel.View
             sr.transform.rotation = Quaternion.identity;
             sr.transform.localScale = Vector3.one * (radius * 2f);
             c.a = Mathf.Min(c.a, SkillFxView.FieldAlphaMax);
-            sr.color = c;
+            sr.color = SkillFxView.Dimmed(c);
         }
 
         void Rim(ref int n, Vector3 pos, float radius, Color c)
@@ -138,7 +138,7 @@ namespace Vessel.View
             sr.transform.position = pos;
             sr.transform.localScale = Vector3.one * (radius * 2f);
             c.a = Mathf.Min(c.a, SkillFxView.FieldAlphaMax + 0.2f);
-            sr.color = c;
+            sr.color = SkillFxView.Dimmed(c);
         }
 
         void Mark(ref int n, Vector3 pos, float size, Color c)
@@ -148,7 +148,7 @@ namespace Vessel.View
             sr.transform.position = pos;
             sr.transform.rotation = Quaternion.Euler(0f, 0f, 45f);
             sr.transform.localScale = new Vector3(size, size, 1f);
-            sr.color = c;
+            sr.color = SkillFxView.Dimmed(c);
         }
 
         public void Destroy() { fills.Destroy(); rims.Destroy(); marks.Destroy(); links.Destroy(); }

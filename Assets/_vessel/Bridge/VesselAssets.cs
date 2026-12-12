@@ -5,7 +5,8 @@ namespace Vessel.Bridge
     /// <summary>
     /// 원작 에셋 카탈로그(Resources 밖 에셋 참조용). 메뉴 "Tools/Vessel/장면 만들기"가
     /// Assets/_vessel/Data/VesselAssets.asset 으로 만들고 경로에서 찾아 채운다(손으로 안 채움).
-    /// M1: 1층 바닥 타일. M2: 스킬·직업 아이콘, 한글 글꼴. 캐릭터·몬스터·소리 등은 M5에서 추가.
+    /// M1: 1층 바닥 타일. M2: 스킬·직업 아이콘, 한글 글꼴.
+    /// M5: 재능·패시브·영혼·각인·UI 아이콘(AssetTable 별명), 효과음·배경음, 몬스터 시트 프레임, 캐릭터 프리팹, 성소 제단 그림.
     /// </summary>
     public sealed class VesselAssets : ScriptableObject
     {
@@ -37,6 +38,40 @@ namespace Vessel.Bridge
         public Sprite[] Icons = new Sprite[0];
 
         public Font UiFont;
+
+        // ---- M5 ----
+        /// <summary>소리 이름(AssetTable.AllSfxCues + 스킬 SfxKey) ↔ 원작 효과음.</summary>
+        public string[] SfxNames = new string[0];
+        public AudioClip[] SfxClips = new AudioClip[0];
+        /// <summary>배경음 Title·Lobby·InGame·Battle·Boss.</summary>
+        public string[] BgmNames = new string[0];
+        public AudioClip[] BgmClips = new AudioClip[0];
+
+        /// <summary>몬스터 달리기 프레임(적 종류마다 MonsterRunStart[t]부터 MonsterRunCount[t]장). 원작 MonsterSheets/*/SpriteSheet.png의 Run_n.</summary>
+        public Sprite[] MonsterFrames = new Sprite[0];
+        public int[] MonsterRunStart = new int[0];
+        public int[] MonsterRunCount = new int[0];
+
+        /// <summary>PixelHeroes 캐릭터 프리팹(원작 SoulUnit.prefab).</summary>
+        public GameObject CharacterPrefab;
+
+        /// <summary>성소 가운데 제단 (기획서 12.3 S03: Village/interior_altar.png).</summary>
+        public Sprite AltarSprite;
+        public const string AltarPath = "Assets/_project/3.Textures/Village/interior_altar.png";
+
+        public AudioClip Sfx(string name)
+        {
+            if (SfxNames == null || SfxClips == null || string.IsNullOrEmpty(name)) return null;
+            for (int i = 0; i < SfxNames.Length && i < SfxClips.Length; i++) if (SfxNames[i] == name) return SfxClips[i];
+            return null;
+        }
+
+        public AudioClip Bgm(string name)
+        {
+            if (BgmNames == null || BgmClips == null || string.IsNullOrEmpty(name)) return null;
+            for (int i = 0; i < BgmNames.Length && i < BgmClips.Length; i++) if (BgmNames[i] == name) return BgmClips[i];
+            return null;
+        }
 
         public Texture2D Floor(int variant)
         {

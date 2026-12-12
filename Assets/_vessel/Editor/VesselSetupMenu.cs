@@ -10,6 +10,8 @@ namespace Vessel.EditorTools
     /// 메뉴 Tools/Vessel/장면 만들기: 카탈로그(VesselAssets)를 만들거나 갱신하고
     /// Assets/_vessel/Scenes/Vessel.unity 를 새로 만든다(카메라 + VesselGame 하나). Build Settings는 건드리지 않음.
     /// 원작 SoulBossPracticeSceneCreator(1.Script/Editor)의 방식(NewScene → 오브젝트 → SaveScene)을 따름.
+    /// M5: 카탈로그에 재능·패시브·영혼·각인 아이콘(AssetTable 별명), 효과음·배경음, 몬스터 시트 프레임, 캐릭터 프리팹, 제단 그림을 더 넣음.
+    /// 원작 싱글턴(AudioManager·SpriteManager·PopupManager)은 장면에 두지 않음 — 소리·아이콘은 카탈로그로 직접(Bridge 주석 참고).
     /// </summary>
     public static class VesselSetupMenu
     {
@@ -68,13 +70,79 @@ namespace Vessel.EditorTools
             }
             catalog.FloorTiles = tiles.ToArray();
 
-            // 아이콘: 스킬·필살기·직업 IconKey → IconFolder + 키(':'→'_') + ".png" (원작 SoulIconSet과 같은 이름 규칙)
+            // 아이콘: 스킬·필살기·직업 18·재능·패시브·영혼·각인·UI 키 → AssetTable.IconFile (기본은 키 ':'→'_' + ".png", 원작 SoulIconSet과 같은 이름 규칙)
             var keys = new System.Collections.Generic.List<string>();
             var sprites = new System.Collections.Generic.List<Sprite>();
             foreach (var d in Vessel.Core.Content.SkillCatalog.All) AddIcon(d.IconKey, keys, sprites);
-            foreach (var j in Vessel.Core.Content.Jobs.All) AddIcon(j.IconKey, keys, sprites);
+            foreach (var j in Vessel.Core.Content.Names.AllJobs) AddIcon("job:" + j, keys, sprites);
+            foreach (var t in Vessel.Core.Growth.Talents.All) AddIcon(t.IconKey, keys, sprites);
+            foreach (var p in Vessel.Core.Content.Passives.All) AddIcon(p.IconKey, keys, sprites);
+            foreach (var so in Vessel.Core.Content.Souls.All) AddIcon(so.IconKey, keys, sprites);
+            foreach (var im in Vessel.Core.Content.ImprintTable.All) AddIcon(im.IconKey, keys, sprites);
+            foreach (var u in AssetTable.UiIcons) AddIcon(u, keys, sprites);
             catalog.IconKeys = keys.ToArray();
             catalog.Icons = sprites.ToArray();
+
+            // M5: 소리 (원작 5.Audio/SFX·BGM, 이름 = AssetTable 소리 이름)
+            var sfxNames = new System.Collections.Generic.List<string>();
+            var sfxClips = new System.Collections.Generic.List<AudioClip>();
+            var cues = new System.Collections.Generic.List<string>(AssetTable.AllSfxCues());
+            foreach (var d in Vessel.Core.Content.SkillCatalog.All) if (!string.IsNullOrEmpty(d.SfxKey) && !cues.Contains(d.SfxKey)) cues.Add(d.SfxKey);
+            foreach (var cue in cues)
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(AssetTable.SfxFolder + AssetTable.SfxFile(cue) + ".wav");
+                if (clip == null) { Debug.LogWarning("[Vessel] 효과음 없음: " + cue + " → " + AssetTable.SfxFile(cue)); continue; }
+                sfxNames.Add(cue);
+                sfxClips.Add(clip);
+            }
+            catalog.SfxNames = sfxNames.ToArray();
+            catalog.SfxClips = sfxClips.ToArray();
+            var bgmNames = new System.Collections.Generic.List<string>();
+            var bgmClips = new System.Collections.Generic.List<AudioClip>();
+            foreach (var b in AssetTable.BgmNames)
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(AssetTable.BgmFolder + b + ".mp3");
+                if (clip == null) { Debug.LogWarning("[Vessel] 배경음 없음: " + b); continue; }
+                bgmNames.Add(b);
+                bgmClips.Add(clip);
+            }
+            catalog.BgmNames = bgmNames.ToArray();
+            catalog.BgmClips = bgmClips.ToArray();
+
+            // M5: 몬스터 시트 → 달리기 프레임(Run_0…, 없으면 Idle_0…) — 시트를 잘라 둔 Sprite 하위 에셋을 이름순으로
+            var frames = new System.Collections.Generic.List<Sprite>();
+            int types = Vessel.Core.Content.Enemies.Count;
+            catalog.MonsterRunStart = new int[types];
+            catalog.MonsterRunCount = new int[types];
+            for (int t = 0; t < types; t++)
+            {
+                catalog.MonsterRunStart[t] = frames.Count;
+                string path = AssetTable.MonsterSheet(t);
+                var subs = path != null ? AssetDatabase.LoadAllAssetsAtPath(path) : new Object[0];
+                var run = new System.Collections.Generic.List<Sprite>();
+                var idle = new System.Collections.Generic.List<Sprite>();
+                foreach (var o in subs)
+                {
+                    var sp = o as Sprite;
+                    if (sp == null) continue;
+                    if (sp.name.StartsWith("Run_")) run.Add(sp);
+                    else if (sp.name.StartsWith("Idle_")) idle.Add(sp);
+                }
+                var use = run.Count > 0 ? run : idle;
+                use.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+                frames.AddRange(use);
+                catalog.MonsterRunCount[t] = use.Count;
+                if (use.Count == 0) Debug.LogWarning("[Vessel] 몬스터 프레임 없음(색 원으로 그림): " + path);
+            }
+            catalog.MonsterFrames = frames.ToArray();
+
+            // M5: 캐릭터 프리팹 · 성소 제단
+            catalog.CharacterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetTable.CharacterPrefab);
+            if (catalog.CharacterPrefab == null) catalog.CharacterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetTable.CharacterPrefabFallback);
+            if (catalog.CharacterPrefab == null) Debug.LogWarning("[Vessel] 캐릭터 프리팹 없음(색 원으로 그림): " + AssetTable.CharacterPrefab);
+            catalog.AltarSprite = AssetDatabase.LoadAssetAtPath<Sprite>(VesselAssets.AltarPath);
+            if (catalog.AltarSprite == null) Debug.LogWarning("[Vessel] 제단 그림 없음: " + VesselAssets.AltarPath);
+            Debug.Log("[Vessel] 카탈로그: 아이콘 " + catalog.Icons.Length + " · 효과음 " + catalog.SfxClips.Length + " · 배경음 " + catalog.BgmClips.Length + " · 몬스터 프레임 " + catalog.MonsterFrames.Length + " · 캐릭터 " + (catalog.CharacterPrefab != null ? "있음" : "없음"));
 
             catalog.UiFont = AssetDatabase.LoadAssetAtPath<Font>(VesselAssets.FontPath);
             if (catalog.UiFont == null) Debug.LogWarning("[Vessel] 한글 글꼴 없음: " + VesselAssets.FontPath + " (기본 글꼴로 그림)");
@@ -87,7 +155,7 @@ namespace Vessel.EditorTools
         static void AddIcon(string key, System.Collections.Generic.List<string> keys, System.Collections.Generic.List<Sprite> sprites)
         {
             if (string.IsNullOrEmpty(key) || keys.Contains(key)) return;
-            string path = VesselAssets.IconFolder + key.Replace(':', '_') + ".png";
+            string path = AssetTable.IconFile(key);
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (sprite == null) { Debug.LogWarning("[Vessel] 아이콘 없음: " + path); return; }
             keys.Add(key);

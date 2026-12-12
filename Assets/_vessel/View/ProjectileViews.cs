@@ -54,7 +54,7 @@ namespace Vessel.View
                 sr.transform.rotation = Quaternion.Euler(0f, 0f, angle);
                 sr.transform.localScale = scale;
                 if (p.Phase == ProjectilePhase.Returning) c.a = 0.8f;
-                sr.color = c;
+                sr.color = SkillFxView.Dimmed(c);
 
                 if (p.ColorTier >= 1)
                 {
@@ -63,7 +63,7 @@ namespace Vessel.View
                     core.transform.position = pos;
                     core.transform.rotation = sr.transform.rotation;
                     core.transform.localScale = scale * 0.45f;
-                    core.color = SkillFxView.CoreOf(c);
+                    core.color = SkillFxView.Dimmed(SkillFxView.CoreOf(c));
                 }
                 if (p.ColorTier >= 2)
                 {
@@ -73,7 +73,7 @@ namespace Vessel.View
                     halo.transform.localScale = Vector3.one * (Mathf.Max(scale.x, scale.y) * 1.35f);
                     Color hc = p.ColorTier >= 3 ? SkillFxView.FusionBand : Color.white; // 합성은 둘째 색 띠
                     hc.a = SkillFxView.Sparkle(Time.time + i);
-                    halo.color = hc;
+                    halo.color = SkillFxView.Dimmed(hc);
                 }
             }
             cores.SetCount(nc);

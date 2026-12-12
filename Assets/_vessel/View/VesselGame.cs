@@ -1,264 +1,313 @@
 namespace Vessel.View
 {
-    using System.Diagnostics;
+    using System;
     using UnityEngine;
     using Vessel.Bridge;
-    using Vessel.Core.Content;
     using Vessel.Core.Meta;
-    using Vessel.Core.Sim;
 
     /// <summary>
-    /// 진입점(장면에 하나). RunSim을 만들고, 프레임 시간을 모아 고정 틱(1/30초)으로 Step,
-    /// 사건 배분(이펙트), 그리기(직전 틱과 현재 틱 사이 보간), 레벨업 카드·HUD.
-    /// 키: R 다시 시작(시드 +1) · F5 검사 / F6 궁수 / F7 화염마법사로 새 판(숫자 1~3은 카드용) ·
-    /// F3 개발 표시 · Q 필살기 · E 회피 버튼 장착 토글 · F8 필살기 자동 토글.
-    /// 로직은 코어에만 둔다 — 여기는 얇게.
+    /// 진입점(장면에 하나). 화면 전환은 코어 Flow(순수 C# 상태 기계, 테스트됨)가 정하고, 여기는
+    /// 지금 화면을 그리고(IMGUI), 버튼·키를 Flow 메서드로 넘기고, Flow가 요청한 저장·새 판을 실행만 함 (계획 M5 "VesselFlow").
+    /// 화면은 전부 한 장면 안의 패널(기획서 12.2): 부팅 → 타이틀 → (첫 실행: 판) / 성소 → 그릇 → 구역 → 판 → 결과 → 성소 …
+    /// 공통 키: Esc·패드 B 뒤로(판 안에서는 일시정지), 패드 Start 일시정지. 개발 키: F3 틱 표시, F5/F6/F7 그 직업으로 새 판, F9 같은 판 다시.
+    /// 어떤 화면 코드가 예외를 내도 게임이 멈추지 않게 화면 단위로 잡아 경고 한 줄만 남김.
     /// </summary>
     public sealed class VesselGame : MonoBehaviour
     {
         [Tooltip("메뉴가 채움: Assets/_vessel/Data/VesselAssets.asset")]
         public VesselAssets Catalog;
         public Camera GameCamera;
-        public int Seed = 1;
+        [Tooltip("개발용: 켜면 타이틀을 건너뛰고 아래 직업으로 바로 판 (M1~M4 방식)")]
+        public bool SkipToRun;
         public string JobId = "fire_mage";
+        [Tooltip("M4까지 쓰던 필드(장면 호환용). 지금 판 시드는 판마다 새로 뽑고 콘솔에 남김")]
+        public int Seed = 1;
         public bool AutoUltimate;
 
-        const float MaxFrameCatchUp = 0.25f; // 한 프레임에 따라잡을 최대 시간(멈췄다 돌아올 때 몰아서 돌지 않게)
-        const float PickSlowSeconds = 1f;    // 카드를 고른 직후 1초 느려짐 (기획서 4.2)
-        const float PickSlowScale = 0.35f;
+        const float BootSeconds = 0.8f;
 
-        RunSim sim;
-        float accumulator, slowLeft;
-        readonly VesselInput input = new VesselInput();
-        readonly DebugOverlay overlay = new DebugOverlay();
-        readonly CardPanel cards = new CardPanel();
-        readonly SoulChoicePanel souls = new SoulChoicePanel();
-        readonly FusionPanel fusions = new FusionPanel();
-        string notice = "";
-        float noticeLeft;
-        MetaState meta;                  // 판 밖 저장(M4). 화면(성소·각인)은 M5 — 지금은 판이 끝나면 보상 반영 + 저장만
-        float unsettledTimer;
-        readonly HudMini hud = new HudMini();
-        readonly Stopwatch tickWatch = new Stopwatch();
-        IconBridge icons;
-        VesselCamera follow;
-        GroundView ground;
-        PlayerView player;
-        EnemyViews enemies;
-        ProjectileViews projectiles;
-        PickupViews pickups;
-        FieldViews fields;
-        CloneViews clones;
-        TelegraphViews telegraphs;
-        MapObjectViews objects;
-        FxBridge fx;
+        // ---- 화면들이 쓰는 것 ----
+        public MetaState Meta { get; private set; }
+        public readonly Flow Flow = new Flow();
+        public GameSettings Settings { get; private set; }
+        public readonly MenuNav Nav = new MenuNav();
+        public IconBridge Icons { get; private set; }
+        public AudioBridge Audio { get; private set; }
+        public NumbersBridge Numbers { get; private set; }
+        public VesselCamera Follow { get; private set; }
+        public readonly DebugOverlay Overlay = new DebugOverlay();
 
-        public RunState State { get { return sim != null ? sim.State : null; } }
+        readonly TitleScreen title = new TitleScreen();
+        readonly SanctumScreen sanctum = new SanctumScreen();
+        readonly VesselSelectScreen vesselSelect = new VesselSelectScreen();
+        readonly ZoneSelectScreen zoneSelect = new ZoneSelectScreen();
+        readonly ResultScreen result = new ResultScreen();
+        readonly ImprintScreen imprints = new ImprintScreen();
+        readonly CodexScreen codex = new CodexScreen();
+        readonly SettingsScreen settings = new SettingsScreen();
+
+        RunSession run;
+        SaveLoadOutcome loadOutcome;
+        float bootLeft = BootSeconds;
+        VesselScreen shown = VesselScreen.Boot;
+        bool loggedGuiError, loggedUpdateError;
 
         void Start()
         {
             if (GameCamera == null) GameCamera = Camera.main;
-            if (GameCamera != null) follow = new VesselCamera(GameCamera);
-            icons = new IconBridge(Catalog);
+            if (GameCamera != null) Follow = new VesselCamera(GameCamera);
+            Icons = new IconBridge(Catalog);
+            Audio = new AudioBridge(transform, Catalog);
+            Numbers = new NumbersBridge(transform);
             GuiKit.Init(Catalog != null ? Catalog.UiFont : null);
+
             SaveFile.LoadStatus status;
-            meta = SaveFile.Load(out status);
-            int settled = meta.SettleInterrupted(); // 지난번에 판 도중 꺼졌으면 그때까지 혼불 정산 (기획서 12.8)
-            if (settled > 0 || status == SaveFile.LoadStatus.New) SaveFile.Save(meta);
-            UnityEngine.Debug.Log("[Vessel] 저장 " + status + " · 혼불 " + meta.Embers + " · 환생 " + meta.Reincarnations + (settled > 0 ? " · 정산 +" + settled : ""));
-            NewRun();
+            Meta = SaveFile.Load(out status);
+            loadOutcome = status == SaveFile.LoadStatus.New ? SaveLoadOutcome.New
+                        : status == SaveFile.LoadStatus.Loaded ? SaveLoadOutcome.Loaded
+                        : status == SaveFile.LoadStatus.FromBackup ? SaveLoadOutcome.MainBrokenBackupOk
+                        : SaveLoadOutcome.AllBroken;
+            int settled = Meta.SettleInterrupted(); // 지난번에 판 도중 꺼졌으면 그때까지 혼불 정산 (기획서 12.8)
+            if (settled > 0) { SaveNow(); sanctum.SettledNotice = settled; }
+            Settings = GameSettings.Read(Meta);
+            ApplySettings(false);
+            Debug.Log("[Vessel] 저장 " + status + " · 혼불 " + Meta.Embers + " · 환생 " + Meta.Reincarnations + (settled > 0 ? " · 정산 +" + settled : ""));
+
+            if (SkipToRun)
+            {
+                Flow.Booted(SaveLoadOutcome.Loaded);
+                Flow.ProblemOpen = false;
+                StartDevRun(JobId);
+            }
         }
 
-        void NewRun()
+        // ---------------------------------------------------------------- 공용 동작
+
+        /// <summary>Flow가 저장을 원하면(SaveNeeded) 저장.</summary>
+        public void SaveNow()
         {
-            ClearViews();
-            // 각인·윤회·해금 재능이 판 시작에 들어감. 직업 잠금은 개발 키(F5~F7)라 무시
-            RunConfig config = Rewards.MakeConfig(meta, JobId, 1, (ulong)Mathf.Max(1, Seed));
-            config.AutoUltimate = AutoUltimate;
-            sim = new RunSim(config);
-            unsettledTimer = 0f;
-            accumulator = 0f;
-            slowLeft = 0f;
-            ground = new GroundView(transform, Catalog, sim.State);
-            fields = new FieldViews(transform);
-            objects = new MapObjectViews(transform);
-            telegraphs = new TelegraphViews(transform);
-            pickups = new PickupViews(transform);
-            enemies = new EnemyViews(transform);
-            clones = new CloneViews(transform);
-            player = new PlayerView(transform);
-            projectiles = new ProjectileViews(transform);
-            fx = new FxBridge(transform);
-            Render(1f);
-            if (follow != null) follow.Snap(player.Transform.position);
+            Flow.SaveNeeded = false;
+            SaveFile.Save(Meta);
         }
 
-        void ClearViews()
+        public void Click(bool back = false) { Audio.Play(back ? "UI_Click_Back" : "UI_Click"); }
+
+        public void OpenSettings()
         {
-            if (ground != null) ground.Destroy();
-            if (fields != null) fields.Destroy();
-            if (objects != null) objects.Destroy();
-            if (telegraphs != null) telegraphs.Destroy();
-            if (pickups != null) pickups.Destroy();
-            if (enemies != null) enemies.Destroy();
-            if (clones != null) clones.Destroy();
-            if (player != null) player.Destroy();
-            if (projectiles != null) projectiles.Destroy();
-            if (fx != null) fx.Destroy();
+            if (Flow.OpenSettings()) { Audio.Play("UI_Popup_Open"); settings.Enter(this); Nav.Reset(0); }
         }
+
+        /// <summary>설정 값을 화면·소리·판에 반영. changed면 저장 시점(기획서 12.8 "설정 변경").</summary>
+        public void ApplySettings(bool changed = true)
+        {
+            Settings.Write(Meta);
+            Audio.Master = Settings.Master / 100f;
+            Audio.Music = Settings.Music / 100f;
+            Audio.Effects = Settings.Sfx / 100f;
+            if (Follow != null) Follow.ShakeScale = Settings.ShakeScale;
+            SkillFxView.Brightness = Settings.FxBrightness / 100f;
+            TelegraphViews.ColorAssist = Settings.ColorAssist;
+            if (!Application.isEditor && Screen.fullScreen != Settings.Fullscreen) Screen.fullScreen = Settings.Fullscreen;
+            if (run != null) run.State.Config.AutoUltimate = Settings.AutoUltimate;
+            if (changed) Flow.SettingsChanged();
+        }
+
+        /// <summary>저장 지우기·"새로 시작": 새 저장으로 바꿈(설정은 유지).</summary>
+        public void ReplaceMetaWithNew()
+        {
+            var keep = Settings;
+            Meta = MetaState.NewGame();
+            Settings = keep;
+            Settings.Write(Meta);
+            SaveNow();
+        }
+
+        public void GiveUpRun()
+        {
+            if (run != null && Flow.ConfirmGiveUpNow()) run.GiveUp();
+        }
+
+        public void Quit()
+        {
+            Flow.Quit();
+            if (!Flow.QuitRequested) return;
+            SaveNow();
+            Application.Quit();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#endif
+        }
+
+        void StartDevRun(string job)
+        {
+            // 개발 키 전용: 잠금·화면 흐름을 무시하고 바로 판
+            Flow.Job = job;
+            Flow.Zone = 1;
+            Flow.Current = VesselScreen.Run;
+            Flow.Paused = false;
+            Flow.RunSerial++;
+            Flow.RunStartPending = true;
+        }
+
+        // ---------------------------------------------------------------- 매 프레임
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.F5)) { JobId = "swordsman"; Seed++; NewRun(); }
-            if (Input.GetKeyDown(KeyCode.F6)) { JobId = "archer"; Seed++; NewRun(); }
-            if (Input.GetKeyDown(KeyCode.F7)) { JobId = "fire_mage"; Seed++; NewRun(); }
-            if (Input.GetKeyDown(KeyCode.F3)) overlay.Toggle();
-            if (Input.GetKeyDown(KeyCode.F8)) { AutoUltimate = !AutoUltimate; sim.State.Config.AutoUltimate = AutoUltimate; }
-
-            RunState s = sim.State;
-            if (s.Phase == RunPhase.ChoosingCard || s.Phase == RunPhase.ChoosingSoul || s.Phase == RunPhase.ChoosingFusion)
+            try { Tick(); }
+            catch (Exception e)
             {
-                RunPhase before = s.Phase;
-                bool acted = before == RunPhase.ChoosingCard ? cards.HandleInput(sim)
-                           : before == RunPhase.ChoosingSoul ? souls.HandleInput(sim)
-                           : fusions.HandleInput(sim);
-                if (acted) AfterChoice(before);
-                Render(1f);
-                fx.Render(Time.unscaledDeltaTime);
-                return; // 카드·영혼·합성 고르는 동안 게임 정지 (기획서 3.3)
+                if (!loggedUpdateError) { loggedUpdateError = true; Debug.LogException(e); }
+            }
+        }
+
+        void Tick()
+        {
+            Nav.Poll();
+            Audio.Update();
+
+            if (Flow.Current == VesselScreen.Boot)
+            {
+                bootLeft -= Time.unscaledDeltaTime;
+                if (bootLeft <= 0f || Input.anyKeyDown) Flow.Booted(loadOutcome);
             }
 
-            if (Input.GetKeyDown(KeyCode.R)) { Seed++; NewRun(); return; }
-            if (Input.GetKeyDown(KeyCode.E))
-            {
-                int cand = sim.DodgeEquipCandidate();
-                if (s.DodgeSkillSlot >= 0) sim.EquipDodge(-1);
-                else if (cand >= 0) sim.EquipDodge(cand);
-            }
-            input.Poll();
+            // 개발 키: 그 직업으로 새 판 (잠금 무시)
+            if (Input.GetKeyDown(KeyCode.F5)) StartDevRun("swordsman");
+            if (Input.GetKeyDown(KeyCode.F6)) StartDevRun("archer");
+            if (Input.GetKeyDown(KeyCode.F7)) StartDevRun("fire_mage");
+            if (Input.GetKeyDown(KeyCode.F9) && Flow.Current == VesselScreen.Run) StartDevRun(Flow.Job);
 
-            float dt = Mathf.Min(Time.deltaTime, MaxFrameCatchUp);
-            if (slowLeft > 0f) { slowLeft -= Time.unscaledDeltaTime; dt *= PickSlowScale; }
-            accumulator += dt;
-            while (accumulator >= Balance.Dt)
+            // 새 판 요청
+            if (Flow.ConsumeRunStart())
             {
-                accumulator -= Balance.Dt;
-                InputFrame frame = input.Consume();
-                tickWatch.Restart();
-                sim.Step(frame);
-                tickWatch.Stop();
-                overlay.RecordTick(tickWatch.Elapsed.TotalMilliseconds, s.Events.Count);
-                Dispatch(s.Events);
-                if (s.Phase != RunPhase.Playing && s.Phase != RunPhase.Ended) { OpenPanel(s); accumulator = 0f; break; }
+                if (run != null) run.Destroy();
+                ulong seed = (ulong)UnityEngine.Random.Range(1, int.MaxValue);
+                run = new RunSession(this, Flow.Job, Flow.Zone, seed, Flow.Tutorial);
             }
 
-            Render(s.Phase == RunPhase.Playing ? accumulator / Balance.Dt : 1f);
-            fx.Render(Time.deltaTime);
-
-            // 30초마다 "지금까지 얻은 혼불"만 기록 — 강제 종료돼도 다음 실행 때 정산 (기획서 12.8)
-            if (s.Phase == RunPhase.Playing)
+            // 뒤로 (Esc · 패드 B) / 일시정지 (패드 Start)
+            bool start = Input.GetKeyDown(KeyCode.JoystickButton7);
+            if (Flow.Current == VesselScreen.Run)
             {
-                unsettledTimer += Time.deltaTime;
-                if (unsettledTimer >= 30f)
+                if (run != null && (Nav.BackPressed || start) && (run.CanPause || Flow.Paused))
                 {
-                    unsettledTimer = 0f;
-                    meta.UnsettledEmbers = Rewards.Preview(s, meta);
-                    SaveFile.Save(meta);
+                    Click(Flow.Paused);
+                    Flow.Back(Meta);
+                    if (Flow.Paused) Nav.Reset(0);
                 }
             }
+            else if (Nav.BackPressed && !Flow.ProblemOpen && Flow.Current != VesselScreen.Title && Flow.Current != VesselScreen.Boot)
+            {
+                if (Flow.Current == VesselScreen.Result) result.Leave(this);
+                else
+                {
+                    Click(true);
+                    Flow.Back(Meta);
+                }
+            }
+
+            // 지금 화면 진입 처리(포커스·음악)
+            if (Flow.Current != shown) EnterScreen(Flow.Current);
+
+            switch (Flow.Current)
+            {
+                case VesselScreen.Run:
+                    if (run != null)
+                    {
+                        run.Update();
+                        if (run.ReadyForResult) FinishRun();
+                    }
+                    break;
+                case VesselScreen.Imprints: imprints.Update(this); break;
+                case VesselScreen.Result: result.Update(this); break;
+            }
+
+            if (Flow.ConsumeSave()) SaveFile.Save(Meta);
         }
 
         void LateUpdate()
         {
-            if (follow != null && player != null) follow.Follow(player.Transform.position, Time.deltaTime);
+            if (Flow.Current == VesselScreen.Run && run != null) run.LateUpdate();
         }
 
-        /// <summary>선택이 끝난 뒤: 다음 창이 있으면 열고, 판으로 돌아가면 1초 느려짐(고른 것이 바로 보이게).</summary>
-        void AfterChoice(RunPhase before)
+        void FinishRun()
         {
-            RunState s = sim.State;
-            if (s.Phase == RunPhase.Playing) { slowLeft = PickSlowSeconds; return; }
-            if (s.Phase != before) OpenPanel(s);
-        }
-
-        void OpenPanel(RunState s)
-        {
-            if (s.Phase == RunPhase.ChoosingCard) cards.Open(s);
-            else if (s.Phase == RunPhase.ChoosingSoul) souls.Open();
-            else if (s.Phase == RunPhase.ChoosingFusion) fusions.Open();
-        }
-
-        void Render(float alpha)
-        {
-            RunState s = sim.State;
-            objects.Render(s);
-            fields.Render(s);
-            telegraphs.Render(s);
-            pickups.Render(s, alpha);
-            enemies.Render(s, alpha);
-            clones.Render(s, alpha);
-            player.Render(s, alpha);
-            projectiles.Render(s, alpha);
-        }
-
-        /// <summary>틱마다 생긴 사건을 화면 쪽에 나눠 줌: 순간 이펙트(FxBridge). 소리는 M5(AudioBridge).</summary>
-        void Dispatch(SimEvents events)
-        {
-            fx.OnTick(events);
-            for (int i = 0; i < events.Count; i++)
+            RunResult r = RunResult.From(run.State);
+            RewardSummary sum = Flow.FinishRun(Meta, r);
+            if (sum != null)
             {
-                SimEvent ev = events[i];
-                if (ev.Type == SimEventType.EliteSpawned) Notice("정예 출현");
-                else if (ev.Type == SimEventType.WaveStarted) Notice("포위 물결");
-                else if (ev.Type == SimEventType.ObjectUsed) Notice(ev.Arg == (int)MapObjectKind.Fountain ? "회복의 샘: 체력 회복" : "경험의 제단: 60초 경험치 ×1.5");
-                else if (ev.Type == SimEventType.FusionDone && ev.Arg >= 0) Notice("합성: " + SkillCatalog.All[ev.Arg].Name);
-                if (ev.Type == SimEventType.RunEnded) FinishRun();
-                if (ev.Type == SimEventType.RunEnded)
-                    UnityEngine.Debug.Log("[Vessel] run ended: " + (RunEndReason)ev.Arg + " at " + ev.Value.ToString("0.0") + "s, kills " + sim.State.Kills + ", level " + sim.State.Level);
+                SaveNow(); // 결과가 뜨는 순간 저장 (기획서 12.8)
+                Debug.Log("[Vessel] 결과: 혼불 +" + sum.Embers + " (보유 " + Meta.Embers + ") · 윤회 " + sum.StageAfter + " · 새로 열림 " + sum.NewUnlocks.Count);
             }
+        }
+
+        void EnterScreen(VesselScreen screen)
+        {
+            shown = screen;
+            Nav.Reset(0);
+            if (screen != VesselScreen.Run && screen != VesselScreen.Settings && run != null)
+            {
+                // 판을 떠나면 판 그림을 치움(결과 화면 뒤는 어두운 배경)
+                run.Destroy();
+                run = null;
+            }
+            switch (screen)
+            {
+                case VesselScreen.Title: Audio.PlayBgm("Title"); title.Enter(this); break;
+                case VesselScreen.Sanctum: Audio.PlayBgm("Lobby"); sanctum.Enter(this); break;
+                case VesselScreen.VesselSelect: vesselSelect.Enter(this); break;
+                case VesselScreen.ZoneSelect: zoneSelect.Enter(this); break;
+                case VesselScreen.Result: Audio.PlayBgm("Lobby"); result.Enter(this); break;
+                case VesselScreen.Imprints: imprints.Enter(this); break;
+                case VesselScreen.Codex: codex.Enter(this); break;
+                case VesselScreen.Settings: settings.Enter(this); break;
+            }
+        }
+
+        void OnApplicationFocus(bool focus)
+        {
+            // 창이 포커스를 잃으면 자동 일시정지 (기획서 12.3 S11) — 선택 창 중이면 이미 멈춰 있음
+            if (!focus && run != null && run.CanPause) Flow.FocusLost();
         }
 
         void OnGUI()
         {
-            RunState s = State;
-            if (s == null) return;
-            hud.Draw(s, icons, GameCamera, sim.DodgeEquipCandidate());
-            GUI.Label(new Rect(Screen.width - 260 * GuiKit.Scale, 76 * GuiKit.Scale, 250 * GuiKit.Scale, 30 * GuiKit.Scale), "혼불 +" + Rewards.Preview(s, meta), GuiKit.Small);
-            if (noticeLeft > 0f)
+            try { DrawGui(); }
+            catch (ExitGUIException) { throw; }
+            catch (Exception e)
             {
-                // 가운데 위 알림 한 줄 2초 (기획서 12.3 S06)
-                noticeLeft -= Time.unscaledDeltaTime;
-                GUI.Label(new Rect(0, 70 * GuiKit.Scale, Screen.width, 40 * GuiKit.Scale), notice, GuiKit.Big);
+                if (!loggedGuiError) { loggedGuiError = true; Debug.LogException(e); }
             }
-            RunPhase before = s.Phase;
-            bool acted = false;
-            if (before == RunPhase.ChoosingCard) acted = cards.Draw(sim, icons);
-            else if (before == RunPhase.ChoosingSoul) acted = souls.Draw(sim, icons);
-            else if (before == RunPhase.ChoosingFusion) acted = fusions.Draw(sim, icons);
-            if (acted) AfterChoice(before);
-            overlay.Draw(s, Seed);
         }
 
-        /// <summary>판 끝: 보상 반영 → 저장(기획서 12.8 "판 종료 때"). 결과 화면 S13은 M5.</summary>
-        void FinishRun()
+        void DrawGui()
         {
-            meta.UnsettledEmbers = 0;
-            RunResult r = RunResult.From(sim.State);
-            RewardSummary sum = Rewards.Apply(meta, r);
-            SaveFile.Save(meta);
-            Notice((r.Victory ? "구역 돌파" : "그릇이 깨졌다") + " · 혼불 +" + sum.Embers + " (보유 " + meta.Embers + ") · 윤회 " + sum.StageAfter + (sum.NewUnlocks.Count > 0 ? " · 새로 열림 " + sum.NewUnlocks.Count : ""));
-            noticeLeft = 6f;
-        }
-
-        void Notice(string text)
-        {
-            notice = text;
-            noticeLeft = 2f;
+            GuiKit.CheckResize();
+            Nav.Begin();
+            if (Meta == null) return;
+            if (Flow.Current != VesselScreen.Run && Flow.Current != VesselScreen.Settings) GuiKit.Rect(new Rect(0, 0, Screen.width, Screen.height), new Color(0.035f, 0.04f, 0.07f, 1f));
+            switch (Flow.Current)
+            {
+                case VesselScreen.Boot: title.DrawBoot(this); break;
+                case VesselScreen.Title: title.Draw(this); break;
+                case VesselScreen.Sanctum: sanctum.Draw(this); break;
+                case VesselScreen.VesselSelect: vesselSelect.Draw(this); break;
+                case VesselScreen.ZoneSelect: zoneSelect.Draw(this); break;
+                case VesselScreen.Run: if (run != null) run.OnGui(); break;
+                case VesselScreen.Result: result.Draw(this); break;
+                case VesselScreen.Imprints: imprints.Draw(this); break;
+                case VesselScreen.Codex: codex.Draw(this); break;
+                case VesselScreen.Settings:
+                    if (Flow.SettingsReturn == VesselScreen.Run && run != null) GuiKit.Dim(0.8f); // 판 위에 겹쳐 뜸(판은 멈춤)
+                    else GuiKit.Rect(new Rect(0, 0, Screen.width, Screen.height), new Color(0.035f, 0.04f, 0.07f, 1f));
+                    settings.Draw(this);
+                    break;
+            }
         }
 
         void OnDestroy()
         {
-            ClearViews();
+            if (run != null) run.Destroy();
         }
     }
 }

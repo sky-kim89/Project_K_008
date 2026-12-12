@@ -104,6 +104,43 @@ namespace Vessel.View
             }
         }
 
+        static Sprite hatchCircle, hatchSector;
+
+        static float Stripe(float dx, float dy)
+        {
+            float t = (dx + dy) * 9f;
+            t -= Mathf.Floor(t);
+            return t < 0.4f ? 1f : 0f;
+        }
+
+        /// <summary>빗금 원(설정 "색 보조": 붉은 장판에 빗금 무늬, 기획서 12.3 S16).</summary>
+        public static Sprite HatchCircle
+        {
+            get
+            {
+                if (hatchCircle != null) return hatchCircle;
+                hatchCircle = Shape("VesselHatchCircle", 128, (dx, dy) => Mathf.Sqrt(dx * dx + dy * dy) <= 0.5f ? Stripe(dx, dy) : 0f);
+                return hatchCircle;
+            }
+        }
+
+        /// <summary>빗금 부채꼴 90°.</summary>
+        public static Sprite HatchSector90
+        {
+            get
+            {
+                if (hatchSector != null) return hatchSector;
+                hatchSector = Shape("VesselHatchSector", 128, (dx, dy) =>
+                {
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (d > 0.5f || dx <= 0f) return 0f;
+                    float ang = Mathf.Abs(Mathf.Atan2(dy, dx)) * Mathf.Rad2Deg;
+                    return ang <= 45f ? Stripe(dx, dy) : 0f;
+                });
+                return hatchSector;
+            }
+        }
+
         /// <summary>코드로 그린 흰 모양 하나. alpha(dx, dy): 가운데 0, 가장자리 ±0.5.</summary>
         static Sprite Shape(string name, int size, System.Func<float, float, float> alpha)
         {

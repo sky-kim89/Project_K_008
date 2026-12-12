@@ -13,7 +13,10 @@ namespace Vessel.View
     public sealed class TelegraphViews
     {
         static readonly Color Red = new Color(0.95f, 0.12f, 0.1f);
-        readonly RendererPool fills, rims, cones, lines;
+        static readonly Color HatchColor = new Color(0.08f, 0f, 0f, 0.45f);
+        /// <summary>설정 "색 보조": 붉은 장판 위에 빗금(색을 구분하기 어려운 사람용, 기획서 12.3 S16). VesselGame이 설정에서 넣음.</summary>
+        public static bool ColorAssist;
+        readonly RendererPool fills, rims, cones, lines, hatches, hatchCones;
 
         public TelegraphViews(Transform parent)
         {
@@ -21,11 +24,13 @@ namespace Vessel.View
             rims = new RendererPool(parent, "TelegraphRims", ViewKit.Ring, ViewKit.OrderFields + 5);
             cones = new RendererPool(parent, "TelegraphCones", ViewKit.Sector90, ViewKit.OrderFields + 4);
             lines = new RendererPool(parent, "TelegraphLines", ViewKit.Square, ViewKit.OrderFields + 4);
+            hatches = new RendererPool(parent, "TelegraphHatch", ViewKit.HatchCircle, ViewKit.OrderFields + 6);
+            hatchCones = new RendererPool(parent, "TelegraphHatchCones", ViewKit.HatchSector90, ViewKit.OrderFields + 6);
         }
 
         public void Render(RunState s)
         {
-            int nf = 0, nr = 0, nc = 0, nl = 0;
+            int nf = 0, nr = 0, nc = 0, nl = 0, nh = 0, nhc = 0;
             float now = Time.time;
             var list = s.Fields;
             for (int i = 0; i < list.Count; i++)
@@ -60,6 +65,15 @@ namespace Vessel.View
                     inner.transform.rotation = Quaternion.Euler(0f, 0f, ang);
                     inner.transform.localScale = Vector3.one * (f.Radius * 2f * (done ? 1f : progress));
                     inner.color = fill;
+                    if (ColorAssist && !done)
+                    {
+                        hatchCones.SetCount(nhc + 1);
+                        SpriteRenderer h = hatchCones[nhc++];
+                        h.transform.position = pos;
+                        h.transform.rotation = Quaternion.Euler(0f, 0f, ang);
+                        h.transform.localScale = Vector3.one * (f.Radius * 2f);
+                        h.color = HatchColor;
+                    }
                     continue;
                 }
                 fills.SetCount(nf + 1);
@@ -72,14 +86,24 @@ namespace Vessel.View
                 rr.transform.position = pos;
                 rr.transform.localScale = Vector3.one * (f.Radius * 2f);
                 rr.color = new Color(Red.r, Red.g, Red.b, done ? 0.2f : 0.6f);
+                if (ColorAssist && !done)
+                {
+                    hatches.SetCount(nh + 1);
+                    SpriteRenderer h = hatches[nh++];
+                    h.transform.position = pos;
+                    h.transform.localScale = Vector3.one * (f.Radius * 2f);
+                    h.color = HatchColor;
+                }
             }
+            hatches.SetCount(nh);
+            hatchCones.SetCount(nhc);
             fills.SetCount(nf);
             rims.SetCount(nr);
             cones.SetCount(nc);
             lines.SetCount(nl);
         }
 
-        public void Destroy() { fills.Destroy(); rims.Destroy(); cones.Destroy(); lines.Destroy(); }
+        public void Destroy() { fills.Destroy(); rims.Destroy(); cones.Destroy(); lines.Destroy(); hatches.Destroy(); hatchCones.Destroy(); }
     }
 
     /// <summary>공터 오브젝트 임시 그림: 회복의 샘(하늘색 네모), 경험의 제단(금색 네모). 쓰면 사라짐. M5에서 원작 그림.</summary>
