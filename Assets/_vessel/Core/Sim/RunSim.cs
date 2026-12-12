@@ -1,4 +1,5 @@
 using Vessel.Core.Content;
+using Vessel.Core.Growth;
 using Vessel.Core.Skills;
 using Vessel.Core.Util;
 
@@ -6,7 +7,8 @@ namespace Vessel.Core.Sim
 {
     /// <summary>
     /// 판 하나를 돌리는 진입점. Step 한 번 = 1/30초.
-    /// 순서: 입력 → 플레이어 이동 → 스폰 → 격자 → 적 이동 → 스킬 → 발사체 → 접촉 → 구슬 → 사망 정리 → 종료 판정.
+    /// 순서: 입력 → 플레이어 이동 → 스폰 → 격자 → 적 이동 → 스킬 → 발사체 → 분신 → 장판 → 접촉 → 구슬
+    /// → 사망 정리 → 레벨업(카드가 뜨면 Phase = ChoosingCard, 고를 때까지 Step은 멈춤) → 종료 판정.
     /// </summary>
     public sealed class RunSim
     {
@@ -26,6 +28,35 @@ namespace Vessel.Core.Sim
             p.Radius = Balance.PlayerRadius;
             if (config.Pillars) State.Pillars = MakePillars(config.Seed);
             State.Grid.Rebuild(State.Enemies);
+            // 시작은 직업 기본 스킬 1개(Lv.1)뿐 (기획서 4.1)
+            SkillDef basic = SkillCatalog.Get(State.Job.BasicSkill);
+            if (basic != null) State.Learn(0, basic, 1, Branch.None);
+        }
+
+        // ---------- 카드 (계획 M2: Choose/Reroll/Skip) ----------
+        public bool Choose(int index) { return Leveling.Choose(State, index); }
+        public bool Reroll() { return Leveling.Reroll(State); }
+        public bool Skip() { return Leveling.Skip(State); }
+
+        /// <summary>Lv.5 이동형 스킬을 회피 버튼에 낌(기획서 4.6 ③). slot = -1이면 구르기로 되돌림.</summary>
+        public bool EquipDodge(int slot)
+        {
+            if (slot < 0) { State.DodgeSkillSlot = -1; return true; }
+            SkillRuntime rt = State.SlotAt(slot);
+            if (rt == null || rt.IsEmpty || !rt.Def.IsMovement || rt.Level < Balance.MaxSkillLevel || slot >= Balance.MaxSlots) return false;
+            State.DodgeSkillSlot = slot;
+            return true;
+        }
+
+        /// <summary>회피 버튼에 낄 수 있는 칸(없으면 -1).</summary>
+        public int DodgeEquipCandidate()
+        {
+            for (int i = 0; i < Balance.MaxSlots; i++)
+            {
+                SkillRuntime rt = State.Slots[i];
+                if (!rt.IsEmpty && rt.Def.IsMovement && rt.Level >= Balance.MaxSkillLevel) return i;
+            }
+            return -1;
         }
 
         public void Step(in InputFrame input)
@@ -44,13 +75,16 @@ namespace Vessel.Core.Sim
             Movement.MoveEnemies(s);
             Spawner.RecycleFar(s);
             s.Grid.Rebuild(s.Enemies);        // 움직인 뒤 위치로 다시 담음(질의 정확도)
-            BasicAttack.Update(s);
+            SkillSystem.Update(s, input);
             Combat.UpdateProjectiles(s);
+            Clones.Update(s);
+            Fields.Update(s);
             Combat.Contact(s);
             Pickups.Update(s);
             Combat.RemoveDead(s);
             s.Grid.Rebuild(s.Enemies);        // 다음 틱 전까지 바깥(봇·View)이 질의해도 맞게
             CheckEnd(s);
+            if (s.Phase == RunPhase.Playing) Leveling.Check(s);
         }
 
         static void SavePrevious(RunState s)
@@ -59,6 +93,7 @@ namespace Vessel.Core.Sim
             for (int i = 0; i < s.Enemies.Count; i++) s.Enemies[i].PrevPos = s.Enemies[i].Pos;
             for (int i = 0; i < s.Projectiles.Count; i++) s.Projectiles[i].PrevPos = s.Projectiles[i].Pos;
             for (int i = 0; i < s.Pickups.Count; i++) s.Pickups[i].PrevPos = s.Pickups[i].Pos;
+            for (int i = 0; i < s.Clones.Count; i++) s.Clones[i].PrevPos = s.Clones[i].Pos;
         }
 
         static void CheckEnd(RunState s)

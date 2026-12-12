@@ -1,4 +1,5 @@
 using Vessel.Core.Content;
+using Vessel.Core.Skills;
 using Vessel.Core.Util;
 
 namespace Vessel.Core.Sim
@@ -24,6 +25,18 @@ namespace Vessel.Core.Sim
 
             Vec2 move = input.Move.ClampLength(1f);
             if (move.LengthSq > 1e-6f) p.Facing = move.Normalized;
+
+            if (p.Carried) return; // 회피 버튼에 낀 이동형 스킬이 몸을 옮기는 중(Clones가 위치를 정함)
+
+            if (p.DodgeTime <= 0f && input.Dodge && p.DodgeCooldown <= 0f && s.DodgeSkillSlot >= 0)
+            {
+                SkillRuntime rt = s.SlotAt(s.DodgeSkillSlot);
+                if (rt != null && !rt.IsEmpty && Emitters.CastCarry(s, s.DodgeSkillSlot, rt, move))
+                {
+                    p.DodgeCooldown = Balance.DodgeCooldown;
+                    return;
+                }
+            }
 
             if (p.DodgeTime <= 0f && input.Dodge && p.DodgeCooldown <= 0f)
             {
@@ -63,17 +76,19 @@ namespace Vessel.Core.Sim
                 Vec2 to = target - e.Pos;
                 float distSq = to.LengthSq;
                 float stop = (playerR + e.Radius) * 0.9f; // 몸이 닿으면 더 안 파고듦
+                if (e.SlowTime > 0f) e.SlowTime = Countdown(e.SlowTime);
                 if (distSq > stop * stop)
                 {
                     float dist = MathX.Sqrt(distSq);
-                    float step = e.Speed * Dt;
+                    float step = e.Speed * Dt * (e.SlowTime > 0f ? 1f - e.SlowShare : 1f);
                     if (step > dist - stop) step = dist - stop;
                     e.Pos = e.Pos + to * (step / dist);
                 }
 
                 if (e.KnockTime > 0f)
                 {
-                    e.Pos = e.Pos + e.KnockVel * (Dt * (e.KnockTime / Balance.KnockbackSeconds) * 2f);
+                    float dur = e.KnockDuration > 0f ? e.KnockDuration : Balance.KnockbackSeconds;
+                    e.Pos = e.Pos + e.KnockVel * (Dt * (e.KnockTime / dur) * 2f);
                     e.KnockTime = Countdown(e.KnockTime);
                 }
             }

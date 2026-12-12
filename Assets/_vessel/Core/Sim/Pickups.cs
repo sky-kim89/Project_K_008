@@ -4,7 +4,7 @@ using Vessel.Core.Util;
 namespace Vessel.Core.Sim
 {
     /// <summary>
-    /// 경험치 구슬: 흡수 반경 안 구슬을 끌어당겨 줍기 → 경험치 누적(레벨업은 M2).
+    /// 경험치 구슬: 흡수 반경 안 구슬을 끌어당겨 줍기 → 경험치 누적(레벨업은 Growth.Leveling).
     /// 400개를 넘으면 같은 칸(4×4)의 끌려오지 않는 구슬끼리 하나로 합침(값 유지, 기획서 12.9).
     /// </summary>
     public static class Pickups
@@ -69,6 +69,7 @@ namespace Vessel.Core.Sim
                 {
                     p.Taken = true;
                     s.Xp += p.Value;
+                    s.TotalXp += p.Value;
                     s.Events.Add(SimEventType.PickupTaken, p.Id, p.Pos, p.Value);
                 }
             }

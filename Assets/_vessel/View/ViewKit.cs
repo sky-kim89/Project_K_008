@@ -12,12 +12,15 @@ namespace Vessel.View
     {
         public const int OrderGround = -100;
         public const int OrderProps = -50;
+        public const int OrderFields = -40;      // 장판은 유닛 아래 (기획서 4.5)
+        public const int OrderClones = 15;
+        public const int OrderAir = 40;          // 공중 이펙트는 유닛 위
         public const int OrderPickups = 0;
         public const int OrderEnemies = 10;
         public const int OrderPlayer = 20;
         public const int OrderProjectiles = 30;
 
-        static Sprite circle, square;
+        static Sprite circle, square, ring, crescent;
 
         public static Vector3 ToWorld(Vec2 v, float z = 0f) { return new Vector3(v.X, v.Y, z); }
 
@@ -47,6 +50,69 @@ namespace Vessel.View
                 circle.name = "VesselCircle";
                 return circle;
             }
+        }
+
+        /// <summary>지름 1칸짜리 흰 고리(두께 지름의 8%).</summary>
+        public static Sprite Ring
+        {
+            get
+            {
+                if (ring != null) return ring;
+                ring = Shape("VesselRing", 128, (dx, dy) =>
+                {
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    return Mathf.Clamp01(1f - Mathf.Abs(d - 0.46f) / 0.04f);
+                });
+                return ring;
+            }
+        }
+
+        /// <summary>초승달(검기): 가로 1, 세로 1. 오른쪽(+x)이 앞.</summary>
+        public static Sprite Crescent
+        {
+            get
+            {
+                if (crescent != null) return crescent;
+                crescent = Shape("VesselCrescent", 64, (dx, dy) =>
+                {
+                    float outer = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ix = dx + 0.18f;
+                    float inner = Mathf.Sqrt(ix * ix + dy * dy);
+                    float a = Mathf.Clamp01((0.5f - outer) * 40f) * Mathf.Clamp01((inner - 0.45f) * 40f);
+                    return dx > -0.1f ? a : 0f;
+                });
+                return crescent;
+            }
+        }
+
+        /// <summary>코드로 그린 흰 모양 하나. alpha(dx, dy): 가운데 0, 가장자리 ±0.5.</summary>
+        static Sprite Shape(string name, int size, System.Func<float, float, float> alpha)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float a = alpha((x + 0.5f) / size - 0.5f, (y + 0.5f) / size - 0.5f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255f));
+                }
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            var sp = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteMeshType.FullRect);
+            sp.name = name;
+            return sp;
+        }
+
+        /// <summary>선분 a→b 위에 폭 width로 늘인 네모 놓기.</summary>
+        public static void PlaceSegment(Transform t, Vec2 a, Vec2 b, float width)
+        {
+            Vec2 d = b - a;
+            float len = d.Length;
+            t.position = ToWorld((a + b) * 0.5f);
+            t.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.Y, d.X) * Mathf.Rad2Deg);
+            t.localScale = new Vector3(Mathf.Max(0.01f, len), width, 1f);
         }
 
         /// <summary>1칸짜리 흰 네모.</summary>

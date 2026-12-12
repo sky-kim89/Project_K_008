@@ -25,6 +25,9 @@ namespace Vessel.Core.Sim
         /// <summary>개발용: false면 적이 자동으로 안 생김(테스트에서 직접 놓을 때).</summary>
         public bool AutoSpawn = true;
 
+        /// <summary>필살기를 준비되면 자동 발동(설정 "필살기 자동 발동", 기획서 12.3 S16). 기본 끔.</summary>
+        public bool AutoUltimate;
+
         /// <summary>false면 기둥을 안 만듦(테스트용).</summary>
         public bool Pillars = true;
     }

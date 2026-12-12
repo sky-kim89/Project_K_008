@@ -84,18 +84,19 @@ namespace Vessel.Core.Tests
         {
             string filter = null;
             bool bot = false;
+            int botMinutes = 3, botSeeds = 10;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "--filter" && i + 1 < args.Length) filter = args[++i];
-                else if (args[i] == "--bot") bot = true;
+                else if (args[i] == "--bot")
+                {
+                    bot = true;
+                    if (i + 1 < args.Length && int.TryParse(args[i + 1], out int m)) { botMinutes = m; i++; }
+                    if (i + 1 < args.Length && int.TryParse(args[i + 1], out int n)) { botSeeds = n; i++; }
+                }
             }
 
-            if (bot)
-            {
-                // 봇 리포트 자리 (M4에서 채움)
-                Console.WriteLine("--bot: 아직 없음 (M4)");
-                return 0;
-            }
+            if (bot) return BotReport.Run(botMinutes, botSeeds); // M2 요약 표. 혼불·각인 고리는 M4
 
             var tests = new List<MethodInfo>();
             foreach (var type in typeof(Program).Assembly.GetTypes())

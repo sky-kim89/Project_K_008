@@ -1,18 +1,78 @@
 using Vessel.Core.Content;
+using Vessel.Core.Growth;
 using Vessel.Core.Sim;
+using Vessel.Core.Skills;
 using Vessel.Core.Util;
 
 namespace Vessel.Core.Bot
 {
+    /// <summary>카드 고르기 정책 (계획 M4의 3종을 미리).</summary>
+    public enum CardPolicy { FocusBasic, Spread, Random }
+
     /// <summary>
-    /// M1 자동 플레이 봇: 가장 가까운 적 5마리의 반대쪽으로, 가까운 구슬이 있고 적이 멀면 구슬 쪽으로.
-    /// 가장자리·기둥은 피하고, 적이 아주 가까우면 구르기. 할당 없음.
+    /// 자동 플레이 봇: 가장 가까운 적 5마리의 반대쪽으로, 가까운 구슬이 있고 적이 멀면 구슬 쪽으로.
+    /// 가장자리·기둥은 피하고, 적이 아주 가까우면 구르기. 이동은 할당 없음.
+    /// M2: 카드 고르기(정책), 갈래는 BranchPick(기본: 시드에 따라 A/B).
     /// </summary>
     public sealed class SimpleBot
     {
         const int Watch = 5;
         readonly int[] nearIdx = new int[Watch];
         readonly float[] nearDist = new float[Watch];
+        readonly Rng rng;
+
+        public CardPolicy Policy = CardPolicy.FocusBasic;
+        /// <summary>갈래 고르기: None = 시드로 정함, A·B = 항상 그쪽.</summary>
+        public Branch BranchPick = Branch.None;
+
+        public SimpleBot() : this(1UL) { }
+
+        public SimpleBot(ulong seed)
+        {
+            rng = new Rng(seed).Fork(99);
+        }
+
+        /// <summary>한 번 행동: 카드 고르는 중이면 카드를, 아니면 한 틱 진행.</summary>
+        public void Play(RunSim sim)
+        {
+            RunState s = sim.State;
+            if (s.Phase == RunPhase.ChoosingCard) { sim.Choose(PickCard(s)); return; }
+            sim.Step(Decide(s));
+        }
+
+        public int PickCard(RunState s)
+        {
+            if (Policy == CardPolicy.Random) return rng.Range(0, s.OfferCount);
+            int best = 0;
+            float bestScore = float.MinValue;
+            for (int i = 0; i < s.OfferCount; i++)
+            {
+                float score = Score(s, s.Offer[i]);
+                if (score > bestScore) { bestScore = score; best = i; }
+            }
+            return best;
+        }
+
+        float Score(RunState s, Card c)
+        {
+            switch (c.Kind)
+            {
+                case CardKind.Ultimate: return 100f;
+                case CardKind.Stat: return 0f;
+                case CardKind.NewSkill: return Policy == CardPolicy.Spread ? 60f : (s.ActiveCount < 3 ? 45f : 20f);
+                case CardKind.SkillUpgrade:
+                {
+                    float score = (c.Slot == 0 && Policy == CardPolicy.FocusBasic ? 50f : 30f) + c.ToLevel;
+                    if (c.IsBranch)
+                    {
+                        Branch want = BranchPick != Branch.None ? BranchPick : (((ulong)c.Skill.Index + s.Config.Seed) % 2UL == 0UL ? Branch.A : Branch.B);
+                        score += c.Branch == want ? 1f : -1f;
+                    }
+                    return score;
+                }
+            }
+            return 0f;
+        }
 
         public InputFrame Decide(RunState s)
         {

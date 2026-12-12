@@ -18,6 +18,13 @@ namespace Vessel.Core.Tests
             return new RunSim(new RunConfig { Seed = seed, AutoSpawn = false, Pillars = false });
         }
 
+        /// <summary>카드가 떠 있으면 봇이 고른 뒤 한 틱 진행.</summary>
+        static void Advance(RunSim sim, SimpleBot bot, InputFrame input)
+        {
+            while (sim.State.Phase == RunPhase.ChoosingCard) sim.Choose(bot.PickCard(sim.State));
+            sim.Step(input);
+        }
+
         /// <summary>테스트용: 죽지도 밀리지도 않는 적.</summary>
         static Enemy Wall(RunSim sim, Vec2 pos)
         {
@@ -38,9 +45,9 @@ namespace Vessel.Core.Tests
 
         static Outcome RunBot(ulong seed, int ticks, bool god = false)
         {
-            var sim = new RunSim(new RunConfig { Seed = seed, GodMode = god });
-            var bot = new SimpleBot();
-            for (int i = 0; i < ticks && sim.State.Phase == RunPhase.Playing; i++) sim.Step(bot.Decide(sim.State));
+            var sim = new RunSim(new RunConfig { Seed = seed, GodMode = god, AutoUltimate = true });
+            var bot = new SimpleBot(seed);
+            while (sim.State.Tick < ticks && sim.State.Phase != RunPhase.Ended) bot.Play(sim);
             var s = sim.State;
             return new Outcome { Kills = s.Kills, Tick = s.Tick, Spawned = s.TotalSpawned, Pickups = s.Pickups.Count, X = s.Player.Pos.X, Y = s.Player.Pos.Y, Hp = s.Player.Hp, Xp = s.Xp, Rng = s.RngFingerprint };
         }
@@ -87,7 +94,7 @@ namespace Vessel.Core.Tests
             int checkedCount = 0;
             for (int i = 0; i < ThreeMinutes; i++)
             {
-                sim.Step(bot.Decide(sim.State));
+                Advance(sim, bot, bot.Decide(sim.State));
                 CheckSpawnPositions(sim.State, ref checkedCount);
             }
             double expected = 180.0 + 0.45 / 60.0 * 180.0 * 180.0 / 2.0;
@@ -108,7 +115,7 @@ namespace Vessel.Core.Tests
                 for (int i = 0; i < ThreeMinutes; i++)
                 {
                     InputFrame input = run == 0 ? bot.Decide(sim.State) : new InputFrame(new Vec2(-1f, -1f));
-                    sim.Step(input);
+                    Advance(sim, bot, input);
                     if (sim.State.Enemies.Count > maxAlive) maxAlive = sim.State.Enemies.Count;
                     CheckSpawnPositions(sim.State, ref checkedCount);
                     Check.True(sim.State.Enemies.Count <= Balance.EnemyCap, "동시 상한 150");
@@ -346,7 +353,7 @@ namespace Vessel.Core.Tests
             {
                 // 처음 1분은 구석으로 밀어붙이기, 그 뒤 봇
                 InputFrame input = t < 1800 ? new InputFrame(new Vec2(t < 900 ? 1f : -1f, 1f), t % 120 == 0) : bot.Decide(s);
-                sim.Step(input);
+                Advance(sim, bot, input);
                 var p = s.Player;
                 Check.True(p.Pos.X - p.Radius >= lo && p.Pos.X + p.Radius <= hi && p.Pos.Y - p.Radius >= lo && p.Pos.Y + p.Radius <= hi, "플레이어 맵 안 " + p.Pos);
                 for (int i = 0; i < s.Enemies.Count; i++)
@@ -398,16 +405,24 @@ namespace Vessel.Core.Tests
         {
             var sim = new RunSim(new RunConfig { Seed = 9, GodMode = true, AutoSpawn = false });
             var rng = new Rng(1234);
+            var bot = new SimpleBot(9);
             const int Enemy = 300, Proj = 200, Orbs = 400;
             int tick = 0;
             static InputFrame Input(int t) { return new InputFrame(Vec2.FromAngle(t * 2f)); }
 
-            for (int i = 0; i < 300; i++) { TopUp(sim, rng, Enemy, Proj, Orbs); sim.Step(Input(tick++)); }
+            for (int i = 0; i < 300; i++) { TopUp(sim, rng, Enemy, Proj, Orbs); Advance(sim, bot, Input(tick++)); }
 
             // 할당: 준비 운동 300틱 뒤 1,000틱 동안 0바이트
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++) { TopUp(sim, rng, Enemy, Proj, Orbs); sim.Step(Input(tick++)); }
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            long allocated = 0;
+            for (int i = 0; i < 1000; i++)
+            {
+                TopUp(sim, rng, Enemy, Proj, Orbs);
+                while (sim.State.Phase == RunPhase.ChoosingCard) sim.Choose(bot.PickCard(sim.State)); // 카드 고르기는 틱 밖
+                var input = Input(tick++);
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                sim.Step(input);
+                allocated += GC.GetAllocatedBytesForCurrentThread() - before;
+            }
 
             // 시간: 2,000틱
             var times = new double[2000];
@@ -416,6 +431,7 @@ namespace Vessel.Core.Tests
             for (int i = 0; i < times.Length; i++)
             {
                 TopUp(sim, rng, Enemy, Proj, Orbs);
+                while (sim.State.Phase == RunPhase.ChoosingCard) sim.Choose(bot.PickCard(sim.State));
                 minEnemies = Math.Min(minEnemies, sim.State.Enemies.Count);
                 minProj = Math.Min(minProj, sim.State.Projectiles.Count);
                 minOrbs = Math.Min(minOrbs, sim.State.Pickups.Count);

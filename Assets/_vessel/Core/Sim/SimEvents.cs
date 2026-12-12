@@ -7,6 +7,10 @@ namespace Vessel.Core.Sim
         EnemySpawned, EnemyHit, EnemyDied, PlayerHit, SkillFired, ProjectileHit, FieldPlaced, PickupTaken,
         LevelUp, CardChosen, SkillStageUp, SoulDropped, SoulAbsorbed, FusionDone, EliteSpawned, BossSpawned,
         TelegraphStart, TelegraphHit, RunEnded, PlayerDodged,
+        Explosion,       // Pos, Value = 반경, Arg = 스킬 번호, Id = 색 단계
+        CloneLanded,     // Pos, Value = 충격 반경, Arg = 스킬 번호
+        RingStart,       // Pos, Value = 끝 반경, Arg = 스킬 번호
+        UltimateFired,   // Arg = 스킬 번호
     }
 
     /// <summary>사건 하나: id·위치·값만.</summary>

@@ -67,9 +67,31 @@ namespace Vessel.EditorTools
                 else Debug.LogWarning("[Vessel] 바닥 타일 없음: " + path);
             }
             catalog.FloorTiles = tiles.ToArray();
+
+            // 아이콘: 스킬·필살기·직업 IconKey → IconFolder + 키(':'→'_') + ".png" (원작 SoulIconSet과 같은 이름 규칙)
+            var keys = new System.Collections.Generic.List<string>();
+            var sprites = new System.Collections.Generic.List<Sprite>();
+            foreach (var d in Vessel.Core.Content.SkillCatalog.All) AddIcon(d.IconKey, keys, sprites);
+            foreach (var j in Vessel.Core.Content.Jobs.All) AddIcon(j.IconKey, keys, sprites);
+            catalog.IconKeys = keys.ToArray();
+            catalog.Icons = sprites.ToArray();
+
+            catalog.UiFont = AssetDatabase.LoadAssetAtPath<Font>(VesselAssets.FontPath);
+            if (catalog.UiFont == null) Debug.LogWarning("[Vessel] 한글 글꼴 없음: " + VesselAssets.FontPath + " (기본 글꼴로 그림)");
+
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             return catalog;
+        }
+
+        static void AddIcon(string key, System.Collections.Generic.List<string> keys, System.Collections.Generic.List<Sprite> sprites)
+        {
+            if (string.IsNullOrEmpty(key) || keys.Contains(key)) return;
+            string path = VesselAssets.IconFolder + key.Replace(':', '_') + ".png";
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null) { Debug.LogWarning("[Vessel] 아이콘 없음: " + path); return; }
+            keys.Add(key);
+            sprites.Add(sprite);
         }
 
         static void EnsureFolder(string parent, string name)
