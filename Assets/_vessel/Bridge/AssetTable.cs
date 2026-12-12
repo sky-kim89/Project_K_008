@@ -229,5 +229,81 @@ namespace Vessel.Bridge
                 case "telegraph": volume = 0.6f; minGap = 0.3f; perFrame = 1; break;
             }
         }
+
+        // ------------------------------------------------------------------ 스킬 그림 (M7a)
+        // 하늘 2026-12-13 "기존 프로젝트에 있는 이펙트 이미지(화살) 이런 거 하나도 사용 안 했네?" → 원작 그림으로.
+        // 원작 이펙트는 거의 전부 SoulFxArt가 코드로 칠한 픽셀 그림(처음 부를 때 칠하고 캐시), 진짜 이미지 파일은 화살·마법탄 두 장뿐
+        // (3.Textures/FX). 원작이 비슷한 스킬에 쓰는 그림을 SoulSkillFx.cs의 Style 표에서 골랐음(근거 줄은 표 오른쪽).
+
+        public const string ArrowSprite = "Assets/_project/3.Textures/FX/projectile_arrow.png";        // 원작 SoulWorldView.Arrow(원거리 물리 공격)
+        public const string MagicBoltSprite = "Assets/_project/3.Textures/FX/projectile_magicbolt.png"; // 원작 SoulWorldView.MagicBolt(마법 공격)
+
+        public enum ArtSlot { Projectile = 1, Ground = 2, Burst = 3 }
+
+        /// <summary>
+        /// 모양 id(SkillDef.ShapeId) → 원작 그림 키: 날아가는 것 · 바닥(장판·베기·선·금) · 터짐.
+        /// 키: "png:arrow" / "png:magicbolt" (위 파일), "fx:함수:팔레트" (SoulFxArt.함수(SoulFxPalette.팔레트)), "trap" (SoulSprites.Trap),
+        /// "" = 원작에 맞는 그림이 없음 → 지금 도형 그대로(README "도형으로 남은 것").
+        /// </summary>
+        public static readonly string[,] SkillArt =
+        {
+            // 모양              날아가는 것          바닥                  터짐                 원작 근거(SoulSkillFx.cs)
+            { "slash",          "fx:Wave:Steel",     "fx:Slash:Steel",     "" },                // Look.Slash 566~574행(Slash Steel), 검기 Wave 1025행
+            { "sword_wave",     "fx:Wave:Steel",     "fx:Slash:Steel",     "" },                // sword_wave 206행 → Wave 1025~1033행
+            { "whirl",          "fx:Shard:Steel",    "",                   "fx:Spin:Steel" },   // blade_storm Whirl 1035~1053행(Spin), 칼날은 Shard
+            { "issen",          "",                  "fx:Beam:Soul",       "fx:Slash:Soul" },   // issen 99행 Slash + Beam 571행
+            { "quick_shot",     "png:arrow",         "",                   "fx:Blast:Fire" },   // 원거리 물리 = Arrow(SoulWorldView 917행), 혼불 연사 폭발
+            { "piercing_shot",  "png:arrow",         "fx:Beam:Wind",       "fx:Blast:Wind" },   // piercing_shot 77행 Arrow + Beam 621~626행
+            { "arrow_rain",     "",                  "fx:Arrow:Steel",     "fx:Blast:Wind" },   // arrow_rain Rain 1376~1398행(떨어지는 Arrow)
+            { "fire_bolt",      "fx:Missile:Fire",   "fx:Pool:Fire",       "fx:Blast:Fire" },   // fire_bolt 108행 Missile 866~876행 + Blast
+            { "flame_cloak",    "fx:Flame:Fire",     "fx:Pool:Fire",       "fx:Nova:Fire" },    // flame_cloak 292행 Aura(SoulFieldFx 68~73·128~154행: Nova 고리 + Flame)
+            { "meteor",         "fx:Missile:Fire",   "fx:Pool:Fire",       "fx:Blast:Fire" },   // meteor 128행 672~683행(떨어짐 + Blast), 불 장판 Pool
+            { "throwing_knife", "fx:Shard:Steel",    "",                   "" },                // act_throwing_knife = Shot/Steel 72행(단검 그림은 원작에 없음 → 칼날 조각 Shard)
+            { "powder_trap",    "",                  "fx:Pool:Fire",       "fx:Blast:Fire" },   // powder_trap 290행 Blast 587~598행, 덫은 SoulSprites.Trap
+            { "leap_shockwave", "",                  "fx:Crack:Stone",     "fx:Spikes:Stone" }, // Leap 735~742행 · Plunge 1232~1262행(Crack, Spikes 1362행)
+            { "sword_storm",    "fx:Wave:Steel",     "",                   "" },
+            { "sky_volley",     "png:arrow",         "fx:Arrow:Steel",     "fx:Blast:Wind" },
+            { "great_meteor",   "fx:Missile:Fire",   "fx:Pool:Fire",       "fx:Blast:Fire" },
+            { "hostile_shot",   "png:magicbolt",     "",                   "" },                // 공허의 눈 탄(적) — 마법 공격 = MagicBolt(SoulWorldView 914행)
+            { "spark",          "fx:Flame:Fire",     "",                   "" },                // 불똥(화염탄 A5)
+        };
+
+        /// <summary>표에 없거나 빈 칸이면 "" (= 도형).</summary>
+        public static string Art(string shape, ArtSlot slot)
+        {
+            if (string.IsNullOrEmpty(shape)) return "";
+            for (int i = 0; i < SkillArt.GetLength(0); i++)
+                if (SkillArt[i, 0] == shape) return SkillArt[i, (int)slot];
+            return "";
+        }
+
+        /// <summary>쓰는 그림 키 전부(중복 없이) — 판을 열기 전에 미리 칠해 두는 목록(FxArt.Prewarm)·테스트.</summary>
+        public static string[] AllArtKeys()
+        {
+            var list = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < SkillArt.GetLength(0); i++)
+                for (int k = 1; k < SkillArt.GetLength(1); k++)
+                    if (SkillArt[i, k] != "" && !list.Contains(SkillArt[i, k])) list.Add(SkillArt[i, k]);
+            // 표 밖에서 쓰는 것: 착지 금·퍼지는 고리(FxBridge), 메테오 그림자, 덫
+            foreach (var extra in ExtraArtKeys) if (!list.Contains(extra)) list.Add(extra);
+            return list.ToArray();
+        }
+
+        public static readonly string[] ExtraArtKeys =
+        {
+            "fx:Crack:Stone", "fx:Nova:Steel", "fx:Nova:Wind", "fx:Nova:Soul", "fx:Nova:Arcane", "fx:Nova:Stone",
+            "fx:Blast:Steel", "fx:Blast:Soul", "fx:Blast:Arcane", "fx:Glow:Smoke", "trap",
+        };
+
+        /// <summary>원작 그림이 없어 도형으로 남은 것(README에 같은 목록).</summary>
+        public static readonly string[] KeptShapes =
+        {
+            "분신(일섬·도약 충격파의 혼 분신) — 반투명 원 + 꼬리 (원작은 캐릭터 그림을 복제, 우리 분신 규칙과 안 맞음)",
+            "검기 B·화살비 등이 남기는 선(Line) 중 일섬·관통 사격 외 — 늘인 네모",
+            "장판·고리의 범위 원과 테두리 — 원작 그림 아래에 옅게 남김(판정 반경을 그대로 보이려고)",
+            "메테오 그림자(예고) — 어두운 원(원작도 검은 Glow 원)",
+            "적의 붉은 장판(예고) — 원작도 코드 도형",
+            "단계 색(Lv.3~4 밝은 핵, Lv.5 윤곽 반짝, 합성 색 띠) — 우리 \"보이는 강화\" 표시라 원작 그림 위에 얹음",
+        };
     }
 }

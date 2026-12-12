@@ -123,6 +123,26 @@ namespace Vessel.Core.Sim
             return f;
         }
 
+        /// <summary>
+        /// 근거리 베기 한 번(M7a): delay 뒤 pos에서 dir 쪽 반각 halfDeg·반경 radius 부채꼴 안 적에게 한 번.
+        /// 플레이어를 따라감. 휘두른 뒤 0.2초 보임. P가 있으면 베인 자국(잔류)·검기(WaveShare).
+        /// </summary>
+        public static Field SpawnArc(RunState s, int skillIndex, int slot, int tier, Vec2 pos, Vec2 dir, float halfDeg, float radius, float delay, float damage, float knockback, SkillParams p)
+        {
+            Field f = New(s, FieldKind.Arc, skillIndex, slot, tier, pos);
+            if (f == null) return null;
+            f.Dir = dir;
+            f.HalfAngleDeg = halfDeg;
+            f.Radius = f.BaseRadius = radius;
+            f.Delay = f.TotalDelay = delay;
+            f.ImpactDamage = damage;
+            f.Knockback = knockback;
+            f.Follow = true;
+            f.P = p;
+            f.TimeLeft = f.Duration = Balance.SlashShowSeconds;
+            return f;
+        }
+
         public static void Update(RunState s)
         {
             var fields = s.Fields;
@@ -147,6 +167,7 @@ namespace Vessel.Core.Sim
                     case FieldKind.Trap: UpdateTrap(s, f); break;
                     case FieldKind.Line: UpdateLine(s, f); break;
                     case FieldKind.Ring: UpdateRing(s, f); break;
+                    case FieldKind.Arc: UpdateArc(s, f); break;
                 }
             }
         }
@@ -347,6 +368,79 @@ namespace Vessel.Core.Sim
                 SkillParams p = f.P;
                 if (p != null && p.LingerSeconds > 0f && p.LingerDps > 0f)
                     SpawnArea(s, f.SkillIndex, f.Slot, f.ColorTier, f.Pos, f.ExpandTo, p.LingerSeconds, p.LingerDps, 0f, false);
+            }
+        }
+
+        static void UpdateArc(RunState s, Field f)
+        {
+            if (!f.Triggered)
+            {
+                if (f.Delay > 0f)
+                {
+                    f.Delay -= Dt;
+                    if (f.Delay > 1e-4f) return;
+                }
+                f.Delay = 0f;
+                f.Triggered = true;
+                Swing(s, f);
+                return;
+            }
+            f.TimeLeft -= Dt;
+            if (f.TimeLeft <= 0f) f.Dead = true;
+        }
+
+        /// <summary>부채꼴 판정: 적 몸 반지름만큼 각을 너그럽게. 아주 가까운 적(0.35칸 안)은 방향과 상관없이 맞음.</summary>
+        static void Swing(RunState s, Field f)
+        {
+            int[] hits = s.AreaScratch;
+            int n = s.Grid.QueryCircle(f.Pos, f.Radius, hits);
+            float half = f.HalfAngleDeg;
+            for (int k = 0; k < n; k++)
+            {
+                Enemy e = s.Enemies[hits[k]];
+                if (!e.Alive) continue;
+                Vec2 to = e.Pos - f.Pos;
+                float d = to.Length;
+                if (d > 0.35f)
+                {
+                    float slack = MathX.Atan2(e.Radius, d) * MathX.Rad2Deg;
+                    float cos = (to.X * f.Dir.X + to.Y * f.Dir.Y) / d;
+                    float ang = MathX.Acos(MathX.Clamp(cos, -1f, 1f)) * MathX.Rad2Deg;
+                    if (ang > half + slack) continue;
+                }
+                Combat.DamageEnemy(s, e, f.ImpactDamage, d > 1e-4f ? to / d : f.Dir, f.Knockback, f.Slot);
+            }
+            s.Events.Add(SimEventType.SlashSwing, f.Id, f.Pos, f.Radius, f.SkillIndex);
+            ArcAftershocks(s, f);
+            SkillParams p = f.P;
+            if (p == null) return;
+            float dirDeg = MathX.Atan2(f.Dir.Y, f.Dir.X) * MathX.Rad2Deg;
+            if (p.LingerSeconds > 0f && p.LingerDps > 0f)
+            {
+                // 베인 자국: 호를 따라 셋
+                float lr = p.LingerRadius > 0f ? p.LingerRadius : 0.6f;
+                for (int k = 0; k < 3; k++)
+                {
+                    Vec2 at = Movement.ClampToMap(f.Pos + Vec2.FromAngle(dirDeg + half * 0.7f * (k - 1)) * (f.Radius * 0.7f), 0.3f);
+                    SpawnArea(s, f.SkillIndex, f.Slot, f.ColorTier, at, lr, p.LingerSeconds, p.LingerDps, 0f, false);
+                }
+            }
+            if (p.WaveShare > 0f) Emitters.ShootWave(s, f.Slot, f.SkillIndex, f.ColorTier, p, f.Pos + f.Dir * (f.Radius * 0.5f), f.Dir);
+        }
+
+        /// <summary>여진(그릇 재능)을 베기에도: 호 위에 작은 2차 폭발 n개.</summary>
+        static void ArcAftershocks(RunState s, Field f)
+        {
+            if (f.Slot < 0) return;
+            SkillRuntime rt = s.SlotAt(f.Slot);
+            int n = rt != null && rt.Current != null ? rt.Current.Aftershocks : 0;
+            float dirDeg = MathX.Atan2(f.Dir.Y, f.Dir.X) * MathX.Rad2Deg;
+            for (int k = 0; k < n; k++)
+            {
+                float a = dirDeg - f.HalfAngleDeg + 2f * f.HalfAngleDeg * (k + 0.5f) / n;
+                Vec2 at = Movement.ClampToMap(f.Pos + Vec2.FromAngle(a) * (f.Radius * 0.9f), 0.5f);
+                Field x = SpawnImpact(s, f.SkillIndex, f.Slot, f.ColorTier, at, f.Radius * Balance.AftershockRadiusShare, Balance.AftershockDelay, f.ImpactDamage * Balance.AftershockDamageShare, 0.3f, null);
+                if (x != null) x.Depth = 1;
             }
         }
 

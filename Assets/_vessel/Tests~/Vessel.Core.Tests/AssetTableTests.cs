@@ -95,5 +95,53 @@ namespace Vessel.Core.Tests
                     Check.True(ok, j.Id + " 겉모습 " + folder + "/" + name);
                 }
         }
+
+        // ---------- M7a: 스킬 그림 = 원작 그림 ----------
+
+        static string OriginalView(string file) { return File.ReadAllText(Path.Combine(ProjectRoot, "Assets/_project/1.Script/InGame/SoulMercenaries/View", file)); }
+
+        [Test]
+        public static void Art_PngFilesExist()
+        {
+            Check.True(Exists(AssetTable.ArrowSprite), "원작 화살 이미지: " + AssetTable.ArrowSprite);
+            Check.True(Exists(AssetTable.MagicBoltSprite), "원작 마법탄 이미지: " + AssetTable.MagicBoltSprite);
+        }
+
+        [Test]
+        public static void Art_EverySkillShapeHasARow()
+        {
+            var shapes = new HashSet<string>();
+            for (int i = 0; i < AssetTable.SkillArt.GetLength(0); i++) shapes.Add(AssetTable.SkillArt[i, 0]);
+            var missing = new List<string>();
+            foreach (var d in SkillCatalog.All) if (!shapes.Contains(d.ShapeId)) missing.Add(d.ShapeId);
+            Check.Equal(0, missing.Count, "그림 표에 없는 모양: " + string.Join(", ", missing));
+            // 하늘이 콕 집은 것: 화살은 원작 화살, 화염탄은 원작 불덩이, 베기는 원작 베기
+            Check.Equal("png:arrow", AssetTable.Art("quick_shot", AssetTable.ArtSlot.Projectile), "속사 = 원작 화살");
+            Check.Equal("fx:Missile:Fire", AssetTable.Art("fire_bolt", AssetTable.ArtSlot.Projectile), "화염탄 = 원작 Missile");
+            Check.Equal("fx:Slash:Steel", AssetTable.Art("slash", AssetTable.ArtSlot.Ground), "베기 = 원작 Slash");
+        }
+
+        [Test]
+        public static void Art_KeysNameRealOriginalFunctions()
+        {
+            string art = OriginalView("SoulFxArt.cs");
+            string sprites = OriginalView("SoulSprites.cs");
+            int e0 = art.IndexOf("enum SoulFxPalette");
+            string palettes = art.Substring(e0, art.IndexOf('}', e0) - e0);
+            var bad = new List<string>();
+            foreach (var key in AssetTable.AllArtKeys())
+            {
+                if (key == "png:arrow" || key == "png:magicbolt") continue;
+                if (key == "trap") { if (!sprites.Contains("public static Sprite Trap(bool")) bad.Add(key); continue; }
+                var parts = key.Split(':');
+                if (parts.Length != 3 || parts[0] != "fx") { bad.Add(key + " (모양)"); continue; }
+                bool many = art.Contains("public static Sprite[] " + parts[1] + "(SoulFxPalette");
+                bool one = art.Contains("public static Sprite " + parts[1] + " =>");
+                if (!many && !one) bad.Add(key + " (SoulFxArt에 없는 함수)");
+                if (!System.Text.RegularExpressions.Regex.IsMatch(palettes, "\\b" + parts[2] + "\\b")) bad.Add(key + " (없는 팔레트)");
+            }
+            Check.Equal(0, bad.Count, "원작에 없는 그림 키: " + string.Join(", ", bad));
+            Log.Info("원작 그림 키 " + AssetTable.AllArtKeys().Length + "개 · 도형으로 남은 것 " + AssetTable.KeptShapes.Length + "가지");
+        }
     }
 }

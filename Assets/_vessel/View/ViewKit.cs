@@ -24,6 +24,15 @@ namespace Vessel.View
 
         public static Vector3 ToWorld(Vec2 v, float z = 0f) { return new Vector3(v.X, v.Y, z); }
 
+        /// <summary>
+        /// M7a: 코드로 그리는 도형 텍스처를 전부 지금 만듦(부팅 때 한 번). 전엔 처음 쓰는 순간(첫 정예 부채꼴·첫 검기 등)
+        /// 판 도중에 Texture2D를 칠해 그 프레임이 조금 멈칫했음.
+        /// </summary>
+        public static void PrewarmShapes()
+        {
+            Sprite s = Circle; s = Ring; s = Crescent; s = Sector90; s = HatchCircle; s = HatchSector90; s = Square;
+        }
+
         /// <summary>지름 1칸짜리 흰 원(가장자리 부드럽게).</summary>
         public static Sprite Circle
         {
@@ -211,6 +220,9 @@ namespace Vessel.View
         readonly List<SpriteRenderer> items = new List<SpriteRenderer>();
         int active;
 
+        /// <summary>M7a: 새로 만드는 렌더러에 줄 재질(원작 빛 더하기 등). null이면 기본.</summary>
+        public Material Material;
+
         public RendererPool(Transform parent, string name, Sprite sprite, int order)
         {
             root = new GameObject(name).transform;
@@ -223,11 +235,31 @@ namespace Vessel.View
         /// <summary>앞에서부터 count개를 켜 둠. 그 뒤는 끔.</summary>
         public void SetCount(int count)
         {
-            while (items.Count < count)
-                items.Add(ViewKit.MakeRenderer(root, prefix + items.Count, sprite, order, Color.white));
+            while (items.Count < count) items.Add(Make());
             for (int i = count; i < active; i++) items[i].gameObject.SetActive(false);
             for (int i = active; i < count; i++) items[i].gameObject.SetActive(true);
             active = count;
+        }
+
+        SpriteRenderer Make()
+        {
+            var sr = ViewKit.MakeRenderer(root, prefix + items.Count, sprite, order, Color.white);
+            if (Material != null) sr.sharedMaterial = Material;
+            return sr;
+        }
+
+        /// <summary>
+        /// M7a: 미리 n개를 만들어 꺼 둠(판을 열 때). 판 도중 처음으로 많이 필요해질 때(새 스킬 Lv.5 칼부채 12개 등)
+        /// 그 프레임에 GameObject를 수십 개 새로 만드는 멈칫을 없앰.
+        /// </summary>
+        public void Reserve(int count)
+        {
+            while (items.Count < count)
+            {
+                var sr = Make();
+                sr.gameObject.SetActive(false);
+                items.Add(sr);
+            }
         }
 
         public SpriteRenderer this[int index] { get { return items[index]; } }

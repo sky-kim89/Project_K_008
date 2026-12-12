@@ -49,7 +49,9 @@ namespace Vessel.View
             look.a = c.a;
             if (p.Hp <= 0f) look = new Color(0.4f, 0.4f, 0.45f, 0.6f);
             bool moving = (p.Pos - p.PrevPos).LengthSq > 1e-6f;
-            character.Render(body.transform.position, p.Facing.X, moving, s.BodyScale, look);
+            // M7a 구르기: 구르는 0.25초 동안 몸이 구르는 쪽으로 한 바퀴(그동안 무적 — 반투명), 하늘 "구르는 동안 무적"이 눈에 보이게
+            float roll = p.DodgeTime > 0f ? -360f * (1f - p.DodgeTime / Vessel.Core.Content.Balance.DodgeDuration) * Mathf.Sign(p.DodgeDir.X == 0f ? 1f : p.DodgeDir.X) : 0f;
+            character.Render(body.transform.position, p.Facing.X, moving, s.BodyScale, look, roll);
         }
 
         public void Destroy()

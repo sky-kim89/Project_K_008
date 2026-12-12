@@ -61,6 +61,8 @@ namespace Vessel.View
             Audio = new AudioBridge(transform, Catalog);
             Numbers = new NumbersBridge(transform);
             GuiKit.Init(Catalog != null ? Catalog.UiFont : null);
+            FxArt.Init(Catalog);          // M7a: 원작 이펙트 그림(타이틀·성소에 있는 동안 한 프레임에 하나씩 미리 칠함)
+            ViewKit.PrewarmShapes();      // M7a: 코드 도형 텍스처도 지금
 
             SaveFile.LoadStatus status;
             Meta = SaveFile.Load(out status);
@@ -165,6 +167,7 @@ namespace Vessel.View
         {
             Nav.Poll();
             Audio.Update();
+            if (Flow.Current != VesselScreen.Run) FxArt.PrewarmStep(); // M7a 버벅임: 판 밖에서 원작 이펙트를 한 프레임에 한 장씩 미리
 
             if (Flow.Current == VesselScreen.Boot)
             {

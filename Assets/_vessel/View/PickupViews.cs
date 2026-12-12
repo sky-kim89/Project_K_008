@@ -13,6 +13,7 @@ namespace Vessel.View
         public PickupViews(Transform parent)
         {
             pool = new RendererPool(parent, "Pickups", ViewKit.Circle, ViewKit.OrderPickups);
+            pool.Reserve(300); // M7a: 판을 열 때 미리
         }
 
         public void Render(RunState s, float alpha)

@@ -80,11 +80,14 @@ namespace Vessel.Bridge
         }
 
         /// <summary>매 프레임: 위치·방향·걷기·크기·색(영혼 색 섞임, 번쩍, 깜빡임).</summary>
-        public void Render(Vector3 pos, float moveX, bool moving, float bodyScale, Color tint)
+        public void Render(Vector3 pos, float moveX, bool moving, float bodyScale, Color tint, float rollDeg = 0f)
         {
             try
             {
-                root.position = pos + new Vector3(0f, -0.35f * bodyScale, 0f); // 발밑을 원 중심 조금 아래에
+                // 발밑을 원 중심 조금 아래에. 구르는 중(M7a)엔 몸 가운데를 축으로 돎
+                Vector3 feet = new Vector3(0f, -0.35f * bodyScale, 0f);
+                root.rotation = Quaternion.Euler(0f, 0f, rollDeg);
+                root.position = pos + root.rotation * feet;
                 if (moveX > 0.05f) facing = 1f;
                 else if (moveX < -0.05f) facing = -1f;
                 float sc = BaseScale * bodyScale;

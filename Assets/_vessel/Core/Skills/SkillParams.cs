@@ -1,7 +1,7 @@
 namespace Vessel.Core.Skills
 {
     /// <summary>발사 방식 (계획 2장).</summary>
-    public enum Emit { Nearest, Fan, Burst, Radial, DensestArea, AroundSelf, Orbit, FollowArea, TrailDrop, CloneDash, CloneLeap, MoveDir }
+    public enum Emit { Nearest, Fan, Burst, Radial, DensestArea, AroundSelf, Orbit, FollowArea, TrailDrop, CloneDash, CloneLeap, MoveDir, Arc }
 
     public enum Branch { None, A, B }
 
@@ -74,6 +74,12 @@ namespace Vessel.Core.Skills
         public float DeathBurstRadius;   // 잿불 심장: 이 스킬로 죽은 적이 재가 되어 터짐(반경)
         public bool ExplodeOnHit;        // 혼불 연사: 맞을 때마다 폭발(관통은 그대로)
         public bool ChargeSweep;         // 엄니 질주: 도약 분신이 직선으로 돌진하며 길 위 적을 양옆으로 튕김
+
+        // ---- M7a: 근거리 베기(Emit.Arc) ----
+        public float ArcDeg;             // 부채꼴 전체 각(반경 = Radius)
+        public int SwingDirs = 1;        // 한 번에 베는 방향 수: 1 앞 / 2 앞·뒤 / 4 사방(차례로)
+        public float SwingGap;           // 방향 사이 간격(초)
+        public float WaveShare;          // 베기마다 검기가 날아감(피해 = Damage × 이 몫, 0 = 없음). 크기 Size·속도 Speed·사거리 Range·관통 Pierce
 
         public SkillParams Copy()
         {

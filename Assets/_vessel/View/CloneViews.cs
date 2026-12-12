@@ -19,6 +19,7 @@ namespace Vessel.View
             bodies = new RendererPool(parent, "Clones", ViewKit.Circle, ViewKit.OrderClones);
             trails = new RendererPool(parent, "CloneTrails", ViewKit.Square, ViewKit.OrderClones - 1);
             shadows = new RendererPool(parent, "CloneShadows", ViewKit.Circle, ViewKit.OrderFields + 3);
+            bodies.Reserve(16); trails.Reserve(16); // M7a: 판을 열 때 미리
         }
 
         public void Render(RunState s, float alpha)

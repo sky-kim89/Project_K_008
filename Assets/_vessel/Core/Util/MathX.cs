@@ -22,6 +22,7 @@ namespace Vessel.Core.Util
         public static float Sin(float rad) { return (float)Math.Sin(rad); }
         public static float Cos(float rad) { return (float)Math.Cos(rad); }
         public static float Atan2(float y, float x) { return (float)Math.Atan2(y, x); }
+        public static float Acos(float v) { return (float)Math.Acos(v); }
         public static float Pow(float b, float e) { return (float)Math.Pow(b, e); }
 
         /// <summary>반올림. 0.5는 위로(+무한 쪽).</summary>

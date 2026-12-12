@@ -51,12 +51,15 @@ namespace Vessel.Core.Sim
             e.Radius = def.Radius;
             e.Speed = def.Speed;
             e.Weight = def.Weight;
-            e.ContactDamage = def.ContactDamage * zone;
+            e.ContactDamage = def.ContactDamage * zone * Balance.ContactDamageMul;
             e.XpMul = def.XpMul;
             e.HitFlash = 0f;
             e.KnockVel = Vec2.Zero;
             e.KnockTime = 0f;
             e.ContactTimer = 0f;
+            e.AttackWindup = def.AttackWindup;
+            e.AttackCharge = 0f;
+            e.TouchTick = -10;
             e.IsElite = false;
             e.IsBoss = false;
             e.Role = def.Role;

@@ -18,7 +18,9 @@ namespace Vessel.View
     public sealed class RunSession
     {
         const float MaxFrameCatchUp = 0.25f; // 한 프레임에 따라잡을 최대 시간
-        const float PickSlowSeconds = 1f, PickSlowScale = 0.35f;   // 카드를 고른 직후 1초 느려짐 (기획서 4.2)
+        // 카드를 고른 직후 느려짐 (기획서 4.2). M7a: 1초 동안 0.35배로 뚝 떨어졌다가 갑자기 1배로 돌아오는 게 "버벅임"처럼 보여서
+        // 0.6초 동안 0.5배 → 1배로 부드럽게 돌아오게 바꿈(그동안 창 무적 1초가 지켜 줌 — Balance.AfterChoiceIFrames).
+        const float PickSlowSeconds = 0.6f, PickSlowScale = 0.5f;
         const float EliteSlowSeconds = 0.2f, EliteSlowScale = 0.3f; // 정예·보스 처치 0.2초 느려짐 (12.6)
         const float BigHit = 60f;            // 이만큼 넘는 합산 숫자는 크게(금색)
         const float FinalWaveAt = 600f;      // 10:00부터 BGM Battle(최종 물결, 기획서 12.7)
@@ -49,7 +51,8 @@ namespace Vessel.View
         readonly MapObjectViews objects;
         readonly FxBridge fx;
 
-        float accumulator, slowLeft, slowScale = PickSlowScale, unsettledTimer, endTimer = -1f;
+        float accumulator, slowLeft, slowTotal = PickSlowSeconds, slowScale = PickSlowScale, unsettledTimer, endTimer = -1f;
+        bool slowEase;                       // M7a: 카드 뒤 느려짐은 점점 원래 속도로
         float bossFocus;                     // M6: 보스 등장 때 카메라를 보스 쪽으로 당기는 남은 시간 (기획서 12.5)
         Vector3 bossFocusAt;
         string notice = "";
@@ -74,6 +77,8 @@ namespace Vessel.View
             RunConfig config = Rewards.MakeConfig(g.Meta, job, zone, seed);
             config.AutoUltimate = g.Settings.AutoUltimate;
             Sim = new RunSim(config);
+            // M7a 버벅임: 원작 이펙트 그림을 판 도중 처음 칠하지 않게 지금 전부 칠해 둠(타이틀·성소에서 대부분 이미 칠함)
+            FxArt.PrewarmAll();
             Transform root = g.transform;
             ground = new GroundView(root, g.Catalog, Sim.State);
             fields = new FieldViews(root);
@@ -144,7 +149,12 @@ namespace Vessel.View
             input.Poll();
 
             float dt = Mathf.Min(Time.deltaTime, MaxFrameCatchUp);
-            if (slowLeft > 0f) { slowLeft -= Time.unscaledDeltaTime; dt *= slowScale; }
+            if (slowLeft > 0f)
+            {
+                slowLeft -= Time.unscaledDeltaTime;
+                float k = slowEase ? Mathf.Lerp(1f, slowScale, Mathf.Clamp01(slowLeft / slowTotal)) : slowScale; // 카드 뒤: 점점 1배로
+                dt *= k;
+            }
             accumulator += dt;
             while (accumulator >= Balance.Dt)
             {
@@ -195,8 +205,15 @@ namespace Vessel.View
             g.Audio.Play(before == RunPhase.ChoosingCard ? "card" : "UI_Click");
             Dispatch(s.Events);
             s.Events.Clear(); // 다음 Step이 지우기 전에 또 고르면 같은 사건을 두 번 배분하지 않게
-            if (s.Phase == RunPhase.Playing) { slowLeft = PickSlowSeconds; slowScale = PickSlowScale; return; }
+            if (s.Phase == RunPhase.Playing) { Slow(PickSlowSeconds, PickSlowScale, true); return; }
             if (s.Phase != before) OpenPanel(s);
+        }
+
+        void Slow(float seconds, float scale, bool ease)
+        {
+            slowLeft = slowTotal = seconds;
+            slowScale = scale;
+            slowEase = ease;
         }
 
         void OpenPanel(RunState s)
@@ -239,7 +256,7 @@ namespace Vessel.View
                         g.Audio.Play("kill");
                         if (ev.Arg == Enemies.Boss)
                         {
-                            slowLeft = 1f; slowScale = EliteSlowScale; // 보스 처치: 크게 느려짐 + 큰 터짐 (12.6)
+                            Slow(1f, EliteSlowScale, false); // 보스 처치: 크게 느려짐 + 큰 터짐 (12.6)
                             fx.Flash(ViewKit.ToWorld(ev.Pos), 9f, new Color(0.7f, 0.9f, 1f), 1.2f);
                             g.Follow?.Shake(0.6f);
                             g.Audio.Play("elite_kill");
@@ -247,7 +264,7 @@ namespace Vessel.View
                         }
                         else if (ev.Arg == Enemies.Elite)
                         {
-                            slowLeft = EliteSlowSeconds; slowScale = EliteSlowScale;
+                            Slow(EliteSlowSeconds, EliteSlowScale, false);
                             fx.Flash(ViewKit.ToWorld(ev.Pos), 5f, Color.white, 0.5f);
                             g.Audio.Play("elite_kill");
                         }
@@ -325,6 +342,10 @@ namespace Vessel.View
                         break;
                     }
                     case SimEventType.Revived: Notice("질긴 혼: 다시 일어남"); break;
+                    case SimEventType.ChoiceShield:
+                        // M7a: 창이 닫힌 뒤 무적 1초 — 혼빛 고리 한 번 + 그동안 몸 깜빡임(PlayerView, IFrames)
+                        fx.Flash(player.Transform.position, 2.6f, SkillFxView.Soul, 0.45f);
+                        break;
                     case SimEventType.RunEnded:
                     {
                         var reason = (RunEndReason)ev.Arg;

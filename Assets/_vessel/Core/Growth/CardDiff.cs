@@ -20,6 +20,9 @@ namespace Vessel.Core.Growth
                 lines.Add("새 스킬");
                 return lines;
             }
+            Int(lines, "베는 방향", before.SwingDirs, after.SwingDirs);
+            Num(lines, "베기 각", before.ArcDeg, after.ArcDeg, "°");
+            Flag(lines, "검기", before.WaveShare > 0f, after.WaveShare > 0f);
             Int(lines, "개수", before.Count, after.Count);
             Int(lines, "연사", before.BurstCount, after.BurstCount);
             Int(lines, "뒤로", before.BackCount, after.BackCount);
@@ -114,6 +117,7 @@ namespace Vessel.Core.Growth
                 case Emit.CloneDash: return "분신 돌진";
                 case Emit.CloneLeap: return "분신 도약";
                 case Emit.MoveDir: return "이동 방향";
+                case Emit.Arc: return "앞 베기";
             }
             return e.ToString();
         }

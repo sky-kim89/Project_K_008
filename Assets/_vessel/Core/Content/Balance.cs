@@ -58,6 +58,8 @@ namespace Vessel.Core.Content
         // ---------- 접촉 피해 (계획 1.4) ----------
         public const float ContactInterval = 0.5f;        // 한 적이 다시 때리기까지
         public const float PlayerHitIFrames = 0.5f;       // 맞은 뒤 무적
+        public const float ContactDamageMul = 1.5f;       // M7a: 공격 준비(닿자마자 안 때림)로 줄어든 접촉 피해를 메움 — 봇 첫 판 생존 M6 7:16 → 준비만 넣으면 9:16 → ×1.5로 약 7분대(README 표)
+        public const float AfterChoiceIFrames = 1f;       // M7a: 카드·영혼·합성 창이 닫힌 직후 무적(하늘 2026-12-13 "카드 선택하고 잠깐 무적")
 
         // ---------- 적 성장 (기획서 8.2·8.3) ----------
         public const float EnemyHpPerMinute = 0.25f;
@@ -95,6 +97,7 @@ namespace Vessel.Core.Content
         public const float SkillOverCapDamage = 0.1f;     // 넘는 1개당 피해 +10%
         public const float SkillStageDamageStep = 0.15f;  // 단계당 피해 +15%
         public const float FieldTick = 0.25f;             // 장판 판정 간격
+        public const float SlashShowSeconds = 0.2f;       // M7a: 베기 한 번이 휘두른 뒤 보이는 시간
         public const float TrapArmSeconds = 0.3f;
         public const float HomingTurnDeg = 240f;          // 유도 화구 초당 회전
         public const float HomingSeek = 8f;               // 유도 대상 찾는 거리
@@ -204,6 +207,7 @@ namespace Vessel.Core.Content
         public const float BossRadius = 1.4f;             // GridMaxEnemyRadius(1.5) 안
         public const float BossWeight = 30f;              // 거의 안 밀림
         public const float BossContactDamage = 15f;
+        public const float BossContactWindup = 0.2f;      // M7a: 원작 CrystalGolemSwipe 선딜(1.0초 × 0.2)
         public const float BossDamage = 30f;              // 패턴 한 번(1구역). 일제사 ×0.8 · 육방 파쇄 ×1.2 (정함)
         public const float BossFirstPattern = 2f;         // 등장(이름 띠 뒤) → 첫 패턴
         public const float BossPatternGap = 1.6f;         // 타격 → 다음 패턴 시작까지(회복 + 걷기)

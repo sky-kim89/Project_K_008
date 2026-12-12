@@ -40,6 +40,7 @@ namespace Vessel.View
                 case Emit.Radial: e = Mathf.Min(p.Range, 6f) * 0.6f + p.Radius; break;
                 case Emit.DensestArea: e = 3f + p.Radius; break;
                 case Emit.TrailDrop: e = 3f + p.Radius; break;
+                case Emit.Arc: e = p.Radius + (p.WaveShare > 0f ? Mathf.Min(p.Range, 6f) * 0.5f : 0f); break;
                 default: e = Mathf.Min(p.Range, 8f) * 0.6f + p.Radius + p.Size; break;
             }
             return e;
@@ -52,7 +53,7 @@ namespace Vessel.View
             GUI.Label(new Rect(r.x + 4 * sc, r.y + 2 * sc, r.width, 20 * sc), label, GuiKit.Tiny);
             Rect area = new Rect(r.x + 6 * sc, r.y + 18 * sc, r.width - 12 * sc, r.height - 24 * sc);
             float unit = Mathf.Min(area.width, area.height) * 0.5f / extent; // 1칸 = 몇 픽셀
-            bool centered = p.Emit == Emit.AroundSelf || p.Emit == Emit.FollowArea || p.Emit == Emit.Orbit || p.Emit == Emit.Radial || p.Emit == Emit.TrailDrop;
+            bool centered = p.Emit == Emit.AroundSelf || p.Emit == Emit.FollowArea || p.Emit == Emit.Orbit || p.Emit == Emit.Radial || p.Emit == Emit.TrailDrop || p.Emit == Emit.Arc;
             Vector2 me = centered ? area.center : new Vector2(area.x + area.width * 0.2f, area.center.y);
             if (!centered) unit = Mathf.Min(area.width * 0.75f / (extent * 1.2f), area.height * 0.5f / extent);
             Color soft = new Color(c.r, c.g, c.b, 0.3f);
@@ -110,6 +111,33 @@ namespace Vessel.View
                         Disc(at, ball * 0.6f, c);
                     }
                     break;
+                case Emit.Arc:
+                {
+                    // M7a 베기: 방향마다 부채꼴(테두리 선) + 검기(Lv.5)
+                    int dirs = Mathf.Max(1, p.SwingDirs);
+                    float half = p.ArcDeg * 0.5f * Mathf.Deg2Rad, rr = p.Radius * unit;
+                    for (int k = 0; k < dirs; k++)
+                    {
+                        float baseA = k == 1 ? Mathf.PI : k == 2 ? Mathf.PI * 0.5f : k == 3 ? -Mathf.PI * 0.5f : 0f;
+                        Vector2 prev = me + new Vector2(Mathf.Cos(baseA - half), -Mathf.Sin(baseA - half)) * rr;
+                        Line(me, prev, soft, 2f * sc);
+                        for (int j = 1; j <= 8; j++)
+                        {
+                            float a = baseA - half + 2f * half * j / 8f;
+                            Vector2 at = me + new Vector2(Mathf.Cos(a), -Mathf.Sin(a)) * rr;
+                            Line(prev, at, c, 3f * sc);
+                            prev = at;
+                        }
+                        Line(me, prev, soft, 2f * sc);
+                        if (p.WaveShare > 0f)
+                        {
+                            Vector2 d = new Vector2(Mathf.Cos(baseA), -Mathf.Sin(baseA));
+                            Disc(me + d * (rr + Mathf.Min(p.Range, 6f) * 0.4f * unit), Mathf.Max(3f * sc, p.Size * unit), c);
+                        }
+                    }
+                    if (p.LingerSeconds > 0f) GUI.Label(new Rect(area.x, area.yMax - 20 * sc, 90 * sc, 20 * sc), "자국 " + p.LingerSeconds.ToString("0.#") + "초", GuiKit.Tiny);
+                    break;
+                }
                 case Emit.CloneDash:
                 case Emit.CloneLeap:
                 {

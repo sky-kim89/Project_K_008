@@ -16,7 +16,7 @@ namespace Vessel.Core.Tests
     {
         static readonly string[] Actives =
         {
-            "sword_wave", "whirl", "issen", "quick_shot", "piercing_shot", "arrow_rain",
+            "slash", "sword_wave", "whirl", "issen", "quick_shot", "piercing_shot", "arrow_rain",
             "fire_bolt", "flame_cloak", "meteor", "throwing_knife", "powder_trap", "leap_shockwave",
         };
 
@@ -116,7 +116,8 @@ namespace Vessel.Core.Tests
             int maxProj = 0, maxFields = 0, maxClones = 0, explosions = 0, rings = 0, landings = 0, telegraphs = 0;
             float maxProjR = 0, maxProjDist = 0, maxFieldR = 0, maxFieldDur = 0, maxCloneLen = 0, maxKnock = 0, maxPull = 0;
             int homing = 0, bounce = 0, wall = 0, orbit = 0, returning = 0, circling = 0, follow = 0, slowed = 0, splitR = 0, lines = 0, trapPull = 0;
-            float chainR = 0;
+            float chainR = 0, arcHalf = 0;
+            int swings = 0;
             for (int t = 0; t < 90; t++)
             {
                 sim.Step(new InputFrame(Vec2.Zero));
@@ -127,6 +128,7 @@ namespace Vessel.Core.Tests
                     if (ev.Type == SimEventType.RingStart) rings++;
                     if (ev.Type == SimEventType.CloneLanded) landings++;
                     if (ev.Type == SimEventType.TelegraphStart) telegraphs++;
+                    if (ev.Type == SimEventType.SlashSwing) swings++;
                 }
                 maxProj = Math.Max(maxProj, s.Projectiles.Count);
                 for (int i = 0; i < s.Projectiles.Count; i++)
@@ -150,6 +152,7 @@ namespace Vessel.Core.Tests
                 {
                     var f = s.Fields[i];
                     if (fieldIds.Add(f.Id)) { fieldKinds[(int)f.Kind]++; if (f.Follow) follow++; if (f.Kind == FieldKind.Line) lines++; }
+                    if (f.Kind == FieldKind.Arc) arcHalf = Math.Max(arcHalf, f.HalfAngleDeg); // M7a 베기 각
                     maxFieldR = Math.Max(maxFieldR, f.Radius);
                     maxFieldDur = Math.Max(maxFieldDur, f.Duration);
                     maxPull = Math.Max(maxPull, f.Pull);
@@ -176,6 +179,7 @@ namespace Vessel.Core.Tests
             sb.Append(" | fld ").Append(fieldIds.Count).Append('/').Append(maxFields).Append(" kinds ").Append(string.Join(",", fieldKinds)).Append(" r").Append(Math.Round(maxFieldR, 1)).Append(" dur").Append(Math.Round(maxFieldDur, 1)).Append(" fol").Append(follow).Append(" pull").Append(maxPull).Append(" tpull").Append(trapPull > 0).Append(" chain").Append(chainR);
             sb.Append(" | cln ").Append(cloneIds.Count).Append('/').Append(maxClones).Append(" len").Append(Math.Round(maxCloneLen * 2) / 2);
             sb.Append(" | ex").Append(explosions).Append(" ring").Append(rings).Append(" land").Append(landings).Append(" tele").Append(telegraphs).Append(" knock").Append(Math.Round(maxKnock)).Append(" slow").Append(slowed > 0);
+            sb.Append(" | swing").Append(swings).Append(" arc").Append(arcHalf);
             return sb.ToString();
         }
 

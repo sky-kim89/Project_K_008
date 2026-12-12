@@ -35,6 +35,9 @@ namespace Vessel.Core.Sim
         public float KnockTime;        // 남은 밀쳐 냄(초)
         public float KnockDuration;    // 이번 밀쳐 냄 전체 시간
         public float ContactTimer;     // 다시 때릴 수 있기까지(초)
+        public float AttackWindup;     // M7a: 닿은 뒤 공격까지(초, 종류별 EnemyDef.AttackWindup)
+        public float AttackCharge;     // M7a: 지금 공격 준비가 찬 정도(초). 떨어지면 0부터 다시
+        public int TouchTick;          // M7a: 마지막으로 플레이어에 닿아 있던 틱(이어지는지 보는 데 씀)
         public float SlowShare;        // 0~1
         public float SlowTime;
         public bool IsElite;
@@ -124,6 +127,7 @@ namespace Vessel.Core.Sim
         Line,      // 선(벤 자국·빛줄기) 지속 피해 또는 늦게 터짐
         Ring,      // 고리가 바깥으로 퍼지며 지나가는 적을 한 번씩
         Crack,     // 금 간 땅(지속 피해)
+        Arc,       // M7a: 근거리 베기 — 예고(Delay) 뒤 앞 부채꼴(Dir·HalfAngleDeg·Radius) 안 적에게 한 번, 플레이어를 따라감
     }
 
     public sealed class Field

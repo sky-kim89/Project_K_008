@@ -34,7 +34,20 @@ namespace Vessel.View
             catalog = assets;
             pool = new RendererPool(parent, "Enemies", ViewKit.Circle, ViewKit.OrderEnemies);
             outlines = new RendererPool(parent, "EliteOutlines", ViewKit.Ring, ViewKit.OrderEnemies + 1);
+            pool.Reserve(200); // M7a: 판을 열 때 미리(판 도중 적 수가 처음 늘 때 GameObject를 한꺼번에 만들지 않게)
         }
+
+        /// <summary>
+        /// M7a 공격 준비(하늘 "붙자마자 때리지 말고"): 닿아서 준비가 차는 동안 몸이 부풀고 밝아짐, 다 차면(무적이라 기다리는 중) 떨림.
+        /// 빨강은 적 장판 전용이라 주황빛 흰색으로.
+        /// </summary>
+        static float WindupShare(RunState s, Enemy e)
+        {
+            if (e.AttackWindup <= 0f || e.TouchTick < s.Tick - 1 || e.ContactTimer > 0f) return 0f;
+            return Mathf.Clamp01(e.AttackCharge / e.AttackWindup);
+        }
+
+        static readonly Color WindupTint = new Color(1f, 0.92f, 0.75f);
 
         public void Render(RunState s, float alpha)
         {
@@ -47,21 +60,24 @@ namespace Vessel.View
                 SpriteRenderer sr = pool[i];
                 sr.transform.position = ViewKit.ToWorld(Vec2.Lerp(e.PrevPos, e.Pos, alpha));
                 Sprite frame = MonsterBridge.Frame(catalog, e.TypeIndex, e.Id, Time.time);
+                float wind = WindupShare(s, e);
+                float puff = 1f + 0.18f * wind + (wind >= 1f ? 0.04f * Mathf.Sin(Time.time * 60f) : 0f);
                 if (frame != null)
                 {
                     sr.sprite = frame;
                     float sc = MonsterBridge.Scale(frame, e.Radius);
                     float dx = e.Pos.X - e.PrevPos.X;
                     float flip = dx < -0.001f ? -1f : 1f;
-                    sr.transform.localScale = new Vector3(sc * flip, sc, 1f);
-                    sr.color = e.HitFlash > 0f ? Color.white : (e.IsElite || e.IsBoss ? new Color(0.92f, 0.9f, 0.85f) : SpriteTint); // 번쩍 = 원래 밝기(어둡게 깐 것보다 밝음)
+                    sr.transform.localScale = new Vector3(sc * flip * puff, sc * puff, 1f);
+                    Color baseTint = e.IsElite || e.IsBoss ? new Color(0.92f, 0.9f, 0.85f) : SpriteTint;
+                    sr.color = e.HitFlash > 0f ? Color.white : Color.Lerp(baseTint, WindupTint, wind); // 번쩍 = 원래 밝기(어둡게 깐 것보다 밝음)
                 }
                 else
                 {
                     sr.sprite = ViewKit.Circle;
-                    sr.transform.localScale = Vector3.one * (e.Radius * 2f);
+                    sr.transform.localScale = Vector3.one * (e.Radius * 2f * puff);
                     Color c = e.TypeIndex >= 0 && e.TypeIndex < TypeColors.Length ? TypeColors[e.TypeIndex] : Color.gray;
-                    sr.color = e.HitFlash > 0f ? Color.white : c;
+                    sr.color = e.HitFlash > 0f ? Color.white : Color.Lerp(c, WindupTint, wind);
                 }
                 if (e.IsElite)
                 {

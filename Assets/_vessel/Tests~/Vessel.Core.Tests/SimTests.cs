@@ -280,7 +280,7 @@ namespace Vessel.Core.Tests
             float m = s.TimeSeconds / 60f;
             double want = 10.0 * (1 + Balance.EnemyHpPerMinute * m + Balance.EnemyHpPerMinuteSq * m * m) * 1.35 * 1.35; // M6: 0.02 → 0.14
             Check.Near(want, e.MaxHp, 1e-3, "체력 식");
-            Check.Near(5 * 1.35 * 1.35, e.ContactDamage, 1e-4, "접촉 피해 구역 배율");
+            Check.Near(5 * 1.35 * 1.35 * Balance.ContactDamageMul, e.ContactDamage, 1e-4, "접촉 피해 구역 배율 (× M7a 접촉 배율)");
             // 기획서 0.4L²이면 8 · 30 · 455. M6에서 0.5L² → 9 · 33 · 545
             Check.Equal(9, Balance.XpToNext(1), "필요 경험치 L1");
             Check.Equal(33, Balance.XpToNext(5), "필요 경험치 L5");
@@ -305,18 +305,18 @@ namespace Vessel.Core.Tests
             }
             Check.Equal(10, hitTicks.Count, "150틱(5초)에 10번");
             for (int i = 1; i < hitTicks.Count; i++) Check.Equal(15, hitTicks[i] - hitTicks[i - 1], "간격 15틱(0.5초)");
-            Check.Near(100 - 10 * 5, s.Player.Hp, 1e-3, "체력");
+            Check.Near(100 - 10 * 5 * Balance.ContactDamageMul, s.Player.Hp, 1e-3, "체력");
         }
 
         [Test]
         public static void Contact_DodgeIsInvulnerable()
         {
-            // 대조: 구르기 없이 겹치면 첫 틱에 맞음
+            // 대조: 구르기 없이 겹치면 공격 준비(초록 슬라임 0.22초 = 7틱, M7a) 뒤에 맞음
             var ctrl = Quiet();
             ctrl.State.Player.Pos = new Vec2(0.9f, 32f);
             Wall(ctrl, new Vec2(1.3f, 32f));
-            ctrl.Step(new InputFrame(new Vec2(-1f, 0f)));
-            Check.True(ctrl.State.Player.Hp < 100f, "대조: 첫 틱에 맞음");
+            for (int t = 0; t < 7; t++) ctrl.Step(new InputFrame(new Vec2(-1f, 0f)));
+            Check.True(ctrl.State.Player.Hp < 100f, "대조: 공격 준비 7틱 뒤 맞음");
 
             // 벽에 붙어 벽 쪽으로 구르면 제자리 → 겹친 채로 구르기 동안 무피해
             var sim = Quiet();

@@ -203,7 +203,15 @@ namespace Vessel.Core.Growth
                 s.Phase = RunPhase.ChoosingFusion; // 맞는 합성이 0개여도 멈춰서 "넘기기(강화 1 + HP 30%)"를 보여 줌
                 return;
             }
+            bool closing = s.Phase == RunPhase.ChoosingCard || s.Phase == RunPhase.ChoosingSoul || s.Phase == RunPhase.ChoosingFusion;
             s.Phase = RunPhase.Playing;
+            if (closing)
+            {
+                // M7a: 창이 다 닫히고 판으로 돌아가는 순간 잠깐 무적(하늘 "카드 선택하고 잠깐 무적") — 보이는 쪽은 무적 깜빡임
+                Player pl = s.Player;
+                if (pl.IFrames < Balance.AfterChoiceIFrames) pl.IFrames = Balance.AfterChoiceIFrames;
+                s.Events.Add(SimEventType.ChoiceShield, 0, pl.Pos, Balance.AfterChoiceIFrames);
+            }
         }
     }
 }

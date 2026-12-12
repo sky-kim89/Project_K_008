@@ -456,22 +456,30 @@ namespace Vessel.Core.Sim
         }
 
         /// <summary>
-        /// 접촉 피해: 겹친 적 중 다시 때릴 수 있는 첫 적이 한 번 때림 → 0.5초 무적.
-        /// 구르기 중·무적 중엔 피해 없음.
+        /// 접촉 피해 (M7a: 공격 준비 추가). 몸이 닿은 적은 종류별 공격 준비(AttackWindup)만큼 붙어 있어야 때림 —
+        /// 떨어지면 준비가 0부터 다시. 준비가 다 찬 적 중 첫 적이 한 번 때림 → 그 적은 ContactInterval 쉼, 플레이어 0.5초 무적.
+        /// 구르기·무적 중엔 준비가 찬 채로 기다림(맞지 않음). 돌진 중인 멧돼지는 준비 0(예고선이 선딜).
         /// </summary>
         public static void Contact(RunState s)
         {
             Player pl = s.Player;
-            if (pl.Hp <= 0f || pl.Invulnerable || s.Config.GodMode) return;
+            if (pl.Hp <= 0f || s.Config.GodMode) return;
             int[] hits = s.QueryScratch;
             int n = s.Grid.QueryCircle(pl.Pos, pl.Radius, hits);
+            bool landed = false;
             for (int k = 0; k < n; k++)
             {
                 Enemy e = s.Enemies[hits[k]];
                 if (!e.Alive || e.ContactTimer > 0f) continue;
+                if (e.TouchTick != s.Tick - 1) e.AttackCharge = 0f; // 직전 틱에 안 닿아 있었으면 처음부터
+                e.TouchTick = s.Tick;
+                float windup = e.Role == EnemyRole.Charge && e.State == 2 ? 0f : e.AttackWindup;
+                if (e.AttackCharge < windup) e.AttackCharge = MathX.Min(windup, e.AttackCharge + Dt);
+                if (e.AttackCharge < windup - 1e-4f) continue;
+                if (landed || pl.Invulnerable) continue;        // 준비가 찬 채로 기다림
+                e.AttackCharge = 0f;
                 e.ContactTimer = Balance.ContactInterval;
-                HurtPlayer(s, e.ContactDamage, e.Id, e.TypeIndex);
-                break;
+                landed = HurtPlayer(s, e.ContactDamage, e.Id, e.TypeIndex);
             }
         }
 

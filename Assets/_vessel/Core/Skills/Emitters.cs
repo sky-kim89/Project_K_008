@@ -31,6 +31,7 @@ namespace Vessel.Core.Skills
                 case Emit.FollowArea: return CastFollowArea(s, slot, rt);
                 case Emit.CloneDash: return CastDash(s, slot, rt, force);
                 case Emit.CloneLeap: return CastLeap(s, slot, rt, force);
+                case Emit.Arc: return CastArc(s, slot, rt, force);
             }
             return false;
         }
@@ -209,6 +210,43 @@ namespace Vessel.Core.Skills
             f.LastOfSeries = p.Repeats == 0;
             s.Events.Add(SimEventType.SkillFired, slot, s.Player.Pos, p.Damage, rt.Def.Index);
             return true;
+        }
+
+        /// <summary>
+        /// 근거리 베기(M7a): 베기 반경 + 1칸 안의 가장 가까운 적 쪽(없으면 바라보는 쪽)으로 부채꼴. 방향이 여럿이면
+        /// 앞 → 뒤(→ 왼쪽 → 오른쪽) 차례로 SwingGap 간격. 베기 하나 = Arc 장판 하나(플레이어를 따라감, Fields.UpdateArc가 판정).
+        /// 닿을 적이 없으면 안 휘두름(force면 휘두름).
+        /// </summary>
+        static bool CastArc(RunState s, int slot, SkillRuntime rt, bool force)
+        {
+            SkillParams p = rt.Current;
+            Player pl = s.Player;
+            int t = s.Grid.Nearest(pl.Pos, p.Radius + 1f);
+            if (t < 0 && !force) return false;
+            Vec2 aim = t >= 0 ? (s.Enemies[t].Pos - pl.Pos).Normalized : pl.Facing;
+            if (aim.LengthSq <= 0f) aim = pl.Facing;
+            float aimDeg = MathX.Atan2(aim.Y, aim.X) * MathX.Rad2Deg;
+            int dirs = p.SwingDirs < 1 ? 1 : p.SwingDirs;
+            for (int k = 0; k < dirs; k++)
+            {
+                // 2 = 앞·뒤, 4 = 앞·뒤·왼·오른 (차례가 눈에 보이게 반대쪽부터)
+                float deg = aimDeg + (k == 1 ? 180f : k == 2 ? 90f : k == 3 ? -90f : 0f);
+                Fields.SpawnArc(s, rt.Def.Index, slot, p.ColorTier, pl.Pos, Vec2.FromAngle(deg), p.ArcDeg * 0.5f, p.Radius, p.SwingGap * k, p.Damage, p.Knockback, p);
+            }
+            s.Events.Add(SimEventType.SkillFired, slot, pl.Pos, p.Damage, rt.Def.Index);
+            return true;
+        }
+
+        /// <summary>베기 끝에 날아가는 검기(M7a 베기 Lv.5). 피해 = Damage × WaveShare.</summary>
+        public static void ShootWave(RunState s, int slot, int skillIndex, int tier, SkillParams p, Vec2 from, Vec2 dir)
+        {
+            float speed = p.Speed > 0f ? p.Speed : 10f;
+            float range = p.Range > 0f ? p.Range : 8f;
+            var proj = Combat.SpawnProjectile(s, skillIndex, from, dir * speed, p.Size, p.Damage * p.WaveShare, range / speed + 0.25f, p.Pierce, p.Knockback);
+            if (proj == null) return;
+            proj.Slot = slot;
+            proj.ColorTier = tier;
+            proj.MaxRange = range;
         }
 
         /// <summary>궤도: 빠진 자리만 채움(단계가 바뀌면 버전이 달라져 전부 새로).</summary>

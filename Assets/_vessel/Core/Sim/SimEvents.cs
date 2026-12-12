@@ -24,6 +24,9 @@ namespace Vessel.Core.Sim
         // ---- M6 ----
         BossPattern,     // 보스가 패턴 예고 시작: Id = 보스 id, Arg = 패턴 번호(Content.CrystalGolem.Patterns), Pos = 보스
         BossEnraged,     // 보스 광폭: Id = 보스 id, Arg = 단계(1 체력 50% · 2 제한 3분)
+        // ---- M7a ----
+        ChoiceShield,    // 카드·영혼·합성 창이 닫혀 판으로 돌아옴: Pos = 플레이어, Value = 무적(초)
+        SlashSwing,      // 베기 한 번: Id = 장판 id, Pos = 중심, Value = 반경, Arg = 스킬 번호 (방향·반각은 장판 Dir·HalfAngleDeg)
     }
 
     /// <summary>사건 하나: id·위치·값만.</summary>

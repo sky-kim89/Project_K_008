@@ -140,9 +140,12 @@ namespace Vessel.EditorTools
             catalog.CharacterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetTable.CharacterPrefab);
             if (catalog.CharacterPrefab == null) catalog.CharacterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetTable.CharacterPrefabFallback);
             if (catalog.CharacterPrefab == null) Debug.LogWarning("[Vessel] 캐릭터 프리팹 없음(색 원으로 그림): " + AssetTable.CharacterPrefab);
+            catalog.ArrowSprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetTable.ArrowSprite);       // M7a: 원작 화살·마법탄
+            catalog.MagicBoltSprite = AssetDatabase.LoadAssetAtPath<Sprite>(AssetTable.MagicBoltSprite);
+            if (catalog.ArrowSprite == null || catalog.MagicBoltSprite == null) Debug.LogWarning("[Vessel] 원작 화살·마법탄 그림 없음(도형으로 그림): " + AssetTable.ArrowSprite);
             catalog.AltarSprite = AssetDatabase.LoadAssetAtPath<Sprite>(VesselAssets.AltarPath);
             if (catalog.AltarSprite == null) Debug.LogWarning("[Vessel] 제단 그림 없음: " + VesselAssets.AltarPath);
-            Debug.Log("[Vessel] 카탈로그: 아이콘 " + catalog.Icons.Length + " · 효과음 " + catalog.SfxClips.Length + " · 배경음 " + catalog.BgmClips.Length + " · 몬스터 프레임 " + catalog.MonsterFrames.Length + " · 캐릭터 " + (catalog.CharacterPrefab != null ? "있음" : "없음"));
+            Debug.Log("[Vessel] 카탈로그: 아이콘 " + catalog.Icons.Length + " · 효과음 " + catalog.SfxClips.Length + " · 배경음 " + catalog.BgmClips.Length + " · 몬스터 프레임 " + catalog.MonsterFrames.Length + " · 캐릭터 " + (catalog.CharacterPrefab != null ? "있음" : "없음") + " · 화살 그림 " + (catalog.ArrowSprite != null ? "있음" : "없음"));
 
             catalog.UiFont = AssetDatabase.LoadAssetAtPath<Font>(VesselAssets.FontPath);
             if (catalog.UiFont == null) Debug.LogWarning("[Vessel] 한글 글꼴 없음: " + VesselAssets.FontPath + " (기본 글꼴로 그림)");

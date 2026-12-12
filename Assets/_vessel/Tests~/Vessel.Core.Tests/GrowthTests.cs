@@ -216,7 +216,7 @@ namespace Vessel.Core.Tests
                     var sim = Lab("fire_mage"); var s = sim.State;
                     s.Learn(0, SkillCatalog.Get("fire_bolt"), 1, Branch.None);
                     if (level > 0) Give(s, talentId, level);
-                    Dummy(s, s.Player.Pos + new Vec2(4f, 0f)); s.Grid.Rebuild(s.Enemies);
+                    Dummy(s, s.Player.Pos + new Vec2(2f, 0f)); s.Grid.Rebuild(s.Enemies); // M7a: 검사 기본 = 근거리 베기(반경 2.2)라 2칸에
                     return Watch(sim, 900, false).Fired; // 30초 동안 몇 번 나가나
                 }
                 case "pulling_hand":
@@ -279,7 +279,7 @@ namespace Vessel.Core.Tests
                     var sim = Lab(t.Job); var s = sim.State;
                     s.Learn(0, SkillCatalog.Get(Jobs.Get(t.Job).BasicSkill), 1, Branch.None);
                     if (level > 0) Give(s, talentId, level);
-                    Dummy(s, s.Player.Pos + new Vec2(4f, 0f)); s.Grid.Rebuild(s.Enemies);
+                    Dummy(s, s.Player.Pos + new Vec2(2f, 0f)); s.Grid.Rebuild(s.Enemies); // M7a: 검사 기본 = 근거리 베기(반경 2.2)라 2칸에
                     return Watch(sim, 900, false).Fired;
                 }
             }

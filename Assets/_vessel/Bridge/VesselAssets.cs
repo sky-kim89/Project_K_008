@@ -57,6 +57,10 @@ namespace Vessel.Bridge
 
         /// <summary>성소 가운데 제단 (기획서 12.3 S03: Village/interior_altar.png).</summary>
         public Sprite AltarSprite;
+
+        // ---- M7a: 원작 투사체 그림 두 장(3.Textures/FX, 경로는 AssetTable.ArrowSprite·MagicBoltSprite) ----
+        public Sprite ArrowSprite;
+        public Sprite MagicBoltSprite;
         public const string AltarPath = "Assets/_project/3.Textures/Village/interior_altar.png";
 
         public AudioClip Sfx(string name)

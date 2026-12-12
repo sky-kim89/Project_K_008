@@ -3,12 +3,42 @@ using static Vessel.Core.Content.SkillBuilder;
 
 namespace Vessel.Core.Content
 {
-    /// <summary>검사 스킬 3개 (기획서 4.4 표 그대로). 피해·재사용 수치는 (정함).</summary>
+    /// <summary>
+    /// 검사 스킬 (기획서 4.4 표 그대로). 피해·재사용 수치는 (정함).
+    /// M7a(하늘 2026-12-13 "검사 처음부터 검기 날리는 게 아니라 근거리 베기"): 기본 스킬 = 베기(새로, 단계표는 아래 Slash),
+    /// 검기는 카드로 얻는 직업 스킬로 옮김(단계표 그대로).
+    /// </summary>
     public static class Skills_Sword
     {
+        /// <summary>
+        /// ■ 베기 (M7a, 기획서 4.3 단계 규칙으로 새로 씀 — 하늘 확인 목록):
+        /// Lv.1 앞 부채꼴 120° 반경 2.2칸 / Lv.2 반경 3.0칸(+40%) / Lv.3 A 쌍베기: 앞·뒤 차례로 / B 대검 베기: 반원 180°·반경 3.6칸·느리게
+        /// Lv.4 A 사방 베기: 앞·뒤·왼·오른 / B 벤 자리에 베인 자국 1.5초 / Lv.5 A 사방 베기마다 작은 검기 4개가 날아감 / B 큰 검기 1개가 앞으로(전부 관통)
+        /// </summary>
+        public static SkillDef Slash()
+        {
+            var d = Def("slash", "베기", "pattern:Slash", "ATK_Knight", "swordsman", true, false, new[] { "melee", "area", "steel" }, new[]
+            {
+                "앞 부채꼴(120°)을 벰, 반경 2.2칸", "반경 3칸",
+                "A 쌍베기: 앞·뒤를 차례로 벰", "B 대검 베기: 반원(180°), 반경 3.6칸, 느리게",
+                "A: 사방(앞·뒤·왼·오른)을 벰", "B: 벤 자리에 베인 자국 1.5초(닿으면 피해)",
+                "A: 베기마다 작은 검기가 날아감(4방향)", "B: 베기 끝에 큰 검기가 앞으로(전부 관통)",
+            });
+            var l1 = L1(p => { p.Emit = Emit.Arc; p.ArcDeg = 120f; p.Radius = 2.2f; p.Damage = 12f; p.Cooldown = 1.0f; p.Knockback = 0.5f; p.FxKey = "slash"; });
+            d.L1 = l1;
+            d.L2 = Next(l1, l1, 2, p => { p.Radius = 3.0f; });
+            d.L3A = Next(l1, d.L2, 3, p => { p.SwingDirs = 2; p.SwingGap = 0.12f; });
+            d.L4A = Next(l1, d.L3A, 4, p => { p.SwingDirs = 4; p.SwingGap = 0.08f; });
+            d.L5A = Next(l1, d.L4A, 5, p => { p.WaveShare = 0.6f; p.Size = 0.45f; p.Speed = 10f; p.Range = 6f; p.Pierce = 2; });
+            d.L3B = Next(l1, d.L2, 3, p => { p.ArcDeg = 180f; p.Radius = 3.6f; p.Cooldown = 1.3f; p.Knockback = 0.9f; }, 1.3f);
+            d.L4B = Next(l1, d.L3B, 4, p => { p.LingerSeconds = 1.5f; p.LingerRadius = 0.8f; p.LingerDps = 10f; }, 1.3f);
+            d.L5B = Next(l1, d.L4B, 5, p => { p.WaveShare = 1f; p.Size = 0.9f; p.Speed = 8f; p.Range = 10f; p.Pierce = -1; }, 1.3f);
+            return d;
+        }
+
         public static SkillDef SwordWave()
         {
-            var d = Def("sword_wave", "검기", "skill:sword_wave", "ATK_Knight", "swordsman", true, false, new[] { "projectile", "steel" }, new[]
+            var d = Def("sword_wave", "검기", "skill:sword_wave", "ATK_Knight", "swordsman", false, false, new[] { "projectile", "steel" }, new[]
             {
                 "초승달 검기 1개가 앞으로 날아감, 첫 적에서 사라짐", "검기 폭 +40%, 적 2마리 관통",
                 "A 쌍검기: 앞·뒤로 1개씩", "B 대검기: 폭 2배, 전부 관통, 느리게",
